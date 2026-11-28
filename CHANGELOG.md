@@ -5,7 +5,7 @@ celles qui ne le garantissent pas sont signalées (voir plus bas). Aucune n'util
 d'injection (compatible anticheat), et rien n'est modifié sans ton action. Les versions suivent
 l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche automatiquement.
 
-## v16.16 (en préparation) — Notifications coupées, « quoi de neuf », Humble App, journaux, jeux suivis à l'accueil, extensions de navigateur, jeux GOG par pseudo
+## v16.16 — Notifications coupées, « quoi de neuf », Humble App, journaux, jeux suivis à l'accueil, extensions de navigateur, jeux GOG par pseudo
 
 - **Avertissement quand Windows coupe les notifications d'ONYX.** ONYX lit l'état donné par
   Windows (notifications coupées pour ONYX, coupées pour tout le PC, ou bloquées par une stratégie

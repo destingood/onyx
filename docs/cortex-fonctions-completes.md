@@ -242,8 +242,8 @@ Relevé du 27/11/2026, complété le 28/11/2026 (second passage : 2 910 identifi
 | Accélération matérielle de l'interface | sans objet |
 | Lancer les jeux avec Cortex, quitter Cortex à la fermeture du jeu | ✅ lancement depuis Mes jeux ; quitter à la fermeture du jeu 🚫 (ONYX tient le journal de jeu et le Mode Jeu auto) |
 | Fermer le lanceur (Steam, Epic…) à la fin de la partie | ➖ v16.15 : Steam seulement (`steam.exe -shutdown`) ; les autres lanceurs n'ont pas de commande de fermeture documentée |
-| Avertir quand les notifications de Windows sont coupées | ✅ v16.16 (en préparation) : une fois par état, à l'ouverture, et dans ⋯ → Système → Notifications… |
-| « Quoi de neuf » affiché après une mise à jour | ✅ v16.16 (en préparation) : à la première ouverture après la mise à jour, même si ONYX a démarré réduit ; menu ⋯ « Quoi de neuf » |
+| Avertir quand les notifications de Windows sont coupées | ✅ v16.16 : une fois par état, à l'ouverture, et dans ⋯ → Système → Notifications… |
+| « Quoi de neuf » affiché après une mise à jour | ✅ v16.16 : à la première ouverture après la mise à jour, même si ONYX a démarré réduit ; menu ⋯ « Quoi de neuf » |
 | Raccourcis clavier modifiables, tout réinitialiser | ✅ v16.12 |
 | Notifications par catégorie | ✅ v16.12 (Gardien, mise à jour, jeux suivis, nettoyage) |
 | Recommandations de matériel Razer par catégorie | sans objet |
@@ -283,9 +283,9 @@ Relevé du 27/11/2026, complété le 28/11/2026 (second passage : 2 910 identifi
 15. ~~**Résolution et mode d'affichage dans les préréglages**~~ : fait pour Fortnite et Black Ops 6 (v16.15).
 16. ~~**Nettoyage des résidus des jeux installés**~~ : journaux et rapports de plantage (v16.15).
 17. ~~**Téléchargements de Windows Update mis en pause pendant la partie**~~ : écarté après mesure (28/11). Sur 30 jours : installations des définitions de Defender (environ une par jour), du composant WindowsAppRuntime (8 fois) et de Windows 11 26H2 (20/11 vers 1 h 40–1 h 55), aucune pendant les deux parties de Fortnite encore journalisées ; Mode Jeu actif (pilotes et redémarrages bloqués en partie, source support.xbox.com) ; téléchargements de fond de l'Optimisation de livraison limités à 10 % par stratégie. Pause = réglage de sécurité modifié, risqué si ONYX s'arrête en pleine partie. À rouvrir seulement si une partie montre une installation ou un téléchargement en cours.
-18. ~~**Petits** : avertir quand les notifications de Windows sont coupées ; « quoi de neuf » après une mise à jour~~ : fait (v16.16, en préparation).
+18. ~~**Petits** : avertir quand les notifications de Windows sont coupées ; « quoi de neuf » après une mise à jour~~ : fait (v16.16).
 
-## Ce qui reste absent, et pourquoi (état v16.15)
+## Ce qui reste absent, et pourquoi (état v16.16)
 - **Installation par modules et mises à jour partielles** : Cortex télécharge chaque module à part. ONYX est un seul exécutable de 58 Mo : le découper compliquerait l'installation sans gain mesurable. Pas de reprise d'un téléchargement interrompu non plus, pour la même raison.
 - **Service Windows de mise à jour, statistiques d'installation, autres logiciels proposés à l'installation** : écartés par choix (rien ne tourne en permanence, rien ne sort du PC, rien d'autre n'est installé).
 - **Clips automatiques et pseudo en jeu** : Cortex reconnaît les moments forts par analyse d'image, avec un modèle par jeu. ONYX n'en a pas ; le construire est un chantier à part.
