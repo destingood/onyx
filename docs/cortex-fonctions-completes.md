@@ -242,8 +242,8 @@ Relevé du 27/11/2026, complété le 28/11/2026 (second passage : 2 910 identifi
 | Accélération matérielle de l'interface | sans objet |
 | Lancer les jeux avec Cortex, quitter Cortex à la fermeture du jeu | ✅ lancement depuis Mes jeux ; quitter à la fermeture du jeu 🚫 (ONYX tient le journal de jeu et le Mode Jeu auto) |
 | Fermer le lanceur (Steam, Epic…) à la fin de la partie | ➖ v16.15 : Steam seulement (`steam.exe -shutdown`) ; les autres lanceurs n'ont pas de commande de fermeture documentée |
-| Avertir quand les notifications de Windows sont coupées | ❌ relevé du 28/11 (les bulles de la zone de notification d'ONYX en dépendent) |
-| « Quoi de neuf » affiché après une mise à jour | ➖ les notes sont montrées avant l'installation ; après, une notification seulement |
+| Avertir quand les notifications de Windows sont coupées | ✅ v16.16 (en préparation) : une fois par état, à l'ouverture, et dans ⋯ → Système → Notifications… |
+| « Quoi de neuf » affiché après une mise à jour | ✅ v16.16 (en préparation) : à la première ouverture après la mise à jour, même si ONYX a démarré réduit ; menu ⋯ « Quoi de neuf » |
 | Raccourcis clavier modifiables, tout réinitialiser | ✅ v16.12 |
 | Notifications par catégorie | ✅ v16.12 (Gardien, mise à jour, jeux suivis, nettoyage) |
 | Recommandations de matériel Razer par catégorie | sans objet |
@@ -283,7 +283,7 @@ Relevé du 27/11/2026, complété le 28/11/2026 (second passage : 2 910 identifi
 15. ~~**Résolution et mode d'affichage dans les préréglages**~~ : fait pour Fortnite et Black Ops 6 (v16.15).
 16. ~~**Nettoyage des résidus des jeux installés**~~ : journaux et rapports de plantage (v16.15).
 17. **Téléchargements de Windows Update mis en pause pendant la partie** : à mesurer avant de décider (les 59 services arrêtés en jeu ont déjà été écartés par la mesure).
-18. **Petits** : avertir quand les notifications de Windows sont coupées ; « quoi de neuf » après une mise à jour.
+18. ~~**Petits** : avertir quand les notifications de Windows sont coupées ; « quoi de neuf » après une mise à jour~~ : fait (v16.16, en préparation).
 
 ## Ce qui reste absent, et pourquoi (état v16.15)
 - **Installation par modules et mises à jour partielles** : Cortex télécharge chaque module à part. ONYX est un seul exécutable de 58 Mo : le découper compliquerait l'installation sans gain mesurable. Pas de reprise d'un téléchargement interrompu non plus, pour la même raison.

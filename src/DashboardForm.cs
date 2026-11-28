@@ -113,9 +113,11 @@ namespace BTOptimizer
             if (reduit && Environment.GetEnvironmentVariable("BT_UISHOT") == null
                 && Environment.GetEnvironmentVariable("BT_UITEST") != "1")
                 Shown += (s, e) => { try { Hide(); _tray.Visible = true; } catch { } };
-            // « Quoi de neuf » : une fois après une mise à jour (jamais au 1er lancement, jamais en mode tray).
+            // « Quoi de neuf » (une fois après une mise à jour, jamais au 1er lancement) et notifications
+            // coupées par Windows : dès que la fenêtre est visible — à l'ouverture, ou en sortant de la
+            // zone de notification quand ONYX a démarré réduit.
             if (!reduit)
-                Shown += (s, e) => { try { BeginInvoke((Action)(() => WhatsNew.ShowIfUpdated(this))); } catch { } };
+                Shown += (s, e) => { try { BeginInvoke((Action)ApresAffichage); } catch { } };
             if (retourMaj != null)
                 Shown += (s, e) => { try { AnnonceRetourMaj(retourMaj); } catch { } };
             Resize += OnResizeShell;
@@ -458,6 +460,7 @@ namespace BTOptimizer
                 System.Threading.Tasks.Task.Run(() => { try { VerifieMiseAJour(true); } catch { } });
             };
             m.Add(auto);
+            m.Add("✨ Quoi de neuf dans cette version", null, (s, e) => WhatsNew.Montre(this));
             m.Add("ℹ  À propos de ONYX", null, (s, e) => OpenDialog(new AboutForm()));
         }
 
@@ -1410,6 +1413,17 @@ namespace BTOptimizer
         {
             Show(); WindowState = FormWindowState.Normal; Activate(); _tray.Visible = false;
             try { _tray.Icon = Icon; _tray.Text = "ONYX"; } catch { }   // efface la pastille d'alerte
+            if (!_apresAffichage) { try { BeginInvoke((Action)ApresAffichage); } catch { } }
+        }
+
+        private bool _apresAffichage;
+        /// <summary>Une fois par session, quand la fenêtre devient visible.</summary>
+        private void ApresAffichage()
+        {
+            if (_apresAffichage) return;
+            _apresAffichage = true;
+            try { WhatsNew.ShowIfUpdated(this); } catch { }
+            try { NotifWindowsMachine.Verifie(this); } catch { }
         }
 
         // Pastille ROUGE sur l'icône de zone de notification quand le Gardien a des alertes —

@@ -5,6 +5,19 @@ celles qui ne le garantissent pas sont signalées (voir plus bas). Aucune n'util
 d'injection (compatible anticheat), et rien n'est modifié sans ton action. Les versions suivent
 l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche automatiquement.
 
+## v16.16 (en préparation) — Notifications coupées, « quoi de neuf » à tout moment
+
+- **Avertissement quand Windows coupe les notifications d'ONYX.** ONYX lit l'état donné par
+  Windows (notifications coupées pour ONYX, coupées pour tout le PC, ou bloquées par une stratégie
+  de l'organisation) et prévient une fois, à l'ouverture, avec un bouton vers les réglages de
+  notifications de Windows. Rien de plus tant que l'état ne change pas ; aucun message si toutes
+  les catégories de notifications d'ONYX sont déjà coupées. La fenêtre ⋯ → Système →
+  Notifications… affiche le même avertissement.
+- **« Quoi de neuf » aussi quand ONYX démarre réduit.** Après une mise à jour, les nouveautés
+  s'affichent à la première ouverture de la fenêtre, même si ONYX a démarré dans la zone de
+  notification (démarrage avec Windows, mise à jour automatique). Nouvelle entrée du menu ⋯
+  « Quoi de neuf dans cette version » pour les revoir, texte sans balises Markdown.
+
 ## v16.15 — Minuteur au compteur, résolution dans les préréglages, fermeture de Steam, résidus des jeux
 
 - **Minuteur au compteur en jeu.** Nouvelle ligne « Minuteur » à cocher dans le compteur :

@@ -72,18 +72,30 @@ namespace BTOptimizer
                 try { if (File.Exists(StampPath)) old = File.ReadAllText(StampPath).Trim(); } catch { }
                 try { File.WriteAllText(StampPath, cur); } catch { }
                 if (string.IsNullOrEmpty(old) || old == cur) return;   // 1re installation, ou déjà vue
-                string text = TopSections(ReadChangelog(), 2);
+                string text = MajLogique.NotesLisibles(TopSections(ReadChangelog(), 2), 20000);
                 if (text.Length == 0) return;
-                ShowDialogBox(owner, cur, old, text);
+                ShowDialogBox(owner, "ONYX — quoi de neuf (v" + old + " → v" + cur + ")", text);
             }
             catch { }
         }
 
-        private static void ShowDialogBox(IWin32Window owner, string cur, string old, string text)
+        /// <summary>Menu ⋯ → « Quoi de neuf » : les nouveautés de la version installée, à tout moment.</summary>
+        public static void Montre(IWin32Window owner)
+        {
+            try
+            {
+                string text = MajLogique.NotesLisibles(TopSections(ReadChangelog(), 1), 20000);
+                if (text.Length == 0) text = "Le journal des nouveautés n'est pas disponible dans cette version.";
+                ShowDialogBox(owner, "ONYX — quoi de neuf (v" + CurrentVersion() + ")", text);
+            }
+            catch { }
+        }
+
+        private static void ShowDialogBox(IWin32Window owner, string titre, string text)
         {
             using (var f = new Form
             {
-                Text = "ONYX — quoi de neuf (v" + old + " → v" + cur + ")",
+                Text = titre,
                 Width = 720, Height = 520, StartPosition = FormStartPosition.CenterParent,
                 FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false,
                 BackColor = FpsUi.BgMain, ForeColor = FpsUi.Dim

@@ -26,6 +26,22 @@ namespace BTOptimizer
                 Location = new Point(16, 14), Size = new Size(568, 40)
             });
             int y = 66;
+            // Windows jette les notifications d'ONYX : le dire ici, sinon ces cases ne servent à rien.
+            string etatWindows = NotifWindowsMachine.Etat();
+            string alerte = NotifWindows.Message(etatWindows);
+            if (alerte.Length > 0)
+            {
+                Controls.Add(new Label { Text = "⚠ " + alerte, Location = new Point(16, y), Size = new Size(568, 58), ForeColor = FpsUi.Warn });
+                y += 62;
+                if (NotifWindows.Retablissable(etatWindows))
+                {
+                    var reglages = OnyxDesign.Button("Ouvrir les réglages de Windows");
+                    reglages.SetBounds(16, y, 260, 32);
+                    reglages.Click += (s, e) => NotifWindowsMachine.OuvreReglages();
+                    Controls.Add(reglages);
+                    y += 44;
+                }
+            }
             foreach (string id in NotifCategories.Toutes)
             {
                 var c = new CheckBox { Text = NotifCategories.Libelle(id), Checked = NotifReglages.Active(id), Location = new Point(16, y), Size = new Size(568, 24) };

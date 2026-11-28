@@ -144,6 +144,7 @@ namespace BTOptimizer.Tests
             AffichageJeuTests.Tout();
             FermeLanceurTests.Tout();
             ResidusJeuxTests.Tout();
+            NotifWindowsTests.Tout();
             SuccesSteamTests.Tout();
             ClavierJeuTests.Tout();
             CompteurJeuTests.Tout();
