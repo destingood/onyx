@@ -35,7 +35,7 @@ Relevé du 27/11/2026, complété le 28/11/2026 (second passage : 2 910 identifi
 | Spécial : touches rémanentes coupées | ✅ v16.09 |
 | Spécial : vider le presse-papiers | 🚫 destructif, gain nul |
 | Spécial : fermer explorer.exe pendant la partie | 🚫 va avec le Bureau de jeu ; si le jeu plante, plus de barre des tâches ni de Bureau |
-| Spécial : mises à jour automatiques de Windows coupées pendant la partie | ❌ relevé du 28/11 (ONYX a seulement le réglage « pas de redémarrage automatique session ouverte ») |
+| Spécial : mises à jour automatiques de Windows coupées pendant la partie | 🚫 écarté après mesure le 28/11 : le Mode Jeu de Windows (actif) bloque déjà pilotes et redémarrages en partie ; téléchargements de fond déjà limités à 10 % ; aucune installation pendant les parties relevées ; une pause oubliée laisserait le PC sans correctifs |
 | Spécial : mise en veille du processeur coupée | 🚫 mesuré et rejeté le 25/11/2026 sur le PC de l'utilisateur |
 | Spécial : « Bureau de jeu » (le jeu tourne sur un bureau Windows à part, raccourci pour en sortir) | 🚫 v16.12 : les jeux Steam, Epic et Battle.net se relancent par leur lanceur, ouvert sur le bureau normal (Steam : SteamAPI_RestartAppIfNecessary) ; le jeu n'apparaîtrait pas sur le bureau à part, et l'utilisateur risquerait de rester devant un bureau vide |
 | 59 services arrêtés en jeu (liste Windows 10 et 11) | 🚫 mesuré le 27/11 : moins de 2 s de processeur en 2 h |
@@ -282,7 +282,7 @@ Relevé du 27/11/2026, complété le 28/11/2026 (second passage : 2 910 identifi
 14. ~~**Minuteur et compte à rebours au compteur en jeu**~~ : fait (v16.15).
 15. ~~**Résolution et mode d'affichage dans les préréglages**~~ : fait pour Fortnite et Black Ops 6 (v16.15).
 16. ~~**Nettoyage des résidus des jeux installés**~~ : journaux et rapports de plantage (v16.15).
-17. **Téléchargements de Windows Update mis en pause pendant la partie** : à mesurer avant de décider (les 59 services arrêtés en jeu ont déjà été écartés par la mesure).
+17. ~~**Téléchargements de Windows Update mis en pause pendant la partie**~~ : écarté après mesure (28/11). Sur 30 jours : installations des définitions de Defender (environ une par jour), du composant WindowsAppRuntime (8 fois) et de Windows 11 26H2 (20/11 vers 1 h 40–1 h 55), aucune pendant les deux parties de Fortnite encore journalisées ; Mode Jeu actif (pilotes et redémarrages bloqués en partie, source support.xbox.com) ; téléchargements de fond de l'Optimisation de livraison limités à 10 % par stratégie. Pause = réglage de sécurité modifié, risqué si ONYX s'arrête en pleine partie. À rouvrir seulement si une partie montre une installation ou un téléchargement en cours.
 18. ~~**Petits** : avertir quand les notifications de Windows sont coupées ; « quoi de neuf » après une mise à jour~~ : fait (v16.16, en préparation).
 
 ## Ce qui reste absent, et pourquoi (état v16.15)
