@@ -5,7 +5,7 @@ celles qui ne le garantissent pas sont signalées (voir plus bas). Aucune n'util
 d'injection (compatible anticheat), et rien n'est modifié sans ton action. Les versions suivent
 l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche automatiquement.
 
-## v16.16 (en préparation) — Notifications coupées, « quoi de neuf », Humble App, journaux, jeux suivis à l'accueil
+## v16.16 (en préparation) — Notifications coupées, « quoi de neuf », Humble App, journaux, jeux suivis à l'accueil, extensions de navigateur
 
 - **Avertissement quand Windows coupe les notifications d'ONYX.** ONYX lit l'état donné par
   Windows (notifications coupées pour ONYX, coupées pour tout le PC, ou bloquées par une stratégie
@@ -30,6 +30,10 @@ l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche au
   importée, ou ajoutés à la main) qui sont gratuits, en promo ou à paraître s'affichent sur
   l'accueil (3 au plus, gratuits d'abord), avec un bouton vers Bons plans. Données du dernier
   contrôle de la veille, sans appel réseau de plus ; encart caché s'il n'y a rien à montrer.
+- **Extensions de navigateur pour joueurs.** Page Applis → lien « Extensions de navigateur pour
+  joueurs… » : Augmented Steam, SteamDB, FrankerFaceZ, BetterTTV et 7TV, chacune avec son usage
+  et un lien vers sa page officielle. ONYX n'installe rien et ne touche pas au navigateur ; seules
+  des adresses https sont ouvertes.
 
 ## v16.15 — Minuteur au compteur, résolution dans les préréglages, fermeture de Steam, résidus des jeux
 

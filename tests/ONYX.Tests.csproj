@@ -135,6 +135,7 @@
     <Compile Include="..\src\CopiloteReglages.cs" />
     <Compile Include="..\src\Suivi.cs" />
     <Compile Include="..\src\AccueilSouhaits.cs" />
+    <Compile Include="..\src\ExtensionsNavigateur.cs" />
     <Compile Include="..\src\Actus.cs" />
     <Compile Include="..\src\GrilleCartes.cs" />
     <Compile Include="..\src\VeilleJeu.cs" />

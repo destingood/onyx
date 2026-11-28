@@ -204,7 +204,7 @@ Relevé du 27/11/2026, complété le 28/11/2026 (second passage : 2 910 identifi
 
 | Fonction de Cortex | ONYX |
 |---|---|
-| Catalogue d'applis et d'extensions de navigateur pour joueurs, fiche détaillée | ➖ applis de jeu par winget ; fiche (version, éditeur, description, licence) en v16.13 ; pas d'extensions de navigateur |
+| Catalogue d'applis et d'extensions de navigateur pour joueurs, fiche détaillée | ➖ applis de jeu par winget ; fiche (version, éditeur, description, licence) en v16.13 ; extensions de navigateur ✅ v16.16 (5 extensions, lien vers la page officielle, aucune installation par ONYX) |
 | Notes des utilisateurs, historique des versions, jeux et systèmes compatibles | ❌ (données du serveur de Razer, sans équivalent public) |
 | Téléchargement, dossier de téléchargement, « Mes applis », désinstallation | ➖ installation et liste des applis présentes ; désinstallation en v16.13 (après confirmation, jamais une bibliothèque essentielle) ; le dossier est celui de winget |
 | Recommandations par notification, achats intégrés, bandeau partenaires | 🚫 |

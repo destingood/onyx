@@ -744,6 +744,10 @@ namespace BTOptimizer
             _btnClose = MakeBtn("Fermer", 582, 434, 80, 38, false);
             _btnClose.Click += (s, e) => Close();
             Controls.Add(_btnScan); Controls.Add(_btnInstall); Controls.Add(_btnFiche); Controls.Add(_btnRetire); Controls.Add(_btnClose);
+
+            var extensions = new LinkLabel { Text = "Extensions de navigateur pour joueurs…", Location = new Point(18, 478), AutoSize = true };
+            extensions.LinkClicked += (s, e) => ExtensionsNavigateurForm.Montre(this);
+            Controls.Add(extensions);
         }
 
         private static Button MakeBtn(string text, int x, int y, int w, int h, bool primary)
@@ -942,6 +946,54 @@ namespace BTOptimizer
                 _log("Bibliothèques & applis : " + ok + "/" + sel.Count + " installée(s).", ok == sel.Count ? 1 : 2);
                 try { BeginInvoke((Action)(() => Scan())); } catch { }
             });
+        }
+    }
+
+    /// <summary>Fenêtre des extensions de navigateur (voir <see cref="ExtensionsNavigateur"/>).</summary>
+    internal static class ExtensionsNavigateurForm
+    {
+        public static bool Ouvre(string url)
+        {
+            if (!ExtensionsNavigateur.UrlSure(url)) return false;
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true }); return true; }
+            catch { return false; }
+        }
+
+        public static void Montre(IWin32Window owner)
+        {
+            using (var f = new Form
+            {
+                Text = "ONYX — Extensions de navigateur pour joueurs", ClientSize = new Size(560, 96 + ExtensionsNavigateur.Liste.Length * 54),
+                StartPosition = FormStartPosition.CenterParent, FormBorderStyle = FormBorderStyle.FixedDialog,
+                MaximizeBox = false, MinimizeBox = false, BackColor = Color.FromArgb(245, 246, 248), Font = new Font("Segoe UI", 9f),
+                ShowInTaskbar = false
+            })
+            {
+                f.Controls.Add(new Label
+                {
+                    Text = "ONYX n'installe rien dans ton navigateur : le lien ouvre la page officielle de l'extension, "
+                         + "qui mène au magasin de Chrome, Firefox ou Edge.",
+                    Location = new Point(18, 12), Size = new Size(524, 36), ForeColor = Color.FromArgb(60, 64, 72)
+                });
+                int y = 54;
+                foreach (ExtensionsNavigateur.Extension e in ExtensionsNavigateur.Liste)
+                {
+                    var lien = new LinkLabel { Text = e.Nom, Location = new Point(18, y), AutoSize = true, Font = new Font("Segoe UI Semibold", 10f) };
+                    string url = e.Url;
+                    lien.AccessibleName = "Ouvrir la page officielle de " + e.Nom;
+                    lien.LinkClicked += (s, a) =>
+                    {
+                        if (!Ouvre(url)) MessageBox.Show(f, "Impossible d'ouvrir " + url, "ONYX", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    };
+                    f.Controls.Add(lien);
+                    f.Controls.Add(new Label { Text = e.Pourquoi, Location = new Point(18, y + 22), Size = new Size(524, 20), ForeColor = Color.FromArgb(60, 64, 72) });
+                    y += 54;
+                }
+                var fermer = new Button { Text = "Fermer", Location = new Point(462, y + 4), Size = new Size(80, 30), FlatStyle = FlatStyle.Flat, DialogResult = DialogResult.OK };
+                f.Controls.Add(fermer); f.AcceptButton = fermer; f.CancelButton = fermer;
+                try { Theme.Apply(f); } catch { }
+                f.ShowDialog(owner);
+            }
         }
     }
 }
