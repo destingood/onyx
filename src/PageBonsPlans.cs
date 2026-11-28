@@ -900,21 +900,18 @@ namespace BTOptimizer
             });
         }
 
-        private const string FichierPseudoGog = "bt-gog-pseudo.txt";
-
         /// <summary>
         /// Liste de souhaits GOG publique → suivis Steam (même jeu cherché sur Steam). Seul le pseudo
         /// part, vers gog.com ; les titres partent vers la recherche Steam. Le pseudo est gardé sur ce PC.
         /// </summary>
         private void ImporteSouhaitsGog()
         {
-            string avant = "";
-            try { string f = AppPaths.File(FichierPseudoGog); if (File.Exists(f)) avant = File.ReadAllText(f).Trim(); } catch { }
-            string saisie = DemandePseudoGog(avant);
+            string saisie = PseudoGogForm.Demande(FindForm(), "ONYX — Liste de souhaits GOG",
+                "Ton pseudo GOG, ou l'adresse de ton profil (gog.com/u/…). La liste doit être publique ; seul ce pseudo part, vers gog.com.", "Importer");
             if (saisie == null) return;
             string pseudo = ListeSouhaitsGog.Pseudo(saisie);
             if (pseudo == null) { _info.Text = "Pseudo GOG non reconnu : tape ton pseudo ou colle l'adresse de ton profil (gog.com/u/…)."; return; }
-            try { File.WriteAllText(AppPaths.File(FichierPseudoGog), pseudo, new System.Text.UTF8Encoding(false)); } catch { }
+            PseudoGogForm.Garde(pseudo);
             _souhaits.Enabled = false;
             _info.Text = "Lecture de la liste de souhaits GOG…";
             Task.Run(async () =>
@@ -967,32 +964,6 @@ namespace BTOptimizer
                     _info.Text = message;
                 });
             });
-        }
-
-        private string DemandePseudoGog(string defaut)
-        {
-            using (var f = new Form
-            {
-                Text = "ONYX — Liste de souhaits GOG", ClientSize = new Size(460, 168), FormBorderStyle = FormBorderStyle.FixedDialog,
-                StartPosition = FormStartPosition.CenterParent, MaximizeBox = false, MinimizeBox = false, ShowInTaskbar = false,
-                BackColor = FpsUi.BgMain, ForeColor = FpsUi.Ink, Font = FpsUi.Body,
-            })
-            {
-                f.Controls.Add(new Label
-                {
-                    Text = "Ton pseudo GOG, ou l'adresse de ton profil (gog.com/u/…). La liste doit être publique ; seul ce pseudo part, vers gog.com.",
-                    Location = new Point(16, 14), Size = new Size(428, 42), ForeColor = FpsUi.Dim,
-                });
-                var tb = new TextBox { Text = defaut ?? "", Location = new Point(16, 64), Width = 428 };
-                var ok = OnyxDesign.AccentButton("Importer");
-                ok.SetBounds(460 - 16 - 110 - 10 - 120, 116, 120, 34); ok.DialogResult = DialogResult.OK;
-                var ca = OnyxDesign.Button("Annuler");
-                ca.SetBounds(460 - 16 - 110, 116, 110, 34); ca.DialogResult = DialogResult.Cancel;
-                f.Controls.Add(tb); f.Controls.Add(ok); f.Controls.Add(ca);
-                f.AcceptButton = ok; f.CancelButton = ca;
-                try { Theme.Apply(f); } catch { }
-                return f.ShowDialog(FindForm()) == DialogResult.OK ? tb.Text : null;
-            }
         }
 
         internal bool EstFavori(Offre o) { return o != null && Favoris.Contient(Magasin.FavorisJeux, o.Cle); }

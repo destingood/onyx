@@ -329,6 +329,7 @@ namespace BTOptimizer
                 try { BeginInvoke((Action)(() => { _all = games; UpdatePlatforms(); Render(); PrefetchArt(); })); } catch { }
                 DropSteamSoftware(games);
                 AddOwnedSteam(installes);
+                AddOwnedGog(JeuxGogLus());
             });
         }
 
@@ -405,6 +406,99 @@ namespace BTOptimizer
                 }));
             }
             catch { }
+        }
+
+        private const string FichierJeuxGog = "bt-gog-jeux.json";
+
+        /// <summary>Copie locale de la bibliothèque GOG importée (aucun appel réseau).</summary>
+        private static List<JeuxCompteGog.Possede> JeuxGogLus()
+        {
+            try { string f = AppPaths.File(FichierJeuxGog); return System.IO.File.Exists(f) ? JeuxCompteGog.Deserialise(System.IO.File.ReadAllText(f)) : new List<JeuxCompteGog.Possede>(); }
+            catch { return new List<JeuxCompteGog.Possede>(); }
+        }
+
+        /// <summary>Jeux de la bibliothèque GOG absents de ce PC : ajoutés au catalogue, ou fusionnés avec la
+        /// fiche qui désigne le même jeu. « fini » reçoit le nombre de jeux non installés. Depuis n'importe quel fil.</summary>
+        private void AddOwnedGog(List<JeuxCompteGog.Possede> jeux, Action<int> fini = null)
+        {
+            if (jeux == null || (jeux.Count == 0 && fini == null)) return;
+            try
+            {
+                BeginInvoke((Action)(() =>
+                {
+                    if (_all == null) { if (fini != null) fini(0); return; }
+                    int absents = 0;
+                    foreach (JeuxCompteGog.Possede j in jeux)
+                    {
+                        GameScan.GameInfo same = _all.Find(g => BibliothequeJeux.MemeJeu(g.Name, g.SteamId, g.Keywords, j.Titre, 0));
+                        if (same != null && same.Detected) continue;   // installé sur ce PC
+                        absents++;
+                        if (same == null)
+                        {
+                            _all.Add(new GameScan.GameInfo { Name = j.Titre, Store = "GOG", SurGog = true, MinutesGog = j.Minutes, Dirs = new string[0], Keywords = new string[0] });
+                            continue;
+                        }
+                        same.SurGog = true; same.MinutesGog = Math.Max(same.MinutesGog, j.Minutes);
+                        if (string.IsNullOrEmpty(same.Store)) same.Store = "GOG";
+                    }
+                    _signatureRendu = null;
+                    UpdatePlatforms(); Render();
+                    if (fini != null) fini(absents);
+                }));
+            }
+            catch { }
+        }
+
+        /// <summary>
+        /// Bibliothèque GOG d'un profil public : pseudo demandé, pages lues sur gog.com (seul le pseudo
+        /// part), copie gardée sur ce PC. Les jeux non installés vont dans le Catalogue.
+        /// </summary>
+        private void ImporteJeuxGog()
+        {
+            string saisie = PseudoGogForm.Demande(FindForm(), "ONYX — Mes jeux GOG",
+                "Ton pseudo GOG, ou l'adresse de ton profil (gog.com/u/…). Tes jeux doivent être publics (confidentialité du profil GOG) ; seul ce pseudo part, vers gog.com.", "Importer");
+            if (saisie == null) return;
+            string pseudo = ListeSouhaitsGog.Pseudo(saisie);
+            if (pseudo == null) { Dit("Pseudo GOG non reconnu : tape ton pseudo ou colle l'adresse de ton profil (gog.com/u/…)."); return; }
+            PseudoGogForm.Garde(pseudo);
+            _results.Text = "Lecture de la bibliothèque GOG…";
+            Task.Run(async () =>
+            {
+                string message = null; bool tronque = false;
+                var pages = new List<JeuxCompteGog.Page>();
+                try
+                {
+                    JeuxCompteGog.Page p1 = JeuxCompteGog.Lire(await OffresReseau.Texte(JeuxCompteGog.Url(pseudo, 1), 0).ConfigureAwait(false));
+                    if (p1 == null) message = "Bibliothèque GOG introuvable : vérifie le pseudo et que tes jeux sont publics (confidentialité du profil GOG), ou GOG est injoignable pour l'instant.";
+                    else
+                    {
+                        pages.Add(p1);
+                        for (int n = 2; n <= Math.Min(p1.Pages, JeuxCompteGog.PagesMax); n++)
+                        {
+                            JeuxCompteGog.Page pn = JeuxCompteGog.Lire(await OffresReseau.Texte(JeuxCompteGog.Url(pseudo, n), 0).ConfigureAwait(false));
+                            if (pn == null || pn.Numero != n) { tronque = true; break; }
+                            pages.Add(pn);
+                        }
+                        if (p1.Pages > JeuxCompteGog.PagesMax) tronque = true;
+                    }
+                }
+                catch (Exception ex) { JournalTechnique.Echec("PageGames.ImporteJeuxGog", ex); message = "GOG n'a pas pu être lu pour l'instant."; }
+                if (message != null)
+                {
+                    string m = message;
+                    try { BeginInvoke((Action)(() => { _signatureRendu = null; Render(); Dit(m); })); } catch { }
+                    return;
+                }
+                List<JeuxCompteGog.Possede> jeux = JeuxCompteGog.Fusionne(pages);
+                try { System.IO.File.WriteAllText(AppPaths.File(FichierJeuxGog), JeuxCompteGog.Serialise(jeux), new System.Text.UTF8Encoding(false)); } catch { }
+                AddOwnedGog(jeux, absents => Dit(JeuxCompteGog.Compte(jeux, absents, tronque)));
+            });
+        }
+
+        /// <summary>Message de l'import GOG, dans une petite fenêtre.</summary>
+        private void Dit(string texte)
+        {
+            try { MessageBox.Show(FindForm(), texte, "ONYX — Mes jeux GOG", MessageBoxButtons.OK, MessageBoxIcon.Information); } catch { }
         }
 
         /// <summary>AppID classés « Software » par Steam (réseau, réponse en cache 7 jours ; hors ligne :
@@ -611,10 +705,16 @@ namespace BTOptimizer
                 foreach (ToolStripItem choice in _platformMenu.Items)
                     if (choice is ToolStripMenuItem m) m.Checked = m.Text == _storeFilter;
             }
-            if (tags.Count == 0) return;
+            if (tags.Count > 0)
+            {
+                _platformMenu.Items.Add(new ToolStripSeparator());
+                _platformMenu.Items.Add(new ToolStripMenuItem("Étiquettes") { Enabled = false });
+                foreach (string tag in tags) AddTag(tag);
+            }
             _platformMenu.Items.Add(new ToolStripSeparator());
-            _platformMenu.Items.Add(new ToolStripMenuItem("Étiquettes") { Enabled = false });
-            foreach (string tag in tags) AddTag(tag);
+            var gog = new ToolStripMenuItem("Importer mes jeux GOG (profil public)…");
+            gog.Click += (s, e) => ImporteJeuxGog();
+            _platformMenu.Items.Add(gog);
         }
 
         private void AddTag(string tag)
@@ -669,7 +769,7 @@ namespace BTOptimizer
                 cles[game] = new TriJeux.Entree { Nom = OptionsJeu.Nom(game.Name), Favori = JeuxFavoris.Est(game.Name), Derniere = recents && game.Detected ? Derniere(game) : null };
             visible.Sort((a, b) =>
             {
-                int rank = _catalogueMode ? b.SurCompte.CompareTo(a.SurCompte)
+                int rank = _catalogueMode ? (b.SurCompte || b.SurGog).CompareTo(a.SurCompte || a.SurGog)
                     : _spaceMode ? SpaceRank(a).CompareTo(SpaceRank(b)) : 0;
                 return rank != 0 ? rank : TriJeux.Compare(cles[a], cles[b], recents);
             });
@@ -680,9 +780,10 @@ namespace BTOptimizer
             StyleFilter(_recents, recents);
             _recents.Enabled = !_catalogueMode;
             _subtitle = installed + (installed == 1 ? " jeu détecté" : " jeux détectés") + " · Tes jeux, leurs réglages et leurs performances.";
-            int surCompte = _catalogueMode ? visible.FindAll(g => g.SurCompte).Count : 0;
+            int surCompte = _catalogueMode ? visible.FindAll(g => g.SurCompte || g.SurGog).Count : 0;
+            bool gogLu = _catalogueMode && visible.Exists(g => g.SurGog);
             _results.Text = visible.Count + (visible.Count == 1 ? " jeu" : " jeux")
-                + (_catalogueMode ? " dans le catalogue · Non détectés sur ce PC" + (surCompte > 0 ? " · dont " + surCompte + " sur ton compte Steam" : "") : " sur ton PC")
+                + (_catalogueMode ? " dans le catalogue · Non détectés sur ce PC" + (surCompte > 0 ? " · dont " + surCompte + (gogLu ? " sur tes comptes Steam et GOG" : " sur ton compte Steam") : "") : " sur ton PC")
                 + (_spaceMode && !_catalogueMode ? (_spaceLoading ? " · Analyse de l’espace…" : " · Tri par espace récupérable")
                    : recents ? " · Joués récemment (journal d’ONYX)" : " · Par ordre alphabétique")
                 + " · Clic droit sur un jeu : ★ favori";
@@ -856,7 +957,7 @@ namespace BTOptimizer
             dormant = info != null && info.IsDormant;
             string joue = info == null && game.Detected ? TempsJeu(game) : null;
             return info != null ? info.SizeText + " · " + info.IdleText
-                : joue ?? (game.Detected ? "Détecté sur ce PC" : game.SurCompte ? JeuxCompteSteam.Statut(game.MinutesSteam) : "Fiche & réglages");
+                : joue ?? (game.Detected ? "Détecté sur ce PC" : game.SurCompte ? JeuxCompteSteam.Statut(game.MinutesSteam) : game.SurGog ? JeuxCompteGog.Statut(game.MinutesGog) : "Fiche & réglages");
         }
 
         /// <summary>Un jeu en vue liste : petite jaquette, nom, plateforme et étiquettes, état à droite.</summary>

@@ -78,6 +78,8 @@ namespace BTOptimizer
             public string ImageUrl;      // jaquette hors Steam (catalogue local d'Epic), null sinon
             public bool SurCompte;       // non installé, mais lancé sur le compte Steam de ce PC (JeuxCompteSteam)
             public int MinutesSteam;     // temps de jeu compté par Steam pour ce compte
+            public bool SurGog;          // non installé, mais dans la bibliothèque GOG publique importée (JeuxCompteGog)
+            public int MinutesGog;       // temps de jeu compté par GOG pour ce profil
             /// <summary>Toutes les plateformes où le jeu est installé (une seule carte par jeu).</summary>
             public readonly System.Collections.Generic.List<string> Stores = new System.Collections.Generic.List<string>();
         }

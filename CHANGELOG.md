@@ -5,7 +5,7 @@ celles qui ne le garantissent pas sont signalées (voir plus bas). Aucune n'util
 d'injection (compatible anticheat), et rien n'est modifié sans ton action. Les versions suivent
 l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche automatiquement.
 
-## v16.16 (en préparation) — Notifications coupées, « quoi de neuf », Humble App, journaux, jeux suivis à l'accueil, extensions de navigateur
+## v16.16 (en préparation) — Notifications coupées, « quoi de neuf », Humble App, journaux, jeux suivis à l'accueil, extensions de navigateur, jeux GOG par pseudo
 
 - **Avertissement quand Windows coupe les notifications d'ONYX.** ONYX lit l'état donné par
   Windows (notifications coupées pour ONYX, coupées pour tout le PC, ou bloquées par une stratégie
@@ -34,6 +34,12 @@ l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche au
   joueurs… » : Augmented Steam, SteamDB, FrankerFaceZ, BetterTTV et 7TV, chacune avec son usage
   et un lien vers sa page officielle. ONYX n'installe rien et ne touche pas au navigateur ; seules
   des adresses https sont ouvertes.
+- **Jeux du compte GOG par pseudo.** Page Jeux → menu des plateformes → « Importer mes jeux GOG
+  (profil public)… » : ONYX lit la bibliothèque publique du profil sur gog.com (seul le pseudo
+  part) et ajoute au Catalogue les jeux non installés, avec le temps de jeu compté par GOG
+  (« Sur ton compte GOG · 12 h jouées »). La liste est gardée sur ce PC ; aucun appel à
+  l'ouverture de la page. Profil privé : message clair, rien n'est ajouté. Le pseudo est le même
+  que pour la liste de souhaits GOG des Bons plans.
 
 ## v16.15 — Minuteur au compteur, résolution dans les préréglages, fermeture de Steam, résidus des jeux
 

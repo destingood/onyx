@@ -108,7 +108,7 @@ Relevé du 27/11/2026, complété le 28/11/2026 (second passage : 2 910 identifi
 | Fonction de Cortex | ONYX |
 |---|---|
 | Relier Steam, GOG, EA/Origin, Xbox, Humble (pas à pas) | ➖ lecture locale, sans compte |
-| Synchroniser bibliothèque et succès | ➖ Steam local |
+| Synchroniser bibliothèque et succès | ➖ Steam local ; bibliothèque GOG ✅ v16.16 par pseudo, profil public (jeux, temps de jeu, dernière session ; format relevé dans Playnite et FAForever). Nombre de succès GOG absent de cette page. Xbox, PlayStation et Epic 🚫 : connexion ou clé d'API obligatoire, pas de page publique |
 | Amis : liste, invitation, lien à copier | 🚫 compte et serveurs |
 | Confidentialité, état affiché | sans objet |
 
