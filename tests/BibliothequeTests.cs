@@ -18,6 +18,22 @@ namespace BTOptimizer.Tests
 
         public static void Tout()
         {
+            // ------------------------------------------------ Humble App : config.json local
+            string humble = "{\"settings\":{},\"game-collection-4\":["
+                + "{\"machineName\":\"dicey\",\"gameName\":\"Dicey Dungeons\",\"status\":\"installed\",\"filePath\":\"D:\\\\Humble\\\\dicey\",\"executablePath\":\"bin/Dicey.exe\"},"
+                + "{\"machineName\":\"old\",\"gameName\":\"Vieux jeu\",\"status\":\"downloaded\",\"filePath\":\"\",\"downloadFilePath\":\"C:\\\\Jeux\",\"executablePath\":\"old.exe\"},"
+                + "{\"machineName\":\"nope\",\"gameName\":\"Pas installé\",\"status\":\"available\",\"filePath\":\"D:\\\\x\",\"executablePath\":\"x.exe\"},"
+                + "{\"machineName\":\"rel\",\"gameName\":\"Chemin relatif\",\"status\":\"installed\",\"filePath\":\"rel\",\"executablePath\":\"x.exe\"},"
+                + "{\"machineName\":\"noexe\",\"gameName\":\"Sans exe\",\"status\":\"installed\",\"filePath\":\"D:\\\\y\"}]}";
+            var hj = BibliothequeJeux.JeuxHumble(humble);
+            Banc.Verifie("Humble : seuls les jeux sur le disque, avec un chemin absolu", true, hj.Count == 2);
+            Banc.Verifie("Humble : exécutable = filePath + executablePath", true,
+                hj.Count > 0 && hj[0].Nom == "Dicey Dungeons" && hj[0].Exe == @"D:\Humble\dicey\bin\Dicey.exe" && hj[0].Dossier == @"D:\Humble\dicey\bin");
+            Banc.Verifie("Humble : ancienne installation = downloadFilePath + machineName", true,
+                hj.Count > 1 && hj[1].Exe == @"C:\Jeux\old\old.exe");
+            Banc.Verifie("Humble : fichier cassé ou sans liste → vide", true,
+                BibliothequeJeux.JeuxHumble("{pas du json").Count == 0 && BibliothequeJeux.JeuxHumble("{\"settings\":{}}").Count == 0 && BibliothequeJeux.JeuxHumble(null).Count == 0);
+
             // ------------------------------------------------ Epic : jeu ou pas
             var fn = BibliothequeJeux.EpicManifeste(Manifeste("Fortnite", "\"games\",\"applications\"", "Fortnite", "", "4fe75bbc5a674f4f9b356b5c90567da5"));
             Banc.Verifie("Epic : Fortnite est un jeu", true, fn != null && fn.EstJeu && fn.Nom == "Fortnite" && fn.Id == "4fe75bbc5a674f4f9b356b5c90567da5"

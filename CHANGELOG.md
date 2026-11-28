@@ -5,7 +5,7 @@ celles qui ne le garantissent pas sont signalées (voir plus bas). Aucune n'util
 d'injection (compatible anticheat), et rien n'est modifié sans ton action. Les versions suivent
 l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche automatiquement.
 
-## v16.16 (en préparation) — Notifications coupées, « quoi de neuf » à tout moment
+## v16.16 (en préparation) — Notifications coupées, « quoi de neuf », Humble App, journaux, jeux suivis à l'accueil
 
 - **Avertissement quand Windows coupe les notifications d'ONYX.** ONYX lit l'état donné par
   Windows (notifications coupées pour ONYX, coupées pour tout le PC, ou bloquées par une stratégie
@@ -17,6 +17,19 @@ l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche au
   s'affichent à la première ouverture de la fenêtre, même si ONYX a démarré dans la zone de
   notification (démarrage avec Windows, mise à jour automatique). Nouvelle entrée du menu ⋯
   « Quoi de neuf dans cette version » pour les revoir, texte sans balises Markdown.
+- **Jeux Humble App dans la page Jeux.** Les jeux installés par Humble App (Humble Choice,
+  ancienne Trove) sont lus dans son fichier local `%APPDATA%\Humble App\config.json`, sans
+  connexion au compte : seuls ceux présents sur le disque apparaissent, pastille HUMBLE.
+- **Nettoyage : journaux des lanceurs et des jeux Unity.** « Nettoyage disque » propose en plus
+  les journaux de Steam, de l'EA app, de Battle.net, de Discord et de la NVIDIA app, ainsi que
+  `Player.log` / `Player-prev.log` des jeux Unity (`AppData\LocalLow\<studio>\<jeu>`, rien
+  d'autre dans ces dossiers, qui portent les sauvegardes). Comme les résidus des jeux : jamais
+  cochés d'avance, jamais touchés par les routines, envoyés à la Corbeille, journal en cours
+  d'écriture laissé en place, rien pendant une partie.
+- **Accueil : encart « Mes jeux suivis ».** Les jeux suivis (liste de souhaits Steam ou GOG
+  importée, ou ajoutés à la main) qui sont gratuits, en promo ou à paraître s'affichent sur
+  l'accueil (3 au plus, gratuits d'abord), avec un bouton vers Bons plans. Données du dernier
+  contrôle de la veille, sans appel réseau de plus ; encart caché s'il n'y a rien à montrer.
 
 ## v16.15 — Minuteur au compteur, résolution dans les préréglages, fermeture de Steam, résidus des jeux
 

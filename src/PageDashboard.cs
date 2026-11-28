@@ -23,6 +23,12 @@ namespace BTOptimizer
         private readonly double[] _values = { double.NaN, double.NaN, double.NaN };
         private readonly Button _optimize, _gaming, _settings;
         private readonly DashboardShortcut[] _shortcuts;
+        // Encart « Mes jeux suivis » : caché tant qu'aucun jeu suivi n'est gratuit, en promo ou à paraître.
+        private readonly BufferedPanel _suivis = new BufferedPanel { Name = "dashboard-suivis", Visible = false };
+        private readonly Button _voirSuivis;
+        private List<AccueilSouhaits.Ligne> _lignesSuivis = new List<AccueilSouhaits.Ligne>();
+        private string _resumeSuivis = "";
+        private const int HauteurSuivis = 168, LignesSuivis = 3;
         private ScrollWheelFilter _wheel;
         private bool _sampling, _disposed;
         private AppStats.Snap _stats;
@@ -64,12 +70,18 @@ namespace BTOptimizer
                 new DashboardShortcut(NavIcons.Laboratoire, "Mesurer les performances", "FPS, benchmarks et stabilité", () => Host.Goto(4))
             };
             foreach (var shortcut in _shortcuts) _content.Controls.Add(shortcut);
+            _suivis.BackColor = FpsUi.BgMain; _suivis.Paint += PaintSuivis;
+            _voirSuivis = OnyxDesign.Button("Voir les bons plans  →");
+            _voirSuivis.AccessibleName = "Ouvrir les jeux suivis dans Bons plans";
+            _voirSuivis.Click += (s, e) => Host.Goto(DashboardForm.PageBonsPlansIdx);
+            _suivis.Controls.Add(_voirSuivis); _content.Controls.Add(_suivis);
             _timer.Tick += (s, e) => Sample();
             Resize += (s, e) => DoLayout();
         }
 
         public override void OnShown()
         {
+            RafraichitSuivis();
             DoLayout(); _hero.Invalidate(); _configuration.Invalidate();
             AppStats.Get(stats =>
             {
@@ -104,8 +116,10 @@ namespace BTOptimizer
         {
             _scroll.SetBounds(30, 92, Math.Max(300, Width - 46), Math.Max(120, Height - 108));
             int width = Math.Max(300, _scroll.Width - SystemInformation.VerticalScrollBarWidth - 1);
-            int height = Math.Max(692, _scroll.Height);
-            _content.Size = new Size(width, height);
+            int height = Math.Max(692, _scroll.Height - (_suivis.Visible ? HauteurSuivis + 16 : 0));
+            _content.Size = new Size(width, height + (_suivis.Visible ? HauteurSuivis + 16 : 0));
+            _suivis.SetBounds(0, height + 16, width, HauteurSuivis);
+            _voirSuivis.SetBounds(width - 236, 18, 216, 32);
             _hero.SetBounds(0, 0, width, 234);
             _optimize.SetBounds(28, 172, 202, 42); _gaming.SetBounds(242, 172, 242, 42);
             int cell = (width - 32) / 3;
@@ -187,6 +201,35 @@ namespace BTOptimizer
             using (var b = new SolidBrush(FpsUi.Border)) g.FillRectangle(b, 20, 134, r.Width - 40, 4);
             if (filled > 0) using (var b = new SolidBrush(FpsUi.Gold)) g.FillRectangle(b, 20, 134, filled, 4);
             Draw(g, "Choisis les réglages adaptés à tes usages.", FpsUi.Small, FpsUi.Dim, new Rectangle(20, 151, r.Width - 40, 36), true);
+        }
+        /// <summary>Relit les jeux suivis (thread d'interface) : à l'affichage et après chaque contrôle de la veille.</summary>
+        internal void RafraichitSuivis()
+        {
+            if (_disposed) return;
+            List<AccueilSouhaits.Ligne> toutes = new List<AccueilSouhaits.Ligne>();
+            try { toutes = AccueilSouhaits.Lignes(Magasin.Suivis, SuiviVeille.DernieresFiches, SuiviVeille.DerniersGratuits, Suivi.Max); } catch { }
+            _resumeSuivis = AccueilSouhaits.Resume(toutes);
+            _lignesSuivis = toutes.Count > LignesSuivis ? toutes.GetRange(0, LignesSuivis) : toutes;
+            bool visible = _lignesSuivis.Count > 0;
+            if (_suivis.Visible != visible) { _suivis.Visible = visible; DoLayout(); }
+            _suivis.Invalidate();
+        }
+        private void PaintSuivis(object sender, PaintEventArgs e)
+        {
+            var g = e.Graphics; var r = _suivis.ClientRectangle;
+            OnyxDesign.PaintCard(g, r, FpsUi.Card, FpsUi.Border, 12);
+            Draw(g, "Mes jeux suivis", FpsUi.H3, FpsUi.Ink, new Rectangle(20, 17, r.Width - 280, 24));
+            Draw(g, _resumeSuivis, FpsUi.Small, FpsUi.Dim, new Rectangle(20, 43, r.Width - 280, 20));
+            int y = 74;
+            foreach (AccueilSouhaits.Ligne l in _lignesSuivis)
+            {
+                Color c = l.Rang == AccueilSouhaits.Gratuit ? FpsUi.Ok : l.Rang == AccueilSouhaits.Promo ? FpsUi.Gold : FpsUi.Dim;
+                using (var b = new SolidBrush(c)) g.FillEllipse(b, 22, y + 7, 6, 6);
+                int part = Math.Max(120, (r.Width - 60) / 2);
+                Draw(g, l.Nom, FpsUi.Body, FpsUi.Ink, new Rectangle(36, y, part - 16, 22));
+                Draw(g, l.Etat, FpsUi.Body, c, new Rectangle(36 + part, y, r.Width - 56 - part, 22));
+                y += 28;
+            }
         }
         private void PaintGraph(object sender, PaintEventArgs e)
         {

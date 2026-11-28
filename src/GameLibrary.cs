@@ -19,7 +19,7 @@ namespace BTOptimizer
         public sealed class InstalledGame
         {
             public string Name;         // nom affiché
-            public string Launcher;     // STEAM / EPIC / GOG / UBISOFT / EA / BATTLE.NET / XBOX / RIOT
+            public string Launcher;     // STEAM / EPIC / GOG / UBISOFT / EA / BATTLE.NET / XBOX / RIOT / HUMBLE
             public string InstallDir;   // dossier d'installation (peut être null)
             public string Exe;          // exécutable principal si connu (sinon null)
             public int SteamAppId;      // AppID Steam pour la jaquette officielle (0 sinon)
@@ -40,7 +40,7 @@ namespace BTOptimizer
             var all = new List<InstalledGame>();
             var scanners = new Func<List<InstalledGame>>[]
             {
-                ScanSteam, ScanEpic, ScanGog, ScanUbisoft, ScanRiot, ScanXbox, ScanEaGames, ScanInstalledPrograms
+                ScanSteam, ScanEpic, ScanGog, ScanUbisoft, ScanRiot, ScanXbox, ScanEaGames, ScanHumble, ScanInstalledPrograms
             };
             foreach (Func<List<InstalledGame>> scan in scanners)
             {
@@ -288,6 +288,18 @@ namespace BTOptimizer
                 }
                 catch { }
             }
+            return games;
+        }
+
+        // =========================================================== Humble App (config.json local)
+        private static List<InstalledGame> ScanHumble()
+        {
+            var games = new List<InstalledGame>();
+            string cfg = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Humble App", "config.json");
+            if (!File.Exists(cfg) || new FileInfo(cfg).Length > 64L * 1024 * 1024) return games;
+            foreach (BibliothequeJeux.Humble h in BibliothequeJeux.JeuxHumble(File.ReadAllText(cfg)))
+                if (Directory.Exists(h.Dossier))
+                    games.Add(new InstalledGame { Name = h.Nom, Launcher = "HUMBLE", InstallDir = h.Dossier, Exe = File.Exists(h.Exe) ? h.Exe : null });
             return games;
         }
 

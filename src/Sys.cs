@@ -1141,6 +1141,18 @@ namespace BTOptimizer
 
             /// <summary>Résidu de jeu (voir <see cref="ResidusJeux"/>) : fichiers envoyés à la Corbeille, jamais supprimés.</summary>
             public bool VersCorbeille;
+
+            /// <summary>Journaux Unity : seuls Player.log et Player-prev.log, à la racine du dossier du jeu
+            /// (jamais les sous-dossiers, qui portent les sauvegardes). Toujours avec <see cref="VersCorbeille"/>.</summary>
+            public bool SeulementJournauxUnity;
+
+            /// <summary>Fichiers visés par cette cible (mesure et envoi à la Corbeille).</summary>
+            public System.Collections.Generic.IEnumerable<string> Fichiers()
+            {
+                if (!SeulementJournauxUnity) return Directory.EnumerateFiles(Path, "*", SearchOption.AllDirectories);
+                return System.Linq.Enumerable.Where(Directory.EnumerateFiles(Path, "Player*.log", SearchOption.TopDirectoryOnly),
+                    f => ResidusJeuxRegles.EstJournalUnity(System.IO.Path.GetFileName(f)));
+            }
         }
 
         /// <summary>
@@ -1181,6 +1193,43 @@ namespace BTOptimizer
                 string dumps = string.IsNullOrEmpty(steam) ? null : Path.Combine(steam.Replace('/', '\\'), "dumps");
                 if (dumps != null && Directory.Exists(dumps) && Directory.EnumerateFiles(dumps, "*", SearchOption.AllDirectories).GetEnumerator().MoveNext())
                     list.Add(new CleanTarget { Name = "Steam — rapports de plantage (dumps)", Path = dumps, Kind = "jeux", Safety = 1, VersCorbeille = true });
+            }
+            catch { }
+            try
+            {
+                // Journaux des lanceurs et applis de jeu (liste courte, relevée sur un vrai PC).
+                string steam = (GetUser(@"Software\Valve\Steam", "SteamPath") as string ?? "").Replace('/', '\\');
+                foreach (ResidusJeuxRegles.Journal j in ResidusJeuxRegles.JournauxApplis)
+                {
+                    try
+                    {
+                        string p = ResidusJeuxRegles.CheminJournal(j, Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), steam);
+                        if (p != null && Directory.Exists(p) && Directory.EnumerateFiles(p, "*", SearchOption.AllDirectories).GetEnumerator().MoveNext())
+                            list.Add(new CleanTarget { Name = j.Libelle, Path = p, Kind = "jeux", Safety = 1, VersCorbeille = true });
+                    }
+                    catch { }
+                }
+            }
+            catch { }
+            try
+            {
+                // Jeux Unity : %USERPROFILE%\AppData\LocalLow\<Studio>\<Jeu>\Player.log et Player-prev.log.
+                string low = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), @"AppData\LocalLow");
+                foreach (string studio in Directory.EnumerateDirectories(low))
+                {
+                    try
+                    {
+                        foreach (string jeu in Directory.EnumerateDirectories(studio))
+                        {
+                            var t = new CleanTarget { Name = ResidusJeuxRegles.LibelleUnity(Path.GetFileName(jeu)), Path = jeu, Kind = "jeux",
+                                Safety = 1, VersCorbeille = true, SeulementJournauxUnity = true };
+                            if (t.Fichiers().GetEnumerator().MoveNext()) list.Add(t);
+                        }
+                    }
+                    catch { }
+                }
             }
             catch { }
             try
@@ -1339,7 +1388,7 @@ namespace BTOptimizer
                 if (t.IsRecycleBin) { long b; return NativeRecycle.QueryBytes(out b) ? b / (1024 * 1024) : 0; }
                 if (string.IsNullOrEmpty(t.Path) || !Directory.Exists(t.Path)) return 0;
                 long sum = 0;
-                foreach (string f in Directory.EnumerateFiles(t.Path, "*", SearchOption.AllDirectories))
+                foreach (string f in t.Fichiers())
                 {
                     try { sum += new FileInfo(f).Length; } catch { }
                 }
@@ -1418,13 +1467,13 @@ namespace BTOptimizer
         {
             if (JournalJeu.JeuEnCours != null) { log(t.Name + " : ignoré, un jeu est ouvert (" + JournalJeu.JeuEnCours + ").", 2); return 0; }
             var libres = new System.Collections.Generic.List<string>();
-            foreach (string f in Directory.EnumerateFiles(t.Path, "*", SearchOption.AllDirectories))
+            foreach (string f in t.Fichiers())
             {
                 try { using (new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.None)) { } libres.Add(f); } catch { }
             }
             if (libres.Count == 0) { log(t.Name + " : rien de libre à envoyer à la Corbeille.", 1); return 0; }
             if (!Storage.RecycleFiles(libres)) { log(t.Name + " : envoi à la Corbeille refusé ou incomplet.", 2); return 0; }
-            foreach (string d in Directory.EnumerateDirectories(t.Path))
+            if (!t.SeulementJournauxUnity) foreach (string d in Directory.EnumerateDirectories(t.Path))
             {
                 try { if (!Directory.EnumerateFileSystemEntries(d, "*", SearchOption.AllDirectories).GetEnumerator().MoveNext()) Directory.Delete(d, true); } catch { }
             }

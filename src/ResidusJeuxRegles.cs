@@ -8,7 +8,9 @@ namespace BTOptimizer
     /// routine, jamais cochés d'avance, envoyés à la Corbeille) :
     /// - jeux Unreal Engine : %LOCALAPPDATA%\&lt;Jeu&gt;\Saved\Logs (journaux) et \Saved\Crashes
     ///   (rapports de plantage), recréés par le jeu ; jamais Saved\Config ni Saved\SaveGames ;
-    /// - Steam : dossier « dumps » (vidages de plantage du client).
+    /// - Steam : dossier « dumps » (vidages de plantage du client) ;
+    /// - journaux des lanceurs et applis de jeu (<see cref="JournauxApplis"/>) ;
+    /// - jeux Unity : Player.log et Player-prev.log de %USERPROFILE%\AppData\LocalLow\&lt;Studio&gt;\&lt;Jeu&gt;.
     /// Un dossier n'est retenu comme jeu Unreal que s'il a la forme du moteur (Saved\Config\Windows…).
     /// Partie logique, sans machine : testée par le banc.
     /// </summary>
@@ -58,5 +60,44 @@ namespace BTOptimizer
         {
             return jeu + " — " + (sousDossier == "Crashes" ? "rapports de plantage" : "journaux");
         }
+
+        // ---------------------------------------------------------------- journaux des lanceurs et applis de jeu
+
+        public sealed class Journal
+        {
+            public string Libelle, Base, Chemin;   // Base : local | roaming | programdata | steam
+            public Journal(string libelle, string b, string chemin) { Libelle = libelle; Base = b; Chemin = chemin; }
+        }
+
+        /// <summary>
+        /// Dossiers de journaux seulement (texte recréé par l'appli), relevés sur un vrai PC le 28/11/2026.
+        /// Jamais de cache, de configuration ni de base de données : ce qui est libre part à la Corbeille,
+        /// le journal en cours d'écriture reste en place (fichier verrouillé).
+        /// </summary>
+        public static readonly Journal[] JournauxApplis =
+        {
+            new Journal("Steam — journaux du client", "steam", "logs"),
+            new Journal("EA app — journaux", "local", @"Electronic Arts\EA Desktop\Logs"),
+            new Journal("Battle.net — journaux", "local", @"Battle.net\Logs"),
+            new Journal("Discord — journaux", "roaming", @"discord\logs"),
+            new Journal("NVIDIA app — journaux", "programdata", @"NVIDIA Corporation\NVIDIA app\logs"),
+        };
+
+        /// <summary>Chemin complet du journal, ou null si sa base est inconnue ou vide (Steam absent).</summary>
+        public static string CheminJournal(Journal j, string local, string roaming, string programData, string steam)
+        {
+            if (j == null) return null;
+            string b = j.Base == "local" ? local : j.Base == "roaming" ? roaming : j.Base == "programdata" ? programData : j.Base == "steam" ? steam : null;
+            return string.IsNullOrWhiteSpace(b) ? null : System.IO.Path.Combine(b, j.Chemin);
+        }
+
+        /// <summary>Journal d'un jeu Unity : exactement « Player.log » ou « Player-prev.log ».</summary>
+        public static bool EstJournalUnity(string fichier)
+        {
+            return string.Equals(fichier, "Player.log", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(fichier, "Player-prev.log", StringComparison.OrdinalIgnoreCase);
+        }
+
+        public static string LibelleUnity(string jeu) { return jeu + " — journaux (Unity)"; }
     }
 }

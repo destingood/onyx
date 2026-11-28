@@ -57,6 +57,54 @@ namespace BTOptimizer
             catch { return null; }
         }
 
+        // ---------------------------------------------------------------- Humble App
+
+        public sealed class Humble
+        {
+            public string Nom, Dossier, Exe, Id;
+        }
+
+        /// <summary>
+        /// %APPDATA%\Humble App\config.json : liste « game-collection-4 ». Un jeu présent sur le disque a le statut
+        /// « downloaded » ou « installed » ; son exécutable = filePath + executablePath, ou, pour les installations
+        /// des anciennes versions, downloadFilePath + machineName + executablePath. Format relevé dans le code de
+        /// l'extension Humble de Playnite (JosefNemec/PlayniteExtensions, HumbleLibrary.cs). Aucune connexion au compte.
+        /// </summary>
+        public static List<Humble> JeuxHumble(string json)
+        {
+            var res = new List<Humble>();
+            try
+            {
+                using (JsonDocument doc = JsonDocument.Parse(json ?? ""))
+                {
+                    JsonElement liste;
+                    if (doc.RootElement.ValueKind != JsonValueKind.Object
+                        || !doc.RootElement.TryGetProperty("game-collection-4", out liste) || liste.ValueKind != JsonValueKind.Array) return res;
+                    foreach (JsonElement e in liste.EnumerateArray())
+                    {
+                        if (e.ValueKind != JsonValueKind.Object) continue;
+                        string statut = Chaine(e, "status") ?? "";
+                        if (statut != "downloaded" && statut != "installed") continue;
+                        string nom = Chaine(e, "gameName"), id = Chaine(e, "machineName"), exe = Chaine(e, "executablePath");
+                        if (string.IsNullOrWhiteSpace(nom) || string.IsNullOrWhiteSpace(exe)) continue;
+                        string fichier = Chaine(e, "filePath"), chemin;
+                        try
+                        {
+                            chemin = !string.IsNullOrWhiteSpace(fichier) ? Path.Combine(fichier, exe)
+                                : !string.IsNullOrWhiteSpace(Chaine(e, "downloadFilePath")) && !string.IsNullOrWhiteSpace(id)
+                                    ? Path.Combine(Chaine(e, "downloadFilePath"), id, exe) : null;
+                            if (chemin == null || !Path.IsPathRooted(chemin)) continue;
+                            chemin = Path.GetFullPath(chemin.Replace('/', '\\'));
+                        }
+                        catch { continue; }
+                        res.Add(new Humble { Nom = nom.Trim(), Id = id, Exe = chemin, Dossier = Path.GetDirectoryName(chemin) });
+                    }
+                }
+            }
+            catch { }
+            return res;
+        }
+
         /// <summary>Types d'images du catalogue Epic, du plus adapté (jaquette verticale) au moins adapté.</summary>
         private static readonly string[] TypesImage = { "DieselGameBoxTall", "OfferImageTall", "DieselGameBox", "OfferImageWide", "Thumbnail" };
 

@@ -71,7 +71,7 @@ Relevé du 27/11/2026, complété le 28/11/2026 (second passage : 2 910 identifi
 | Genres (38 genres) | ✅ v16.12 genre de la fiche Steam, regroupement par genre |
 | Ma note personnelle sur un jeu, « je recommande » | ✅ v16.10 appréciation et note ; « je recommande » v16.12 |
 | Note de la plateforme (avis) | ✅ v16.12 avis Steam (« 85 % positives sur … avis ») |
-| Plateformes lues : Steam, Epic, GOG, EA/Origin, Ubisoft, Battle.net, Xbox, Humble, WeGame, jeux « directs » | ✅ multi-lanceur, HoYoPlay compris ; WeGame et Humble App ❌ non lus (vérifié le 28/11 ; WeGame : plateforme chinoise) |
+| Plateformes lues : Steam, Epic, GOG, EA/Origin, Ubisoft, Battle.net, Xbox, Humble, WeGame, jeux « directs » | ✅ multi-lanceur, HoYoPlay compris ; Humble App ✅ v16.16 (fichier local `config.json`, format relevé dans l'extension Humble de Playnite) ; WeGame 🚫 aucune source fiable sur son format local, plateforme chinoise |
 
 ### 2.2 Fiche d'un jeu
 | Fonction de Cortex | ONYX |
@@ -96,7 +96,7 @@ Relevé du 27/11/2026, complété le 28/11/2026 (second passage : 2 910 identifi
 | Jeux récents | ✅ |
 | Résumé : temps joué, comparaison avec hier / semaine dernière / mois dernier, jeu et genre les plus joués | ✅ bilan 7 j / 30 j / tout, comparaison avec la période d'avant, carte image à partager (v16.11) |
 | Progression des succès | ✅ Steam |
-| Encart liste de souhaits (gratuits, à paraître) | ➖ dans Bons plans |
+| Encart liste de souhaits (gratuits, à paraître) | ✅ v16.16 : encart « Mes jeux suivis » sur l'accueil (gratuits, promos, à paraître ; 3 au plus) |
 | Actualités (blog Razer) | ✅ Actus |
 | « Populaire en ce moment » | ✅ v16.12 onglet Populaires (classement public Steam) |
 | Serveurs Discord : ajouter les siens, serveurs conseillés, rejoindre | ✅ v16.12 « Mes serveurs Discord » (liens d'invitation, ouverture d'un double-clic) ; serveurs conseillés 🚫 (liste tenue par Razer) |
@@ -148,7 +148,7 @@ Relevé du 27/11/2026, complété le 28/11/2026 (second passage : 2 910 identifi
 | **Accélérer** : analyse, tout cocher / décocher, optimiser, « revenir aux valeurs Windows » | ✅ catalogue de réglages, bien plus large. Cortex : 82 réglages en 5 groupes (bureau, cache disque, système de fichiers, réseau, services Windows) ; ONYX a les mêmes familles (délais de menu et de fermeture des programmes, noms courts NTFS, date de dernier accès, SysMain, registre à distance…). Les 18 services à couper 🚫 : sur le PC de l'utilisateur, 13 des 14 présents sont déjà arrêtés (relevé du 28/11). Réglages sans effet sur Windows 11 (DLL inutilisées, Internet Explorer) ou risqués (mémoire virtuelle coupée) 🚫 |
 | **Nettoyer** : analyse, taille par catégorie, résumé, dernière analyse et dernier nettoyage | ✅ |
 | Nettoyer : navigateurs (alerte si le navigateur est ouvert), dossiers temporaires Windows, Corbeille | ✅ |
-| Nettoyer : résidus par jeu (627 entrées : journaux, rapports de plantage, fichiers temporaires dans les dossiers des jeux) et par application (161 entrées) | ➖ v16.15 : journaux et rapports de plantage des jeux Unreal Engine, du lanceur Epic et de Steam, vers la Corbeille ; pas de liste de 627 entrées ni de fichiers temporaires dans les dossiers d'installation |
+| Nettoyer : résidus par jeu (627 entrées : journaux, rapports de plantage, fichiers temporaires dans les dossiers des jeux) et par application (161 entrées) | ➖ v16.15 : journaux et rapports de plantage des jeux Unreal Engine, du lanceur Epic et de Steam, vers la Corbeille ; v16.16 : journaux de Steam, EA app, Battle.net, Discord, NVIDIA app et `Player.log` des jeux Unity (relevés sur ce PC) ; pas de liste de 627/161 entrées ni de fichiers temporaires dans les dossiers d'installation (aucune règle vérifiable sans la base de Razer) |
 | Nettoyer : registre (21 catégories) | 🚫 aucun gain mesurable attendu, risque de casser une application ; ONYX ne supprime pas de clés de registre en masse |
 | Nettoyer : historique de navigation, formulaires (10 catégories « vie privée ») | 🚫 ONYX ne touche qu'aux caches des navigateurs |
 | Nettoyer : lancer le nettoyage tout seul après l'analyse | 🚫 règle : confirmation |
@@ -293,7 +293,7 @@ Relevé du 27/11/2026, complété le 28/11/2026 (second passage : 2 910 identifi
 - **Notes des utilisateurs et historique des versions des applis** : données du serveur de Razer.
 - **Plateformes reliées, souhaits, récompenses, Remote Play, Razer AVA** : comptes ou services en ligne de Razer.
 - **Nettoyeur de registre, historique de navigation, fermeture d'explorer.exe, 18 services à couper** (relevé du 28/11) : gain nul ou risque, écartés.
-- **WeGame et Humble App** : non lus par ONYX.
+- **WeGame** : non lu par ONYX (format local non documenté). Humble App : lu depuis la v16.16.
 - **Nettoyage programmé sans confirmation** : écarté, ONYX ne supprime rien sans confirmation.
 - **Réglages d'enregistrement des clips Windows (qualité, durée)** : non écrits par ONYX, les valeurs de registre n'ont pas pu être vérifiées.
 

@@ -84,6 +84,11 @@ namespace BTOptimizer
         /// <summary>Fiches Steam du dernier contrôle abouti, pour le sous-onglet Suivis.</summary>
         public static List<Offre> DernieresFiches { get { return _dernieresFiches; } }
 
+        private static List<Offre> _derniersGratuits = new List<Offre>();
+
+        /// <summary>Offres gratuites (Epic, GamerPower) du dernier contrôle abouti, pour l'encart de l'accueil.</summary>
+        public static List<Offre> DerniersGratuits { get { return _derniersGratuits; } }
+
         public static int AlertesNonVues { get; private set; }
 
         /// <summary>Appelé une fois au démarrage, sur le thread d'interface.</summary>
@@ -168,9 +173,11 @@ namespace BTOptimizer
             if (echec) { _prochainUtc = DateTime.UtcNow + ApresEchec; return; }
             _prochainUtc = DateTime.UtcNow + Intervalle;
             if (fiches != null) _dernieresFiches = fiches;
+            if (gratuits != null) _derniersGratuits = gratuits;
 
             List<Suivi.Alerte> alertes = Suivi.Decide(Magasin.Suivis, fiches, gratuits);
             Magasin.SauveSuivis();
+            try { var accueil = host.PageAt(0) as PageDashboard; if (accueil != null) accueil.RafraichitSuivis(); } catch { }
             if (alertes.Count == 0) return;
             if (NotifReglages.Active(NotifCategories.JeuxSuivis))   // coupé : la pastille de Bons plans reste
                 foreach (Suivi.Alerte a in Suivi.Regroupe(alertes, 3)) host.Notifie(a.Titre, a.Texte);
