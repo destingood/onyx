@@ -102,6 +102,7 @@ namespace BTOptimizer.Tests
             EtatOrigineTests.Tout();
             MsiConditionnelTests.Tout();
             EfficaciteTests.Tout();
+            LatenceJeuTests.Tout();
             ModePresentationTests.Tout();
             OffresTests.Tout();
             DealArtworkTests.Tout();

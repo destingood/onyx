@@ -149,6 +149,24 @@ namespace BTOptimizer
             Controls.AddRange(new Control[] { swl, nl, pl });
             y += 58;
 
+            y = Option(y, GameBoost.EquilibrageDynamique, "Équilibrage dynamique du fond",
+                "Un programme de fond qui se met à consommer du processeur pendant la partie passe un cran en "
+                + "dessous de la normale, puis retrouve sa priorité quand il se calme. Jamais le jeu, la voix ni la capture.",
+                on =>
+                {
+                    GameBoost.EquilibrageDynamique = on;
+                    if (_log != null) _log("Mode jeu : équilibrage dynamique " + (on ? "activé" : "coupé") + " (mémorisé).", 0);
+                });
+            y = Option(y, NvProfilMachine.Actif, "Profil NVIDIA du jeu (mode faible latence)",
+                "Écrit « Mode faible latence : Activé » dans le profil du jeu au panneau NVIDIA (et le limiteur "
+                + "conseillé quand V-Sync est forcé sans Reflex). Couper l'option rend les réglages d'origine.",
+                on =>
+                {
+                    NvProfilMachine.Actif = on;
+                    if (on) { if (_log != null) _log("Profil NVIDIA : écrit au prochain lancement d'un jeu (mémorisé).", 0); }
+                    else System.Threading.ThreadPool.QueueUserWorkItem(delegate { try { NvProfilMachine.Retablit(_log); } catch { } });
+                });
+
             // Garder la liste de côté ou la reprendre sur un autre PC (exclusions seulement).
             var exporte = OnyxDesign.Button("Enregistrer la liste…");
             exporte.SetBounds(16, y + 12, 190, 34);
@@ -158,6 +176,26 @@ namespace BTOptimizer
             importe.Click += (s, e) => ImporteListe();
             Controls.AddRange(new Control[] { exporte, importe });
             ClientSize = new Size(620, y + 62);
+        }
+
+        /// <summary>Un interrupteur, son titre et sa ligne d'explication ; rend le y suivant.</summary>
+        private int Option(int y, bool etat, string titre, string pourquoi, Action<bool> change)
+        {
+            var sw = new NeonSwitch();
+            sw.SetBounds(16, y + 6, 46, 22);
+            sw.SetCheckedSilent(etat);
+            sw.CheckedChanged += (s, e) => change(sw.Checked);
+            var n = new Label();
+            n.SetBounds(70, y + 7, 534, 20);
+            n.Font = new Font("Segoe UI Semibold", 9f);
+            n.Text = titre;
+            var p = new Label();
+            p.SetBounds(70, y + 26, 534, 32);
+            p.ForeColor = Theme.InkDimColor;
+            p.Font = new Font("Segoe UI", 8f);
+            p.Text = pourquoi;
+            Controls.AddRange(new Control[] { sw, n, p });
+            return y + 58;
         }
 
         private static string DossierListes()

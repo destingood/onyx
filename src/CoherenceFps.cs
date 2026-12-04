@@ -87,6 +87,16 @@ namespace BTOptimizer
             return r;
         }
 
+        /// <summary>Plafond à poser dans le limiteur du pilote, 0 = aucun. Même cas que le constat
+        /// « Plafonne le jeu à Hz − 3 » : V-Sync forcé, G-SYNC actif ou inconnu, pas de Reflex, et
+        /// pas de plafond du jeu déjà assez bas. Avec Reflex, le pilote plafonne déjà tout seul.</summary>
+        public static int PlafondPilote(Contexte c)
+        {
+            if (c == null || c.HzEcran <= 0 || c.VSync != VSync.ForceOn || c.GSync == false || c.Reflex == true) return 0;
+            int cap = CapVrr(c.HzEcran);
+            return c.Plafond == 0 || c.Plafond > cap ? cap : 0;
+        }
+
         public static List<string> Constats(Contexte c)
         {
             var r = new List<string>();

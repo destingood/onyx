@@ -21,7 +21,7 @@ namespace BTOptimizer
     /// laissait l'indexation et le spouleur arrêtés jusqu'au prochain redémarrage — sans que rien
     /// ne le signale.
     /// </summary>
-    internal static class GameBoost
+    internal static partial class GameBoost
     {
         public static bool IsActive { get; private set; }
 
@@ -278,6 +278,25 @@ namespace BTOptimizer
                     catch (Exception ex) { if (log != null) log("Lanceurs : " + ex.Message, 2); }
                 }
 
+                // --- 2 ter. Le jeu lui-même : jamais bridé par Windows (QoS) ----------------------
+                try { QosDuJeu(jeuProtege, log); }
+                catch (Exception ex) { if (log != null) log("QoS du jeu : " + ex.Message, 2); }
+
+                // --- 2 quater. Équilibrage dynamique du fond pendant la partie ---------------------
+                try { DemarreEquilibrage(jeuProtege, proteges, log); }
+                catch (Exception ex) { if (log != null) log("Équilibrage : " + ex.Message, 2); }
+
+                // --- 2 quinquies. Profil NVIDIA du jeu (une fois par jeu, hors verrou : NVAPI est lent)
+                if (!string.IsNullOrEmpty(jeuProtege) && NvProfilMachine.Actif)
+                {
+                    string exe = jeuProtege;
+                    System.Threading.ThreadPool.QueueUserWorkItem(delegate
+                    {
+                        try { NvProfilMachine.Applique(exe, -1, log); }
+                        catch (Exception ex) { JournalTechnique.Echec("GameBoost.NvProfil", ex); }
+                    });
+                }
+
                 // --- 3. Mémoire, en épargnant le jeu — SEULEMENT si elle manque -------------
                 // Vider tous les processus quand la mémoire est large coûte au lieu de rapporter :
                 // les pages partent dans le fichier d'échange puis reviennent par fautes de page,
@@ -407,7 +426,9 @@ namespace BTOptimizer
                     {
                         if (!Efficacite.MemeProcessus(e, p.Id, p.StartTime.ToUniversalTime().Ticks)) continue;
                         bool ok = false;
-                        try { p.PriorityClass = (System.Diagnostics.ProcessPriorityClass)e.Priorite; ok = true; } catch { }
+                        // Priorité négative : entrée QoS du jeu, seule la QoS est rendue.
+                        if (e.Priorite >= 0)
+                            try { p.PriorityClass = (System.Diagnostics.ProcessPriorityClass)e.Priorite; ok = true; } catch { }
                         if (Native.EcritEco(e.Pid, e.Controle, e.Etat)) ok = true;
                         if (ok) n++;
                     }
@@ -432,6 +453,10 @@ namespace BTOptimizer
             lock (_verrou)
             {
                 if (!IsActive) return;
+
+                // L'équilibrage d'abord : plus aucun relevé ne doit baisser un processus pendant
+                // qu'on rend les autres.
+                try { ArreteEquilibrage(); } catch { }
 
                 // Restauration ROBUSTE : un service qui refuse de redémarrer ne doit pas empêcher de
                 // relancer les autres ni de rendre le timer. On sort TOUJOURS de l'état « mode jeu ».

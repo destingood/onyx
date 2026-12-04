@@ -1,12 +1,13 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
 namespace BTOptimizer
 {
     /// <summary>
-    /// LECTURE SEULE des réglages du panneau NVIDIA (base de profils « DRS ») : V-Sync, limiteur
-    /// d'images et G-SYNC, pour le profil d'un jeu ou à défaut le profil global. Rien n'est
-    /// jamais écrit ici (pas d'appel à SetSetting ni SaveSettings).
+    /// Réglages du panneau NVIDIA (base de profils « DRS ») : LECTURE de V-Sync, limiteur d'images
+    /// et G-SYNC (profil du jeu, sinon global), et ÉCRITURE limitée au profil d'un jeu (EcritJeu,
+    /// voir NvProfil) : jamais le profil global, toujours notée au journal avant d'être sauvée.
     ///
     /// Identifiants et structures : dépôt NVIDIA/nvapi (nvapi_interface.h, NvApiDriverSettings.h,
     /// nvapi.h). NVDRS_SETTING_V1 = 12 320 octets ; la valeur DWORD courante est à l'octet 8 220.
@@ -150,6 +151,277 @@ namespace BTOptimizer
             if (_trace != null) _trace.Append(id.ToString("X")).Append(':').Append(code).Append(code == 0 ? "=" + Marshal.ReadInt32(buf, OffsetValeur) : "").Append(' ');
             if (code != 0) { if (code != -160) _dernier = code; return null; }
             return unchecked((uint)Marshal.ReadInt32(buf, OffsetValeur));
+        }
+
+        // =====================================================================================
+        //  ÉCRITURE — profil du jeu seulement, jamais le profil global.
+        //  Tout passe par la session DRS : SetSetting ne touche que la copie en mémoire, rien
+        //  n'arrive au pilote avant SaveSettings. On note donc au journal ENTRE les deux : si le
+        //  disque refuse, on ferme la session sans sauver et le pilote n'a rien vu.
+        // =====================================================================================
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int FnSet(IntPtr h, IntPtr profil, IntPtr setting);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int FnCreateProfile(IntPtr h, IntPtr info, out IntPtr profil);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int FnCreateApp(IntPtr h, IntPtr profil, IntPtr app);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int FnDelSetting(IntPtr h, IntPtr profil, uint id);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int FnFindProfile(IntPtr h, IntPtr nom, out IntPtr profil);
+
+        // nvapi_interface.h (dépôt NVIDIA/nvapi), relus le 04/12/2026.
+        private const uint IdSave = 0xFCBC7E14, IdCreateProfile = 0xCC176068, IdCreateApp = 0x4347A9DE,
+                           IdSet = 0x577DD202, IdDelSetting = 0xE4A26362, IdFindProfile = 0x7E4A9A0B, IdDelProfile = 0x17093206;
+
+        private const int TailleProfil = 4116;                       // NVDRS_PROFILE_V1
+        private static readonly int[] TaillesApp = { 20492, 16396, 16392, 12296 };   // NVDRS_APPLICATION V4 → V1
+        private const int OffsetSettingId = 4100, OffsetSettingType = 4104, OffsetAppNom = 8;
+        private const int ErrNonStocke = -160;
+
+        /// <summary>Résultat d'une écriture. Motif non nul = rien n'a été sauvé.</summary>
+        public sealed class Ecriture
+        {
+            public string Motif;
+            public int Code;
+            public List<NvProfil.Ligne> Faites = new List<NvProfil.Ligne>();
+        }
+
+        /// <summary>
+        /// Écrit le plan de NvProfil dans le profil du jeu (créé « ONYX - jeu.exe » s'il n'existe pas).
+        /// <paramref name="noter"/> reçoit les lignes AVANT la sauvegarde ; false = on abandonne.
+        /// </summary>
+        public static Ecriture EcritJeu(string exe, int plafond, Func<List<NvProfil.Ligne>, bool> noter)
+        {
+            var r = new Ecriture();
+            if (string.IsNullOrEmpty(exe)) { r.Motif = "Nom d'exécutable vide."; return r; }
+            Session s = null;
+            IntPtr buf = IntPtr.Zero;
+            try
+            {
+                s = Session.Ouvre(out r.Motif);
+                if (s == null) return r;
+                var get = Fn<FnGet>(IdGet); var set = Fn<FnSet>(IdSet); var save = Fn<FnHandle>(IdSave);
+                if (get == null || set == null || save == null) { r.Motif = "Écriture NVAPI indisponible sur ce pilote."; return r; }
+
+                bool cree = false;
+                IntPtr profil = s.ProfilDe(exe);
+                if (profil == IntPtr.Zero)
+                {
+                    profil = s.CreeProfil(exe, out r.Code);
+                    if (profil == IntPtr.Zero) { r.Motif = "Création du profil refusée (code NVAPI " + r.Code + ")."; return r; }
+                    cree = true;
+                }
+
+                buf = Marshal.AllocHGlobal(TailleSetting);
+                int code;
+                uint? preJeu = Un(get, s.H, profil, NvProfil.PrerenderId, buf, out code);
+                uint? limJeu = Un(get, s.H, profil, NvProfil.LimiteurId, buf, out code);
+                uint? preEff = preJeu ?? Un(get, s.H, s.Global, NvProfil.PrerenderId, buf, out code);
+                uint? limEff = limJeu ?? Un(get, s.H, s.Global, NvProfil.LimiteurId, buf, out code);
+
+                foreach (KeyValuePair<uint, uint> w in NvProfil.Plan(preEff, limEff, plafond))
+                {
+                    PrepareDword(buf, w.Key, w.Value);
+                    code = set(s.H, profil, buf);
+                    if (code != 0) { r.Code = code; r.Motif = "Réglage " + NvProfil.Libelle(w.Key) + " refusé (code NVAPI " + code + ")."; r.Faites.Clear(); return r; }
+                    r.Faites.Add(new NvProfil.Ligne
+                    {
+                        Exe = exe, Id = w.Key, Nouveau = w.Value, ProfilCree = cree,
+                        Ancien = w.Key == NvProfil.PrerenderId ? preJeu : limJeu
+                    });
+                }
+                // Déjà en place : rien à sauver. Un profil créé pour rien disparaît avec la session.
+                if (r.Faites.Count == 0) return r;
+                if (noter != null && !noter(r.Faites)) { r.Motif = "Journal non écrit : rien n'a été envoyé au pilote."; r.Faites.Clear(); return r; }
+                code = save(s.H);
+                if (code != 0)
+                {
+                    r.Code = code;
+                    r.Motif = code == -137 ? "Le pilote exige les droits administrateur pour enregistrer un profil."
+                                           : "Enregistrement refusé par le pilote (code NVAPI " + code + ").";
+                    r.Faites.Clear();
+                }
+                return r;
+            }
+            catch (Exception ex) { r.Motif = "Écriture NVAPI impossible (" + ex.Message + ")."; r.Faites.Clear(); return r; }
+            finally
+            {
+                if (buf != IntPtr.Zero) Marshal.FreeHGlobal(buf);
+                if (s != null) s.Dispose();
+            }
+        }
+
+        /// <summary>Rend au profil du jeu les valeurs notées : valeur d'origine, ou suppression du
+        /// réglage s'il n'était pas stocké ; supprime le profil s'il a été créé par ONYX. Rend null
+        /// si c'est fait (ou s'il n'y a plus rien à rendre), sinon le motif.</summary>
+        public static string RetablitJeu(string exe, IList<NvProfil.Ligne> lignes)
+        {
+            if (lignes == null || lignes.Count == 0) return null;
+            Session s = null;
+            IntPtr buf = IntPtr.Zero;
+            try
+            {
+                string motif;
+                s = Session.Ouvre(out motif);
+                if (s == null) return motif;
+                var set = Fn<FnSet>(IdSet); var del = Fn<FnDelSetting>(IdDelSetting); var save = Fn<FnHandle>(IdSave);
+                if (set == null || del == null || save == null) return "Écriture NVAPI indisponible sur ce pilote.";
+
+                bool cree = false;
+                foreach (NvProfil.Ligne x in lignes) cree |= x.ProfilCree;
+                IntPtr profil = cree ? s.ProfilNomme(NvProfil.NomProfil(exe)) : s.ProfilDe(exe);
+                if (profil == IntPtr.Zero) return null;               // profil supprimé depuis : plus rien à nous
+
+                int code;
+                var dp = Fn<FnHandle2>(IdDelProfile);
+                if (cree && dp != null)
+                {
+                    code = dp(s.H, profil);
+                    if (code != 0) return "Suppression du profil « " + NvProfil.NomProfil(exe) + " » refusée (code NVAPI " + code + ").";
+                }
+                else
+                {
+                    buf = Marshal.AllocHGlobal(TailleSetting);
+                    foreach (NvProfil.Ligne x in lignes)
+                    {
+                        if (x.Ancien == null) { code = del(s.H, profil, x.Id); if (code == ErrNonStocke) code = 0; }
+                        else { PrepareDword(buf, x.Id, x.Ancien.Value); code = set(s.H, profil, buf); }
+                        if (code != 0) return "Rétablissement du " + NvProfil.Libelle(x.Id) + " refusé (code NVAPI " + code + ").";
+                    }
+                }
+                code = save(s.H);
+                if (code != 0)
+                    return code == -137 ? "Le pilote exige les droits administrateur pour enregistrer un profil."
+                                        : "Enregistrement refusé par le pilote (code NVAPI " + code + ").";
+                return null;
+            }
+            catch (Exception ex) { return "Rétablissement NVAPI impossible (" + ex.Message + ")."; }
+            finally
+            {
+                if (buf != IntPtr.Zero) Marshal.FreeHGlobal(buf);
+                if (s != null) s.Dispose();
+            }
+        }
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int FnHandle2(IntPtr h, IntPtr profil);
+
+        private static void PrepareDword(IntPtr buf, uint id, uint valeur)
+        {
+            Zero(buf, TailleSetting);
+            Marshal.WriteInt32(buf, TailleSetting | (1 << 16));
+            Marshal.WriteInt32(buf, OffsetSettingId, unchecked((int)id));
+            Marshal.WriteInt32(buf, OffsetSettingType, 0);        // NVDRS_DWORD_TYPE
+            Marshal.WriteInt32(buf, OffsetValeur, unchecked((int)valeur));
+        }
+
+        /// <summary>Session DRS chargée, avec le profil global courant.</summary>
+        private sealed class Session : IDisposable
+        {
+            public IntPtr H, Global;
+            private FnHandle _destroy;
+
+            public static Session Ouvre(out string motif)
+            {
+                motif = null;
+                var init = Fn<FnInit>(IdInitialize); var create = Fn<FnSession>(IdCreate);
+                var destroy = Fn<FnHandle>(IdDestroy); var load = Fn<FnHandle>(IdLoad); var baseP = Fn<FnBase>(IdBase);
+                if (init == null || create == null || destroy == null || load == null || baseP == null)
+                { motif = "NVAPI indisponible (pas de carte NVIDIA ou pilote absent)."; return null; }
+                if (init() != 0) { motif = "NVAPI refuse l'initialisation."; return null; }
+                IntPtr h;
+                if (create(out h) != 0 || h == IntPtr.Zero) { motif = "Session DRS refusée."; return null; }
+                var s = new Session { H = h, _destroy = destroy };
+                if (load(h) != 0) { motif = "Profils du pilote illisibles."; s.Dispose(); return null; }
+                var courant = Fn<FnBase>(IdGlobalCourant);
+                IntPtr g;
+                if (courant == null || courant(h, out g) != 0 || g == IntPtr.Zero)
+                    if (baseP(h, out g) != 0) g = IntPtr.Zero;
+                s.Global = g;
+                return s;
+            }
+
+            /// <summary>Profil auquel le pilote rattache cet exécutable ; Zero s'il n'y en a pas.</summary>
+            public IntPtr ProfilDe(string exe)
+            {
+                var find = Fn<FnFindApp>(IdFindApp);
+                if (find == null) return IntPtr.Zero;
+                IntPtr nom = Chaine(exe), app = Marshal.AllocHGlobal(Unicode * 5 + 16);
+                try
+                {
+                    for (int v = 4; v >= 1; v--)
+                    {
+                        Zero(app, Unicode * 5 + 16);
+                        Marshal.WriteInt32(app, TaillesApp[4 - v] | (v << 16));
+                        IntPtr p;
+                        int code = find(H, nom, out p, app);
+                        if (code == 0) return p;
+                        if (code != -9) return IntPtr.Zero;
+                    }
+                    return IntPtr.Zero;
+                }
+                finally { Marshal.FreeHGlobal(nom); Marshal.FreeHGlobal(app); }
+            }
+
+            public IntPtr ProfilNomme(string nomProfil)
+            {
+                var find = Fn<FnFindProfile>(IdFindProfile);
+                if (find == null) return IntPtr.Zero;
+                IntPtr nom = Chaine(nomProfil);
+                try { IntPtr p; return find(H, nom, out p) == 0 ? p : IntPtr.Zero; }
+                finally { Marshal.FreeHGlobal(nom); }
+            }
+
+            /// <summary>Crée « ONYX - jeu.exe » et y rattache l'exécutable. Un profil du même nom
+            /// laissé par un essai précédent est repris.</summary>
+            public IntPtr CreeProfil(string exe, out int code)
+            {
+                code = -1;
+                var cp = Fn<FnCreateProfile>(IdCreateProfile); var ca = Fn<FnCreateApp>(IdCreateApp);
+                if (cp == null || ca == null) return IntPtr.Zero;
+                IntPtr profil = ProfilNomme(NvProfil.NomProfil(exe));
+                if (profil == IntPtr.Zero)
+                {
+                    IntPtr info = Marshal.AllocHGlobal(TailleProfil);
+                    try
+                    {
+                        Zero(info, TailleProfil);
+                        Marshal.WriteInt32(info, TailleProfil | (1 << 16));
+                        char[] cs = NvProfil.NomProfil(exe).ToCharArray();
+                        Marshal.Copy(cs, 0, info + 4, Math.Min(cs.Length, Unicode / 2 - 1));
+                        code = cp(H, info, out profil);
+                        if (code != 0) return IntPtr.Zero;
+                    }
+                    finally { Marshal.FreeHGlobal(info); }
+                }
+                IntPtr app = Marshal.AllocHGlobal(Unicode * 5 + 16);
+                try
+                {
+                    char[] cs = exe.ToCharArray();
+                    for (int v = 4; v >= 1; v--)
+                    {
+                        Zero(app, Unicode * 5 + 16);
+                        Marshal.WriteInt32(app, TaillesApp[4 - v] | (v << 16));
+                        Marshal.Copy(cs, 0, app + OffsetAppNom, Math.Min(cs.Length, Unicode / 2 - 1));
+                        code = ca(H, profil, app);
+                        if (code == 0) return profil;
+                        if (code != -9) return IntPtr.Zero;
+                    }
+                    return IntPtr.Zero;
+                }
+                finally { Marshal.FreeHGlobal(app); }
+            }
+
+            private static IntPtr Chaine(string s)
+            {
+                IntPtr p = Marshal.AllocHGlobal(Unicode);
+                Zero(p, Unicode);
+                char[] cs = (s ?? "").ToCharArray();
+                Marshal.Copy(cs, 0, p, Math.Min(cs.Length, Unicode / 2 - 1));
+                return p;
+            }
+
+            public void Dispose()
+            {
+                if (H != IntPtr.Zero && _destroy != null) { try { _destroy(H); } catch { } }
+                H = IntPtr.Zero;
+            }
         }
 
         [ThreadStatic] private static int _dernier;

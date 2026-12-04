@@ -739,10 +739,17 @@ namespace BTOptimizer
         /// </summary>
         internal static System.Collections.Generic.List<string> CoherenceOverwatch()
         {
-            var vide = new System.Collections.Generic.List<string>();
+            CoherenceFps.Contexte c = ContexteOverwatch();
+            return c == null ? new System.Collections.Generic.List<string>() : CoherenceFps.Constats(c);
+        }
+
+        /// <summary>Le contexte relu pour Overwatch (fichier du jeu, écran, NVAPI) ; null si le jeu
+        /// n'est pas installé.</summary>
+        internal static CoherenceFps.Contexte ContexteOverwatch()
+        {
             string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
             CoherenceFps.ReglagesJeu ow = CoherenceFps.LitOverwatch(LitPartage(System.IO.Path.Combine(docs, @"Overwatch\Settings\Settings_v0.ini")));
-            if (ow == null) return vide;
+            if (ow == null) return null;
             int hz = 0;
             foreach (DisplayInfo.DisplayMode m in DisplayInfo.Query())
                 if (m.Primary || hz == 0) hz = m.CurrentHz;
@@ -755,7 +762,7 @@ namespace BTOptimizer
                 if (l.Limiteur != null) c.LimiteurPilote = (int)l.Limiteur.Value;
                 if (l.GSync != null) c.GSync = l.GSync.Value != 0;
             }
-            return CoherenceFps.Constats(c);
+            return c;
         }
 
         /// <summary>Noms de toutes les cartes d'affichage réelles (WMI, mêmes exclusions que

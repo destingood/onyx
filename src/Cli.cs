@@ -106,6 +106,22 @@ namespace BTOptimizer
                 return 0;
             }
 
+            if (string.Equals(args[0], "-nvprofil", StringComparison.OrdinalIgnoreCase))
+            {
+                // -nvprofil jeu.exe [plafond] : écrit le profil NVIDIA du jeu (comme le Mode Jeu).
+                if (args.Length < 2) { log("Usage : -nvprofil jeu.exe [plafond]", 2); return 2; }
+                int plafond = -1, n;
+                if (args.Length > 2 && int.TryParse(args[2], out n)) plafond = n;
+                NvProfilMachine.Applique(args[1], plafond, log);
+                return 0;
+            }
+
+            if (string.Equals(args[0], "-nvprofil-retablir", StringComparison.OrdinalIgnoreCase))
+            {
+                NvProfilMachine.Retablit(log);
+                return 0;
+            }
+
             if (string.Equals(args[0], "-latence", StringComparison.OrdinalIgnoreCase))
             {
                 // -latence [jeu.exe] [secondes] : latence réelle entrée → affichage (PresentMon).
