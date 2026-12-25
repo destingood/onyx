@@ -5,7 +5,7 @@ using System.Threading;
 namespace BTOptimizer
 {
     /// <summary>
-    /// INSTALLATION AUTOMATIQUE DES MISES À JOUR — option du menu ⋯, coupée par défaut.
+    /// INSTALLATION AUTOMATIQUE DES MISES À JOUR — option des outils avancés, coupée par défaut.
     ///
     /// Sans elle, ONYX prévient et attend un clic. Avec elle, une version trouvée par la
     /// vérification périodique est :

@@ -100,7 +100,7 @@ namespace BTOptimizer
 
         public static bool Manque(Element e) { return e.Essentiel && !e.Installe; }
 
-        private static string Plat(string s)
+        internal static string Plat(string s)
         {
             var b = new StringBuilder();
             foreach (char ch in (s ?? "").Normalize(NormalizationForm.FormD))

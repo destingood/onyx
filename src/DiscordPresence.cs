@@ -14,7 +14,7 @@ namespace BTOptimizer
     ///
     /// L'application « ONYX » du portail développeur Discord est désormais celle par défaut : la
     /// présence fonctionne sans rien coller. Un identifiant personnel reste possible via le menu
-    /// (⋯ → Système), et il a la priorité — utile pour tester une autre application.
+    /// (Outils avancés → ONYX), et il a la priorité — utile pour tester une autre application.
     ///
     /// Un Application ID n'est PAS un secret : c'est un identifiant public, présent en clair dans
     /// tout client qui utilise Rich Presence. Il n'ouvre aucun accès au compte, contrairement au
@@ -46,7 +46,7 @@ namespace BTOptimizer
             set { try { File.WriteAllText(ConfigPath, value ? "1" : "0"); } catch { } }
         }
 
-        /// <summary>Application ID Discord. Celui collé par l'utilisateur (menu ⋯ → Système)
+        /// <summary>Application ID Discord. Celui collé par l'utilisateur (Outils avancés → ONYX)
         /// l'emporte ; sinon l'application ONYX officielle sert. Un fichier présent mais illisible
         /// n'est PAS pris pour argent comptant : on retombe sur le défaut plutôt que d'envoyer un
         /// identifiant invalide à Discord, qui refuserait la connexion en silence.</summary>

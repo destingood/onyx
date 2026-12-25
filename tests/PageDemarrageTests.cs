@@ -10,8 +10,8 @@ namespace BTOptimizer.Tests
             Banc.Titre("Page d'ouverture au choix");
             Banc.Egal("sans fichier : Centre de contrôle", "0", PageDemarrage.Lit(null).ToString());
             Banc.Egal("page choisie relue", "2", PageDemarrage.Lit("2\r\n").ToString());
-            Banc.Egal("dernière page", "10", PageDemarrage.Lit("10").ToString());
-            Banc.Egal("hors bornes : Centre de contrôle", "0", PageDemarrage.Lit("11").ToString());
+            Banc.Egal("dernière page", "11", PageDemarrage.Lit("11").ToString());
+            Banc.Egal("hors bornes : Centre de contrôle", "0", PageDemarrage.Lit("12").ToString());
             Banc.Egal("négatif ou texte : Centre de contrôle", "0|0", PageDemarrage.Lit("-1") + "|" + PageDemarrage.Lit("jeux"));
             Banc.Egal("écriture", "9", PageDemarrage.Ecrit(9));
             Banc.Egal("écriture hors bornes", "0", PageDemarrage.Ecrit(42));

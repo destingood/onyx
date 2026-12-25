@@ -5,7 +5,7 @@ using System.Windows.Forms;
 
 namespace BTOptimizer
 {
-    /// <summary>Notifications par catégorie (⋯ → Système → Notifications…) : une case par catégorie.</summary>
+    /// <summary>Notifications par catégorie (Outils avancés → Notifications) : une case par catégorie.</summary>
     internal sealed class NotificationsForm : Form
     {
         private readonly Dictionary<string, CheckBox> _cases = new Dictionary<string, CheckBox>();

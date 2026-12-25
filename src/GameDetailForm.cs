@@ -350,7 +350,7 @@ namespace BTOptimizer
             MessageBox.Show(this,
                 "« " + _g.Name + " » est masqué de ta bibliothèque.\n\n"
                 + "Aucun fichier n'a été touché — c'est purement visuel et réversible :\n"
-                + "⋯  →  Jeux  →  « Réafficher les jeux masqués ».",
+                + "Outils avancés  →  Jeux  →  « Réafficher les jeux masqués ».",
                 "Masqué", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 

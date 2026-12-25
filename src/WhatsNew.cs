@@ -79,7 +79,7 @@ namespace BTOptimizer
             catch { }
         }
 
-        /// <summary>Menu ⋯ → « Quoi de neuf » : les nouveautés de la version installée, à tout moment.</summary>
+        /// <summary>Outils avancés → « Quoi de neuf » : les nouveautés de la version installée, à tout moment.</summary>
         public static void Montre(IWin32Window owner)
         {
             try

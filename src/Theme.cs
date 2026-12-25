@@ -67,7 +67,7 @@ namespace BTOptimizer
 
         /// <summary>Force l'initialisation statique (moteur de rendu des menus sombre) au
         /// démarrage, même si aucune fenêtre v14 n'a encore été ouverte. Sans cet appel, le
-        /// menu ⋯ / tray du shell s'affichait avec le rendu clair par défaut de Windows.</summary>
+        /// menu de la zone de notification s'affichait avec le rendu clair par défaut de Windows.</summary>
         public static void Prime() { }
 
         private static void LoadTokens()
@@ -75,7 +75,7 @@ namespace BTOptimizer
             if (Dark)
             {
                 // Palette ONYX : carbone chaud + or champagne, alignée sur le shell (FpsUi).
-                // Toutes les fenêtres du menu ⋯ passent par ces tokens (Theme.Apply) — les
+                // Toutes les fenêtres des outils avancés passent par ces tokens (Theme.Apply) — les
                 // retoucher ici reskin les ~40 fenêtres ET le menu lui-même d'un coup.
                 Bg = FpsUi.BgMain; Panel = FpsUi.Card;
                 Ink = FpsUi.Ink; InkDim = FpsUi.Dim;

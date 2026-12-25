@@ -6,7 +6,7 @@ using System.Windows.Forms;
 namespace BTOptimizer
 {
     /// <summary>
-    /// Raccourcis clavier globaux (⋯ → Système → Raccourcis clavier…) : une case par action, on y
+    /// Raccourcis clavier globaux (Outils avancés → Raccourcis clavier) : une case par action, on y
     /// tape la nouvelle combinaison. Pendant que la fenêtre est ouverte, les raccourcis d'ONYX sont
     /// suspendus, sinon Windows avalerait la combinaison qu'on veut taper.
     /// </summary>

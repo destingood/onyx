@@ -371,7 +371,7 @@ namespace BTOptimizer
                         Impact = 72, Key = "ramspeed",
                         Text = "Ta RAM tourne à " + ram.SpeedRunning + " MT/s alors qu'elle est vendue pour "
                              + ram.SpeedRated + " MT/s : le profil XMP/EXPO n'est pas activé dans le BIOS. Ce sont des FPS "
-                             + "gratuits que tu as déjà payés — 2 minutes dans le BIOS (le guide BIOS de l'app, menu ⋯, t'accompagne).",
+                             + "gratuits que tu as déjà payés — 2 minutes dans le BIOS (le guide BIOS de l'app, page Outils avancés, t'accompagne).",
                         Why = "RAM — constaté (WMI) : " + ram.SpeedRunning + " MT/s configurés vs " + ram.SpeedRated
                             + " MT/s annoncés par les barrettes. Sans XMP/EXPO, la carte mère applique une vitesse de "
                             + "sécurité très inférieure ; l'activer est gratuit et réversible dans le BIOS."

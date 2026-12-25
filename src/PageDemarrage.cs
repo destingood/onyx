@@ -4,7 +4,7 @@ namespace BTOptimizer
 {
     /// <summary>
     /// Page sur laquelle ONYX s'ouvre (pur). Par défaut le Centre de contrôle ; l'utilisateur peut
-    /// choisir une autre page dans Outils avancés &gt; Système &gt; ONYX. Le fichier garde le numéro
+    /// choisir une autre page dans Outils avancés &gt; ONYX. Le fichier garde le numéro
     /// de la page ; un fichier absent, illisible ou hors bornes rend le Centre de contrôle.
     /// </summary>
     internal static class PageDemarrage
@@ -13,7 +13,7 @@ namespace BTOptimizer
         public static readonly string[] Noms =
         {
             "Centre de contrôle", "Optimiser Windows", "Mes jeux", "Santé & entretien", "Performances", "Mes badges",
-            "Assistant PC", "Matériel en direct", "Nettoyage & disques", "Bons plans", "Actualités"
+            "Assistant PC", "Matériel en direct", "Nettoyage & disques", "Bons plans", "Actualités", "Outils avancés"
         };
 
         public static int Lit(string texte)

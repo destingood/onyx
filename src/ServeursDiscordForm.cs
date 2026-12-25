@@ -6,7 +6,7 @@ using System.Windows.Forms;
 namespace BTOptimizer
 {
     /// <summary>
-    /// Mes serveurs Discord (⋯ → Système → Démarrage &amp; fond) : liens d'invitation collés par
+    /// Mes serveurs Discord (Outils avancés → Windows) : liens d'invitation collés par
     /// l'utilisateur, ouverts dans le navigateur ou l'application Discord. Aucun compte.
     /// </summary>
     internal sealed class ServeursDiscordForm : Form

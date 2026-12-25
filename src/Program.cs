@@ -11,8 +11,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCopyright("Outil local — assistant IA et recherche web optionnels et désactivables")]
 // Une seule source de version : AssemblyFileVersion suit AssemblyVersion (le .iss lit la
 // version de FICHIER du binaire — sans ça, l'installateur affichait une version périmée).
-[assembly: AssemblyVersion("16.19.0.0")]
-[assembly: AssemblyFileVersion("16.19.0.0")]
+[assembly: AssemblyVersion("16.20.0.0")]
+[assembly: AssemblyFileVersion("16.20.0.0")]
 
 namespace BTOptimizer
 {
@@ -171,7 +171,7 @@ namespace BTOptimizer
                 Environment.Exit(Environment.GetEnvironmentVariable("BT_PERF_BUDGET") == "1" && horsBudget > 0 ? 1 : 0);
             }
 
-            // BT_FORMSHOT=Nom1,Nom2 : capture chaque fenêtre nommée du menu ⋯ hors-écran (une par
+            // BT_FORMSHOT=Nom1,Nom2 : capture chaque fenêtre nommée des outils avancés hors-écran (une par
             // une, avec log de progression pour repérer un éventuel blocage). BT_UISHOT=<dossier>.
             string fshot = Environment.GetEnvironmentVariable("BT_FORMSHOT");
             if (!string.IsNullOrEmpty(fshot))
@@ -1474,6 +1474,13 @@ namespace BTOptimizer
                     Console.WriteLine("UITEST PERFORMANCES — " + uiErr + " erreur(s).");
                     Environment.Exit(uiErr == 0 ? 0 : 1);
                 }
+                if (Environment.GetEnvironmentVariable("BT_OUTILS_UI") == "1")
+                {
+                    try { CaptureOutilsUi(Environment.GetEnvironmentVariable("BT_UISHOT")); }
+                    catch (Exception ex) { uiErr++; Console.WriteLine("  Outils avancés ERREUR : " + ex); }
+                    Console.WriteLine("UITEST OUTILS AVANCÉS — " + uiErr + " erreur(s).");
+                    Environment.Exit(uiErr == 0 ? 0 : 1);
+                }
                 if (Environment.GetEnvironmentVariable("BT_GAMES_UI") == "1")
                 {
                     try { CaptureGamesUi(Environment.GetEnvironmentVariable("BT_UISHOT")); }
@@ -2128,6 +2135,10 @@ namespace BTOptimizer
             }
             TestShellUi(ref errors);
 
+            // Outils libres : état de configuration et programme que « Ouvrir » lancerait (lecture seule).
+            foreach (LibScan.LibItem o in LibScan.Items())
+                if (o.Libre && o.Installed())
+                    Console.WriteLine("  outil libre : " + LibScan.ShortName(o) + " — " + ConfigOutilsMachine.Lire(o.WingetId) + " — " + (LibScan.ResolveExe(o) ?? "INTROUVABLE"));
             Console.WriteLine("TEST TERMINÉ — " + i + " optimisations chargées, " + errors + " erreur(s).");
             Environment.Exit(errors == 0 ? 0 : 1);
         }
@@ -2148,7 +2159,7 @@ namespace BTOptimizer
             while (sw.ElapsedMilliseconds < ms) { Application.DoEvents(); System.Threading.Thread.Sleep(15); }
         }
 
-        // Fabrique une fenêtre du menu ⋯ par son nom (pour la capture BT_FORMSHOT).
+        // Fabrique une fenêtre des outils avancés par son nom (pour la capture BT_FORMSHOT).
         private static System.Windows.Forms.Form MakeMenuForm(string name)
         {
             Action<string, int> log = delegate (string m, int l) { };
@@ -2698,6 +2709,31 @@ namespace BTOptimizer
                     page.PreviewScroll(370); Pump(100);
                     SaveGamesShot(dash, dir, "outils-" + size.Width);
                     Console.WriteLine("  Performances : filtres, recherche, état vide et grille OK à " + size.Width + "x" + size.Height);
+                }
+                dash.Hide();
+            }
+        }
+
+        private static void CaptureOutilsUi(string dir)
+        {
+            System.IO.Directory.CreateDirectory(dir);
+            using (var dash = new DashboardForm())
+            {
+                dash.StartPosition = FormStartPosition.Manual;
+                dash.Location = new System.Drawing.Point(-5000, -5000);
+                dash.Show(); Pump(450); dash.Goto(DashboardForm.PageOutilsIdx);
+                var page = (PageOutils)dash.PageAt(DashboardForm.PageOutilsIdx);
+                foreach (var size in new[] { new System.Drawing.Size(1360, 820), new System.Drawing.Size(1040, 680), new System.Drawing.Size(1680, 960) })
+                {
+                    dash.ClientSize = size; Pump(150);
+                    page.Valide(); Pump(1500);   // le temps de lire l'état des interrupteurs
+                    SaveGamesShot(dash, dir, "outils-avances-" + size.Width);
+                    page.ApercuCherche("onyx"); Pump(100);
+                    SaveGamesShot(dash, dir, "outils-avances-recherche-" + size.Width);
+                    page.ApercuCherche(""); page.ApercuDefile(900); Pump(100);
+                    SaveGamesShot(dash, dir, "outils-avances-bas-" + size.Width);
+                    page.ApercuDefile(0);
+                    Console.WriteLine("  Outils avancés : catégories, recherche et grille OK à " + size.Width + "x" + size.Height);
                 }
                 dash.Hide();
             }
@@ -3374,7 +3410,7 @@ namespace BTOptimizer
         private static void CaptureShellShots(string dir)
         {
             try { System.IO.Directory.CreateDirectory(dir); } catch { }
-            string[] names = { "Dashboard", "Optimisations", "Jeux", "CheckUp", "Laboratoire", "Collection", "Consultation", "Systeme", "Stockage", "BonsPlans", "Actus" };
+            string[] names = { "Dashboard", "Optimisations", "Jeux", "CheckUp", "Laboratoire", "Collection", "Consultation", "Systeme", "Stockage", "BonsPlans", "Actus", "Outils" };
             var sizes = new System.Drawing.Size[] { new System.Drawing.Size(1280, 800), new System.Drawing.Size(1040, 680) };
             foreach (var sz in sizes)
             {
@@ -3518,7 +3554,7 @@ namespace BTOptimizer
         /// <summary>Renvoie le nombre d'étapes hors budget (lignes « PERF-KO » si BT_PERF_BUDGET=1).</summary>
         private static int MesurePerf()
         {
-            string[] names = { "Dashboard", "Optimisations", "Jeux", "Check Up+", "Laboratoire", "Collection", "Consultation", "Système", "Stockage", "Bons plans", "Actus" };
+            string[] names = { "Dashboard", "Optimisations", "Jeux", "Check Up+", "Laboratoire", "Collection", "Consultation", "Système", "Stockage", "Bons plans", "Actus", "Outils" };
             bool budget = Environment.GetEnvironmentVariable("BT_PERF_BUDGET") == "1";
             int ko = 0;
             var inv = System.Globalization.CultureInfo.InvariantCulture;
@@ -3576,7 +3612,7 @@ namespace BTOptimizer
                 recherche.Text = ""; Application.DoEvents();
             }
             else Console.WriteLine("PERF;Optimisations.recherche;absente");
-            // Fuites : 20 tours des 11 pages, objets GDI et USER gagnés.
+            // Fuites : 20 tours de toutes les pages, objets GDI et USER gagnés.
             IntPtr moi = System.Diagnostics.Process.GetCurrentProcess().Handle;
             for (int p = 0; p < names.Length; p++) { dash.Goto(p); Application.DoEvents(); }   // tour d'échauffement : caches remplis
             GC.Collect(); GC.WaitForPendingFinalizers(); Application.DoEvents();
@@ -3639,8 +3675,8 @@ namespace BTOptimizer
         /// sans afficher de fenêtre. Lecture seule : aucun effet de bord.</summary>
         private static void TestShellUi(ref int errors)
         {
-            Console.WriteLine("Shell ONYX (11 pages, rendu hors-écran)...");
-            string[] names = { "Dashboard", "Optimisations", "Jeux", "Check Up+", "Laboratoire", "Collection", "Consultation", "Système", "Stockage", "Bons plans", "Actus" };
+            Console.WriteLine("Shell ONYX (12 pages, rendu hors-écran)...");
+            string[] names = { "Dashboard", "Optimisations", "Jeux", "Check Up+", "Laboratoire", "Collection", "Consultation", "Système", "Stockage", "Bons plans", "Actus", "Outils" };
             // Les exceptions de peinture doivent remonter à notre try/catch (et pas ouvrir la
             // boîte de dialogue d'erreur WinForms, qui bloquerait ce test sans interface).
             try { Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException); } catch { }
@@ -3681,13 +3717,13 @@ namespace BTOptimizer
             try { dash.Dispose(); } catch { }
         }
 
-        /// <summary>Construit hors-écran chaque fenêtre exposée par le menu ⋯ Outils (le point
+        /// <summary>Construit hors-écran chaque fenêtre exposée par la page Outils avancés (le point
         /// d'entrée de toutes les fonctions du shell DTG). Détecte les crashes de construction sans
         /// effet de bord : les monitorings (ETW/FPS) ne démarrent que sur l'événement Load (Show),
         /// jamais sur CreateControl ; MainForm n'est que construite (pas de handle) par prudence.</summary>
         private static void TestMenuForms(ref int errors)
         {
-            Console.WriteLine("Forms du menu Outils (construction hors-écran, sans effet de bord)...");
+            Console.WriteLine("Fenêtres des outils avancés (construction hors-écran, sans effet de bord)...");
             Action<string, int> log = delegate (string m, int l) { };
             var forms = new System.Collections.Generic.List<System.Tuple<string, Func<System.Windows.Forms.Form>, bool>>
             {

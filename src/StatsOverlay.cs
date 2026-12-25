@@ -81,7 +81,7 @@ namespace BTOptimizer
         {
             var s = StatsOverlaySettings.Load();
             if (!s.O.A(CompteurJeu.Minuteur))
-                return "Coche « " + CompteurJeu.Libelle(CompteurJeu.Minuteur) + " » dans les réglages du compteur en jeu (⋯ → Compteur en jeu).";
+                return "Coche « " + CompteurJeu.Libelle(CompteurJeu.Minuteur) + " » dans les réglages du compteur en jeu (Outils avancés → Compteur en jeu).";
             Minuteur.Duree = TimeSpan.FromMinutes(s.O.DureeMinuteur);
             Minuteur.Bascule(DateTime.Now);
             if (_win != null && !_win.IsDisposed) _win.Invalidate();

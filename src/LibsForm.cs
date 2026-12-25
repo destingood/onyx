@@ -250,25 +250,26 @@ namespace BTOptimizer
         // Vrai si winget a installé ce paquet en mode PORTABLE / archive (aucune clé de
         // désinstallation créée : Fan Control, GPU-Z, OCCT, FurMark…). winget dépose alors
         // le dossier dans %LOCALAPPDATA%\Microsoft\WinGet\Packages\<Id>_...
-        private static string _wingetPkgDir;
+        // Dossiers <Id>_... d'un paquet portable, en portée utilisateur ou machine : une seule règle pour détecter et ouvrir.
+        private static IEnumerable<string> DossiersPortables(string wingetId)
+        {
+            foreach (string racine in ConfigOutils.RacinesPortables(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                                                                    Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles)))
+                if (Directory.Exists(racine))
+                    foreach (string dir in Directory.GetDirectories(racine, wingetId + "_*")) yield return dir;
+        }
+
         private static bool WingetPkg(string wingetId)
         {
-            try
-            {
-                if (_wingetPkgDir == null)
-                    _wingetPkgDir = Path.Combine(
-                        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                        @"Microsoft\WinGet\Packages");
-                return Directory.Exists(_wingetPkgDir)
-                    && Directory.GetDirectories(_wingetPkgDir, wingetId + "_*").Length > 0;
-            }
-            catch { return false; }
+            try { foreach (string dir in DossiersPortables(wingetId)) return true; }
+            catch { }   // dossier illisible : paquet considéré absent
+            return false;
         }
 
         // ---- Lancement des outils installés (cycle natif : installer PUIS ouvrir depuis l'app) ----
 
         // Nom court d'un outil (avant " (", " —", " :") pour retrouver son entrée de désinstallation.
-        private static string ShortName(LibItem it)
+        public static string ShortName(LibItem it)
         {
             string n = it.Name ?? "";
             int cut = n.Length;
@@ -323,22 +324,30 @@ namespace BTOptimizer
             return null;
         }
 
-        // Résout l'exe à lancer : DisplayIcon (installés classiques) puis dossier winget (portables).
-        private static string ResolveExe(LibItem it)
+        // Résout l'exe à lancer : DisplayIcon (installés classiques), dossier winget (portables), puis menu Démarrer.
+        public static string ResolveExe(LibItem it)
         {
             try { string byIcon = UninstallDisplayIcon(ShortName(it)); if (byIcon != null) return byIcon; }
             catch { }
             try
             {
-                string pkg = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    @"Microsoft\WinGet\Packages");
-                if (Directory.Exists(pkg))
-                    foreach (string dir in Directory.GetDirectories(pkg, it.WingetId + "_*"))
-                    {
-                        string exe = OutilsLibres.ChoisirExe(it.WingetId, Directory.GetFiles(dir, "*.exe", SearchOption.AllDirectories));
-                        if (exe != null) return exe;
-                    }
+                foreach (string dir in DossiersPortables(it.WingetId))
+                {
+                    string exe = OutilsLibres.ChoisirExe(it.WingetId, Directory.GetFiles(dir, "*.exe", SearchOption.AllDirectories));
+                    if (exe != null) return exe;
+                }
+            }
+            catch { }
+            // Installeur MSI sans icône déclarée (GlazeWM, PresentMon) : son raccourci du menu Démarrer.
+            try
+            {
+                var liens = new List<string>();
+                foreach (Environment.SpecialFolder menu in new[] { Environment.SpecialFolder.CommonPrograms, Environment.SpecialFolder.Programs })
+                {
+                    string d = Environment.GetFolderPath(menu);
+                    if (Directory.Exists(d)) liens.AddRange(Directory.GetFiles(d, "*.lnk", SearchOption.AllDirectories));
+                }
+                return ConfigOutils.ChoisirRaccourci(ShortName(it), liens);
             }
             catch { }
             return null;
@@ -444,7 +453,7 @@ namespace BTOptimizer
                         }
                         else
                             MessageBox.Show(owner,
-                                item.Name + " : l'installation a échoué (voir le journal). Réessaie, ou installe-le depuis le site de l'éditeur.",
+                                item.Name + " : l'installation a échoué. Réessaie, ou installe-le depuis le site de l'éditeur.",
                                 "ONYX", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }));
                 }
@@ -623,6 +632,7 @@ namespace BTOptimizer
             log(ok ? item.Name + " : installé. ✔"
                    : item.Name + " : échec" + WingetReason(r) + " — installe-le depuis le site officiel de l'éditeur.",
                 ok ? 1 : 2);
+            if (ok) ConfigOutilsMachine.ApresInstallation(item.WingetId, log);
             return ok;
         }
 
@@ -661,6 +671,7 @@ namespace BTOptimizer
             log(ok ? item.Name + " : désinstallé. ✔"
                    : item.Name + " : désinstallation refusée" + WingetReason(r) + " — passe par Paramètres > Applications.",
                 ok ? 1 : 2);
+            if (ok) ConfigOutilsMachine.ApresDesinstallation(item.WingetId, log);
             return ok;
         }
     }
@@ -669,12 +680,14 @@ namespace BTOptimizer
     internal class LibsForm : Form
     {
         private readonly Action<string, int> _log;
+        private readonly List<string> _suivi = new List<string>();   // messages de l'opération en cours
         private ListBox _vues, _list;
         private TextBox _cherche;
         private Label _summary, _aide;
-        private Button _btnScan, _btnInstall, _btnClose, _btnOuvre, _btnFiche, _btnRetire;
+        private Button _btnScan, _btnInstall, _btnClose, _btnOuvre, _btnFiche, _btnRetire, _btnConfig;
         private List<LibScan.LibItem> _items = new List<LibScan.LibItem>();
         private List<bool> _installed = new List<bool>();
+        private Dictionary<string, ConfigOutilsMachine.Etat> _config = new Dictionary<string, ConfigOutilsMachine.Etat>();
         private readonly List<RangementApplis.Element> _elements = new List<RangementApplis.Element>();
         // Cochés par identifiant : la sélection survit au changement de catégorie et à la recherche.
         private readonly HashSet<string> _coches = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -691,7 +704,13 @@ namespace BTOptimizer
         /// conseillés par un autre panneau — le « lien » entre une fonction et son outil.</summary>
         public LibsForm(Action<string, int> log, string[] highlightWingetIds)
         {
-            _log = log;
+            _log = (m, l) =>
+            {
+                log(m, l);
+                lock (_suivi) _suivi.Add(m);
+                try { if (IsHandleCreated) BeginInvoke((Action)(() => { if (_occupe) _summary.Text = m; })); }
+                catch (InvalidOperationException) { }   // fenêtre fermée pendant l'opération
+            };
             _highlight = highlightWingetIds;
             Build();
             Scan();
@@ -788,10 +807,12 @@ namespace BTOptimizer
             _btnFiche.Click += OnFiche;
             _btnRetire = MakeBtn("Désinstaller…", 478, 580, 120, 38, false);
             _btnRetire.Click += OnDesinstalle;
+            _btnConfig = MakeBtn("Configurer…", 606, 580, 120, 38, false);
+            _btnConfig.Click += OnConfigure;
             _btnClose = MakeBtn("Fermer", 822, 580, 100, 38, false);
             _btnClose.Click += (s, e) => Close();
             Controls.Add(_btnScan); Controls.Add(extensions); Controls.Add(_btnInstall); Controls.Add(_btnOuvre);
-            Controls.Add(_btnFiche); Controls.Add(_btnRetire); Controls.Add(_btnClose);
+            Controls.Add(_btnFiche); Controls.Add(_btnRetire); Controls.Add(_btnConfig); Controls.Add(_btnClose);
         }
 
         // ------------------------------------------------------------------
@@ -818,7 +839,19 @@ namespace BTOptimizer
 
         private string Etat(RangementApplis.Element e)
         {
-            return e.Installe ? "installé" : e.Essentiel ? "manquant" : e.Conseille ? "conseillé" : "non installé";
+            return ARegler(e.Id) ? "à configurer" : e.Installe ? "installé" : e.Essentiel ? "manquant" : e.Conseille ? "conseillé" : "non installé";
+        }
+
+        private ConfigOutilsMachine.Etat Config(string id)
+        {
+            ConfigOutilsMachine.Etat e;
+            return _config.TryGetValue(id, out e) ? e : ConfigOutilsMachine.Etat.SansObjet;
+        }
+
+        private bool ARegler(string id)
+        {
+            ConfigOutilsMachine.Etat e = Config(id);
+            return !ConfigOutilsMachine.Facultatif(id) && (e == ConfigOutilsMachine.Etat.AFaire || e == ConfigOutilsMachine.Etat.ManqueGit);
         }
 
         private string VueCourante { get { return _vues.SelectedItem as string ?? RangementApplis.Tout; } }
@@ -846,6 +879,7 @@ namespace BTOptimizer
             bool la = l != null && !_occupe, ici = la && _elements[l.I].Installe;
             _btnOuvre.Enabled = ici;
             _btnFiche.Enabled = la;
+            _btnConfig.Enabled = ici && ConfigOutils.De(_elements[l.I].Id) != null;
             _btnRetire.Enabled = ici && !_elements[l.I].Essentiel;
             _btnInstall.Text = _coches.Count > 0 ? "Installer la sélection (" + _coches.Count + ")" : "Installer la sélection";
             _btnInstall.Enabled = !_occupe && _coches.Count > 0;
@@ -914,8 +948,9 @@ namespace BTOptimizer
             int x = b.X + LargeurCase, etatL = 104, l = b.Width - LargeurCase - 14;
             var nom = new Rectangle(x, b.Y + 6, l - etatL, PoliceNom.Height);
             TextRenderer.DrawText(g, el.Nom, PoliceNom, nom, Theme.InkColor, UneLigne);
-            Color teinte = el.Installe ? Theme.OkColor : el.Essentiel || el.Conseille ? Theme.AccentColor : Theme.InkDimColor;
-            string etat = el.Installe ? "✔ Installé" : el.Essentiel ? "⚠ Manquant" : el.Conseille ? "➜ Conseillé" : _items[n].Libre ? "Libre" : "";
+            bool regler = ARegler(el.Id);
+            Color teinte = regler ? Theme.AccentColor : el.Installe ? Theme.OkColor : el.Essentiel || el.Conseille ? Theme.AccentColor : Theme.InkDimColor;
+            string etat = regler ? "⚙ À configurer" : Config(el.Id) == ConfigOutilsMachine.Etat.Fait ? "✔ Configuré" : el.Installe ? "✔ Installé" : el.Essentiel ? "⚠ Manquant" : el.Conseille ? "➜ Conseillé" : _items[n].Libre ? "Libre" : "";
             TextRenderer.DrawText(g, etat, PoliceTexte, new Rectangle(nom.Right, nom.Y, etatL, nom.Height), teinte, UneLigne | TextFormatFlags.Right);
             TextRenderer.DrawText(g, el.Pourquoi, PoliceTexte, new Rectangle(x, nom.Bottom + 2, l, 2 * PoliceTexte.Height + 2), Theme.InkDimColor,
                 TextFormatFlags.NoPrefix | TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis);
@@ -934,8 +969,34 @@ namespace BTOptimizer
             return b;
         }
 
+        /// <summary>
+        /// Fin d'une opération : dit ce qui a réussi, échoué ou reste à faire. La fenêtre principale
+        /// n'affiche aucun journal, donc sans ce bilan un échec passerait inaperçu.
+        /// </summary>
+        private void Bilan(string titre, bool ok)
+        {
+            string texte;
+            lock (_suivi)
+            {
+                // « … en cours... » n'apprend plus rien une fois l'opération finie.
+                _suivi.RemoveAll(m => m.EndsWith("..."));
+                texte = string.Join("\n\n", _suivi.ToArray());
+            }
+            try
+            {
+                BeginInvoke((Action)(() =>
+                {
+                    MessageBox.Show(this, texte.Length > 0 ? texte : ok ? "Terminé." : "L'opération n'a pas abouti.", titre,
+                        MessageBoxButtons.OK, ok ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+                    Scan();
+                }));
+            }
+            catch (InvalidOperationException) { }   // fenêtre fermée entre-temps : personne à qui le dire
+        }
+
         private void SetBusy(bool busy)
         {
+            if (busy) lock (_suivi) _suivi.Clear();
             Cursor = busy ? Cursors.WaitCursor : Cursors.Default;
             _occupe = busy;
             _btnScan.Enabled = !busy; _list.Enabled = !busy;
@@ -950,14 +1011,16 @@ namespace BTOptimizer
             {
                 List<LibScan.LibItem> items = LibScan.Items();
                 var installed = new List<bool>();
+                var config = new Dictionary<string, ConfigOutilsMachine.Etat>();
                 foreach (LibScan.LibItem it in items)
                 {
                     bool ok;
                     try { ok = it.Installed(); } catch { ok = false; }
                     installed.Add(ok);
+                    if (ok && it.Libre) config[it.WingetId] = ConfigOutilsMachine.Lire(it.WingetId);
                 }
                 string winget = LibScan.WingetPath();
-                try { BeginInvoke((Action)(() => Populate(items, installed, winget))); } catch { }
+                try { BeginInvoke((Action)(() => { _config = config; Populate(items, installed, winget); })); } catch { }
             });
         }
 
@@ -969,6 +1032,7 @@ namespace BTOptimizer
             _elements.Clear();
             int missing = 0;
             bool conseilles = false;
+            var regler = new List<string>();
             for (int i = 0; i < items.Count; i++)
             {
                 LibScan.LibItem it = items[i];
@@ -976,6 +1040,7 @@ namespace BTOptimizer
                 bool hi = _highlight != null && Array.IndexOf(_highlight, it.WingetId) >= 0;
                 if (hi) conseilles = true;
                 if (!here && it.Essential) missing++;
+                if (ARegler(it.WingetId)) regler.Add(LibScan.ShortName(it));
                 _elements.Add(new RangementApplis.Element
                 {
                     Id = it.WingetId, Nom = it.Name, Pourquoi = it.Why, Essentiel = it.Essential, Installe = here, Conseille = hi
@@ -987,6 +1052,7 @@ namespace BTOptimizer
             _summary.Text = (missing == 0
                 ? "Toutes les bibliothèques de jeu essentielles sont présentes. ✔"
                 : missing + " bibliothèque(s) essentielle(s) manquante(s), cause classique des jeux qui ne se lancent pas.")
+                + (regler.Count > 0 ? "   À configurer : " + string.Join(", ", regler.ToArray()) + "." : "")
                 + (winget == null ? "   winget absent : installe « App Installer » depuis le Microsoft Store." : "");
 
             if (_premier)
@@ -1064,6 +1130,54 @@ namespace BTOptimizer
             });
         }
 
+        // Configuration : ce qu'ONYX peut régler (relu après écriture, retirable), et ce qui reste à l'utilisateur.
+        private void OnConfigure(object sender, EventArgs e)
+        {
+            int i = Selection();
+            if (i < 0) return;
+            LibScan.LibItem it = _items[i];
+            string id = it.WingetId, nom = LibScan.ShortName(it);
+            ConfigOutils.Fiche fiche = ConfigOutils.De(id);
+            if (fiche == null) return;
+            SetBusy(true);
+            Task.Run(() =>
+            {
+                ConfigOutilsMachine.Etat etat = ConfigOutilsMachine.Lire(id);
+                bool retirable = ConfigOutilsMachine.PeutRetirer(id);
+                try { BeginInvoke((Action)(() => { SetBusy(false); ProposeConfig(nom, fiche, etat, retirable); })); } catch { }
+            });
+        }
+
+        private void ProposeConfig(string nom, ConfigOutils.Fiche fiche, ConfigOutilsMachine.Etat etat, bool retirable)
+        {
+            string id = fiche.Id, action = ConfigOutilsMachine.Action(id);
+            bool aFaire = etat == ConfigOutilsMachine.Etat.AFaire, git = etat == ConfigOutilsMachine.Etat.ManqueGit;
+            string texte = aFaire ? "ONYX peut le faire pour toi" + (ConfigOutilsMachine.Facultatif(id) ? " (facultatif)" : "") + " :\n" + action + "\n\n"
+                : git ? "Il manque Git for Windows, dont Yazi a besoin sous Windows pour reconnaître les fichiers.\n\n"
+                : etat == ConfigOutilsMachine.Etat.Fait ? "✔ Réglage en place, relu à l'instant sur ce PC.\n\n" : "";
+            texte += "À savoir ou à faire par toi :\n  • " + string.Join("\n  • ", fiche.Etapes);
+            string question = aFaire ? "Configurer maintenant ?" : git ? "Installer Git for Windows et configurer " + nom + " maintenant ?"
+                : retirable ? "Retirer le réglage posé par ONYX ?" : fiche.Page != null ? "Ouvrir la page de réglage de " + nom + " ?" : null;
+            if (question == null) { MessageBox.Show(this, texte, "Configurer " + nom, MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+            if (git && !WingetLa()) return;
+            if (MessageBox.Show(this, texte + "\n\n" + question, "Configurer " + nom, MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                    retirable ? MessageBoxDefaultButton.Button2 : MessageBoxDefaultButton.Button1) != DialogResult.Yes) return;
+            if (!aFaire && !git && !retirable)
+            {
+                if (!ConfigOutilsMachine.OuvrePage(fiche)) MessageBox.Show(this, "Page impossible à ouvrir : " + fiche.Page, "ONYX", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            string winget = _winget;
+            SetBusy(true);
+            _summary.Text = "Configuration de " + nom + "...";
+            Task.Run(() =>
+            {
+                if (git) LibScan.Install(winget, ConfigOutilsMachine.Git, _log);
+                bool ok = aFaire || git ? ConfigOutilsMachine.Configure(id, _log) : ConfigOutilsMachine.Retire(id, _log);
+                Bilan("Configurer " + nom, ok);
+            });
+        }
+
         // Désinstallation d'une appli du catalogue : jamais une bibliothèque essentielle, toujours après confirmation.
         private void OnDesinstalle(object sender, EventArgs e)
         {
@@ -1085,11 +1199,11 @@ namespace BTOptimizer
                 return;
             string winget = _winget, args = FicheAppli.ArgsDesinstalle(it.WingetId);
             SetBusy(true);
-            _summary.Text = "Désinstallation en cours (voir le journal)...";
+            _summary.Text = "Désinstallation en cours...";
             Task.Run(() =>
             {
-                LibScan.Uninstall(winget, it, args, _log);
-                try { BeginInvoke((Action)(() => Scan())); } catch { }
+                bool ok = LibScan.Uninstall(winget, it, args, _log);
+                Bilan("Désinstallation", ok);
             });
         }
 
@@ -1120,7 +1234,7 @@ namespace BTOptimizer
                 return;
 
             SetBusy(true);
-            _summary.Text = "Installation en cours (voir le journal)...";
+            _summary.Text = "Installation en cours...";
             string winget = _winget;
             Task.Run(() =>
             {
@@ -1129,7 +1243,7 @@ namespace BTOptimizer
                 foreach (LibScan.LibItem it in sel)
                     if (LibScan.Install(winget, it, _log)) ok++;
                 _log("Bibliothèques & applis : " + ok + "/" + sel.Count + " installée(s).", ok == sel.Count ? 1 : 2);
-                try { BeginInvoke((Action)(() => Scan())); } catch { }
+                Bilan("Installation", ok == sel.Count);
             });
         }
     }

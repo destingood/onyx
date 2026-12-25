@@ -475,7 +475,7 @@ namespace BTOptimizer
                 {
                     SetBusy(false);
                     MessageBox.Show(this,
-                        t + "\n\nMarche à suivre : répare d'abord l'IMAGE (menu Système → « Réparer Windows », qui "
+                        t + "\n\nMarche à suivre : répare d'abord l'IMAGE (« Réparer Windows », dans l'Optimiseur complet, qui "
                           + "lance DISM), puis relance SFC. Dans cet ordre uniquement : SFC pioche ses fichiers de "
                           + "remplacement dans le magasin de composants, donc il échoue tant que ce magasin est abîmé.",
                         "Journal de réparation Windows (CBS)", MessageBoxButtons.OK, MessageBoxIcon.Information);

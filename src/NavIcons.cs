@@ -15,7 +15,7 @@ namespace BTOptimizer
     {
         public const int Dashboard = 0, Optimisations = 1, Jeux = 2, CheckUp = 3,
                          Laboratoire = 4, Collection = 5, Consultation = 6, Systeme = 7,
-                         Stockage = 8, Outils = 9, BonsPlans = 10, Actus = 11;
+                         Stockage = 8, Outils = 9, BonsPlans = 10, Actus = 11, Reseau = 12, Reglages = 13;
 
         /// <summary>Dessine l'icône <paramref name="id"/> centrée dans <paramref name="box"/>.</summary>
         public static void Draw(Graphics g, int id, RectangleF box, Color color)
@@ -118,10 +118,18 @@ namespace BTOptimizer
                     g.DrawArc(p, 4f, 15.5f, 16f, 5f, 0, 180);
                     break;
 
-                case Outils:         // trois points
-                    g.FillEllipse(fill, 4.6f, 10.8f, 2.6f, 2.6f);
-                    g.FillEllipse(fill, 10.7f, 10.8f, 2.6f, 2.6f);
-                    g.FillEllipse(fill, 16.8f, 10.8f, 2.6f, 2.6f);
+                case Outils:         // quatre tuiles : tous les outils
+                    g.DrawRectangle(p, 4.5f, 4.5f, 6f, 6f); g.DrawRectangle(p, 13.5f, 4.5f, 6f, 6f);
+                    g.DrawRectangle(p, 4.5f, 13.5f, 6f, 6f); g.DrawRectangle(p, 13.5f, 13.5f, 6f, 6f);
+                    break;
+                case Reseau:         // ondes au-dessus d'un point
+                    g.DrawArc(p, 3f, 6f, 18f, 18f, 225, 90);
+                    g.DrawArc(p, 6.8f, 10f, 10.4f, 10.4f, 225, 90);
+                    g.FillEllipse(fill, 10.6f, 16f, 2.8f, 2.8f);
+                    break;
+                case Reglages:       // trois curseurs
+                    g.DrawLine(p, 4, 6.5f, 20, 6.5f); g.DrawLine(p, 4, 12, 20, 12); g.DrawLine(p, 4, 17.5f, 20, 17.5f);
+                    g.FillEllipse(fill, 13.4f, 4.3f, 4.4f, 4.4f); g.FillEllipse(fill, 6.4f, 9.8f, 4.4f, 4.4f); g.FillEllipse(fill, 14.4f, 15.3f, 4.4f, 4.4f);
                     break;
                 case BonsPlans:      // étiquette de prix (pentagone incliné + œillet)
                     g.DrawPolygon(p, Pts(3.5f, 12.5f, 11.5f, 4.5f, 19.5f, 4.5f, 19.5f, 12.5f, 11.5f, 20.5f));

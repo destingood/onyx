@@ -38,7 +38,7 @@ namespace BTOptimizer.Tests
             var pleine = new List<ServeursDiscord.Serveur>();
             for (int i = 0; i < ServeursDiscord.Max; i++) ServeursDiscord.Ajoute(pleine, "", "code" + i, out err);
             Banc.Verifie("liste plafonnée", true, !ServeursDiscord.Ajoute(pleine, "", "encore1", out err) && pleine.Count == ServeursDiscord.Max);
-            Banc.Verifie("branché dans le menu Système", true, CatalogueTests.Source("DashboardForm.cs").Contains("new ServeursDiscordForm()"));
+            Banc.Verifie("branché dans la page Outils avancés", true, CatalogueTests.Source("OutilsActions.cs").Contains("new ServeursDiscordForm()"));
         }
     }
 }

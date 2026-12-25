@@ -110,7 +110,7 @@ namespace BTOptimizer
             Controls.Add(_son);
             Controls.Add(new Label
             {
-                Text = "Raccourcis : démarrer / pause et remise à zéro (⋯ → Système → Raccourcis clavier).",
+                Text = "Raccourcis : démarrer / pause et remise à zéro (Outils avancés → Raccourcis clavier).",
                 Location = new Point(130, 326), Size = new Size(412, 20), ForeColor = Color.FromArgb(110, 115, 125)
             });
 

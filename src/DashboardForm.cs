@@ -11,16 +11,16 @@ namespace BTOptimizer
     //  Shell style DTG : fenetre unique, barre laterale a icones qui
     //  echange le contenu (pages), mascotte docteur toujours visible.
     // ----------------------------------------------------------------------
-    internal class DashboardForm : Form
+    internal partial class DashboardForm : Form
     {
         private Panel _rail, _host;
         private FlowLayoutPanel _pageToolBar;
         private readonly System.Collections.Generic.List<NavCell> _nav = new System.Collections.Generic.List<NavCell>();
-        private readonly FpsPage[] _pages = new FpsPage[11];
+        private readonly FpsPage[] _pages = new FpsPage[12];
         private int _current = -1;
 
         /// <summary>Pages ajoutées en fin de rail : les index 0 à 8 ne bougent pas (ShowPage(n) est appelé ailleurs).</summary>
-        public const int PageBonsPlansIdx = 9, PageActusIdx = 10;
+        public const int PageBonsPlansIdx = 9, PageActusIdx = 10, PageOutilsIdx = 11;
 
         [DllImport("user32.dll")] private static extern bool RegisterHotKey(IntPtr h, int id, uint mod, uint vk);
         [DllImport("user32.dll")] private static extern bool UnregisterHotKey(IntPtr h, int id);
@@ -28,7 +28,6 @@ namespace BTOptimizer
         private const uint MOD_ALT = 0x1, MOD_CONTROL = 0x2, MOD_NOREPEAT = 0x4000;
         private NotifyIcon _tray;
         private Panel _bandeauMaj;   // rappel de mise à jour, en haut de la fenêtre
-        private ContextMenuStrip _toolsMenu;
         private Timer _sysTimer;
         private Timer _precree;
         /// <summary>Rattrapage des taches reseau ratees au demarrage (voir sa mise en place).
@@ -50,7 +49,7 @@ namespace BTOptimizer
             Font = FpsUi.Body;
             DoubleBuffered = true;
             try { Icon = Logo.MakeIcon(32, FpsUi.Gold); } catch { try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { } }
-            // Garantit le rendu sombre des menus (⋯, tray) dès le démarrage.
+            // Garantit le rendu sombre des menus (zone de notification) dès le démarrage.
             try { Theme.Prime(); } catch { }
             try { AnimSettings.Recompute(); } catch { }   // état initial de l'interrupteur « Animations »
 
@@ -71,7 +70,6 @@ namespace BTOptimizer
             // Quand elle s'ouvre, elle passe PAR-DESSUS le contenu — rien n'est remis en page.
             Padding = new Padding(RailNarrow, 0, 0, 0);
 
-            BuildTools();
             BuildRail();
             Controls.Add(_rail);
             _rail.BringToFront();   // la barre superposée doit rester au-dessus du contenu
@@ -93,7 +91,7 @@ namespace BTOptimizer
                     Shown += (s, e) =>
                     {
                         try { Log("Une mise à jour d'ONYX est disponible : version " + maj
-                                + " (menu ⋯ → « Vérifier les mises à jour »).", 2); } catch { }
+                                + " (Outils avancés → « Vérifier les mises à jour »).", 2); } catch { }
                         // ANNONCE FRANCHE, mais UNE SEULE FOIS par version : reposer la question à
                         // chaque lancement transformerait l'information en harcèlement, et
                         // l'utilisateur finirait par cliquer sans lire.
@@ -230,238 +228,6 @@ namespace BTOptimizer
                 LayoutRail();      // pas des cellules adapté à la hauteur (11 cellules dans 680 px)
             }
             PositionPageTools();   // la rangée d'outils (overlay) suit la largeur
-        }
-
-        // ------------------------------------------------------------------
-        //  Outils avancés (accès à TOUTES les fonctions de l'app).
-        // ------------------------------------------------------------------
-        private void BuildTools()
-        {
-            _toolsMenu = new ContextMenuStrip();
-            var m = _toolsMenu.Items;
-
-            // Les groupes de ce menu CALQUENT les catégories du rail : chaque outil avancé est
-            // rangé sous la catégorie à laquelle il appartient (Optimisations, Jeux, Check Up+,
-            // Laboratoire, Système) au lieu d'un fourre-tout « outils avancés ».
-
-            var opti = new ToolStripMenuItem("🚀  Optimisations");
-            opti.DropDownItems.Add("🛠 Optimiseur complet (presets, auto-tune, gardien, sauvegarde…)", null, (s, e) => OpenDialog(new MainForm()));
-            opti.DropDownItems.Add("🎚 Mode SIMPLE (interrupteurs immédiats)", null, (s, e) => OpenDialog(new SimpleOptiForm(Catalog.All(), Log)));
-            opti.DropDownItems.Add("⚡ Config auto adaptée à mon PC (+ preuve)", null, (s, e) => OpenDialog(new AutoConfigForm(Log)));
-            opti.DropDownItems.Add(new ToolStripSeparator());
-            opti.DropDownItems.Add("💾 Exporter mon profil…", null, (s, e) => ExportProfile());
-            opti.DropDownItems.Add("💾 Importer un profil…", null, (s, e) => ImportProfile());
-            opti.DropDownItems.Add("🔁 Restauration (points & sauvegardes)", null, (s, e) => OpenDialog(new RestoreForm(Log)));
-            opti.DropDownItems.Add("📝 Problèmes rencontrés (registre local)", null, (s, e) => OpenDialog(new ProblemForm(Log)));
-            opti.DropDownItems.Add("⏱ Latence DPC/ISR par pilote (mesure en direct)", null, (s, e) => MesurerDpc());
-            m.Add(opti);
-
-            var jeux = new ToolStripMenuItem("🎮  Jeux");
-            jeux.DropDownItems.Add("Priorité CPU par jeu", null, (s, e) => OpenDialog(new GameProfileForm(Log)));
-            jeux.DropDownItems.Add("🕹 Mes jeux (boost par jeu : léger / complet)", null, (s, e) => OpenDialog(new GamesForm(Log)));
-            jeux.DropDownItems.Add("Réglages Mode Jeu (exclusions)", null, (s, e) => OpenDialog(new GameModeForm(Log)));
-            jeux.DropDownItems.Add("Qualité réseau en jeu", null, (s, e) => OpenDialog(new NetworkForm(Log)));
-            jeux.DropDownItems.Add("Jeux & disques", null, (s, e) => OpenDialog(new DiskForm(Log)));
-            jeux.DropDownItems.Add("🧹 Jeux dormants (récupérer de l'espace)", null, (s, e) => OpenDialog(new DormantGamesForm(Log)));
-            jeux.DropDownItems.Add("Boutiques & contenu en jeu", null, (s, e) => OpenDialog(new ShopFixForm(Log)));
-            jeux.DropDownItems.Add("🛠 Réparer l'installation des jeux (EA/Steam/Epic/Battle.net)", null, (s, e) => OpenDialog(new LauncherFixForm(Log)));
-            jeux.DropDownItems.Add("Bibliothèques & applis de jeu", null, (s, e) => OpenDialog(new LibsForm(Log)));
-            jeux.DropDownItems.Add("Prérequis & installation automatique", null, (s, e) => OpenDialog(new AutoInstallForm(Log)));
-            jeux.DropDownItems.Add("Exclusions antivirus (jeux)", null, (s, e) => OpenDialog(new DefenderForm(Log)));
-            jeux.DropDownItems.Add("Prêt pour le match ?", null, (s, e) => OpenDialog(new TournamentForm(Log)));
-            jeux.DropDownItems.Add("Réafficher les jeux masqués", null, (s, e) =>
-            {
-                int n = GameHidden.Count;
-                if (n == 0)
-                {
-                    MessageBox.Show(this, "Aucun jeu n'est masqué.", "ONYX",
-                        MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    return;
-                }
-                if (MessageBox.Show(this, "Réafficher les " + n + " jeu(x) masqué(s) ?", "ONYX",
-                        MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
-                GameHidden.ClearAll();
-                ShowPage(2);   // page Jeux : elle se redessine a l'affichage
-            });
-            m.Add(jeux);
-
-            // Sous-menus TRIÉS par sections (en-têtes grisés) : diagnostic → mesures → inventaire.
-            var check = new ToolStripMenuItem("🩺  Check Up+");
-            check.DropDownItems.Add(MenuHead("🔎 Diagnostic"));
-            check.DropDownItems.Add("Santé de mon PC", null, (s, e) => OpenDialog(new HealthForm(Log)));
-            check.DropDownItems.Add("Qui ralentit mon PC ?", null, (s, e) => OpenDialog(new BloatForm(Log)));
-            check.DropDownItems.Add("Réglages néfastes", null, (s, e) => OpenDialog(new CheckupForm(Log)));
-            check.DropDownItems.Add(new ToolStripSeparator());
-            check.DropDownItems.Add(MenuHead("🌡 Mesures & stress"));
-            check.DropDownItems.Add("Températures & throttling", null, (s, e) => OpenDialog(new ThermalForm(Log)));
-            check.DropDownItems.Add("Moniteur matériel", null, (s, e) => OpenDialog(new MonitorForm()));
-            check.DropDownItems.Add("Stabilité du PC", null, (s, e) => OpenDialog(new StabilityForm(Log)));
-            check.DropDownItems.Add("🎯 Mon pilote GPU est-il instable ?", null, (s, e) => ShowGpuStability());
-            check.DropDownItems.Add("🎮 Vérifier les fichiers d'un jeu (Steam)", null, (s, e) => ShowSteamValidate());
-            check.DropDownItems.Add("🩺 Diagnostic des journaux Windows", null, (s, e) => ShowLogDoctor());
-            check.DropDownItems.Add("Test de stress CPU", null, (s, e) => OpenDialog(new StressForm(Log)));
-            check.DropDownItems.Add(new ToolStripSeparator());
-            check.DropDownItems.Add(MenuHead("📋 Inventaire & entretien"));
-            check.DropDownItems.Add("Composants & diagnostic", null, (s, e) => OpenDialog(new SystemInfoForm(Log)));
-            check.DropDownItems.Add("Rapport de santé (HTML, à partager)", null, (s, e) => GenerateHealthReport());
-            check.DropDownItems.Add("🧰 Entretien du PC (nettoyage, TRIM, caches, DNS — 6 routines)", null, (s, e) => OpenDialog(new MaintenanceForm(Log)));
-            m.Add(check);
-
-            var stock = new ToolStripMenuItem("💽  Stockage");
-            stock.DropDownItems.Add("💽 Centre de stockage (tout l'espace, module par module)", null, (s, e) => ShowPage(8));
-            stock.DropDownItems.Add("📦 Applications les plus lourdes", null, (s, e) => OpenDialog(new StorageAppsForm(Log)));
-            stock.DropDownItems.Add("🎬 Vidéos, archives & gros fichiers (corbeille en un clic)", null, (s, e) => OpenDialog(new StorageFilesForm(Log, null)));
-            stock.DropDownItems.Add("🕹 Jeux dormants (récupérer de l'espace)", null, (s, e) => OpenDialog(new DormantGamesForm(Log)));
-            stock.DropDownItems.Add(new ToolStripSeparator());
-            stock.DropDownItems.Add("🧹 Nettoyage disque (temporaires, caches…)", null, (s, e) => OpenDialog(new CleanupForm(Log)));
-            stock.DropDownItems.Add("🧩 Nettoyage par application (winapp2)", null, (s, e) => OpenDialog(new Winapp2Form(Log)));
-            stock.DropDownItems.Add("💽 Jeux & disques (SSD/HDD, santé, espace)", null, (s, e) => OpenDialog(new DiskForm(Log)));
-            stock.DropDownItems.Add(new ToolStripSeparator());
-            stock.DropDownItems.Add("⚙ Réglages du stockage…", null, (s, e) => OpenDialog(new StorageConfigForm(StorageSettings.Load())));
-            m.Add(stock);
-
-            var labo = new ToolStripMenuItem("🧪  Laboratoire");
-            labo.DropDownItems.Add(MenuHead("🎯 FPS"));
-            labo.DropDownItems.Add("Objectif 500 FPS", null, (s, e) => OpenDialog(new Fps500Form(Log)));
-            labo.DropDownItems.Add("FPS en direct", null, (s, e) => OpenDialog(new FpsMonForm(Log)));
-            labo.DropDownItems.Add("Benchmark FPS (avant/après)", null, (s, e) => OpenDialog(new BenchmarkFpsForm(Log)));
-            labo.DropDownItems.Add("Benchmark rapide (CPU/GPU)", null, (s, e) => OpenDialog(new BenchForm(Log)));
-            labo.DropDownItems.Add(new ToolStripSeparator());
-            labo.DropDownItems.Add(MenuHead("🖥 Écran & bureau"));
-            labo.DropDownItems.Add("Réglages d'écran", null, (s, e) => OpenDialog(new DisplayForm(Log)));
-            labo.DropDownItems.Add("🪟 Fenêtres qui saccadent (bureau, DWM)", null, (s, e) => OpenDialog(new WindowLagForm(Log)));
-            labo.DropDownItems.Add(new ToolStripSeparator());
-            labo.DropDownItems.Add(MenuHead("⏱ Latence"));
-            labo.DropDownItems.Add("⏱ Latence en direct (DPC/ISR)", null, (s, e) => OpenDialog(new LiveMonForm(Log)));
-            labo.DropDownItems.Add("⏱ Guide latence & input lag", null, (s, e) => OpenDialog(new LatencyGuideForm(Log)));
-            labo.DropDownItems.Add(new ToolStripSeparator());
-            labo.DropDownItems.Add(MenuHead("📚 Guides"));
-            labo.DropDownItems.Add("🎥 Streamer sans lag (RTSS/OBS/NVIDIA)", null, (s, e) => OpenDialog(new StreamGuideForm(Log)));
-            labo.DropDownItems.Add("🧩 BIOS & manips manuelles (XMP, ReBAR…)", null, (s, e) => OpenDialog(new BiosGuideForm(Log)));
-            m.Add(labo);
-
-            var sys = new ToolStripMenuItem("⚙  Système");
-            var net = new ToolStripMenuItem("🌐  Réseau");
-            net.DropDownItems.Add("📶 Ma connexion & ma box (fibre, ADSL, 4G/5G : mesures + branchement)", null, (s, e) => OpenDialog(new MobileNetForm(Log)));
-            net.DropDownItems.Add("DNS rapide", null, (s, e) => OpenDialog(new DnsForm(Log)));
-            net.DropDownItems.Add("Réglages TCP/IP", null, (s, e) => OpenDialog(new NetTuneForm(Log)));
-            net.DropDownItems.Add("Trajet réseau", null, (s, e) => OpenDialog(new NetRouteForm(Log)));
-            net.DropDownItems.Add("📄 Assistant opérateur (journal, dossier support, réglages box)", null, (s, e) => OpenDialog(new OperatorHelpForm(Log)));
-            sys.DropDownItems.Add(net);
-            sys.DropDownItems.Add(new ToolStripSeparator());
-            sys.DropDownItems.Add(MenuHead("🖱 Périphériques"));
-            sys.DropDownItems.Add("Fréquence de la souris", null, (s, e) => OpenDialog(new MouseForm(Log)));
-            sys.DropDownItems.Add("Audio & enceintes", null, (s, e) => OpenDialog(new AudioForm(Log)));
-            sys.DropDownItems.Add("Périphériques (erreurs)", null, (s, e) => OpenDialog(new DeviceManagerForm(Log)));
-            sys.DropDownItems.Add(new ToolStripSeparator());
-            sys.DropDownItems.Add(MenuHead("🚀 Démarrage & fond"));
-            sys.DropDownItems.Add("Programmes au démarrage", null, (s, e) => OpenDialog(new StartupForm(Log)));
-            sys.DropDownItems.Add("Services Windows", null, (s, e) => OpenDialog(new ServicesForm(Log)));
-            sys.DropDownItems.Add("🔎 Inventaire des services (mesuré sur cette machine)", null, (s, e) => OpenDialog(new InventaireServicesForm(Log)));
-            sys.DropDownItems.Add("⏱ Chaîne d'entrée (du clic au pixel, en ms)", null, (s, e) => OpenDialog(new ChaineEntreeForm(Log)));
-            sys.DropDownItems.Add("Discord (ce qui pèse en jeu)", null, (s, e) => OpenDialog(new DiscordForm(Log)));
-            sys.DropDownItems.Add("💬 Mes serveurs Discord (liens d'invitation)…", null, (s, e) => OpenDialog(new ServeursDiscordForm()));
-            sys.DropDownItems.Add("🗑 Retirer les applis Windows (dé-bloatware)", null, (s, e) => OpenDialog(new BloatRemoveForm(Log)));
-            sys.DropDownItems.Add(new ToolStripSeparator());
-            sys.DropDownItems.Add(MenuHead("🪟 Windows"));
-            sys.DropDownItems.Add("🪪 État de la licence Windows (activation, clé OEM)", null, (s, e) => OpenDialog(new WindowsLicenseForm()));
-            sys.DropDownItems.Add("🛡 Smart App Control (applications bloquées au lancement)", null, (s, e) => OpenDialog(new SmartAppControlForm(Log)));
-            sys.DropDownItems.Add("Redémarrer l'explorateur Windows", null, (s, e) => RestartExplorerConfirm());
-            sys.DropDownItems.Add(new ToolStripSeparator());
-            sys.DropDownItems.Add(MenuHead("⭐ ONYX"));
-            var autostart = new ToolStripMenuItem("Démarrer ONYX avec Windows") { Checked = AppAutostart.IsEnabled() };
-            autostart.Click += (s, e) => { bool now = !AppAutostart.IsEnabled(); if (AppAutostart.SetEnabled(now)) autostart.Checked = now; };
-            sys.DropDownItems.Add(autostart);
-            var trayStart = new ToolStripMenuItem("Démarrer minimisé (zone de notification)") { Checked = TrayStartEnabled };
-            trayStart.Click += (s, e) => { bool now = !TrayStartEnabled; TrayStartEnabled = now; trayStart.Checked = now; };
-            sys.DropDownItems.Add(trayStart);
-            // Page d'ouverture : une seule cochée ; prise en compte au prochain lancement.
-            var ouverture = new ToolStripMenuItem("Ouvrir ONYX sur la page…");
-            for (int i = 0; i < PageDemarrage.Noms.Length; i++)
-            {
-                int page = i;
-                var choix = new ToolStripMenuItem(PageDemarrage.Noms[i].Replace("&", "&&")) { Checked = PageOuverture == i };
-                choix.Click += (s, e) =>
-                {
-                    PageOuverture = page;
-                    foreach (ToolStripItem autre in ouverture.DropDownItems) ((ToolStripMenuItem)autre).Checked = autre == choix;
-                    Log("ONYX s'ouvrira sur « " + PageDemarrage.Noms[page] + " » au prochain lancement.", 0);
-                };
-                ouverture.DropDownItems.Add(choix);
-            }
-            sys.DropDownItems.Add(ouverture);
-            var discord = new ToolStripMenuItem("Présence Discord (« optimise son PC avec ONYX »)") { Checked = DiscordPresence.Enabled };
-            discord.Click += (s, e) => { bool now = !DiscordPresence.Enabled; DiscordPresence.Enabled = now; discord.Checked = now; if (now) DiscordPresence.Start(); else DiscordPresence.Stop(); };
-            sys.DropDownItems.Add(discord);
-            sys.DropDownItems.Add("Activer la présence Discord (coller l'App ID)…", null, (s, e) => ConfigureDiscordAppId());
-            // Mesure d'audience : visible, cochée, et coupable en un clic. C'est la contrepartie
-            // d'un envoi actif par défaut — voir Audience pour ce qui part exactement.
-            var audience = new ToolStripMenuItem("Statistiques anonymes (compter les installations)") { Checked = Audience.Active };
-            audience.Click += (s, e) =>
-            {
-                bool now = !Audience.Active;
-                Audience.Active = now;
-                audience.Checked = now;
-                Log(now
-                    ? "Statistiques : ONYX enverra une fois par jour un identifiant de machine haché et son numéro de version. Rien d'autre."
-                    : "Statistiques : plus aucun envoi.", 0);
-            };
-            sys.DropDownItems.Add(audience);
-            sys.DropDownItems.Add("Ce que les statistiques envoient…", null, (s, e) => ExpliqueAudience());
-            sys.DropDownItems.Add("⌨ Raccourcis clavier…", null, (s, e) => OpenDialog(new RaccourcisForm(this)));
-            sys.DropDownItems.Add("🔔 Notifications…", null, (s, e) => OpenDialog(new NotificationsForm()));
-            var anim = new ToolStripMenuItem("Animations de l'interface") { Checked = AnimSettings.UserEnabled };
-            anim.Click += (s, e) => { bool now = !AnimSettings.UserEnabled; AnimSettings.UserEnabled = now; anim.Checked = now; };
-            sys.DropDownItems.Add(anim);
-            m.Add(sys);
-
-            m.Add(new ToolStripSeparator());
-            m.Add("🎛  Réglages carte graphique (puissance, température, fréquences)…", null,
-                (s, e) => OpenDialog(new GpuTuningForm(Log)));
-            m.Add("💽  Quel disque est le plus rapide pour tes jeux ?", null, (s, e) => MesureDisques());
-            var gel = new ToolStripMenuItem("📶  Geler la recherche de réseaux Wi-Fi (pendant la partie)")
-            { Checked = false };
-            gel.Click += (s, e) => BasculeGelWifi(gel);
-            try { gel.Checked = WifiScan.GeleeParNous() != null; } catch { }
-            m.Add(gel);
-            m.Add(new ToolStripSeparator());
-            m.Add("❓  J'ai un problème…", null, (s, e) => OpenDialog(new HelpNavForm(Log)));
-            m.Add("🔄  Vérifier les mises à jour d'ONYX", null, (s, e) => ShowUpdateCheck());
-            var beta = new ToolStripMenuItem("🧪  Recevoir aussi les préversions (bêta)");
-            try { beta.Checked = Updater.CanalBeta; } catch { }
-            beta.Click += (s, e) =>
-            {
-                bool now = !Updater.CanalBeta;
-                Updater.CanalBeta = now;
-                beta.Checked = now;
-                Log(now ? "Mises à jour : les préversions seront aussi proposées (moins testées que les versions finales)."
-                        : "Mises à jour : versions finales seulement.", 0);
-            };
-            m.Add(beta);
-            var auto = new ToolStripMenuItem("📥  Installer les mises à jour automatiquement")
-            {
-                ToolTipText = "Télécharge les nouvelles versions hors partie et les installe quand ONYX est réduit\n"
-                            + "dans la zone de notification. Fenêtre ouverte : rien ne s'installe sans ton clic."
-            };
-            try { auto.Checked = Updater.Auto; } catch { }
-            auto.Click += (s, e) =>
-            {
-                bool now = !Updater.Auto;
-                Updater.Auto = now;
-                auto.Checked = now;
-                try
-                {
-                    Journal.Add(now ? "Mises à jour : installation automatique activée (hors partie, ONYX réduit dans la zone de notification)."
-                                    : "Mises à jour : installation automatique coupée. ONYX prévient et attend ton clic.");
-                }
-                catch { }
-                if (!now) { MajAuto.Oublie(); return; }
-                // Une version attend peut-être déjà : on n'attend pas la prochaine vérification (6 heures).
-                System.Threading.Tasks.Task.Run(() => { try { VerifieMiseAJour(true); } catch { } });
-            };
-            m.Add(auto);
-            m.Add("✨ Quoi de neuf dans cette version", null, (s, e) => WhatsNew.Montre(this));
-            m.Add("ℹ  À propos de ONYX", null, (s, e) => OpenDialog(new AboutForm()));
         }
 
         /// <summary>Vérification des mises à jour d'ONYX, à la demande. Si une version plus récente
@@ -925,36 +691,6 @@ namespace BTOptimizer
         }
 
         /// <summary>
-        /// Gèle / dégèle la recherche de réseaux Wi-Fi. Le gel supprime le pic de ping périodique
-        /// dû au balayage, au prix d'une carte qui ne voit plus rien d'autre — d'où la confirmation
-        /// avant, et le rétablissement automatique à la fermeture.
-        /// </summary>
-        private void BasculeGelWifi(ToolStripMenuItem item)
-        {
-            try
-            {
-                if (WifiScan.GeleeParNous() != null)
-                {
-                    WifiScan.Degeler(Log);
-                    item.Checked = false;
-                    return;
-                }
-                if (MessageBox.Show(this,
-                        "Geler la recherche de réseaux Wi-Fi pendant la partie ?\n\n"
-                        + "• Supprime le pic de ping périodique dû au balayage des canaux.\n"
-                        + "• PENDANT CE TEMPS, ta carte ne verra aucun autre réseau et ne se "
-                        + "reconnectera PAS toute seule si le lien tombe.\n"
-                        + "• ONYX rétablit tout seul à la fermeture de l'app — et au prochain "
-                        + "lancement s'il se ferme mal.",
-                        "Recherche de réseaux Wi-Fi",
-                        MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK)
-                    return;
-                item.Checked = WifiScan.Geler(Log);
-            }
-            catch (Exception ex) { Log("Gel Wi-Fi impossible : " + ex.Message, 3); }
-        }
-
-        /// <summary>
         /// LE RAPPEL QUI RESTE — un bandeau en haut de la fenêtre, tant que la mise à jour n'est
         /// pas posée.
         ///
@@ -964,7 +700,7 @@ namespace BTOptimizer
         /// instants, il ne restait que le titre de la fenêtre, que personne ne lit.
         ///
         /// Le bandeau, lui, reste sous les yeux et porte le bouton qui lance la mise à jour : plus
-        /// besoin de savoir qu'elle se cache dans le menu « ⋯ ».
+        /// besoin de savoir où elle se trouve dans les outils avancés.
         ///
         /// « Plus tard » le referme — un rappel ne doit pas devenir un mur — mais il REVIENT au
         /// lancement suivant : reporter est un choix légitime, oublier n'en est pas un.
@@ -1015,7 +751,7 @@ namespace BTOptimizer
             // Mise à jour importante : « Ignorer cette version » ne tient pas contre elle.
             if (nu.Obligatoire) { try { UpdateFlag.OublieIgnoree(); } catch { } }
             // Version ignorée : ni bandeau, ni notification, ni installation automatique. Elle
-            // reste visible par le menu ⋯ → « Vérifier les mises à jour ».
+            // reste visible par Outils avancés → « Vérifier les mises à jour ».
             if (UpdateFlag.EstIgnoree(dispo)) return;
             bool auto = MajLogique.AutoPossible(Updater.Auto, Updater.IsTrustedUrl(nu.AssetUrl), nu.Sha256);
             if (auto) MajAuto.Propose(nu);
@@ -1074,7 +810,7 @@ namespace BTOptimizer
         }
 
         /// <summary>
-        /// Installation automatique (option du menu ⋯, coupée par défaut) : fait avancer la version
+        /// Installation automatique (option des outils avancés, coupée par défaut) : fait avancer la version
         /// proposée d'un cran. Appelée hors du fil d'interface, à chaque passage du rappel périodique.
         ///  • jamais pendant une partie : ni téléchargement (58 Mo sur la connexion du jeu), ni
         ///    installation (ONYX se ferme une minute, ses services en jeu avec lui) ;
@@ -1218,7 +954,7 @@ namespace BTOptimizer
                 {
                     bandeau.Visible = false;
                     Log("Rappel de mise à jour masqué. Il reviendra au prochain lancement, "
-                        + "ou par le menu ⋯ → « Vérifier les mises à jour ».", 0);
+                        + "ou par Outils avancés → « Vérifier les mises à jour ».", 0);
                 }
                 catch { }
             };
@@ -1296,12 +1032,6 @@ namespace BTOptimizer
                     MessageBox.Show(this, t, "Latence DPC / ISR par pilote", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 })); } catch { }
             });
-        }
-
-        // En-tête de section dans un menu déroulant : item grisé, non cliquable — juste un titre.
-        private static ToolStripMenuItem MenuHead(string text)
-        {
-            return new ToolStripMenuItem(text) { Enabled = false };
         }
 
         /// <summary>Colle l'Application ID Discord (créé sur discord.com/developers) et démarre la
@@ -1552,9 +1282,9 @@ namespace BTOptimizer
         {
             base.OnHandleCreated(e);
             // Ctrl+Alt par défaut (et non Ctrl+Maj comme Cortex) : Ctrl+Maj+F et Ctrl+Maj+C servent déjà
-            // dans les navigateurs et les éditeurs. Chaque raccourci se change dans ⋯ → Système → Raccourcis.
+            // dans les navigateurs et les éditeurs. Chaque raccourci se change dans Outils avancés → ONYX → Raccourcis.
             List<string> echecs = InscritRaccourcis();
-            if (echecs.Count > 0) Log("Raccourcis pris par une autre application : " + string.Join(", ", echecs) + ". Change-les dans ⋯ → Système → Raccourcis clavier.", 1);
+            if (echecs.Count > 0) Log("Raccourcis pris par une autre application : " + string.Join(", ", echecs) + ". Change-les dans Outils avancés → ONYX → Raccourcis clavier.", 1);
         }
 
         // Ordre de Raccourcis.Action : Mode Jeu, Afficher, Compteur, Capture, Minuteur, remise à zéro du minuteur.
@@ -1713,7 +1443,6 @@ namespace BTOptimizer
         private readonly Label[] _navSections = new Label[3];
         private bool _railOpen;
         private Panel _railBrand, _railProfile;
-        private NavCell _tools;
 
         private void BuildRail()
         {
@@ -1766,10 +1495,10 @@ namespace BTOptimizer
             var profTip = new ToolTip(); profTip.SetToolTip(_railProfile, "Mon compte");
             _rail.Controls.Add(_railProfile);
 
-            string[] glyphs = { "🏠", "🚀", "🎮", "💉", "🧪", "🏆", "🩺", "⚙", "💽", "🏷", "📰" };
+            string[] glyphs = { "🏠", "🚀", "🎮", "💉", "🧪", "🏆", "🩺", "⚙", "💽", "🏷", "📰", "🧰" };
             string[] tips = PageDemarrage.Noms;
-            // Icône de chaque page : l'index 9 de NavIcons est « Outils », d'où un tableau explicite.
-            int[] icones = { 0, 1, 2, 3, 4, 5, 6, 7, 8, NavIcons.BonsPlans, NavIcons.Actus };
+            // Icône de chaque page : les numéros de NavIcons ne suivent pas ceux des pages à partir de 9.
+            int[] icones = { 0, 1, 2, 3, 4, 5, 6, 7, 8, NavIcons.BonsPlans, NavIcons.Actus, NavIcons.Outils };
             for (int i = 0; i < glyphs.Length; i++)
             {
                 var cell = new NavCell(glyphs[i], tips[i]);
@@ -1779,12 +1508,6 @@ namespace BTOptimizer
                 _nav.Add(cell);
                 _rail.Controls.Add(cell);
             }
-
-            _tools = new NavCell("⋯", "Outils avancés (optimiseur complet, latence, DNS…)");
-            _tools.Label = "Outils avancés";
-            _tools.IconId = NavIcons.Outils;
-            _tools.Click += (s, e) => _toolsMenu.Show(_tools, new Point(_tools.Width, 0));
-            _rail.Controls.Add(_tools);
 
             string[] sections = { "WINDOWS", "GAMING", "DÉCOUVRIR" };
             for (int i = 0; i < sections.Length; i++)
@@ -1848,7 +1571,6 @@ namespace BTOptimizer
             if (_railOpen == open) return;
             _railOpen = open;
             foreach (NavCell c in _nav) c.Expanded = _railOpen;
-            if (_tools != null) _tools.Expanded = _railOpen;
 
             _railFrom = _rail.Width;
             _railTo = _railOpen ? RailWide : RailNarrow;
@@ -1937,7 +1659,7 @@ namespace BTOptimizer
             // Les icônes gardent leur position pendant l'ouverture : seule la largeur change.
             int sectionH = 22;
             int dispo = _rail.Height - BrandH - 8 - ProfileH - 48 - sectionH * 3;
-            int pas = _nav.Count == 0 ? 42 : Math.Max(28, Math.Min(44, dispo / _nav.Count));
+            int pas = _nav.Count == 0 ? 42 : Math.Max(28, Math.Min(44, dispo / (_nav.Count - 1)));
             int[][] groups = { new[] { 0, 1, 7, 3, 8 }, new[] { 2, 4, 6 }, new[] { 9, 10, 5 } };
             int tab = 0;
             for (int group = 0; group < groups.Length; group++)
@@ -1956,7 +1678,12 @@ namespace BTOptimizer
                     y += pas;
                 }
             }
-            if (_tools != null) _tools.SetBounds(9, y + 4, cellW, 44);
+            // Seule sous les groupes : elle ouvre tout, elle n'appartient à aucun.
+            if (_nav.Count > PageOutilsIdx)
+            {
+                _nav[PageOutilsIdx].SetBounds(9, y + 4, cellW, 44);
+                _nav[PageOutilsIdx].TabIndex = tab;
+            }
             if (_railBrand != null) _railBrand.Invalidate();
             if (_railProfile != null) _railProfile.Invalidate();
         }
@@ -2173,6 +1900,7 @@ namespace BTOptimizer
                 case 8: p = new PageStorage(this); break;
                 case PageBonsPlansIdx: p = new PageBonsPlans(this); break;
                 case PageActusIdx: p = new PageActus(this); break;
+                case PageOutilsIdx: p = new PageOutils(this); break;
                 default: p = new PageDashboard(this); break;
             }
             try { AttachPageTools(p, idx); } catch { }
@@ -2180,7 +1908,7 @@ namespace BTOptimizer
         }
 
         // Barre d'outils EN BAS des pages de contenu : les outils avancés de la catégorie
-        // correspondante, directement sur la page (en plus du menu ⋯, qui reste exhaustif).
+        // correspondante, directement sur la page (en plus de la page Outils avancés, qui reste exhaustive).
         // Le rangement colle au rail : Optimisations / Jeux / Check Up+ / Laboratoire.
         private void AttachPageTools(FpsPage p, int idx)
         {
@@ -2216,7 +1944,7 @@ namespace BTOptimizer
                 // Laboratoire : ses outils sont désormais INTÉGRÉS EN CARTES dans la page
                 // (PageLab.Build) — donc pas de barre en bas ici (sinon doublon).
                 // Page Système : elle a déjà ses propres contrôles en bas (nettoyeur RAM) et ses
-                // boutons en haut ; ses outils restent dans le menu ⋯ → Système pour ne rien chevaucher.
+                // boutons en haut ; ses outils restent dans Outils avancés pour ne rien chevaucher.
             }
         }
 
@@ -2240,7 +1968,7 @@ namespace BTOptimizer
                 + "ni ce que tu fais dans l'application.\n\n"
                 + "À quoi ça sert : savoir combien de personnes utilisent ONYX et quelles versions "
                 + "sont installées, pour ne pas casser celles qui servent encore.\n\n"
-                + "Tu peux couper l'envoi à tout moment : Système → « Statistiques anonymes ».\n\n"
+                + "Tu peux couper l'envoi à tout moment : Outils avancés → ONYX → « Statistiques anonymes ».\n\n"
                 + (url.Length == 0
                     ? "État actuel : aucun point de collecte configuré — ONYX n'envoie RIEN."
                     : "Destination : " + url),
@@ -2457,6 +2185,17 @@ namespace BTOptimizer
             DoubleBuffered = true;
             ResizeRedraw = true;   // sans ça, l'ancien contenu reste affiché après un resize
         }
+
+        // Barre de défilement sombre : sinon Windows la dessine en blanc au milieu du thème noir.
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            try { if (Theme.Dark) SetWindowTheme(Handle, "DarkMode_Explorer", null); }
+            catch { }   // thème absent de ce Windows : la barre garde son aspect d'origine
+        }
+
+        [System.Runtime.InteropServices.DllImport("uxtheme.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+        private static extern int SetWindowTheme(IntPtr fenetre, string appli, string ids);
     }
 
     /// <summary>

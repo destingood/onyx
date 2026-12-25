@@ -96,7 +96,7 @@ namespace BTOptimizer
 
         /// <summary>« Ignorer cette version » : plus de bandeau, d'annonce ni de notification pour
         /// elle, et pas d'installation automatique. La version suivante est de nouveau proposée ;
-        /// la vérification à la demande (menu ⋯) montre toujours la version ignorée.</summary>
+        /// la vérification à la demande (Outils avancés) montre toujours la version ignorée.</summary>
         public static void Ignore(string version)
         {
             try { if (!string.IsNullOrWhiteSpace(version)) File.WriteAllText(CheminIgnoree, version.Trim()); } catch { }

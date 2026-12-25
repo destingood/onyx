@@ -5,6 +5,25 @@ celles qui ne le garantissent pas sont signalées (voir plus bas). Aucune n'util
 d'injection (compatible anticheat), et rien n'est modifié sans ton action. Les versions suivent
 l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche automatiquement.
 
+## v16.20 — Une page pour les outils avancés, et des outils libres qui se configurent
+
+- **Les outils avancés ont leur page** : le menu à trois niveaux disparaît. Tout est rangé en huit catégories (Optimiser, Jeux,
+  FPS et latence, Santé du PC, Stockage, Réseau, Windows, ONYX), chaque outil une seule fois, avec une phrase qui dit à quoi il sert.
+- **Recherche** dans tous les outils, avec ou sans accents : « ping », « espace », « saccade », « overclock »…
+- Les réglages d'ONYX (lancement avec Windows, animations, mises à jour…) sont des interrupteurs qui montrent leur état réel.
+- Tu peux choisir « Outils avancés » comme page d'ouverture.
+- Les barres de défilement des pages sont sombres.
+
+- **ONYX règle l'outil après l'avoir installé**, relit le réglage, puis te dit ce qu'il reste à faire.
+  Yazi reçoit ainsi le chemin de `file.exe` (Git for Windows) sans lequel il ne reconnaît pas les types de fichiers.
+- **L'état se voit dans la liste** : « ✔ Configuré » ou « ⚙ À configurer », aussi pour un outil installé avant.
+- **Nouveau bouton « Configurer… »** : il montre ce qu'ONYX peut faire, attend ton accord, et retire ensuite ce qu'il a posé
+  si tu le demandes. Il sait installer Git for Windows pour Yazi, dire à GlazeWM de laisser tes jeux tranquilles et
+  donner à ton compte l'accès aux mesures de PresentMon.
+- Ce que toi seul peux faire est écrit en clair : mot de passe Sunshine, code de Moonlight, connexion à Heroic ou Prism Launcher.
+- **Installer ou désinstaller se termine par un bilan** : ce qui a réussi, ce qui a échoué et pourquoi. Avant, un échec passait inaperçu.
+- **« Ouvrir » retrouve maintenant Yazi, Krokiet, GlazeWM et PresentMon.** ONYX les disait introuvables.
+
 ## v16.19 — Bibliothèques & applis rangées
 
 - **La fenêtre « Bibliothèques & applis » est rangée par catégories** : Pour lancer les jeux, Lanceurs de jeux,
