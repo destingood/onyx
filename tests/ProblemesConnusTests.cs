@@ -44,6 +44,34 @@ namespace BTOptimizer.Tests
                 ProblemesConnus.SourisSaccadee(22631, 100) == null && ProblemesConnus.SourisSaccadee(28000, 100) == null);
             Banc.Verifie("souris saccadée : révision illisible, rien", true, ProblemesConnus.SourisSaccadee(26200, 0) == null);
 
+            // ---- Pilotes NVIDIA 621.14 et 621.24 : journal réécrit sans arrêt sur le SSD (défaut 7116722)
+            string e = ProblemesConnus.EcrituresNvidia(Rtx, "32.0.16.2124");
+            Banc.Verifie("écritures NVIDIA : 621.24 signalé, pilote correctif et fichier nommés", true,
+                e != null && e.Contains("621.24") && e.Contains("621.40") && e.Contains("nvlog.nvlgstg"));
+            Banc.Verifie("écritures NVIDIA : 621.14 signalé", true, ProblemesConnus.EcrituresNvidia(Rtx, "32.0.16.2114") != null);
+            Banc.Verifie("écritures NVIDIA : 621.01 (avant le défaut), rien", true, ProblemesConnus.EcrituresNvidia(Rtx, "32.0.16.2101") == null);
+            Banc.Verifie("écritures NVIDIA : 621.35 et 621.40 corrigés, rien", true,
+                ProblemesConnus.EcrituresNvidia(Rtx, "32.0.16.2135") == null && ProblemesConnus.EcrituresNvidia(Rtx, "32.0.16.2140") == null);
+            Banc.Verifie("écritures NVIDIA : autre carte ou version illisible, rien", true,
+                ProblemesConnus.EcrituresNvidia("AMD Radeon RX 7900 XT", "32.0.16.2124") == null
+                && ProblemesConnus.EcrituresNvidia(null, "32.0.16.2124") == null
+                && ProblemesConnus.EcrituresNvidia(Rtx, "") == null);
+
+            // ---- Adrenalin 26.12.1 : vidéos en boucle sur RX 6000 et 7000 (signalements de joueurs)
+            string v = ProblemesConnus.VideoAmd("AMD Radeon RX 7900 XTX", "26.12.1");
+            Banc.Verifie("vidéo AMD : 26.12.1 sur RX 7900 XTX, signalé, présenté comme non confirmé", true,
+                v != null && v.Contains("26.11.2") && v.Contains("signalent") && v.Contains("AMD ne l'a pas"));
+            Banc.Verifie("vidéo AMD : RX 6600 XT signalé", true, ProblemesConnus.VideoAmd("AMD Radeon RX 6600 XT", "26.12.1") != null);
+            Banc.Verifie("vidéo AMD : autre version, rien", true,
+                ProblemesConnus.VideoAmd("AMD Radeon RX 7900 XTX", "26.11.2") == null
+                && ProblemesConnus.VideoAmd("AMD Radeon RX 7900 XTX", "26.12.10") == null
+                && ProblemesConnus.VideoAmd("AMD Radeon RX 7900 XTX", null) == null);
+            Banc.Verifie("vidéo AMD : RX 9070 XT, RX 580 ou NVIDIA, rien", true,
+                ProblemesConnus.VideoAmd("AMD Radeon RX 9070 XT", "26.12.1") == null
+                && ProblemesConnus.VideoAmd("Radeon RX 580 Series", "26.12.1") == null
+                && ProblemesConnus.VideoAmd(Rtx, "26.12.1") == null
+                && ProblemesConnus.VideoAmd(null, "26.12.1") == null);
+
             // ---- Service de saisie coupé : la recherche de Windows 10 n'accepte plus le clavier
             string c = ProblemesConnus.SaisieCoupee(19045, 4);
             Banc.Verifie("saisie coupée : Windows 10, signalé, réglage nommé", true, c != null && c.Contains("clavier tactile"));
@@ -54,6 +82,11 @@ namespace BTOptimizer.Tests
             string diag = CatalogueTests.Source("Diagnostics.cs");
             Banc.Verifie("le diagnostic affiche les deux constats", true,
                 diag.Contains("ProblemesConnus.SourisSaccadee(") && diag.Contains("ProblemesConnus.SaisieCoupee("));
+
+            Banc.Verifie("le diagnostic affiche les constats de pilote NVIDIA et AMD", true,
+                diag.Contains("ProblemesConnus.EcrituresNvidia(") && diag.Contains("ProblemesConnus.VideoAmd("));
+            Banc.Verifie("Copilote : échec 0x800f081f de la mise à jour de décembre 2026, réparation nommée", true,
+                CatalogueTests.Source("KnowledgeBase.cs").Contains("0x800f081f"));
 
             // ---- Vitesse du processeur mal affichée depuis KB5132057 : expliquée par le Copilote
             Banc.Verifie("Copilote : vitesse du processeur mal affichée, KB nommée", true,

@@ -91,6 +91,37 @@ namespace BTOptimizer
         }
 
         /// <summary>
+        /// Pilotes NVIDIA 621.14 à 621.34 : le service d'affichage réécrit sans arrêt son journal, ou null.
+        /// NVIDIA, annonce du correctif 621.35 (20/11/2026) : « Excessive writes to file nvlog.nvlgstg may
+        /// occur in background [7116722] » ; repris dans le pilote certifié 621.40 (24/11/2026). Début du
+        /// défaut à 621.14 et relevé de 3 Go par heure : pureinfotech.com (mesure d'un seul PC).
+        /// </summary>
+        public static string EcrituresNvidia(string gpu, string versionPilote)
+        {
+            if (gpu == null || gpu.IndexOf("NVIDIA", StringComparison.OrdinalIgnoreCase) < 0) return null;
+            int v = VersionNvidia(versionPilote);
+            if (v < 62114 || v >= 62135) return null;
+            return "Ton pilote NVIDIA (" + (v / 100) + "." + (v % 100).ToString("00") + ") a un défaut reconnu par NVIDIA : il peut "
+                 + "écrire sans arrêt dans un journal (nvlog.nvlgstg), même PC au repos, et user le SSD pour rien "
+                 + "(environ 3 Go par heure relevés sur un PC). Installe le pilote 621.40 ou plus récent.";
+        }
+
+        /// <summary>
+        /// Adrenalin 26.12.1 (16/12/2026) : vidéos qui saccadent ou bouclent sur RX 6000 et RX 7000, ou null.
+        /// Signalements de joueurs repris par notebookcheck.net (19/12/2026) ; absent des problèmes connus
+        /// d'AMD (note RN-RAD-WIN-26-12-1) : le texte le dit et ne conseille d'agir que si le défaut se voit.
+        /// </summary>
+        public static string VideoAmd(string gpu, string adrenalin)
+        {
+            if (gpu == null || adrenalin == null || adrenalin.Trim() != "26.12.1") return null;
+            if (!System.Text.RegularExpressions.Regex.IsMatch(gpu, @"\bRX\s*[67]\d{3}",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase)) return null;
+            return "Pilote AMD 26.12.1 : des joueurs en RX 6000 et RX 7000 signalent des vidéos qui saccadent ou tournent en "
+                 + "boucle (navigateur, Discord, Steam). AMD ne l'a pas inscrit dans ses problèmes connus. Si tu le vois, coupe "
+                 + "l'accélération matérielle dans l'application, ou reviens au pilote 26.11.2. Sinon, ne change rien.";
+        }
+
+        /// <summary>
         /// Service de saisie désactivé (Start = 4), ou null. Jusqu'à Windows 11 21H2, TabletInputService
         /// lance ctfmon.exe : sans lui, la recherche de Windows et des fenêtres de connexion ignorent le
         /// clavier (github.com/Open-Shell/Open-Shell-Menu/issues/1725). Un ancien préréglage d'ONYX le coupait.

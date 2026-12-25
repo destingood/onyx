@@ -148,6 +148,10 @@ namespace BTOptimizer
                 string connu = gd == null ? null : ProblemesConnus.Constat(Environment.OSVersion.Version.Build,
                     ubr == null ? 0 : Convert.ToInt32(ubr), gd.Name, gd.Version);
                 if (connu != null) f.Add(new Finding(2, connu));
+                string ecritures = gd == null ? null : ProblemesConnus.EcrituresNvidia(gd.Name, gd.Version);
+                if (ecritures != null) f.Add(new Finding(2, ecritures));
+                string videoAmd = gd == null ? null : ProblemesConnus.VideoAmd(gd.Name, VersionAdrenalin());
+                if (videoAmd != null) f.Add(new Finding(1, videoAmd));
                 // Shaders précompilés (Advanced Shader Delivery) : Windows 24H2 et pilote minimum.
                 int build = Environment.OSVersion.Version.Build;
                 string gpuNom = gd == null ? null : gd.Name;

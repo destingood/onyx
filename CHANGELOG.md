@@ -5,6 +5,16 @@ celles qui ne le garantissent pas sont signalées (voir plus bas). Aucune n'util
 d'injection (compatible anticheat), et rien n'est modifié sans ton action. Les versions suivent
 l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche automatiquement.
 
+## v16.23 — Les pilotes à problèmes sont repérés
+
+- **Ton SSD écrit sans arrêt ? C'est peut-être le pilote NVIDIA.** Les versions 621.14 et 621.24 réécrivent un journal en
+  boucle, même quand le PC ne fait rien. NVIDIA l'a reconnu et corrigé. Le diagnostic te prévient si tu as un pilote touché
+  et te dit lequel installer : 621.40 ou plus récent.
+- **Vidéos qui saccadent ou bouclent avec une carte AMD.** Des joueurs en RX 6000 et RX 7000 le signalent depuis le pilote
+  26.12.1. AMD ne l'a pas encore confirmé : le diagnostic le dit et ne te conseille d'agir que si tu le vois.
+- **Le Copilote connaît les pannes de décembre 2026** : la mise à jour de Windows bloquée avec l'erreur 0x800f081f, et les
+  saccades en début de partie sur Overwatch 2 avec une carte AMD récente.
+
 ## v16.22 — Les préréglages ne coupent plus ce dont ton PC se sert
 
 - **Préréglage Benchmark corrigé.** Il cochait presque tout le catalogue sans regarder ton PC. Il pouvait donc couper
