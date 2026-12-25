@@ -5,7 +5,7 @@ celles qui ne le garantissent pas sont signalées (voir plus bas). Aucune n'util
 d'injection (compatible anticheat), et rien n'est modifié sans ton action. Les versions suivent
 l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche automatiquement.
 
-## À venir — Réglages adaptés à ta version de Windows, résultats relus, outils libres de GitHub
+## v16.17 — Profils de jeux automatiques, réglages adaptés à ta version de Windows, résultats relus, outils libres de GitHub
 
 - **ONYX connaît ta version et ton édition de Windows.** Un réglage qu'elles ignorent (Recall avant
   Windows 11 24H2, BBR2 sous Windows 10, une stratégie réservée à l'édition Entreprise sous Famille
@@ -27,6 +27,10 @@ l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche au
   Overclocking n'y conseillent plus « Performances ultimes », et Benchmark ne le coche plus.
 - **Anticheat qui refuse le choix des cœurs : ONYX laisse faire le pilote AMD.** Sur ces processeurs, il
   forçait quand même le plan Performances et occupait l'autre moitié du processeur, ce qui gênait le pilote.
+- **Mode Jeu : équilibrage dynamique du fond.** Un programme de fond qui se met à consommer du processeur
+  pendant la partie passe un cran en dessous, puis retrouve sa priorité. Jamais le jeu, la voix ni la capture.
+- **Mode Jeu : profil NVIDIA du jeu.** « Mode faible latence » est écrit dans le profil du jeu au panneau
+  NVIDIA ; couper l'option rend les réglages d'origine. Les deux ont leur interrupteur dans le Mode Jeu.
 - **Réglages perdus après un changement de pilote graphique : signalés.** L'installation d'un pilote peut
   effacer des réglages d'interruptions ; ONYX le dit une fois par version de pilote.
 - **Cartes réseau Realtek et Killer mieux reconnues** par le réglage qui répartit les interruptions.
