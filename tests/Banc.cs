@@ -89,6 +89,7 @@ namespace BTOptimizer.Tests
             CatalogueTests.Tout();
             PorteeWindowsTests.Tout();
             OutilsLibresTests.Tout();
+            RangementApplisTests.Tout();
             DiskWalkTests.Tout();
             TypesFichiersTests.Tout();
             DoublonsTests.Tout();

@@ -23,6 +23,7 @@ namespace BTOptimizer
             public string WingetId;       // identifiant winget exact
             public bool Essential;        // bibliothèque (pré-cochée si absente) vs appli optionnelle
             public Func<bool> Installed;  // détection locale rapide
+            public bool Libre;            // projet libre publié sur GitHub
         }
 
         private static string Sys32(string file) { return Path.Combine(Environment.SystemDirectory, file); }
@@ -196,7 +197,7 @@ namespace BTOptimizer
             foreach (OutilLibre o in OutilsLibres.Tous)
             {
                 OutilLibre outil = o;   // copie : la détection est rejouée plus tard
-                liste.Add(new LibItem { Name = outil.Libelle, Why = "libre (GitHub) : " + outil.Pourquoi, WingetId = outil.Id,
+                liste.Add(new LibItem { Name = outil.Libelle, Why = outil.Pourquoi, WingetId = outil.Id, Libre = true,
                     Installed = () => Uninstall(outil.NomAffiche) || WingetPkg(outil.Id) });
             }
             return liste;
@@ -668,11 +669,16 @@ namespace BTOptimizer
     internal class LibsForm : Form
     {
         private readonly Action<string, int> _log;
-        private CheckedListBox _list;
-        private Label _summary;
-        private Button _btnScan, _btnInstall, _btnClose, _btnFiche, _btnRetire;
+        private ListBox _vues, _list;
+        private TextBox _cherche;
+        private Label _summary, _aide;
+        private Button _btnScan, _btnInstall, _btnClose, _btnOuvre, _btnFiche, _btnRetire;
         private List<LibScan.LibItem> _items = new List<LibScan.LibItem>();
         private List<bool> _installed = new List<bool>();
+        private readonly List<RangementApplis.Element> _elements = new List<RangementApplis.Element>();
+        // Cochés par identifiant : la sélection survit au changement de catégorie et à la recherche.
+        private readonly HashSet<string> _coches = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private bool _premier = true, _occupe;
         private string _winget;
 
         private static readonly Color Accent = Theme.AccentColor;
@@ -695,7 +701,7 @@ namespace BTOptimizer
         private void Build()
         {
             Text = "ONYX — Bibliothèques & applis de jeu";
-            ClientSize = new Size(680, 500);
+            ClientSize = new Size(940, 632);
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false; MinimizeBox = false;
@@ -706,53 +712,214 @@ namespace BTOptimizer
             var banner = new Panel { Dock = DockStyle.Top, Height = 50, BackColor = Color.FromArgb(28, 30, 38) };
             banner.Controls.Add(new Label
             {
-                Text = "  Bibliothèques & applis de jeu — « vcruntime140.dll manquant », plus jamais",
+                Text = "  Bibliothèques & applis de jeu",
                 Dock = DockStyle.Fill, ForeColor = Color.White,
                 Font = new Font("Segoe UI Semibold", 12f), TextAlign = ContentAlignment.MiddleLeft
             });
             Controls.Add(banner);
 
-            var intro = new Label
+            _vues = new ListBox
             {
-                Text = "Un jeu qui refuse de se lancer, c'est presque toujours une bibliothèque manquante. "
-                     + "Détection locale instantanée ; installation par WINGET (gestionnaire officiel Microsoft) — "
-                     + "aucun téléchargement douteux. Manquantes = pré-cochées · double-clic sur un outil ✔ pour l'OUVRIR · "
-                     + "Fiche et Désinstaller agissent sur la ligne sélectionnée.",
-                Location = new Point(18, 54), Size = new Size(644, 52), ForeColor = Color.FromArgb(60, 64, 72)
+                Location = new Point(18, 64), Size = new Size(228, 38 * 10 + 4), DrawMode = DrawMode.OwnerDrawFixed, ItemHeight = 38,
+                BorderStyle = BorderStyle.FixedSingle, IntegralHeight = false, AccessibleName = "Catégories"
             };
-            Controls.Add(intro);
+            _vues.DrawItem += DessineVue;
+            _vues.SelectedIndexChanged += (s, e) => Montre();
+            Controls.Add(_vues);
 
-            _list = new CheckedListBox
+            _btnScan = MakeBtn("Actualiser", 18, 462, 228, 34, false);
+            _btnScan.Click += (s, e) => Scan();
+            var extensions = MakeBtn("Extensions de navigateur…", 18, 504, 228, 34, false);
+            extensions.Click += (s, e) => ExtensionsNavigateurForm.Montre(this);
+
+            _cherche = new TextBox
             {
-                Location = new Point(18, 108), Size = new Size(644, 288), CheckOnClick = true,
-                BorderStyle = BorderStyle.FixedSingle, Font = new Font("Segoe UI", 9.5f), IntegralHeight = false,
-                HorizontalScrollbar = true
+                Location = new Point(262, 64), Size = new Size(660, 26), Font = new Font("Segoe UI", 10.5f),
+                PlaceholderText = "Rechercher : explorateur, température, clips…", AccessibleName = "Rechercher une bibliothèque ou une appli"
             };
+            _cherche.TextChanged += (s, e) =>
+            {
+                // La recherche porte sur tout : chercher dans la seule catégorie ouverte ferait croire à une absence.
+                int tout = _vues.Items.IndexOf(RangementApplis.Tout);
+                if (_cherche.Text.Trim().Length > 0 && tout >= 0 && _vues.SelectedIndex != tout) _vues.SelectedIndex = tout;
+                else Montre();
+            };
+            Controls.Add(_cherche);
+
+            _aide = new Label { Location = new Point(262, 98), Size = new Size(660, 20), ForeColor = Color.FromArgb(60, 64, 72) };
+            Controls.Add(_aide);
+
+            _list = new ListBox
+            {
+                Location = new Point(262, 122), Size = new Size(660, 416), DrawMode = DrawMode.OwnerDrawFixed,
+                BorderStyle = BorderStyle.FixedSingle, Font = new Font("Segoe UI", 9f), IntegralHeight = false, AccessibleName = "Bibliothèques et applis"
+            };
+            _list.ItemHeight = PoliceNom.Height + 2 * PoliceTexte.Height + 16;
+            _list.DrawItem += DessineLigne;
+            _list.SelectedIndexChanged += (s, e) => MajBoutons();
             _list.DoubleClick += OnListDoubleClick;   // double-clic sur un outil installé -> l'ouvrir depuis l'app
+            _list.MouseDown += (s, e) =>
+            {
+                int i = _list.IndexFromPoint(e.Location);
+                if (e.Button == MouseButtons.Left && i >= 0 && e.X < LargeurCase) Bascule(i);
+            };
+            _list.KeyDown += (s, e) =>
+            {
+                if (e.KeyCode != Keys.Space || _list.SelectedIndex < 0) return;
+                Bascule(_list.SelectedIndex);
+                e.Handled = true; e.SuppressKeyPress = true;
+            };
+            // Sans effet si ce Windows ignore ce thème : la barre de défilement reste claire, rien d'autre ne change.
+            _list.HandleCreated += (s, e) => { try { if (Theme.Dark) SetWindowTheme(_list.Handle, "DarkMode_Explorer", null); } catch { } };
             Controls.Add(_list);
 
             _summary = new Label
             {
-                Location = new Point(18, 402), Size = new Size(644, 22),
+                Location = new Point(18, 550), Size = new Size(904, 22),
                 Font = new Font("Segoe UI Semibold", 9.5f), ForeColor = Color.FromArgb(60, 64, 72)
             };
             Controls.Add(_summary);
 
-            _btnScan = MakeBtn("Analyser", 18, 434, 84, 38, false);
-            _btnScan.Click += (s, e) => Scan();
-            _btnInstall = MakeBtn("INSTALLER LA SÉLECTION (winget)", 108, 434, 246, 38, true);
+            _btnInstall = MakeBtn("Installer", 18, 580, 228, 38, true);
             _btnInstall.Click += OnInstall;
-            _btnFiche = MakeBtn("Fiche…", 360, 434, 74, 38, false);
+            _btnOuvre = MakeBtn("Ouvrir", 262, 580, 100, 38, false);
+            _btnOuvre.Click += OnListDoubleClick;
+            _btnFiche = MakeBtn("Fiche…", 370, 580, 100, 38, false);
             _btnFiche.Click += OnFiche;
-            _btnRetire = MakeBtn("Désinstaller…", 440, 434, 110, 38, false);
+            _btnRetire = MakeBtn("Désinstaller…", 478, 580, 120, 38, false);
             _btnRetire.Click += OnDesinstalle;
-            _btnClose = MakeBtn("Fermer", 582, 434, 80, 38, false);
+            _btnClose = MakeBtn("Fermer", 822, 580, 100, 38, false);
             _btnClose.Click += (s, e) => Close();
-            Controls.Add(_btnScan); Controls.Add(_btnInstall); Controls.Add(_btnFiche); Controls.Add(_btnRetire); Controls.Add(_btnClose);
+            Controls.Add(_btnScan); Controls.Add(extensions); Controls.Add(_btnInstall); Controls.Add(_btnOuvre);
+            Controls.Add(_btnFiche); Controls.Add(_btnRetire); Controls.Add(_btnClose);
+        }
 
-            var extensions = new LinkLabel { Text = "Extensions de navigateur pour joueurs…", Location = new Point(18, 478), AutoSize = true };
-            extensions.LinkClicked += (s, e) => ExtensionsNavigateurForm.Montre(this);
-            Controls.Add(extensions);
+        // ------------------------------------------------------------------
+        //  Affichage : catégories à gauche, éléments de la catégorie à droite.
+        // ------------------------------------------------------------------
+        [System.Runtime.InteropServices.DllImport("uxtheme.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+        private static extern int SetWindowTheme(IntPtr fenetre, string appli, string ids);
+
+        private const int LargeurCase = 42;
+        private static readonly Font PoliceNom = new Font("Segoe UI Semibold", 10f);
+        private static readonly Font PoliceTexte = new Font("Segoe UI", 8.75f);
+
+        /// <summary>Une ligne de la liste. ToString est ce que lit un lecteur d'écran.</summary>
+        private sealed class Ligne
+        {
+            public int I;
+            public LibsForm F;
+            public override string ToString()
+            {
+                RangementApplis.Element e = F._elements[I];
+                return e.Nom + ", " + F.Etat(e) + (F._coches.Contains(e.Id) ? ", coché" : "") + ". " + e.Pourquoi;
+            }
+        }
+
+        private string Etat(RangementApplis.Element e)
+        {
+            return e.Installe ? "installé" : e.Essentiel ? "manquant" : e.Conseille ? "conseillé" : "non installé";
+        }
+
+        private string VueCourante { get { return _vues.SelectedItem as string ?? RangementApplis.Tout; } }
+
+        private void Montre()
+        {
+            string vue = VueCourante;
+            _list.BeginUpdate();
+            _list.Items.Clear();
+            foreach (int i in RangementApplis.Range(_elements, vue, _cherche.Text)) _list.Items.Add(new Ligne { I = i, F = this });
+            _list.EndUpdate();
+            string aide = vue == RangementApplis.Tout ? "Toutes les catégories."
+                : vue == RangementApplis.Installes ? "Ce qui est déjà sur ce PC : double-clic pour ouvrir."
+                : vue == RangementApplis.Conseilles ? "Conseillés par l'écran d'où tu viens." : "";
+            foreach (RangementApplis.Categorie c in RangementApplis.Categories) if (c.Nom == vue) aide = c.Aide;
+            if (_elements.Count > 0 && _list.Items.Count == 0)
+                aide = _cherche.Text.Trim().Length > 0 ? "Rien ne correspond à cette recherche." : "Rien ici pour l'instant.";
+            _aide.Text = aide;
+            MajBoutons();
+        }
+
+        private void MajBoutons()
+        {
+            var l = _list.SelectedItem as Ligne;
+            bool la = l != null && !_occupe, ici = la && _elements[l.I].Installe;
+            _btnOuvre.Enabled = ici;
+            _btnFiche.Enabled = la;
+            _btnRetire.Enabled = ici && !_elements[l.I].Essentiel;
+            _btnInstall.Text = _coches.Count > 0 ? "Installer la sélection (" + _coches.Count + ")" : "Installer la sélection";
+            _btnInstall.Enabled = !_occupe && _coches.Count > 0;
+        }
+
+        private void Bascule(int ligne)
+        {
+            string id = _elements[((Ligne)_list.Items[ligne]).I].Id;
+            if (!_coches.Remove(id)) _coches.Add(id);
+            _list.Invalidate(_list.GetItemRectangle(ligne));
+            MajBoutons();
+        }
+
+        private static Color Voile(Color fond, Color teinte, int pourcent)
+        {
+            return Color.FromArgb((fond.R * (100 - pourcent) + teinte.R * pourcent) / 100,
+                (fond.G * (100 - pourcent) + teinte.G * pourcent) / 100, (fond.B * (100 - pourcent) + teinte.B * pourcent) / 100);
+        }
+
+        private const TextFormatFlags UneLigne = TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine;
+
+        private void DessineVue(object sender, DrawItemEventArgs e)
+        {
+            if (e.Index < 0) return;
+            string vue = (string)_vues.Items[e.Index];
+            bool choisie = (e.State & DrawItemState.Selected) != 0;
+            using (var fond = new SolidBrush(choisie ? Voile(_vues.BackColor, Theme.AccentColor, 18) : _vues.BackColor)) e.Graphics.FillRectangle(fond, e.Bounds);
+            if (choisie) using (var trait = new SolidBrush(Theme.AccentColor)) e.Graphics.FillRectangle(trait, e.Bounds.X, e.Bounds.Y, 3, e.Bounds.Height);
+
+            int total = 0, manquants = 0;
+            foreach (int i in RangementApplis.Range(_elements, vue, null)) { total++; if (RangementApplis.Manque(_elements[i])) manquants++; }
+            bool alerte = manquants > 0 && vue == RangementApplis.Bibliotheques;
+            var r = new Rectangle(e.Bounds.X + 12, e.Bounds.Y, e.Bounds.Width - 20, e.Bounds.Height);
+            TextRenderer.DrawText(e.Graphics, alerte ? "⚠ " + manquants : total.ToString(), PoliceTexte, r,
+                alerte ? Theme.AccentColor : Theme.InkDimColor, UneLigne | TextFormatFlags.Right);
+            r.Width -= 40;
+            TextRenderer.DrawText(e.Graphics, vue, choisie ? PoliceNom : _vues.Font, r, Theme.InkColor, UneLigne);
+            if ((e.State & DrawItemState.Focus) != 0 && (e.State & DrawItemState.NoFocusRect) == 0) e.DrawFocusRectangle();
+        }
+
+        private void DessineLigne(object sender, DrawItemEventArgs e)
+        {
+            if (e.Index < 0) return;
+            int n = ((Ligne)_list.Items[e.Index]).I;
+            RangementApplis.Element el = _elements[n];
+            Graphics g = e.Graphics;
+            Rectangle b = e.Bounds;
+            bool choisie = (e.State & DrawItemState.Selected) != 0;
+            using (var fond = new SolidBrush(choisie ? Voile(_list.BackColor, Theme.AccentColor, 14) : _list.BackColor)) g.FillRectangle(fond, b);
+            using (var trait = new Pen(Theme.LineColor)) g.DrawLine(trait, b.X + 10, b.Bottom - 1, b.Right - 10, b.Bottom - 1);
+
+            // Case à cocher dessinée : celle de Windows reste blanche en thème sombre.
+            bool coche = _coches.Contains(el.Id);
+            var c = new Rectangle(b.X + 14, b.Y + (b.Height - 17) / 2, 17, 17);
+            if (coche) using (var plein = new SolidBrush(Theme.AccentColor)) g.FillRectangle(plein, c);
+            using (var bord = new Pen(coche ? Theme.AccentColor : Theme.InkDimColor)) g.DrawRectangle(bord, c);
+            if (coche)
+            {
+                var avant = g.SmoothingMode;
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                using (var v = new Pen(_list.BackColor, 2f))
+                    g.DrawLines(v, new[] { new Point(c.X + 4, c.Y + 9), new Point(c.X + 7, c.Y + 12), new Point(c.X + 13, c.Y + 5) });
+                g.SmoothingMode = avant;
+            }
+
+            int x = b.X + LargeurCase, etatL = 104, l = b.Width - LargeurCase - 14;
+            var nom = new Rectangle(x, b.Y + 6, l - etatL, PoliceNom.Height);
+            TextRenderer.DrawText(g, el.Nom, PoliceNom, nom, Theme.InkColor, UneLigne);
+            Color teinte = el.Installe ? Theme.OkColor : el.Essentiel || el.Conseille ? Theme.AccentColor : Theme.InkDimColor;
+            string etat = el.Installe ? "✔ Installé" : el.Essentiel ? "⚠ Manquant" : el.Conseille ? "➜ Conseillé" : _items[n].Libre ? "Libre" : "";
+            TextRenderer.DrawText(g, etat, PoliceTexte, new Rectangle(nom.Right, nom.Y, etatL, nom.Height), teinte, UneLigne | TextFormatFlags.Right);
+            TextRenderer.DrawText(g, el.Pourquoi, PoliceTexte, new Rectangle(x, nom.Bottom + 2, l, 2 * PoliceTexte.Height + 2), Theme.InkDimColor,
+                TextFormatFlags.NoPrefix | TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis);
+            if ((e.State & DrawItemState.Focus) != 0 && (e.State & DrawItemState.NoFocusRect) == 0) e.DrawFocusRectangle();
         }
 
         private static Button MakeBtn(string text, int x, int y, int w, int h, bool primary)
@@ -770,8 +937,9 @@ namespace BTOptimizer
         private void SetBusy(bool busy)
         {
             Cursor = busy ? Cursors.WaitCursor : Cursors.Default;
-            _btnScan.Enabled = !busy; _btnInstall.Enabled = !busy; _list.Enabled = !busy;
-            _btnFiche.Enabled = !busy; _btnRetire.Enabled = !busy;
+            _occupe = busy;
+            _btnScan.Enabled = !busy; _list.Enabled = !busy;
+            MajBoutons();
         }
 
         private void Scan()
@@ -798,41 +966,54 @@ namespace BTOptimizer
             _items = items;
             _installed = installed;
             _winget = winget;
-            _list.Items.Clear();
-            int missing = 0, firstHi = -1;
+            _elements.Clear();
+            int missing = 0;
+            bool conseilles = false;
             for (int i = 0; i < items.Count; i++)
             {
                 LibScan.LibItem it = items[i];
                 bool here = installed[i];
-                if (!here && it.Essential) missing++;
                 bool hi = _highlight != null && Array.IndexOf(_highlight, it.WingetId) >= 0;
-                if (hi && firstHi < 0) firstHi = i;
-                string prefix = here ? "✔  " : (hi ? "➡  " : (it.Essential ? "⚠  " : "•  "));
-                string state = here ? "installé" : "absent";
-                // Pré-coché si bibliothèque essentielle absente OU outil conseillé absent.
-                _list.Items.Add(prefix + it.Name + "   —   " + state + " · " + it.Why,
-                    !here && (it.Essential || hi));
+                if (hi) conseilles = true;
+                if (!here && it.Essential) missing++;
+                _elements.Add(new RangementApplis.Element
+                {
+                    Id = it.WingetId, Nom = it.Name, Pourquoi = it.Why, Essentiel = it.Essential, Installe = here, Conseille = hi
+                });
+                // Coché d'avance, à l'ouverture seulement : bibliothèque essentielle ou outil conseillé absent.
+                if (_premier && !here && (it.Essential || hi)) _coches.Add(it.WingetId);
+                if (!_premier && here) _coches.Remove(it.WingetId);
             }
-            _summary.Text = (_highlight != null
-                ? "Outils conseillés (➡) mis en avant et pré-cochés s'ils manquent. "
-                : "")
-                + (missing == 0
+            _summary.Text = (missing == 0
                 ? "Toutes les bibliothèques de jeu essentielles sont présentes. ✔"
-                : missing + " bibliothèque(s) essentielle(s) MANQUANTE(S) — cause classique des jeux qui ne se lancent pas.")
-                + (winget == null ? "   (winget ABSENT : installe « App Installer » depuis le Microsoft Store)" : "");
-            if (firstHi >= 0 && firstHi < _list.Items.Count)
-                try { _list.TopIndex = firstHi; } catch { }
+                : missing + " bibliothèque(s) essentielle(s) manquante(s), cause classique des jeux qui ne se lancent pas.")
+                + (winget == null ? "   winget absent : installe « App Installer » depuis le Microsoft Store." : "");
+
+            if (_premier)
+            {
+                if (conseilles) _vues.Items.Add(RangementApplis.Conseilles);
+                foreach (RangementApplis.Categorie c in RangementApplis.Categories) _vues.Items.Add(c.Nom);
+                _vues.Items.Add(RangementApplis.Installes);
+                _vues.Items.Add(RangementApplis.Tout);
+                _premier = false;
+                // Une recherche tapée pendant l'analyse porte sur tout ; sinon la première vue.
+                _vues.SelectedIndex = _cherche.Text.Trim().Length > 0 ? _vues.Items.Count - 1 : 0;
+            }
+            else Montre();
+            _vues.Invalidate();
             SetBusy(false);
         }
 
         // Double-clic sur un outil DÉJÀ installé -> l'ouvrir depuis l'app (cycle natif).
         private void OnListDoubleClick(object sender, EventArgs e)
         {
-            int i = _list.SelectedIndex;
-            if (i < 0 || i >= _items.Count) return;
-            LibScan.LibItem it = _items[i];
+            var ligne = _list.SelectedItem as Ligne;
+            if (ligne == null) return;
+            // Deux clics rapides sur la case la cochent puis la décochent : ils n'ouvrent rien.
+            if (sender == _list && _list.PointToClient(Cursor.Position).X < LargeurCase) return;
+            LibScan.LibItem it = _items[ligne.I];
             bool here = false; try { here = it.Installed(); } catch { }
-            if (!here) return;   // pas installé : le double-clic sert juste à cocher pour installer
+            if (!here) { if (sender == _list) Bascule(_list.SelectedIndex); return; }   // absent : le double-clic coche
             if (!LibScan.TryLaunch(it))
                 MessageBox.Show(this, it.Name + " est installé mais introuvable automatiquement — ouvre-le depuis le menu Démarrer.",
                     "ONYX", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -848,11 +1029,11 @@ namespace BTOptimizer
             return false;
         }
 
-        /// <summary>Ligne sélectionnée (surlignée, pas seulement cochée) ; -1 avec un message sinon.</summary>
+        /// <summary>Élément de la ligne sélectionnée (surlignée, pas seulement cochée) ; -1 avec un message sinon.</summary>
         private int Selection()
         {
-            int i = _list.SelectedIndex;
-            if (i >= 0 && i < _items.Count) return i;
+            var ligne = _list.SelectedItem as Ligne;
+            if (ligne != null) return ligne.I;
             MessageBox.Show(this, "Clique d'abord sur une ligne de la liste.", "ONYX", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return -1;
         }
@@ -915,8 +1096,7 @@ namespace BTOptimizer
         private void OnInstall(object sender, EventArgs e)
         {
             var sel = new List<LibScan.LibItem>();
-            for (int i = 0; i < _list.Items.Count && i < _items.Count; i++)
-                if (_list.GetItemChecked(i)) sel.Add(_items[i]);
+            foreach (LibScan.LibItem it in _items) if (_coches.Contains(it.WingetId)) sel.Add(it);
             if (sel.Count == 0)
             {
                 MessageBox.Show(this, "Coche au moins un élément à installer.", "ONYX",

@@ -145,6 +145,7 @@
     <Compile Include="..\src\VeilleJeu.cs" />
     <Compile Include="..\src\ModeJeuRegles.cs" />
     <Compile Include="..\src\OutilsLibres.cs" />
+    <Compile Include="..\src\RangementApplis.cs" />
     <Compile Include="..\src\ToolAdvisor.cs" />
     <Compile Include="..\src\ChoixGpu.cs" />
     <!-- Carte graphique sur un cœur dédié : choix du cœur, masque, cohabitation (pur). Le registre vit dans IrqTuning.cs. -->

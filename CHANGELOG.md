@@ -5,6 +5,16 @@ celles qui ne le garantissent pas sont signalées (voir plus bas). Aucune n'util
 d'injection (compatible anticheat), et rien n'est modifié sans ton action. Les versions suivent
 l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche automatiquement.
 
+## v16.19 — Bibliothèques & applis rangées
+
+- **La fenêtre « Bibliothèques & applis » est rangée par catégories** : Pour lancer les jeux, Lanceurs de jeux,
+  FPS et réglages, Surveillance et tests, Vocal, clips et streaming, Fichiers et disque, Confort Windows. Deux vues
+  de plus : « Déjà installés » et « Tout ».
+- **Recherche** dans les noms et les descriptions, avec ou sans accents.
+- L'état se lit d'un coup d'œil (installé, manquant, conseillé) et les bibliothèques manquantes passent en tête.
+- Ce que tu coches reste coché quand tu changes de catégorie, et le bouton d'installation affiche le total.
+- Nouveau bouton « Ouvrir » pour lancer un outil déjà installé.
+
 ## v16.18 — Options du Mode Jeu enfin accessibles
 
 - **Quatre fonctions du Mode Jeu n'avaient aucun bouton pour les ouvrir.** Elles sont maintenant dans
