@@ -1,0 +1,180 @@
+# ONYX (`BTOptimizer`) : guide pour Claude
+
+Optimiseur Windows pour joueurs. C# / .NET 10, WinForms, un seul exécutable, gratuit et sans clé.
+Nom public : **ONYX** ; assembly, exe et espace de noms : `BTOptimizer`.
+
+## Les trois promesses (elles priment sur toute nouvelle fonction)
+
+1. **Adapté à ce Windows.** Un réglage que cette version ou cette édition ignore n'est ni coché, ni
+   compté, ni appliqué, et l'interface dit pourquoi.
+2. **Résultat réel.** « Appliqué » = relu en place après écriture. Un gain de performance ne s'annonce
+   que mesuré (`Preuve`). Jamais de « +X FPS » supposé, jamais de placebo présenté comme un gain.
+3. **Réversible.** L'état exact d'avant est noté, « Rétablir » le remet. Rétablir n'est jamais bloqué.
+
+## Commandes
+
+Aucune ne demande l'administrateur. Lancer les deux vérifications en parallèle.
+
+```powershell
+dotnet run --project tests/ONYX.Tests.csproj -c Release
+```
+Banc unitaire. Dernière ligne attendue : `N OK, 0 KO`.
+
+```powershell
+dotnet build BTOptimizer.csproj -c Release -p:DefineConstants=BTTEST -o "$env:TEMP\onyx-test" "-p:BaseIntermediateOutputPath=$env:TEMP/onyx-obj/"
+```
+```powershell
+dotnet "$env:TEMP\onyx-test\BTOptimizer.dll"
+```
+Harnais BTTEST : charge le catalogue, joue tous les `Check()`, construit les fenêtres ; aucune écriture
+système. Attendu : `TEST TERMINÉ — … 0 erreur(s).` Les lignes `[!]` décrivent ce PC, pas un échec.
+
+- **Ne pas lancer `Build.bat` ni `Build-Installer.bat` sans accord** : ils demandent l'élévation, ferment
+  l'ONYX ouvert (`taskkill`) et vident `dist/`. Pour vérifier, compiler avec `-o` vers un dossier temporaire.
+- L'exe exige l'administrateur (`src/app.manifest`). `dotnet BTOptimizer.dll -portee` passe sans.
+- Ligne de commande (`src/Cli.cs`, journal `bt-optimizer-log.txt` à côté de l'exe) :
+
+| Commande | Effet | Écrit ? |
+|---|---|---|
+| `-portee` | réglages ignorés par ce Windows, et pourquoi | non |
+| `-topologie`, `-coherence` | processeur ; cohérence FPS / pilote NVIDIA | non |
+| `-apply` / `-revert` `reco\|esport\|all\|profile\|ids=a,b` | applique / rétablit | **oui** |
+| `-prove` | applique par lots mesurés, annule les régressions | **oui** |
+| `-allerretour` | applique puis rétablit chaque réglage et compare ; refusé hors machine virtuelle | **oui** |
+
+Codes : 0 succès, 3 sélection vide, 4 sauvegarde impossible (rien n'est fait), 5 au moins un échec.
+
+## Chemin d'un réglage
+
+```
+Catalog.All()  Tweaks.cs          ~225 Tweak ; PorteeWindows.Marque() en tout dernier
+  → sélection  Hardware.cs        AutoTuneIds / OneClickIds / BenchmarkIds, ou t.Recommended / t.Esport
+  → Engine.Run Engine.cs          sauvegarde .reg, puis un réglage à la fois
+      → EtatOrigineMachine        note l'état d'origine, puis t.Apply()
+      → t.Check() → PorteeWindows.Juge()   le verdict vient de la relecture
+  → TweakDrift.Record             pour signaler plus tard ce que Windows annule
+  → ServiceGuard.Soigne           relève un service dont Windows a besoin
+```
+
+`EngineResult`, à lire en entier avant d'annoncer un succès :
+
+| Champ | Sens |
+|---|---|
+| `Ok` | en place à la relecture (ou réglage sans `Check`) |
+| `Ko`, `Failed` | erreur levée |
+| `Ignores` | sans objet : hors portée, ou tous les services visés absents |
+| `NonConfirmes` | écrit sans erreur, non visible à la relecture (normal avant un redémarrage) |
+| `PrepFailed` | sauvegarde impossible, rien n'a été modifié |
+
+`Reserves` donne le texte des deux catégories intermédiaires : l'ajouter à tout nouveau message de fin.
+
+## Ajouter ou modifier un réglage
+
+1. **Chercher d'abord s'il existe**, par clé de registre, GUID ou nom de service dans `src/`, pas par
+   nom : des doublons ont déjà été codés ainsi. Vérifier aussi « Décisions » plus bas.
+2. **Prouver que Windows lit la valeur** : documentation Microsoft ou mesure. Sinon, ne pas l'ajouter.
+3. **Écrire le test d'abord** (`tests/CatalogueTests.cs` ou `PorteeWindowsTests.cs`), le voir échouer.
+4. Remplir le `Tweak` (`src/Model.cs`) :
+   - `Apply` / `Revert` / `Check` : passer par `Sys.*` (`SetMachine`, `SetUser`, `ConfigureService`,
+     `SetScheduledTask`, `RunThrow`). Ces primitives notent l'état d'origine ; `Registry.SetValue` ou un
+     `Process.Start` direct cassent « Rétablir ».
+   - `Check` lit l'état réel ; `null` = « je ne sais pas ». Jamais `true` par défaut.
+   - `BackupKeys` : toutes les clés écrites.
+   - `Risque` : `Securite`, `Fonction` ou `AnnulationNonGarantie` si c'est le cas ; `Reboot` si l'effet l'attend.
+   - `Preuve` : `NonMesure` tant qu'aucune mesure ne le montre.
+   - `Desc` : ce que ça change, pour qui c'est inutile, la contrepartie.
+5. **Portée** : si une version ou une édition l'ignore, une ligne dans `PorteeWindows.Regles` avec sa source.
+6. Le mettre dans un préréglage est une décision de Lucas. Benchmark part de tout le catalogue : un réglage de
+   confort va aussi dans `Hardware.AuChoix`, sinon il y entre.
+
+## Portée Windows (`src/PorteeWindows.cs`)
+
+- N'écarter un réglage que si le composant n'existe pas dans ce build, ou si Microsoft documente que la
+  valeur y est ignorée. Dans le doute, le laisser : la relecture tranchera. Build ou édition illisible = rien d'écarté.
+- La règle vit **là et nulle part ailleurs**. Pas de `if (IsWin11)` dans une page, un préréglage ou la CLI.
+- Même but, valeur différente selon Windows : un seul réglage qui gère les deux (modèle : `widgets_off`).
+- Un `Check` vrai prouve que la valeur est écrite, pas que Windows en tient compte. C'est la raison d'être des règles.
+
+| Build | Version | | Build | Version |
+|---|---|---|---|---|
+| 17763 | 10 1809 / LTSC 2019 | | 22000 | 11 21H2 |
+| 19041 | 10 2004 | | 22621 / 22631 | 11 22H2 / 23H2 |
+| 19044 / 19045 | 10 21H2 / 22H2 | | 26100 | 11 24H2 |
+| 20348 | Server 2022 | | 26200 et + | 11 25H2 et suivantes |
+
+`EditionID` : `Core*` = Famille, `Professional*`, `Enterprise*` (`…S` = LTSC), `Education*`, `IoTEnterprise*`, `Server*`.
+Beaucoup de stratégies (`SOFTWARE\Policies`) ne valent que pour Entreprise et Éducation : lire le
+tableau « Editions » de la page Policy CSP avant d'en ajouter une.
+Windows 7 et 8.1 sont hors de portée : .NET 10 ne s'y exécute pas.
+
+## Architecture
+
+- `src/X.cs` **pur** (mêmes entrées, même sortie, ni registre ni disque ni réseau) et
+  `src/XMachine.cs` qui lit ou écrit le PC. Toute décision va dans la partie pure.
+- Un module pur se teste : ajouter `<Compile Include="..\src\X.cs" />` dans `tests/ONYX.Tests.csproj`,
+  une classe `XTests` avec `Tout()`, et son appel dans `tests/Banc.cs`. Ni xUnit, ni mocks.
+- Ce qui n'est pas compilable dans le banc (`Tweaks.cs`, `Engine.cs`) y est vérifié par lecture du
+  source : `CatalogueTests.Source("Fichier.cs")`, `BlocDe(src, id)`.
+
+| Sujet | Fichiers |
+|---|---|
+| Accès système (registre, services, powercfg, sauvegardes) | `Sys.cs`, `Native.cs` |
+| État d'origine et rétablissement | `EtatOrigine.cs` (pur), `EtatOrigineMachine.cs` |
+| Preuve avant/après | `Preuve.cs` (pur), `PreuveRun.cs`, `PreuveForm.cs` |
+| Profil par jeu (priorité, cœurs, plan) | `ProfilJeu.cs` (pur), `ProfilJeuMachine.cs`, `GameProfileForm.cs`, `Topologie.cs` |
+| FPS et latence (ETW) | `FpsEtw*.cs`, `EtwLive.cs`, `DpcIsr.cs`, `LatenceMesure.cs` |
+| Fenêtre principale, pages, thème | `DashboardForm.cs`, `Page*.cs`, `FpsUi.cs`, `OnyxDesign.cs` |
+| Copilote (actions en langage naturel) | `ChatActions.cs`, `CopiloteReglages.cs` |
+| Outils installables (winget) | `LibsForm.cs` ; outils libres de GitHub : `OutilsLibres.cs` (pur) ; `ToolAdvisor.cs` (Copilote) |
+| NVIDIA | `NvDrs.cs`, `NvProfile.cs` (identifiants en **décimal**), `NvOverclock.cs` |
+| Emplacement des données (`bt-*`) | `AppPaths.cs` : toujours `AppPaths.File(…)`, jamais un chemin en dur |
+
+Avant d'écrire un nouvel outil de mesure ou de diagnostic, chercher dans `src/` : il existe souvent déjà.
+
+## Conventions
+
+- Tout en français : interface, noms, commentaires, commits. Un commentaire dit **pourquoi**.
+- Style du dépôt : delegates et types explicites, `Nullable` désactivé. Pas de réécriture de style au passage.
+- Garder la fin de ligne du fichier modifié (git normalise). Le projet reste en C#.
+- Un `catch { }` seulement si l'échec est sans conséquence, et le commentaire le dit. Sinon : journal.
+- Interface : aucun registre, WMI ni processus sur le fil graphique (`Task.Run` puis `BeginInvoke`).
+  Un seul `ToolTip` par fenêtre, chacun crée une fenêtre système.
+- Pas de nouvelle dépendance NuGet sans accord : l'exe est unique et sa taille compte.
+- Dossiers à exclure des recherches : `build/`, `dist*/`, `bin/`, `obj/`, `.claude/worktrees/` (copies du source).
+
+## Interdits
+
+- Injection, lecture mémoire d'un jeu, pilote maison : l'anticheat bannirait l'utilisateur.
+- Mettre dans un préréglage ce qui réduit la sécurité (`spectre_off`, `vbs_off`, Defender, UAC) ou `cpu_idle_disable`.
+- Appliquer des réglages sur le PC de développement pour « tester » : banc, harnais, ou machine virtuelle.
+- Envoyer une donnée hors du PC sans action explicite de l'utilisateur.
+- Commiter `*.pfx`, `signing.local.cfg`, `seller/private.xml`, `seller/licences-emises.csv`.
+
+## Décisions prises (ne pas les rouvrir)
+
+- ONYX est gratuit et complet, le système de clé est retiré (17/11/2026).
+- `proc_min_100` reste dans tous les préréglages (24/11/2026).
+- Turbo agressif (`cpu_boost_aggressive`, `cpu_perf_boost_aggressive`) dans aucun (26/11/2026).
+- Préréglages de jeux arrêtés à Fortnite, Cyberpunk 2077 et Black Ops 6 (27/11/2026).
+- Pause de Windows Update pendant la partie : écartée après mesure (28/11/2026).
+- X3D à deux CCD : plan Équilibré (`x3d_plan_equilibre`), jamais `power_ultimate` dans un préréglage ; tout
+  nouvel écran qui conseille un plan teste `Catalog.PlanEquilibreConseille` (25/12/2026).
+
+## Terminé, c'est-à-dire
+
+- [ ] test écrit d'abord, vu en échec, puis banc à `0 KO`
+- [ ] harnais BTTEST à `0 erreur(s)`
+- [ ] nouveau réglage : source citée, portée posée, `Check` et `Revert` réels
+- [ ] `CHANGELOG.md` à jour, écrit pour un joueur (il est embarqué : écran « Quoi de neuf »)
+- [ ] ce qui n'a pas pu être vérifié (administrateur, Windows 10, autre édition) est dit
+
+Commit, push et publication : **uniquement sur demande**.
+
+## Publier (sur demande)
+
+1. Version : `AssemblyVersion` **et** `AssemblyFileVersion` dans `src/Program.cs`, titre `## vX.YY — …` du CHANGELOG.
+2. Compiler depuis une copie propre (`git archive` vers `build/release-X-source`) : `dotnet publish -c Release -r win-x64
+   --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true`.
+   L'exe unique est obligatoire : Smart App Control bloque une DLL séparée.
+3. `installer/BTOptimizer.iss` (Inno Setup) lit la version dans l'exe ; release sur `destingood/onyx-releases`.
+4. `winget/` : recopier le dernier manifeste, changer version, URL et SHA-256 (`winget/LISEZMOI.md`), puis `winget validate`.

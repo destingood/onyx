@@ -158,7 +158,7 @@ namespace BTOptimizer
                     BeginInvoke((Action)(() =>
                     {
                         _after.Text = "Après :        " + Snapshot()
-                            + "   (" + r.Ok + " appliquée(s)" + (r.Ko > 0 ? ", " + r.Ko + " échec(s)" : "") + ")";
+                            + "   (" + r.Ok + " appliquée(s)" + (r.Ko > 0 ? ", " + r.Ko + " échec(s)" : "") + r.Reserves + ")";
                         SetBusy(false);
                         if (r.RebootNeeded)
                             MessageBox.Show(this, "Certaines optimisations demandent un REDÉMARRAGE pour agir pleinement.",

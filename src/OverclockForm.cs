@@ -220,7 +220,7 @@ namespace BTOptimizer
 
             Controls.Add(new Label
             {
-                Text = "Le pack applique : plan Performances ultimes, turbo boost Agressif, état minimal 100 %, "
+                Text = "Le pack applique : plan " + NomPlan + ", turbo boost Agressif, état minimal 100 %, "
                      + "déparcage des cœurs, et lève tout plafond de fréquence du plan. Réversible d'un clic — "
                      + "aucune tension ni multiplicateur touchés (ça, c'est le BIOS).",
                 Location = new Point(20, y), Size = new Size(620, 50), ForeColor = Color.FromArgb(110, 115, 125)
@@ -348,14 +348,20 @@ namespace BTOptimizer
         private void RefreshLevers()
         {
             bool ult = false;
-            try { ult = Sys.UltimateActive(); } catch { }
+            try
+            {
+                ult = Catalog.PlanEquilibreConseille
+                    ? string.Equals(Sys.GetActiveSchemeGuid(), ProfilJeu.PlanEquilibre, StringComparison.OrdinalIgnoreCase)
+                    : Sys.UltimateActive();
+            }
+            catch { }
             bool? boost = Sys.PowerAcEquals(SubProc, PerfBoostMode, 2);
             bool? min = Sys.PowerAcEquals(SubProc, ProcMinState, 100);
             bool? unpark = Sys.PowerAcEquals(SubProc, CpMinCores, 100);
             int? cap = Sys.GetPowerAcIndex(SubProc, ProcFreqMax);
 
             var sb = new StringBuilder();
-            sb.AppendLine(Mark(ult) + "  Plan d'alimentation Performances ultimes");
+            sb.AppendLine(Mark(ult) + "  Plan d'alimentation " + NomPlan);
             sb.AppendLine(Mark(boost == true) + "  Turbo boost en mode Agressif");
             sb.AppendLine(Mark(min == true) + "  État minimal du processeur à 100 %");
             sb.AppendLine(Mark(unpark == true) + "  Tous les cœurs déparqués (core parking off)");
@@ -368,9 +374,11 @@ namespace BTOptimizer
 
         private static string Mark(bool on) { return on ? "✓" : "○"; }
 
+        private static string NomPlan { get { return Catalog.PlanEquilibreConseille ? "Équilibré (Ryzen X3D à deux CCD)" : "Performances ultimes"; } }
+
         private List<Tweak> BoostTweaks()
         {
-            string[] ids = { "power_ultimate", "proc_min_100", "cpu_boost_aggressive", "cpu_unpark_cores" };
+            string[] ids = { Catalog.PlanEquilibreConseille ? "x3d_plan_equilibre" : "power_ultimate", "proc_min_100", "cpu_boost_aggressive", "cpu_unpark_cores" };
             List<Tweak> all = Catalog.All();
             var sel = new List<Tweak>();
             foreach (string id in ids)
@@ -383,7 +391,7 @@ namespace BTOptimizer
         {
             if (MessageBox.Show(this,
                     "Appliquer le BOOST CPU MAXIMAL ?\n\n"
-                    + "• Plan d'alimentation Performances ultimes\n"
+                    + "• Plan d'alimentation " + NomPlan + "\n"
                     + "• Turbo boost en mode Agressif (fréquence max immédiate)\n"
                     + "• État minimal du processeur à 100 % (pas de sous-cadençage)\n"
                     + "• Tous les cœurs déparqués (core parking off)\n"

@@ -828,7 +828,7 @@ namespace BTOptimizer
                 try { r = Engine.Run(sel, true, true, true, log); }
                 catch (Exception ex) { return Say("L'application a échoué : " + ex.Message); }
                 if (r.PrepFailed) return Say("Je n'ai RIEN appliqué : la préparation (sauvegarde) a échoué — " + r.PrepError);
-                return Say("✅ " + r.Ok + "/" + sel.Count + " réglage(s) du preset Recommandé appliqués, sauvegarde créée."
+                return Say("✅ " + r.Ok + "/" + sel.Count + " réglage(s) du preset Recommandé appliqués" + r.Reserves + ", sauvegarde créée."
                          + (r.RebootNeeded ? "\nUn redémarrage finalisera certains d'entre eux." : "")
                          + "\nRéversible à tout moment depuis Optimisations.");
             };
@@ -1714,6 +1714,8 @@ namespace BTOptimizer
                 // Une exception : la page ne note rien au journal de bord et laisse retenter.
                 if (res.PrepFailed) throw new InvalidOperationException("rien n'a été changé, la sauvegarde préalable a échoué (" + res.PrepError + ")");
                 if (res.Ko > 0) throw new InvalidOperationException("Windows a refusé le changement (ONYX est-il lancé en administrateur ?)");
+                if (res.Ignores.Count > 0) return Say("Sans objet sur ce Windows : " + t.Name + (t.HorsPortee != null ? " (" + t.HorsPortee + ")" : " (service absent)") + ". Rien à appliquer.");
+                if (res.NonConfirmes.Count > 0 && !t.Reboot) return Say("⚠ Écrit, mais Windows ne montre pas « " + t.Name + " » en place. Je ne le compte pas comme appliqué.");
                 var r = Say((retablir ? "✅ Rétabli : " : "✅ Appliqué : ") + t.Name + "."
                           + (res.RebootNeeded ? " Redémarre le PC pour l'effet complet." : ""));
                 r.Action = ReglageAction(t, !retablir);

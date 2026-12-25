@@ -97,6 +97,13 @@ namespace BTOptimizer.Tests
                 string.Join(",", ConstatsMateriel.ConflitsX3D) == "power_ultimate,gamedvr_off,gamedvr_policy_off");
             Banc.Verifie("garde : le déparquage de base n'est pas écarté", false,
                 System.Array.IndexOf(ConstatsMateriel.ConflitsX3D, "cpu_unpark_cores") >= 0);
+            string nouveau = ConstatsMateriel.AlertePilote("32.0.15.9999", "32.0.16.2140", new[] { "Son en MSI", "Cœur dédié" });
+            Banc.Verifie("pilote graphique changé, réglages perdus : signalé avec le nombre", true,
+                nouveau != null && nouveau.Contains("2 réglage(s)") && nouveau.Contains("Son en MSI"));
+            Banc.Verifie("premier contrôle, réglages perdus : signalé", true, ConstatsMateriel.AlertePilote(null, "1", new[] { "x" }) != null);
+            Banc.Verifie("même pilote : une seule alerte par version", true, ConstatsMateriel.AlertePilote("1", "1", new[] { "x" }) == null);
+            Banc.Verifie("pilote changé, rien de perdu : silence", true, ConstatsMateriel.AlertePilote("1", "2", new string[0]) == null);
+            Banc.Verifie("version illisible : silence", true, ConstatsMateriel.AlertePilote("1", "", new[] { "x" }) == null);
             Banc.Verifie("tout en ordre : rien", true, ConstatsMateriel.X3DSansParcage(R9950, true, null, false, false) == null);
             Banc.Verifie("pas un X3D à deux CCD : rien", true,
                 ConstatsMateriel.X3DSansParcage("AMD Ryzen 7 9800X3D 8-Core Processor", false, "Performances ultimes", true, true) == null);

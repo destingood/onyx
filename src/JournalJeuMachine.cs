@@ -43,6 +43,26 @@ namespace BTOptimizer
         /// <summary>Partie close pendant que l'application tourne, FPS remplis si mesurés (fil de fond).</summary>
         public static event Action<Partie> PartieClose;
 
+        /// <summary>Exécutable → jeu. Tant que la bibliothèque n'a pas été lue (premières secondes),
+        /// les jeux compétitifs connus d'ONYX, installés ou non.</summary>
+        public static Dictionary<string, string> Index { get { return _index ?? IndexDeSecours(); } }
+
+        /// <summary>Noms des jeux trouvés dans la bibliothèque du PC, sans la liste de secours.</summary>
+        public static List<string> JeuxInstalles()
+        {
+            var l = new List<string>();
+            Dictionary<string, string> index = _index, secours = IndexDeSecours();
+            if (index == null) return l;
+            foreach (KeyValuePair<string, string> kv in index)
+            {
+                string s;
+                if (secours.TryGetValue(kv.Key, out s) && s == kv.Value) continue;
+                if (!l.Contains(kv.Value)) l.Add(kv.Value);
+            }
+            l.Sort(StringComparer.OrdinalIgnoreCase);
+            return l;
+        }
+
         /// <summary>Un relevé de la veille. Appelé sur le fil de fond du minuteur, un à la fois.</summary>
         public static void Tick(VeilleJeu.Releve r)
         {

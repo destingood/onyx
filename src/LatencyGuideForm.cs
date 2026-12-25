@@ -199,7 +199,12 @@ namespace BTOptimizer
                 string sch = Convert.ToString(Sys.GetMachine(@"SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes", "ActivePowerScheme"));
                 bool perf = sch != null && (sch.IndexOf(HighPerf, StringComparison.OrdinalIgnoreCase) >= 0
                                          || sch.IndexOf(Ultimate, StringComparison.OrdinalIgnoreCase) >= 0);
-                Add(auto, perf ? 0 : 1, "Plan d'alimentation performance",
+                // X3D à deux CCD : le plan conseillé est Équilibré, l'inverse des autres processeurs.
+                if (Catalog.PlanEquilibreConseille)
+                    Add(auto, perf ? 1 : 0, "Plan d'alimentation (Ryzen X3D à deux CCD)",
+                        perf ? "Plan Performances — coche « Ryzen X3D à deux CCD : plan Équilibré »."
+                             : "Pas de plan Performances : le pilote AMD peut réserver au jeu le CCD à V-Cache.");
+                else Add(auto, perf ? 0 : 1, "Plan d'alimentation performance",
                     perf ? "Performances élevées / ultimes." : "Plan équilibré — active « Performances ultimes ».");
             }
             catch { }

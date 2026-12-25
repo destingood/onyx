@@ -80,7 +80,7 @@ namespace BTOptimizer
 
             // ---- Applications / entretien ----
             new Item { Keys = new[]{"desinstaller proprement","desinstaller completement","reste des fichiers apres desinstallation","virer une appli","supprimer un logiciel recalcitrant"},
-                Name = "BCUninstaller / Revo Uninstaller Free (désinstallation propre)", Source = "leur site (version gratuite)",
+                Name = "BCUninstaller (désinstallation propre)", Winget = "Klocman.BulkCrapUninstaller",
                 What = "désinstalle une appli ET nettoie les restes (dossiers, clés de registre) qu'elle laisse",
                 Risk = "Ne supprime que ce qui appartient à l'appli visée ; ne coche pas des entrées système que tu ne reconnais pas. Fais un point de restauration avant (le Copilote peut le créer : dis « point de restauration »)." },
             new Item { Keys = new[]{"controle a distance","aider un ami a distance","prendre la main a distance","depanner a distance"},
@@ -97,6 +97,32 @@ namespace BTOptimizer
                 Name = "7-Zip (archives)", Winget = "7zip.7zip",
                 What = "ouvre et crée les archives .zip, .rar, .7z… — léger et gratuit",
                 Risk = "Aucun risque notable. N'ouvre pas une archive reçue d'un inconnu sans réfléchir : c'est un vecteur classique de virus." },
+
+            // ---- Outils libres (OutilsLibres.cs) ----
+            new Item { Keys = new[]{"explorateur rapide","explorateur en rust","explorateur lent","remplacer explorateur","autre explorateur"},
+                Name = "Glint (explorateur de fichiers en Rust)", Winget = "shadijhade.Glint",
+                What = "un explorateur de fichiers léger, à côté de celui de Windows",
+                Risk = "Projet jeune : garde l'Explorateur de Windows pour les opérations importantes. Rien n'est remplacé, il se désinstalle comme une appli normale." },
+            new Item { Keys = new[]{"fichiers double","fichiers en doublon","doublons","photos en double"},
+                Name = "Krokiet (fichiers en double, en Rust)", Winget = "qarmin.krokiet",
+                What = "trouve les fichiers en double, les dossiers vides et les gros fichiers",
+                Risk = "Relis la liste avant de supprimer et choisis la corbeille : deux fichiers identiques peuvent servir à deux logiciels. Ne le lance pas sur C:\\Windows ni sur Program Files." },
+            new Item { Keys = new[]{"envoyer fichier telephone","transferer fichier telephone","envoyer photos telephone","partager fichier reseau"},
+                Name = "LocalSend (envoi de fichiers entre appareils)", Winget = "LocalSend.LocalSend",
+                What = "envoie des fichiers entre PC, téléphone et tablette par ton réseau local, sans compte",
+                Risk = "Les deux appareils doivent être sur le même réseau. N'accepte que les envois que tu attends." },
+            new Item { Keys = new[]{"jouer distance","streamer jeu tele","jeu sur ma tele"},
+                Name = "Moonlight (jouer à distance) avec Sunshine", Winget = "MoonlightGameStreamingProject.Moonlight",
+                What = "affiche les jeux d'un PC sur un autre écran ; Moonlight va sur l'écran, Sunshine sur le PC qui fait tourner le jeu",
+                Risk = "Sunshine ouvre des ports sur le PC : mot de passe solide, et pas d'ouverture sur Internet si tu joues chez toi. Prends le câble ou le Wi-Fi 5 GHz." },
+            new Item { Keys = new[]{"compresser video","reduire video","video trop lourde"},
+                Name = "HandBrake (compression vidéo)", Winget = "HandBrake.HandBrake",
+                What = "réduit le poids d'une vidéo avant de la partager",
+                Risk = "La compression perd un peu de qualité : garde l'original tant que le résultat ne te convient pas." },
+            new Item { Keys = new[]{"mods minecraft","minecraft mods","lanceur minecraft"},
+                Name = "Prism Launcher (Minecraft et ses mods)", Winget = "PrismLauncher.PrismLauncher",
+                What = "sépare chaque installation de Minecraft Java avec ses mods",
+                Risk = "Un compte Minecraft est nécessaire. Prends les mods sur Modrinth ou CurseForge, pas sur des sites de copies." },
 
             // ---- Registre / avancé ----
             new Item { Keys = new[]{"editer le registre","modifier le registre","regedit","cle de registre"},

@@ -186,7 +186,7 @@ namespace BTOptimizer
                         foreach (KeyValuePair<string, bool> kv in states) SetSwitch(kv.Key, kv.Value);
                         string msg = r.PrepFailed
                             ? "Interrompu : " + r.PrepError
-                            : "Terminé : " + r.Ok + " OK" + (r.Ko > 0 ? ", " + r.Ko + " échec(s)" : "")
+                            : "Terminé : " + r.Ok + " OK" + (r.Ko > 0 ? ", " + r.Ko + " échec(s)" : "") + r.Reserves
                               + (r.RebootNeeded ? " — redémarrage conseillé." : ".");
                         SetStatus(msg, r.PrepFailed || r.Ko > 0 ? 2 : 1);
                         _busy = false;

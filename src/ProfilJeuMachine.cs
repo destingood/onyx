@@ -99,7 +99,7 @@ namespace BTOptimizer
             Action<string, int> journal = Journal(log);
             Task.Run(delegate
             {
-                try { Tour(journal, r != null ? r.Noms : null); }
+                try { Tour(journal, r != null ? r.Noms : null, r != null && r.PleinEcran); }
                 catch (Exception ex) { JournalTechnique.Echec("ProfilJeu.Tick", ex); }
                 finally { lock (_verrou) _occupe = false; }
             });
@@ -118,22 +118,50 @@ namespace BTOptimizer
             };
         }
 
-        private static void Tour(Action<string, int> log, string[] noms)
+        private static string CheminPourTous { get { return AppPaths.File("bt-profils-tous.txt"); } }
+
+        /// <summary>
+        /// Option « un profil Automatique pour chaque jeu installé » (réglage profils_jeux_auto). Relue à
+        /// chaque tour, sans cache : la ligne de commande peut la changer pendant qu'ONYX tourne.
+        /// </summary>
+        public static bool PourTous
+        {
+            get
+            {
+                try { return File.Exists(CheminPourTous) && File.ReadAllText(CheminPourTous).Trim() == "1"; }
+                catch (Exception ex) { JournalTechnique.Echec("ProfilJeu.PourTous", ex); return false; }
+            }
+            // Laisse remonter l'erreur : le réglage doit alors s'afficher en échec.
+            set { File.WriteAllText(CheminPourTous, value ? "1" : "0"); }
+        }
+
+        /// <summary>Plan d'alimentation de l'utilisateur : celui d'avant la partie si un profil l'a changé.</summary>
+        public static string PlanHorsJeu()
+        {
+            lock (_verrou) if (_etat != null && _etat.PlanOrigine != null) return _etat.PlanOrigine;
+            return Sys.GetActivePowerProfile();
+        }
+
+        private static void Tour(Action<string, int> log, string[] noms, bool pleinEcran)
         {
             Dictionary<string, Tuple<string, long>> profils = Sys.LoadGameAffinity();
-            var exes = new List<KeyValuePair<string, string[]>>();
-            foreach (string jeu in profils.Keys) exes.Add(new KeyValuePair<string, string[]>(jeu, GameScan.ExesFor(jeu)));
-            ISet<string> releve = noms != null ? new HashSet<string>(noms, StringComparer.OrdinalIgnoreCase) : NomsProcessus();
-            string detecte = JeuDetecte(exes, releve);
-
-            if (!_repris) { _repris = true; Reprend(detecte, log); }
-
+            // Au premier tour, le jeu noté sur le disque compte comme « en cours » : sans cela, un jeu
+            // repéré par son plein écran serait perdu si ONYX redémarre pendant un Alt+Tab.
             string enCours;
+            lock (_verrou) enCours = _etat == null ? null : _etat.Jeu;
+            Etat fichier = _repris ? null : LitFichier();
+            string detecte = JeuAProfiler(profils, GameScan.ExesFor, PourTous, JournalJeu.Index,
+                noms ?? (IEnumerable<string>)NomsProcessus(), pleinEcran, enCours ?? (fichier == null ? null : fichier.Jeu));
+
+            if (!_repris) { _repris = true; Reprend(fichier, detecte, log); }
             lock (_verrou) enCours = _etat == null ? null : _etat.Jeu;
 
             switch (Decide(enCours, detecte))
             {
-                case Geste.Appliquer: Applique(detecte, profils[detecte], log); break;
+                case Geste.Appliquer:
+                    Tuple<string, long> profil;
+                    Applique(detecte, profils.TryGetValue(detecte, out profil) ? profil : Tuple.Create("Auto", 0L), log);
+                    break;
                 case Geste.Retirer: Retire(log); break;
                 case Geste.Rien:
                     // Partie en cours : les logiciels ouverts depuis rejoignent l'autre CCD
@@ -163,12 +191,14 @@ namespace BTOptimizer
             return noms;
         }
 
-        private static void Reprend(string detecte, Action<string, int> log)
+        private static Etat LitFichier()
         {
-            Etat f = null;
-            try { if (File.Exists(CheminEtat)) f = LitEtat(File.ReadAllText(CheminEtat)); }
-            catch (Exception ex) { JournalTechnique.Echec("ProfilJeu.Reprend/lecture", ex); }
+            try { return File.Exists(CheminEtat) ? LitEtat(File.ReadAllText(CheminEtat)) : null; }
+            catch (Exception ex) { JournalTechnique.Echec("ProfilJeu.Reprend/lecture", ex); return null; }
+        }
 
+        private static void Reprend(Etat f, string detecte, Action<string, int> log)
+        {
             switch (Reprise(f, detecte))
             {
                 case Reprendre.Adopter:
@@ -192,17 +222,12 @@ namespace BTOptimizer
         {
             List<Process> procs = Processus(jeu);
             List<int> preferes = new List<int>();
-            List<int> autres = new List<int>();
-            if (string.Equals(profil.Item1, "Auto", StringComparison.OrdinalIgnoreCase))
-            {
-                List<Topologie.Proc> topo = Topologie.Lit();
-                preferes = Topologie.Preferes(topo);
-                autres = Topologie.Autres(topo);
-            }
+            List<Topologie.Proc> topo = Topologie.Lit();
+            List<int> autres = Topologie.Autres(topo);
+            bool x3d = autres.Count > 0;   // vide hors X3D à deux CCD
+            if (string.Equals(profil.Item1, "Auto", StringComparison.OrdinalIgnoreCase)) preferes = Topologie.Preferes(topo);
             long masque;
             Mode cible = Cible(profil.Item1, profil.Item2, preferes, out masque);
-            if (cible != Mode.CpuSets) autres = new List<int>();
-
             int poses = 0;
             foreach (Process p in procs)
             {
@@ -214,10 +239,17 @@ namespace BTOptimizer
                 p.Dispose();
             }
 
+            // Placement refusé (anticheat) : l'autre CCD reste au pilote AMD, qui le gare. Y envoyer les
+            // logiciels de fond le garderait éveillé.
+            bool place = Place(poses, procs.Count);
+            if (cible != Mode.CpuSets || !place) autres = new List<int>();
+
             // État écrit AVANT la bascule : un plantage entre les deux laisse au pire un fichier
             // qui rétablit un plan déjà en place, jamais un plan Performances orphelin.
             string planActif = Sys.GetActivePowerProfile();
-            bool bascule = DoitBasculer(planActif);
+            string voulu = PlanVoulu(x3d, place, planActif);
+            bool bascule = voulu != null;
+            string nomPlan = voulu == PlanEquilibre ? "Équilibré" : "Performances élevées";
             var e = new Etat { Jeu = jeu, PlanOrigine = bascule ? planActif : null, Fond = autres.Count > 0 };
             EcritFichier(e);
             lock (_verrou) _etat = e;
@@ -228,23 +260,24 @@ namespace BTOptimizer
             if (autres.Count > 0) { _autres = autres; deplaces = Relegue(jeu, autres); }
             if (bascule)
             {
-                Sys.SetActivePowerProfile(PlanPerformances);
+                Sys.SetActivePowerProfile(voulu);
                 // Le plan n'existe pas partout (portables en veille moderne) et powercfg échoue sans
                 // bruit : on relit pour ne pas annoncer une bascule qui n'a pas eu lieu.
-                if (!string.Equals(Sys.GetActivePowerProfile(), PlanPerformances, StringComparison.OrdinalIgnoreCase))
+                if (!string.Equals(Sys.GetActivePowerProfile(), voulu, StringComparison.OrdinalIgnoreCase))
                 {
                     bascule = false;
                     e.PlanOrigine = null;
                     EcritFichier(e);
-                    log("Plan « Performances élevées » indisponible sur ce PC : plan d'alimentation inchangé.", 2);
+                    log("Plan « " + nomPlan + " » indisponible sur ce PC : plan d'alimentation inchangé.", 2);
                 }
             }
 
-            string coeurs = cible == Mode.CpuSets ? "cœurs préférés " + Topologie.Libelle(Topologie.Lit())
+            string coeurs = cible != Mode.Aucun && !place ? "placement refusé, cœurs laissés à Windows" + (x3d ? " et au pilote AMD" : "")
+                          : cible == Mode.CpuSets ? "cœurs préférés " + Topologie.Libelle(topo)
                           : cible == Mode.Affinite ? "affinité manuelle"
                           : "cœurs laissés à Windows";
             log(jeu + " détecté : " + coeurs + " (" + poses + "/" + procs.Count + " processus), priorité Haute"
-                + (bascule ? ", plan Performances" : ", plan inchangé")
+                + (bascule ? ", plan " + nomPlan : ", plan inchangé")
                 + (autres.Count > 0 ? ", " + deplaces + " logiciel(s) de fond sur l'autre CCD." : "."), 1);
 
             // Plafond FPS réellement atteignable (lecture seule : fichier du jeu, panneau NVIDIA, écran).
@@ -256,8 +289,7 @@ namespace BTOptimizer
         private static List<Process> Processus(string jeu)
         {
             var l = new List<Process>();
-            string[] exes = GameScan.ExesFor(jeu);
-            if (exes == null) return l;
+            string[] exes = GameScan.ExesFor(jeu) ?? ExesIndex(JournalJeu.Index, jeu);
             foreach (string exe in exes)
             {
                 try { l.AddRange(Process.GetProcessesByName(Path.GetFileNameWithoutExtension(exe))); } catch { }

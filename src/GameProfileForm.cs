@@ -17,6 +17,7 @@ namespace BTOptimizer
         
         private List<Game> _games = new List<Game>();
         private Dictionary<string, Tuple<string, long>> _affinityDict;
+        private readonly bool _pourTous;   // réglage profils_jeux_auto : sans entrée, un jeu est en Automatique
         private Game _selectedGame;
         private int _cpuCores;
 
@@ -25,6 +26,7 @@ namespace BTOptimizer
         private class Game
         {
             public string Name; public string[] Exes; public bool Detected;
+            public bool Installe;   // venu de la bibliothèque : aucun ménage IFEO à faire dessus
             public Game(string name, params string[] exes) { Name = name; Exes = exes; }
         }
 
@@ -72,6 +74,7 @@ namespace BTOptimizer
             _log = log;
             _cpuCores = Environment.ProcessorCount;
             _affinityDict = Sys.LoadGameAffinity();
+            _pourTous = ProfilJeu.PourTous;
             Build();
             Scan();
             Theme.Apply(this);
@@ -169,8 +172,20 @@ namespace BTOptimizer
 
                 foreach (Game g in _games) g.Detected = detectedNames.Contains(g.Name);
                 foreach (Game g in ManualGames()) { g.Detected = true; _games.Add(g); }
+                // Jeux installés hors liste : visibles ici pour pouvoir être mis sur « Désactivé ».
+                Dictionary<string, string> index = JournalJeu.Index;
+                foreach (string nom in JournalJeu.JeuxInstalles())
+                    if (GameScan.ExesFor(nom) == null && !_games.Any(x => string.Equals(x.Name, nom, StringComparison.OrdinalIgnoreCase)))
+                        _games.Add(new Game(nom, ProfilJeu.ExesIndex(index, nom)) { Detected = true, Installe = true });
                 try { BeginInvoke((Action)Populate); } catch { }
             });
+        }
+
+        private string Statut(string jeu)
+        {
+            Tuple<string, long> p;
+            if (!_affinityDict.TryGetValue(jeu, out p)) return "";
+            return " [" + (p.Item1 == "Disabled" ? "Désactivé" : p.Item1) + "]";
         }
 
         private void Populate()
@@ -178,7 +193,7 @@ namespace BTOptimizer
             _listGames.Items.Clear();
             foreach (Game g in _games)
             {
-                string status = _affinityDict.ContainsKey(g.Name) ? " [" + _affinityDict[g.Name].Item1 + "]" : "";
+                string status = Statut(g.Name);
                 _listGames.Items.Add((g.Detected ? "" : "     ") + g.Name + status);
             }
             if (_listGames.Items.Count > 0) _listGames.SelectedIndex = 0;
@@ -194,7 +209,7 @@ namespace BTOptimizer
             if (_selectedGame != null) SaveCurrentToMemory();
 
             _selectedGame = _games[idx];
-            string mode = "Disabled";
+            string mode = ProfilJeu.ModeAffiche(null, _pourTous);
             long mask = 0;
             if (_affinityDict.ContainsKey(_selectedGame.Name))
             {
@@ -220,7 +235,10 @@ namespace BTOptimizer
             if (_cboMode.SelectedIndex == 1) mode = "Auto";
             else if (_cboMode.SelectedIndex == 2) mode = "Manual";
 
-            if (mode == "Disabled")
+            Tuple<string, long> avant;
+            mode = ProfilJeu.ModeAEcrire(mode, _affinityDict.TryGetValue(_selectedGame.Name, out avant) ? avant.Item1 : null, _pourTous);
+
+            if (mode == null)
             {
                 _affinityDict.Remove(_selectedGame.Name);
             }
@@ -232,7 +250,7 @@ namespace BTOptimizer
                     for (int i = 0; i < _cpuCores; i++)
                         if (_listCores.GetItemChecked(i)) mask |= (1L << i);
                 }
-                else
+                else if (mode == "Auto")
                 {
                     // Auto mask : All cores except Core 0
                     mask = ((1L << _cpuCores) - 1) & ~1L;
@@ -243,7 +261,7 @@ namespace BTOptimizer
             int idx = _games.IndexOf(_selectedGame);
             if (idx >= 0)
             {
-                string status = _affinityDict.ContainsKey(_selectedGame.Name) ? " [" + _affinityDict[_selectedGame.Name].Item1 + "]" : "";
+                string status = Statut(_selectedGame.Name);
                 _listGames.Items[idx] = (_selectedGame.Detected ? "" : "     ") + _selectedGame.Name + status;
             }
         }
@@ -263,6 +281,7 @@ namespace BTOptimizer
                 // IFEO cleanup (remove legacy Priority setting)
                 foreach (Game g in _games)
                 {
+                    if (g.Installe) continue;
                     foreach (string exe in g.Exes)
                     {
                         try { Sys.DelMachine(GameScan.IfeoKey + "\\" + exe + "\\PerfOptions", "CpuPriorityClass"); } catch { }

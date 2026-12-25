@@ -74,6 +74,25 @@ namespace BTOptimizer
             return !epingle && (!vecteurs.HasValue || vecteurs.Value > 1);
         }
 
+        /// <summary>
+        /// Gros producteur d'interruptions, d'après le nom que Windows donne au périphérique (hors
+        /// audio, traité à part). « NVM Express » s'écrit avec une espace, et Realtek nomme ses cartes
+        /// « PCIe 5GbE Family Controller », sans « Ethernet » : chercher les deux formes.
+        /// </summary>
+        public static bool GrosProducteur(string nom)
+        {
+            if (string.IsNullOrEmpty(nom)) return false;
+            string n = nom.ToLowerInvariant();
+            return Producteurs.Any(m => n.Contains(m));
+        }
+
+        private static readonly string[] Producteurs =
+        {
+            "nvidia", "radeon", "geforce", "intel(r) arc", "graphics",
+            "ethernet", "wi-fi", "wifi", "wireless", "réseau", "network", "gbe", "gigabit", "family controller",
+            "nvme", "nvm express", "ahci", "sata", "raid", "xhci", "usb"
+        };
+
         /// <summary>Index des cartes à épingler : les cartes dédiées ; s'il n'y en a aucune, toutes
         /// (la puce intégrée est alors la carte du jeu).</summary>
         public static List<int> Cartes(IList<string> noms)

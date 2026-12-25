@@ -85,6 +85,74 @@ namespace BTOptimizer.Tests
             Banc.Verifie("fond : un exécutable du profil reste avec le jeu", true, !lanceurJeu.Contains("Battle.net") && lanceurJeu.Contains("Discord"));
             Banc.Verifie("fond : casse ignorée", true, ProfilJeu.AReleguer(new[] { "DISCORD" }, null).Count == 1);
             Banc.Verifie("fond : rien de vivant, rien à faire", true, ProfilJeu.AReleguer(null, null).Count == 0);
+
+            PlanX3D();
+            ProfilPourTous();
+            Formulaire();
+        }
+
+        /// <summary>X3D à deux CCD : si l'anticheat refuse le placement, seul le pilote AMD peut encore
+        /// réserver le CCD V-Cache, et il lui faut le plan Équilibré.</summary>
+        private static void PlanX3D()
+        {
+            const string eq = "381b4222-f694-41f0-9685-ff5bb260df2e", ultime = "e9a42b02-d5df-448d-aa00-03f14749eb62";
+            Banc.Verifie("X3D, placement refusé, plan Équilibré : on n'y touche pas", true, ProfilJeu.PlanVoulu(true, false, eq) == null);
+            Banc.Verifie("X3D, placement refusé, plan Performances : passer en Équilibré", true,
+                ProfilJeu.PlanVoulu(true, false, ProfilJeu.PlanPerformances) == eq);
+            Banc.Verifie("X3D, placement refusé, plan Performances ultimes : passer en Équilibré", true, ProfilJeu.PlanVoulu(true, false, ultime) == eq);
+            Banc.Verifie("X3D, jeu placé par ONYX : plan Performances", true, ProfilJeu.PlanVoulu(true, true, eq) == ProfilJeu.PlanPerformances);
+            Banc.Verifie("autre processeur, placement refusé : plan Performances comme avant", true,
+                ProfilJeu.PlanVoulu(false, false, eq) == ProfilJeu.PlanPerformances);
+            Banc.Verifie("autre processeur, déjà en Performances : rien", true, ProfilJeu.PlanVoulu(false, true, ProfilJeu.PlanPerformances) == null);
+            Banc.Verifie("plan illisible : rien, dans tous les cas", true,
+                ProfilJeu.PlanVoulu(true, false, null) == null && ProfilJeu.PlanVoulu(false, true, null) == null);
+            Banc.Verifie("placement : tous les processus du jeu doivent l'avoir accepté", true,
+                ProfilJeu.Place(1, 1) && ProfilJeu.Place(2, 2) && !ProfilJeu.Place(0, 1) && !ProfilJeu.Place(1, 2) && !ProfilJeu.Place(0, 0));
+        }
+
+        private static void ProfilPourTous()
+        {
+            var profils = new Dictionary<string, Tuple<string, long>>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "Counter-Strike 2", Tuple.Create("Auto", 0L) },
+                { "Rust", Tuple.Create("Disabled", 0L) },
+            };
+            Func<string, string[]> exes = j => j == "Counter-Strike 2" ? new[] { "cs2.exe" } : j == "Rust" ? new[] { "RustClient.exe" } : null;
+            var index = new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                { "fortniteclient-win64-shipping", "Fortnite" }, { "gta6", "Grand Theft Auto VI" }, { "gta6_bench", "Grand Theft Auto VI" },
+                { "rustclient", "Rust®" }, { "cs2", "Counter-Strike 2" },
+            };
+            Func<bool, string[], bool, string, string> jeu = (tous, noms, plein, enCours) => ProfilJeu.JeuAProfiler(profils, exes, tous, index, noms, plein, enCours);
+
+            Banc.Verifie("profil du fichier : détecté, option coupée", true, jeu(false, new[] { "explorer", "cs2" }, false, null) == "Counter-Strike 2");
+            Banc.Verifie("Fortnite sans profil, option coupée : rien", true, jeu(false, new[] { "FortniteClient-Win64-Shipping" }, true, null) == null);
+            Banc.Verifie("Fortnite sans profil, option active : profilé", true, jeu(true, new[] { "FortniteClient-Win64-Shipping" }, false, null) == "Fortnite");
+            Banc.Verifie("jeu installé hors liste, en plein écran : profilé", true, jeu(true, new[] { "GTA6" }, true, null) == "Grand Theft Auto VI");
+            Banc.Verifie("jeu installé hors liste, pas en plein écran : on attend", true, jeu(true, new[] { "GTA6" }, false, null) == null);
+            Banc.Verifie("jeu déjà profilé : gardé hors plein écran (Alt+Tab)", true, jeu(true, new[] { "GTA6" }, false, "Grand Theft Auto VI") == "Grand Theft Auto VI");
+            Banc.Verifie("deux jeux ouverts : celui en cours est gardé", true,
+                jeu(true, new[] { "FortniteClient-Win64-Shipping", "GTA6" }, true, "Grand Theft Auto VI") == "Grand Theft Auto VI");
+            Banc.Verifie("jeu mis sur « Désactivé » : jamais profilé, même option active", true, jeu(true, new[] { "RustClient" }, true, null) == null);
+            Banc.Verifie("aucun jeu : rien", true, jeu(true, new[] { "explorer", "chrome" }, true, null) == null);
+            Banc.Verifie("relevé vide : rien", true, ProfilJeu.JeuAProfiler(profils, exes, true, null, null, true, null) == null);
+            Banc.Verifie("exécutables d'un jeu lus dans l'index", true,
+                ProfilJeu.ExesIndex(index, "Grand Theft Auto VI").OrderBy(x => x).SequenceEqual(new[] { "gta6", "gta6_bench" }));
+            Banc.Verifie("jeu absent de l'index : aucun exécutable", true, ProfilJeu.ExesIndex(index, "Inconnu").Length == 0 && ProfilJeu.ExesIndex(null, "x").Length == 0);
+        }
+
+        /// <summary>Fenêtre des profils : l'option « pour tous » change le sens de « pas de profil ».</summary>
+        private static void Formulaire()
+        {
+            Banc.Verifie("sans profil, option coupée : Désactivé", true, ProfilJeu.ModeAffiche(null, false) == "Disabled");
+            Banc.Verifie("sans profil, option active : Automatique", true, ProfilJeu.ModeAffiche(null, true) == "Auto");
+            Banc.Verifie("profil manuel : affiché tel quel", true, ProfilJeu.ModeAffiche("Manual", true) == "Manual");
+            Banc.Verifie("Désactivé, option coupée : profil retiré", true, ProfilJeu.ModeAEcrire("Disabled", "Auto", false) == null);
+            Banc.Verifie("Désactivé, option active : refus noté", true, ProfilJeu.ModeAEcrire("Disabled", null, true) == "Disabled");
+            Banc.Verifie("jeu seulement consulté, option active : rien d'écrit", true, ProfilJeu.ModeAEcrire("Auto", null, true) == null);
+            Banc.Verifie("Automatique choisi, option coupée : écrit", true, ProfilJeu.ModeAEcrire("Auto", null, false) == "Auto");
+            Banc.Verifie("Désactivé repassé en Automatique : écrit", true, ProfilJeu.ModeAEcrire("Auto", "Disabled", true) == "Auto");
+            Banc.Verifie("Manuel : écrit", true, ProfilJeu.ModeAEcrire("Manual", null, true) == "Manual");
         }
     }
 }

@@ -310,6 +310,29 @@ namespace BTOptimizer
             return null;
         }
 
+        /// <summary>Versions des pilotes de TOUTES les cartes (puce intégrée comprise), en une ligne :
+        /// elle change dès que l'un d'eux est remplacé. Vide si rien n'est lisible.</summary>
+        public static string VersionsPilotes()
+        {
+            var l = new List<string>();
+            using (RegistryKey cls = Registry.LocalMachine.OpenSubKey(ClasseAffichage))
+            {
+                if (cls == null) return "";
+                foreach (string nom in cls.GetSubKeyNames())
+                {
+                    int n;
+                    if (!int.TryParse(nom, out n)) continue;   // « Properties » est réservé au système
+                    using (RegistryKey k = cls.OpenSubKey(nom))
+                    {
+                        string v = k == null ? null : k.GetValue("DriverVersion") as string;
+                        if (!string.IsNullOrEmpty(v)) l.Add(k.GetValue("DriverDesc") + " " + v);
+                    }
+                }
+            }
+            l.Sort(StringComparer.Ordinal);
+            return string.Join(" ; ", l);
+        }
+
         /// <summary>La carte réellement liée. Les sous-clés ne sont PAS toujours « 0000 » —
         /// sur la machine de référence c'est « 0001 » — donc on énumère.</summary>
         private static bool LitCarteLiee(Etat e)

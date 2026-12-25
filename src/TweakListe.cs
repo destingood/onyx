@@ -244,6 +244,7 @@ namespace BTOptimizer
 
         internal static string Statut(Tweak t)
         {
+            if (t.HorsPortee != null) return "Sans effet sur ce Windows";
             string s = t.Risque == Risque.Securite ? "Protection réduite"
                 : t.Risque == Risque.Fonction ? "Fonction Windows modifiée"
                 : t.Risque == Risque.AnnulationNonGarantie ? "Rétablissement à vérifier"

@@ -36,8 +36,10 @@ namespace BTOptimizer
         public Func<bool?> Check;  // true = déjà actif, false = inactif, null = indéterminé
         public Risque Risque = Risque.Aucun;
         public NiveauPreuve Preuve = NiveauPreuve.NonMesure;
+        /// <summary>Pourquoi ce Windows ignore le réglage (PorteeWindows) ; null = il s'applique.</summary>
+        public string HorsPortee;
         /// <summary>Préréglage « Sûr » : annulable à l'identique, sans effet de bord, gain mesuré ou sans enjeu de performance.</summary>
-        public bool Sur { get { return Risque == Risque.Aucun && Preuve != NiveauPreuve.NonMesure; } }
+        public bool Sur { get { return HorsPortee == null && Risque == Risque.Aucun && Preuve != NiveauPreuve.NonMesure; } }
     }
 
     public static class Cat

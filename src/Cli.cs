@@ -14,6 +14,7 @@ namespace BTOptimizer
     ///   BTOptimizer.exe -fps [jeu.exe] [secondes]   (contrôle du compteur de FPS, en administrateur)
     ///   BTOptimizer.exe -allerretour [all|ids=a,b,c]   (applique puis rétablit chaque réglage et compare
     ///                    à l'état d'origine ; refusé hors machine virtuelle, code 7)
+    ///   BTOptimizer.exe -portee   (lecture seule : réglages que cette version de Windows ignore, et pourquoi)
     /// -apply et -revert acceptent aussi ids=a,b,c à la place du mode.
     /// Utilisé par le gardien de démarrage (tâche planifiée). Journal :
     /// bt-optimizer-log.txt à côté de l'exe. Code retour 0 = succès.
@@ -89,6 +90,16 @@ namespace BTOptimizer
                 log("Logiciels de fond pendant le jeu : " + (autres.Count > 0 ? string.Join(",", autres) : "laissés à Windows"), 0);
                 foreach (Topologie.Proc p in procs)
                     log("  logique " + p.Index + " : cœur " + p.Coeur + ", classe " + p.Efficacite + ", L3 n°" + p.L3 + " (" + (p.L3Octets / (1024 * 1024)) + " Mo)", 0);
+                return 0;
+            }
+
+            if (string.Equals(args[0], "-portee", StringComparison.OrdinalIgnoreCase))
+            {
+                List<Tweak> tous = Catalog.All();
+                List<Tweak> hors = tous.Where(t => t.HorsPortee != null).ToList();
+                log(PorteeWindows.NomVersion(Sys.Cible.Build) + " (build " + Sys.Cible.Build + ", édition " + Sys.Cible.Edition + ") : "
+                    + (tous.Count - hors.Count) + " réglage(s) sur " + tous.Count + " s'appliquent ici.", 0);
+                foreach (Tweak t in hors) log("  " + t.Id + " : " + t.HorsPortee, 0);
                 return 0;
             }
 

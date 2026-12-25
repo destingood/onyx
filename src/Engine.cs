@@ -12,6 +12,18 @@ namespace BTOptimizer
         public bool PrepFailed;
         public string PrepError;
         public List<Tweak> Failed = new List<Tweak>();   // réglages dont Apply/Revert a levé une erreur
+        public List<Tweak> Ignores = new List<Tweak>();        // sans objet sur ce Windows : rien n'est promis
+        public List<Tweak> NonConfirmes = new List<Tweak>();   // écrits, mais la relecture ne les montre pas en place
+
+        /// <summary>« , 2 sans objet sur ce Windows, 1 non confirmé » ; vide si tout est simple.</summary>
+        public string Reserves
+        {
+            get
+            {
+                return (Ignores.Count > 0 ? ", " + Ignores.Count + " sans objet sur ce Windows" : "")
+                     + (NonConfirmes.Count > 0 ? ", " + NonConfirmes.Count + " non confirmé(s)" : "");
+            }
+        }
     }
 
     /// <summary>
@@ -65,11 +77,42 @@ namespace BTOptimizer
 
             foreach (Tweak t in ordered)
             {
+                // Jamais au rétablissement : un réglage posé avant une mise à niveau doit pouvoir se défaire.
+                if (apply && t.HorsPortee != null)
+                {
+                    result.Ignores.Add(t);
+                    log("Sans objet sur ce Windows : " + t.Name + " — " + t.HorsPortee, 0);
+                    continue;
+                }
+                var services = new Sys.SuiviServices();
+                Sys.Suivi = services;
                 try
                 {
                     // remarque : avertissement d'Applique (origine non enregistrée), ou « maintenu par … »
                     // de Retablit (rien remis : d'autres réglages appliqués tiennent ces valeurs).
                     string remarque = apply ? EtatOrigineMachine.Applique(t) : EtatOrigineMachine.Retablit(t);
+                    Sys.Suivi = null;
+                    if (apply)
+                    {
+                        Effet effet = PorteeWindows.Juge(services.Trouves, services.Absents.Count, Relit(t));
+                        if (effet == Effet.SansObjet)
+                        {
+                            result.Ignores.Add(t);
+                            log("Sans objet sur ce Windows : " + t.Name + " — service absent (" + string.Join(", ", services.Absents) + ")", 0);
+                            continue;
+                        }
+                        if (effet == Effet.NonConfirme)
+                        {
+                            result.NonConfirmes.Add(t);
+                            // Avec redémarrage, l'état se confirme après : on le consigne, le suivi de dérive tranchera.
+                            if (t.Reboot && !string.IsNullOrEmpty(t.Id)) done.Add(t.Id);
+                            if (t.Reboot) result.RebootNeeded = true;
+                            log("Écrit, mais non confirmé à la relecture : " + t.Name
+                                + (t.Reboot ? " — à revoir après le redémarrage." : " — Windows ou un autre logiciel garde sa valeur.")
+                                + (remarque == null ? "" : " Attention, " + remarque), 2);
+                            continue;
+                        }
+                    }
                     result.Ok++;
                     if (!string.IsNullOrEmpty(t.Id)) done.Add(t.Id);
                     if (t.Reboot) result.RebootNeeded = true;
@@ -83,6 +126,7 @@ namespace BTOptimizer
                     result.Failed.Add(t);
                     log("ÉCHEC : " + t.Name + " -> " + ex.Message, 3);
                 }
+                finally { Sys.Suivi = null; }
             }
 
             // Un rétablissement volontaire sort du journal : c'est un choix de l'utilisateur,
@@ -101,10 +145,17 @@ namespace BTOptimizer
             // en attendant le prochain démarrage d'ONYX.
             try { if (apply) ServiceGuard.Soigne(log); } catch { }
 
-            log("Terminé : " + result.Ok + " réussite(s), " + result.Ko + " échec(s).", 0);
+            log("Terminé : " + result.Ok + " réussite(s), " + result.Ko + " échec(s)" + result.Reserves + ".", 0);
             if (result.RebootNeeded)
                 log("Un redémarrage est nécessaire pour certaines optimisations.", 2);
             return result;
+        }
+
+        /// <summary>État réel après écriture ; null si le réglage ne sait pas se relire.</summary>
+        private static bool? Relit(Tweak t)
+        {
+            if (t.Check == null) return null;
+            try { return t.Check(); } catch { return null; }
         }
     }
 }

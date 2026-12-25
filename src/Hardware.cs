@@ -232,7 +232,7 @@ namespace BTOptimizer
         public static HashSet<string> AutoTuneIds(List<Tweak> all, HwProfile hw, int level)
         {
             var have = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (Tweak t in all) have.Add(t.Id);
+            foreach (Tweak t in all) if (t.HorsPortee == null) have.Add(t.Id);   // ni absent, ni ignoré par ce Windows
 
             var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             // Base selon le niveau
@@ -302,16 +302,8 @@ namespace BTOptimizer
                 ids.Remove("tablet_service_off");
             }
 
-            // --- Windows 11 vs 10 ---
-            if (hw.IsWin11)
-            {
-                if (level >= LevelBalanced) { ids.Add("widgets_off"); ids.Add("chat_taskbar_off"); ids.Add("copilot_off"); }
-            }
-            else
-            {
-                ids.Remove("widgets_off"); ids.Remove("chat_taskbar_off"); ids.Remove("copilot_off");
-                ids.Remove("dx_vrr"); ids.Remove("taskbar_end_task"); ids.Remove("snap_assist_off");
-            }
+            // --- Version de Windows --- : ce que ce Windows ignore est retiré à la fin (PorteeWindows, via have).
+            if (level >= LevelBalanced) { ids.Add("widgets_off"); ids.Add("chat_taskbar_off"); ids.Add("copilot_off"); }
 
             // --- Bluetooth / Imprimante ---
             if (!hw.HasBluetooth) ids.Remove("audio_bt_absolute_volume_off");
@@ -358,15 +350,28 @@ namespace BTOptimizer
             return ids;
         }
 
-        /// <summary>Preset Benchmark : tout SAUF les tweaks qui réduisent la sécurité et
+        /// <summary>Confort et fonctions retirées (IA, navigateurs, Explorateur) : aucun effet attendu sur un
+        /// benchmark, donc jamais pris par un préréglage. Lucas décide s'ils y entrent.</summary>
+        public static readonly string[] AuChoix =
+        {
+            "notepad_ai_off", "paint_ai_off", "click_to_do_off", "chrome_ia_off", "edge_allege", "brave_allege",
+            "device_apps_off", "logon_blur_off", "verbose_status", "bsod_details", "alttab_fenetres",
+            "explorer_type_dossier", "explorer_sans_accueil", "taskbar_dernier_clic", "task_view_button_off",
+        };
+
+        /// <summary>Preset Benchmark : tout SAUF les réglages au choix, ceux qui réduisent la sécurité et
         /// les réglages expérimentaux/haute chaleur (jamais appliqués automatiquement).</summary>
         public static HashSet<string> BenchmarkIds(List<Tweak> all)
         {
             var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (Tweak t in all) ids.Add(t.Id);
+            foreach (Tweak t in all) if (t.HorsPortee == null) ids.Add(t.Id);
             ids.Remove("spectre_off");
             ids.Remove("vbs_off");
             foreach (string id in NeverAuto) ids.Remove(id);
+            foreach (string id in AuChoix) ids.Remove(id);
+            // Ryzen X3D à deux CCD : Performances ultimes déferait le plan Équilibré, et couper la
+            // Game Bar empêche le pilote AMD de reconnaître les jeux.
+            if (ids.Contains("x3d_plan_equilibre")) foreach (string id in ConstatsMateriel.ConflitsX3D) ids.Remove(id);
             return ids;
         }
     }

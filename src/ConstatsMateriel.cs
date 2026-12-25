@@ -197,6 +197,18 @@ namespace BTOptimizer
         /// (sources secondaires, page AMD non retrouvée).</summary>
         public static readonly string[] ConflitsX3D = { "power_ultimate", "gamedvr_off", "gamedvr_policy_off" };
 
+        /// <summary>
+        /// Alerte du Gardien après un changement de pilote graphique : son installation recrée la clé du
+        /// périphérique et efface les réglages d'interruptions. Une seule alerte par version de pilote ;
+        /// <paramref name="versionVue"/> null = jamais contrôlé.
+        /// </summary>
+        public static string AlertePilote(string versionVue, string version, System.Collections.Generic.IList<string> perdus)
+        {
+            if (string.IsNullOrEmpty(version) || version == versionVue || perdus == null || perdus.Count == 0) return null;
+            return "Contrôle après installation du pilote graphique : " + perdus.Count + " réglage(s) ONYX ne sont plus en place (« " + perdus[0] + " »"
+                 + (perdus.Count > 1 ? "…" : "") + "). Diagnostic → « Ré-appliquer » les remet.";
+        }
+
         /// <summary>Ce qui empêche le pilote AMD de garer le CCD sans V-Cache pendant un jeu.
         /// <paramref name="pilote"/> null = non lu ; <paramref name="planBloquant"/> = nom du plan
         /// actif s'il est Performances ultimes ou élevées, sinon null.</summary>

@@ -82,6 +82,14 @@ namespace BTOptimizer.Tests
             Banc.Verifie("un seul vecteur : rien à répartir", false, CoeurDedie.ARepartir(1, false));
             Banc.Verifie("épinglé sur un cœur : la répartition n'y touche pas", false, CoeurDedie.ARepartir(2048, true));
 
+            // ---- Cartes réseau reconnues comme gros producteurs d'interruptions
+            foreach (string nom in new[] { "Realtek PCIe 5GbE Family Controller", "Realtek Gaming 2.5GbE Family Controller",
+                                           "Killer E3100G 2.5 Gigabit", "Realtek 8922AE WiFi 7 PCI-E NIC", "Intel(R) Ethernet Controller I226-V",
+                                           "NVIDIA GeForce RTX 4080 SUPER", "Contrôleur NVM Express standard" })
+                Banc.Verifie(nom + " : gros producteur", true, CoeurDedie.GrosProducteur(nom));
+            foreach (string nom in new[] { "Clavier PIH", "Horloge système", "", null })
+                Banc.Verifie((nom ?? "(null)") + " : pas un gros producteur", false, CoeurDedie.GrosProducteur(nom));
+
             // ---- Quelles cartes épingler
             Banc.Egal("puce intégrée listée avant la RTX (machine de test) : la RTX seule", "1",
                 string.Join(",", CoeurDedie.Cartes(new[] { "AMD Radeon(TM) Graphics", "NVIDIA GeForce RTX 4080 SUPER" })));

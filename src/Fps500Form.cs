@@ -231,7 +231,12 @@ namespace BTOptimizer
             catch { }
 
             // ---- 2. Freins Windows ----
-            AddCheck(gWin, PlanPerf(), "Plan d'alimentation performance",
+            // X3D à deux CCD : le plan conseillé est Équilibré, l'inverse des autres processeurs.
+            if (Catalog.PlanEquilibreConseille)
+                AddCheck(gWin, !PlanPerf(), "Plan d'alimentation (Ryzen X3D à deux CCD)",
+                    "Pas de plan Performances : le pilote AMD peut réserver au jeu le CCD à V-Cache.",
+                    "Plan Performances — coche « Ryzen X3D à deux CCD : plan Équilibré ».");
+            else AddCheck(gWin, PlanPerf(), "Plan d'alimentation performance",
                 "Actif.", "Plan équilibré — coche « Performances ultimes » ou clique Pack 500 FPS.");
             AddCheck(gWin, Sys.IntEquals(Sys.GetMachine(@"SYSTEM\CurrentControlSet\Control\Power\PowerThrottling", "PowerThrottlingOff"), 1),
                 "Power Throttling désactivé", "Aucun bridage énergétique des processus.",

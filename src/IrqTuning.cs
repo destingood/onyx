@@ -103,17 +103,7 @@ namespace BTOptimizer
         {
             if (string.IsNullOrEmpty(nom)) return false;
             if (EstAudio(nom)) return false;   // couvert par le réglage audio, on ne double pas
-            string n = nom.ToLowerInvariant();
-            return n.Contains("nvidia") || n.Contains("radeon") || n.Contains("geforce")
-                || n.Contains("intel(r) arc") || n.Contains("graphics")
-                || n.Contains("ethernet") || n.Contains("wi-fi") || n.Contains("wifi")
-                || n.Contains("wireless") || n.Contains("réseau") || n.Contains("network")
-                // « nvme » NE SUFFIT PAS : Windows nomme ces contrôleurs « NVM Express », avec une
-                // espace. Sans cette seconde forme, le SSD principal de la machine — souvent le
-                // deuxième producteur d'interruptions — était silencieusement ignoré.
-                || n.Contains("nvme") || n.Contains("nvm express")
-                || n.Contains("ahci") || n.Contains("sata") || n.Contains("raid")
-                || n.Contains("xhci") || n.Contains("usb");
+            return CoeurDedie.GrosProducteur(nom);
         }
 
         /// <summary>Gros producteurs d'interruptions présents, et leur état.</summary>

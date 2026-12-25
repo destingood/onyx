@@ -176,6 +176,25 @@ namespace BTOptimizer
             }
         }
 
+        private static CibleWindows _cible;
+
+        /// <summary>Le Windows de ce PC, lu une fois. Build ou édition illisible : 0 ou vide (rien n'est alors écarté).</summary>
+        internal static CibleWindows Cible
+        {
+            get
+            {
+                if (_cible != null) return _cible;
+                var c = new CibleWindows();
+                const string cle = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion";
+                try { c.Build = Environment.OSVersion.Version.Build; } catch { }
+                try { c.Edition = Convert.ToString(GetMachine(cle, "EditionID")) ?? ""; } catch { }
+                return _cible = c;
+            }
+        }
+
+        /// <summary>Windows 10 (ou Server antérieur à 2022). Faux si le build est illisible.</summary>
+        internal static bool EstWindows10 { get { return Cible.Build > 0 && Cible.Build < 20348; } }
+
         public static object GetMachine(string sub, string name)
         {
             using (RegistryKey k = Registry.LocalMachine.OpenSubKey(sub))
@@ -588,6 +607,28 @@ namespace BTOptimizer
             try { if (File.Exists(PrevPlanPath)) File.Delete(PrevPlanPath); } catch { }
         }
 
+        private static string PrevPlanX3DPath { get { return AppPaths.File("bt-prev-powerplan-x3d.txt"); } }
+
+        /// <summary>Passe au plan Équilibré et note celui d'avant. Fichier distinct de celui de
+        /// Performances ultimes : chacun des deux réglages rend SON plan de départ.</summary>
+        public static void EnableBalancedPlan()
+        {
+            string prev = GetActiveSchemeGuid();
+            if (string.Equals(prev, BalancedGuid, StringComparison.OrdinalIgnoreCase)) return;
+            // Sans note du plan d'avant, « Rétablir » serait impossible : l'échec d'écriture remonte.
+            if (prev != null) File.WriteAllText(PrevPlanX3DPath, prev);
+            RunThrow(Sys32("powercfg.exe"), "/setactive " + BalancedGuid, "Activation du plan Équilibré");
+        }
+
+        /// <summary>Revient au plan noté par <see cref="EnableBalancedPlan"/> ; rien si aucun ne l'est.</summary>
+        public static void LeaveBalancedPlan()
+        {
+            if (!File.Exists(PrevPlanX3DPath)) return;
+            Match m = GuidRx.Match(File.ReadAllText(PrevPlanX3DPath));
+            if (m.Success) RunThrow(Sys32("powercfg.exe"), "/setactive " + m.Value, "Retour au plan d'alimentation précédent");
+            File.Delete(PrevPlanX3DPath);
+        }
+
         public static bool UltimateActive()
         {
             NativeResult r = Run(Sys32("powercfg.exe"), "/getactivescheme");
@@ -625,6 +666,17 @@ namespace BTOptimizer
         {
             int? v = GetPowerAcIndex(subGuid, settingGuid);
             return v.HasValue ? (bool?)(v.Value == expected) : null;
+        }
+
+        /// <summary>Remet la valeur par défaut que CE Windows donne au paramètre dans le plan actif : elle
+        /// varie selon le plan et le processeur. Les valeurs passées ne servent que si elle est illisible.</summary>
+        public static void RestorePowerDefault(string subGuid, string settingGuid, int acRepli, int dcRepli)
+        {
+            string scheme = GetMachine(@"SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes", "ActivePowerScheme") as string;
+            string cle = @"SYSTEM\CurrentControlSet\Control\Power\PowerSettings\" + subGuid + "\\" + settingGuid + @"\DefaultPowerSchemeValues\" + scheme;
+            object ac = string.IsNullOrEmpty(scheme) ? null : GetMachine(cle, "ACSettingIndex");
+            object dc = string.IsNullOrEmpty(scheme) ? null : GetMachine(cle, "DCSettingIndex");
+            SetPowerValue(subGuid, settingGuid, ac is int ? (int)ac : acRepli, dc is int ? (int)dc : dcRepli);
         }
 
         /// <summary>Écrit une valeur AC/DC d'un paramètre caché ou visible du plan actif.</summary>
@@ -965,9 +1017,24 @@ namespace BTOptimizer
         // ------------------------------------------------------------------
         //  Services Windows
         // ------------------------------------------------------------------
+        /// <summary>Services rencontrés pendant l'application d'un réglage par le moteur.</summary>
+        internal sealed class SuiviServices { public int Trouves; public readonly List<string> Absents = new List<string>(); }
+
+        /// <summary>
+        /// Posé par Engine.Run autour d'un réglage : un service absent de ce Windows (LTSC, N, version plus
+        /// récente) est alors noté et sauté, sans interrompre les autres services du même réglage.
+        /// Ailleurs (null), un service absent reste une erreur : l'appelant l'a nommé exprès.
+        /// </summary>
+        [ThreadStatic] internal static SuiviServices Suivi;
+
         public static void ConfigureService(string name, string startType, bool stopNow, bool startNow)
         {
             // startType : disabled | demand | auto | delayed-auto
+            if (Suivi != null)
+            {
+                if (GetServiceStart(name) < 0) { Suivi.Absents.Add(name); return; }
+                Suivi.Trouves++;
+            }
             EtatOrigineMachine.AvantService(name);
             using (EtatOrigineMachine.Couvert())
             {

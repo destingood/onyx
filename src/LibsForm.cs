@@ -40,7 +40,7 @@ namespace BTOptimizer
             string pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
             string pf86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
             string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            return new List<LibItem>
+            var liste = new List<LibItem>
             {
                 // ---- Bibliothèques indispensables aux jeux ----
                 new LibItem { Name = "Visual C++ 2015-2022 (64 bits)", Essential = true, WingetId = "Microsoft.VCRedist.2015+.x64",
@@ -193,6 +193,13 @@ namespace BTOptimizer
                     Why = "jeux Blizzard/Activision (Overwatch 2, Diablo, Call of Duty, WoW)",
                     Installed = () => File.Exists(Path.Combine(pf86, @"Battle.net\Battle.net.exe")) || Uninstall("Battle.net") },
             };
+            foreach (OutilLibre o in OutilsLibres.Tous)
+            {
+                OutilLibre outil = o;   // copie : la détection est rejouée plus tard
+                liste.Add(new LibItem { Name = outil.Libelle, Why = "libre (GitHub) : " + outil.Pourquoi, WingetId = outil.Id,
+                    Installed = () => Uninstall(outil.NomAffiche) || WingetPkg(outil.Id) });
+            }
+            return liste;
         }
 
         /// <summary>Vrai si un programme dont le nom d'affichage contient <paramref name="namePart"/>
@@ -327,12 +334,10 @@ namespace BTOptimizer
                     @"Microsoft\WinGet\Packages");
                 if (Directory.Exists(pkg))
                     foreach (string dir in Directory.GetDirectories(pkg, it.WingetId + "_*"))
-                        foreach (string ex in Directory.GetFiles(dir, "*.exe", SearchOption.AllDirectories))
-                        {
-                            string b = Path.GetFileName(ex).ToLowerInvariant();
-                            if (b.Contains("unins") || b.Contains("setup") || b.Contains("install")) continue;
-                            return ex;
-                        }
+                    {
+                        string exe = OutilsLibres.ChoisirExe(it.WingetId, Directory.GetFiles(dir, "*.exe", SearchOption.AllDirectories));
+                        if (exe != null) return exe;
+                    }
             }
             catch { }
             return null;

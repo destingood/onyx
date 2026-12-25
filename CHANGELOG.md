@@ -5,6 +5,46 @@ celles qui ne le garantissent pas sont signalées (voir plus bas). Aucune n'util
 d'injection (compatible anticheat), et rien n'est modifié sans ton action. Les versions suivent
 l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche automatiquement.
 
+## À venir — Réglages adaptés à ta version de Windows, résultats relus, outils libres de GitHub
+
+- **ONYX connaît ta version et ton édition de Windows.** Un réglage qu'elles ignorent (Recall avant
+  Windows 11 24H2, BBR2 sous Windows 10, une stratégie réservée à l'édition Entreprise sous Famille
+  ou Pro…) n'est plus coché, ni compté, ni appliqué. Sa fiche dit pourquoi. « Rétablir » marche toujours.
+- **« Appliqué » veut dire relu.** Après chaque écriture, ONYX relit l'état réel. Une valeur que
+  Windows n'a pas gardée est annoncée « non confirmée », plus jamais comptée comme une réussite.
+- **Service absent : plus d'échec.** Si un service n'existe pas sur ton Windows, ONYX passe et traite
+  les autres services du même réglage au lieu de s'arrêter.
+- **Actualités de Windows 10 vraiment coupées.** Le réglage n'écrivait que la stratégie de Windows 11.
+- **Applis sponsorisées bloquées aussi sous Famille et Pro.** Le réglage par utilisateur, celui qui
+  agit sur ces éditions, entre dans Recommandé et eSport.
+- **Turbo agressif retiré du préréglage eSport.** Il reste cochable à la main.
+- **Un profil automatique pour tous tes jeux installés.** Au lancement d'un jeu, ONYX le met en priorité
+  Haute, choisit les meilleurs cœurs et le plan d'alimentation, puis remet tout à la sortie. Avant, seuls
+  les jeux ajoutés un par un en profitaient. Dans Recommandé et eSport ; ONYX doit rester ouvert. Un jeu mis
+  sur « Désactivé » dans « Priorité CPU par jeu » n'est jamais touché. Gain non mesuré.
+- **Ryzen X3D à deux CCD (7900X3D, 7950X3D, 9900X3D, 9950X3D) : plan Équilibré dans les préréglages.** C'est
+  celui que conseillent les guides de ces processeurs pour que le pilote AMD réserve au jeu les cœurs à V-Cache. Les écrans 500 FPS, Latence et
+  Overclocking n'y conseillent plus « Performances ultimes », et Benchmark ne le coche plus.
+- **Anticheat qui refuse le choix des cœurs : ONYX laisse faire le pilote AMD.** Sur ces processeurs, il
+  forçait quand même le plan Performances et occupait l'autre moitié du processeur, ce qui gênait le pilote.
+- **Réglages perdus après un changement de pilote graphique : signalés.** L'installation d'un pilote peut
+  effacer des réglages d'interruptions ; ONYX le dit une fois par version de pilote.
+- **Cartes réseau Realtek et Killer mieux reconnues** par le réglage qui répartit les interruptions.
+- **« Rétablir » du déparquage des cœurs** remet la valeur propre à ton processeur, plus 10 % pour tous.
+- **Textes corrigés** : VRR (jeux DirectX 11 en plein écran), télémétrie (limite de Famille et Pro), BBR2
+  (défaut connu avec Steam).
+- **Nouvelle commande `-portee`** : liste, sans rien modifier, les réglages que ce Windows ignore.
+- **15 outils libres de GitHub dans « Bibliothèques & applis »**, installés par winget et jamais
+  pré-cochés. Fichiers : Glint et Yazi (explorateurs écrits en Rust), Krokiet (doublons), LocalSend.
+  Système : bottom, GlazeWM, BCUninstaller, UniGetUI, ShareX, HandBrake. Jeu : PresentMon, Sunshine,
+  Moonlight, Heroic, Prism Launcher. Le Copilote en propose sept quand tu décris ton besoin (« fichiers
+  en double », « jouer à distance »…).
+- **15 réglages de plus, à cocher toi-même.** IA du Bloc-notes, de Paint et de Chrome (ses modèles sont
+  effacés du disque), « Cliquer pour agir », Edge et Brave allégés, plus d'applis de périphériques
+  installées toutes seules, Alt+Tab sans onglets, Explorateur (type de dossier, Accueil et Galerie), codes
+  détaillés sur l'écran bleu, messages de démarrage, écran de connexion net, barre des tâches. Aucun
+  n'est vendu comme un gain de FPS et aucun préréglage ne les coche.
+
 ## v16.16 — Notifications coupées, « quoi de neuf », Humble App, journaux, jeux suivis à l'accueil, extensions de navigateur, jeux GOG par pseudo
 
 - **Avertissement quand Windows coupe les notifications d'ONYX.** ONYX lit l'état donné par

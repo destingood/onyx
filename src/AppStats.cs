@@ -53,7 +53,7 @@ namespace BTOptimizer
             var s = new Snap();
             try
             {
-                var tw = Catalog.All(); s.OptiTotal = tw.Count;
+                var tw = Catalog.All(); tw.RemoveAll(t => t.HorsPortee != null); s.OptiTotal = tw.Count;
                 foreach (var t in tw) { if (t.Check == null) continue; bool? c = null; try { c = t.Check(); } catch { } if (c == true) s.OptiActive++; }
                 s.Health = s.OptiTotal > 0 ? (int)Math.Round(100.0 * s.OptiActive / s.OptiTotal) : 0;
             }

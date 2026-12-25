@@ -815,6 +815,8 @@ namespace BTOptimizer
                         // et jetait l'avis de mise à jour qu'on venait d'y mettre — la notification
                         // n'apparaissait donc jamais, sauf par hasard s'il y avait une autre alerte.
                         al.AddRange(Guardian.Alerts());
+                        string pilote = TweakDrift.AlertePiloteGraphique();
+                        if (pilote != null) al.Add(pilote);
                         if (al.Count == 0) return;
                     }
                     BeginInvoke((Action)(() =>

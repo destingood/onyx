@@ -55,6 +55,10 @@ namespace BTOptimizer
             try { return ConstatsMateriel.X3DDeuxCcd(Sys.QueryCpu().Name); } catch { return false; }
         });
 
+        /// <summary>Vrai sur un Ryzen X3D à deux CCD : les écrans y conseillent le plan Équilibré,
+        /// jamais Performances ultimes.</summary>
+        public static bool PlanEquilibreConseille { get { return X3DDeuxCcd.Value; } }
+
         private const string NoteX3D = " Sur Ryzen X3D à deux CCD, non coché d'office : AMD recommande le plan Équilibré pour que son pilote réserve au jeu le CCD à V-Cache.";
         private const string NoteX3DGameBar = " Sur Ryzen X3D à deux CCD, non coché d'office : Windows reconnaît les jeux par la Game Bar, et le pilote AMD s'en sert pour réserver au jeu le CCD à V-Cache.";
 
@@ -387,6 +391,27 @@ namespace BTOptimizer
                 Check = () => Sys.UltimateActive()
             });
 
+            // Seulement au catalogue des processeurs concernés. Placé ici, avant tous les réglages qui
+            // écrivent dans le plan ACTIF : ils doivent tomber dans celui qui restera.
+            if (X3DDeuxCcd.Value) list.Add(new Tweak
+            {
+                Id = "x3d_plan_equilibre", Category = Cat.Alim, Recommended = true, Esport = true,
+                Risque = Risque.AnnulationNonGarantie, Preuve = NiveauPreuve.NonMesure,
+                Name = "Ryzen X3D à deux CCD : plan Équilibré (le jeu garde le CCD à V-Cache)",
+                Desc = "Ton processeur a deux groupes de cœurs (CCD), dont un seul porte le grand cache V-Cache, celui qui compte en jeu. "
+                     + "Le pilote AMD met l'autre groupe au repos pendant un jeu pour que tout tienne à côté de ce cache. Les guides consacrés à ces processeurs conseillent pour cela le plan Équilibré ; "
+                     + "des utilisateurs rapportent que ce repos n'a pas lieu en Performances élevées. Compte surtout quand un anticheat refuse le placement fait par ONYX. "
+                     + "Gain non mesuré ici : compare avant et après dans ton jeu. Il faut aussi le Mode Jeu et la Game Bar. « Rétablir » remet le plan d'avant.",
+                Apply = () => Sys.EnableBalancedPlan(),
+                Revert = () => Sys.LeaveBalancedPlan(),
+                // Pendant une partie, un profil de jeu peut avoir changé le plan : on juge celui d'avant.
+                Check = () =>
+                {
+                    string plan = ProfilJeu.PlanHorsJeu();
+                    return plan == null ? (bool?)null : string.Equals(plan, ProfilJeu.PlanEquilibre, StringComparison.OrdinalIgnoreCase);
+                }
+            });
+
             list.Add(new Tweak
             {
                 Id = "power_throttling", Category = Cat.Alim, Recommended = true, Esport = true,
@@ -508,6 +533,25 @@ namespace BTOptimizer
                     Sys.DelUser(@"System\GameConfigStore", "GameDVR_EFSEFeatureFlags");
                 },
                 Check = () => Sys.IntEquals(Sys.GetUser(@"System\GameConfigStore", "GameDVR_FSEBehaviorMode"), 2)
+            });
+
+            list.Add(new Tweak
+            {
+                Id = "profils_jeux_auto", Category = Cat.Gpu, Recommended = true, Esport = true,
+                Preuve = NiveauPreuve.NonMesure,
+                Name = "Profil automatique pour tous les jeux installés",
+                Desc = "Au lancement d'un jeu, ONYX le met en priorité Haute, l'oriente vers les meilleurs cœurs (CCD à V-Cache, cœurs P) et choisit le plan d'alimentation, "
+                     + "puis remet tout à la sortie. Sans ce réglage, seuls les jeux choisis un par un dans « Priorité CPU par jeu » en profitent. "
+                     + "ONYX doit rester ouvert (zone de notification). Aucune injection, aucune lecture du jeu ; si un anticheat refuse, le jeu est laissé tel quel. "
+                     + "Un jeu mis sur « Désactivé » dans « Priorité CPU par jeu » n'est jamais touché. Gain non mesuré : il dépend du jeu et du processeur.",
+                Apply = () =>
+                {
+                    // Un simple fichier d'ONYX : rien au journal d'origine, donc « Rétablir » passe par Revert().
+                    EtatOrigineMachine.RevertRequis();
+                    ProfilJeu.PourTous = true;
+                },
+                Revert = () => ProfilJeu.PourTous = false,
+                Check = () => ProfilJeu.PourTous
             });
 
             list.Add(new Tweak
@@ -880,10 +924,22 @@ namespace BTOptimizer
                 Risque = Risque.Fonction,
                 Name = "Désactiver les Widgets (Windows 11) / Actualités (Windows 10)",
                 Desc = "Supprime le processus Widgets/Actualités qui tourne en permanence en arrière-plan. Plein effet à la prochaine session.",
-                BackupKeys = new[] { @"HKLM\SOFTWARE\Policies\Microsoft\Dsh" },
-                Apply = () => Sys.SetMachine(@"SOFTWARE\Policies\Microsoft\Dsh", "AllowNewsAndInterests", 0, RegistryValueKind.DWord),
-                Revert = () => Sys.DelMachine(@"SOFTWARE\Policies\Microsoft\Dsh", "AllowNewsAndInterests"),
-                Check = () => Sys.IntEquals(Sys.GetMachine(@"SOFTWARE\Policies\Microsoft\Dsh", "AllowNewsAndInterests"), 0)
+                BackupKeys = new[] { @"HKLM\SOFTWARE\Policies\Microsoft\Dsh", @"HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Feeds" },
+                // Deux stratégies : Dsh pour Windows 11, Windows Feeds pour Windows 10. Les deux sont écrites
+                // (chacune est ignorée par l'autre Windows), la relecture porte sur celle qui compte ici.
+                Apply = () =>
+                {
+                    Sys.SetMachine(@"SOFTWARE\Policies\Microsoft\Dsh", "AllowNewsAndInterests", 0, RegistryValueKind.DWord);
+                    Sys.SetMachine(@"SOFTWARE\Policies\Microsoft\Windows\Windows Feeds", "EnableFeeds", 0, RegistryValueKind.DWord);
+                },
+                Revert = () =>
+                {
+                    Sys.DelMachine(@"SOFTWARE\Policies\Microsoft\Dsh", "AllowNewsAndInterests");
+                    Sys.DelMachine(@"SOFTWARE\Policies\Microsoft\Windows\Windows Feeds", "EnableFeeds");
+                },
+                Check = () => Sys.EstWindows10
+                    ? Sys.IntEquals(Sys.GetMachine(@"SOFTWARE\Policies\Microsoft\Windows\Windows Feeds", "EnableFeeds"), 0)
+                    : Sys.IntEquals(Sys.GetMachine(@"SOFTWARE\Policies\Microsoft\Dsh", "AllowNewsAndInterests"), 0)
             });
 
             list.Add(new Tweak
@@ -1015,7 +1071,7 @@ namespace BTOptimizer
 
             list.Add(new Tweak
             {
-                Id = "content_delivery_off", Category = Cat.Services,
+                Id = "content_delivery_off", Category = Cat.Services, Recommended = true, Esport = true,
                 Name = "Bloquer les suggestions et applis sponsorisées de Windows",
                 Desc = "Stoppe les « suggestions », conseils et applications promues que Windows installe/affiche tout seul en arrière-plan.",
                 BackupKeys = new[] { @"HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" },
@@ -1617,10 +1673,10 @@ namespace BTOptimizer
 
             list.Add(new Tweak
             {
-                Id = "cpu_boost_aggressive", Category = Cat.Alim, Esport = true,
-                Risque = Risque.AnnulationNonGarantie,
+                Id = "cpu_boost_aggressive", Category = Cat.Alim,
+                Risque = Risque.AnnulationNonGarantie, Preuve = NiveauPreuve.NonMesure,
                 Name = "Turbo boost CPU en mode Agressif (montée immédiate en fréquence)",
-                Desc = "Windows demande d'emblée le boost maximal du CPU dès qu'une charge arrive, au lieu d'une montée progressive économe : fréquences turbo tenues plus tôt et plus souvent en jeu. « Rétablir » remet le mode efficace de Windows.",
+                Desc = "Windows demande d'emblée le boost maximal du CPU dès qu'une charge arrive, au lieu d'une montée progressive économe. Gain non démontré : sur le PC de test (Ryzen 9 9950X3D, au bureau, un seul essai), repasser d'Agressif à Efficace n'a pas changé la fréquence au repos (96-97 % du maximum). Dans aucun preset : à activer soi-même. « Rétablir » remet le mode efficace de Windows.",
                 Apply  = () => Sys.SetPowerValue(SubProc, PerfBoostMode, 2, 2),
                 Revert = () => Sys.SetPowerValue(SubProc, PerfBoostMode, 3, 3),
                 Check  = () => Sys.PowerAcEquals(SubProc, PerfBoostMode, 2)
@@ -1631,9 +1687,9 @@ namespace BTOptimizer
                 Id = "cpu_unpark_cores", Category = Cat.Alim, Esport = true,
                 Risque = Risque.AnnulationNonGarantie,
                 Name = "Déparquer tous les cœurs CPU (core parking off)",
-                Desc = "Tous les cœurs restent actifs au lieu d'être « garés » puis réveillés à la demande : supprime la latence de réveil des cœurs sous charge irrégulière (typique des jeux). « Rétablir » remet la valeur d'origine de Windows (10 %).",
+                Desc = "Tous les cœurs restent actifs au lieu d'être « garés » puis réveillés à la demande : supprime la latence de réveil des cœurs sous charge irrégulière (typique des jeux). « Rétablir » remet la valeur d'origine de Windows, qui dépend du plan et du processeur (déjà 100 % sur certains : le réglage n'y change alors rien).",
                 Apply  = () => Sys.SetPowerValue(SubProc, CpMinCores, 100, 100),
-                Revert = () => Sys.SetPowerValue(SubProc, CpMinCores, 10, 10),
+                Revert = () => Sys.RestorePowerDefault(SubProc, CpMinCores, 10, 10),
                 Check  = () => Sys.PowerAcEquals(SubProc, CpMinCores, 100)
             });
 
@@ -1752,7 +1808,7 @@ namespace BTOptimizer
             {
                 Id = "telemetry_policy", Category = Cat.Privacy, Recommended = true, Esport = true,
                 Name = "Télémétrie au minimum (stratégie AllowTelemetry = 0)",
-                Desc = "Réduit la collecte de données de diagnostic au niveau stratégie (complète la désactivation du service DiagTrack).",
+                Desc = "Réduit la collecte de données de diagnostic au niveau stratégie (complète la désactivation du service DiagTrack). Sur Windows Famille et Pro, Microsoft traite 0 comme 1 : les données de diagnostic obligatoires partent encore.",
                 BackupKeys = new[] { @"HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection" },
                 Apply  = () => Sys.SetMachine(@"SOFTWARE\Policies\Microsoft\Windows\DataCollection", "AllowTelemetry", 0, RegistryValueKind.DWord),
                 Revert = () => Sys.DelMachine(@"SOFTWARE\Policies\Microsoft\Windows\DataCollection", "AllowTelemetry"),
@@ -2203,8 +2259,8 @@ namespace BTOptimizer
             list.Add(new Tweak
             {
                 Id = "dx_vrr", Category = Cat.Gpu, Esport = true,
-                Name = "Fréquence d'actualisation variable (VRR) pour les jeux fenêtrés",
-                Desc = "Active l'optimisation VRR de Windows pour les jeux en fenêtré/sans bordure : moins de déchirure et de latence sur un écran G-Sync/FreeSync. Sans effet si l'écran ne gère pas le VRR. « Rétablir » la retire.",
+                Name = "Fréquence d'actualisation variable (VRR) pour les jeux DirectX 11 plein écran",
+                Desc = "Active le VRR de Windows pour les jeux DirectX 11 en plein écran qui ne le gèrent pas eux-mêmes : moins de déchirure sur un écran G-Sync/FreeSync. Sans effet si l'écran ne gère pas le VRR. « Rétablir » la retire.",
                 BackupKeys = new[] { @"HKCU\Software\Microsoft\DirectX\UserGpuPreferences" },
                 Apply  = () => Sys.SetDxToken("VRROptimizeEnable", "1"),
                 Revert = () => Sys.SetDxToken("VRROptimizeEnable", null),
@@ -2377,10 +2433,10 @@ namespace BTOptimizer
 
             list.Add(new Tweak
             {
-                Id = "cpu_perf_boost_aggressive", Category = Cat.Alim, Esport = true,
-                Risque = Risque.AnnulationNonGarantie,
+                Id = "cpu_perf_boost_aggressive", Category = Cat.Alim,
+                Risque = Risque.AnnulationNonGarantie, Preuve = NiveauPreuve.NonMesure,
                 Name = "Turbo processeur agressif (Perf Boost = Aggressive)",
-                Desc = "Le CPU monte en turbo plus tôt et plus fort au lieu d'attendre. Gagne en réactivité/FPS, consomme un peu plus. « Rétablir » remet le mode par défaut.",
+                Desc = "Le CPU monte en turbo plus tôt et plus fort au lieu d'attendre, et consomme un peu plus. Gain non démontré : sur le PC de test (Ryzen 9 9950X3D, au bureau, un seul essai), la fréquence au repos est restée la même en mode Efficace (96-97 % du maximum). Dans aucun preset : à activer soi-même. « Rétablir » remet le mode efficace.",
                 Apply  = () => Sys.SetPowerValue(SubProc, "be337238-0d82-4146-a960-4f3749d470c7", 2, 2),
                 Revert = () => Sys.SetPowerValue(SubProc, "be337238-0d82-4146-a960-4f3749d470c7", 3, 3),
                 Check  = () => Sys.PowerAcEquals(SubProc, "be337238-0d82-4146-a960-4f3749d470c7", 2)
@@ -3143,7 +3199,7 @@ namespace BTOptimizer
                 Risque = Risque.AnnulationNonGarantie,
                 Preuve = NiveauPreuve.NonMesure,
                 Name = "5G/4G : contrôle de congestion BBR2 (au lieu de CUBIC)",
-                Desc = "CUBIC, l'algorithme par défaut de Windows, interprète toute perte de paquet comme un embouteillage et casse son débit — or sur un lien RADIO, des paquets se perdent sans qu'il y ait le moindre embouteillage. BBR2 raisonne en débit et en temps de trajet plutôt qu'en pertes : sur une box 4G/5G, il tient un débit bien plus stable et remplit moins les files d'attente (donc moins de bufferbloat). Inutile sur fibre/ADSL, où CUBIC fait très bien l'affaire. Demande Windows 11 22H2 ou plus récent ; si ta version ne connaît pas BBR2, l'application échouera proprement sans rien casser. Remplace le réglage « CTCP » (même paramètre). « Rétablir » remet CUBIC. Effet non démontré par une mesure d'ONYX : à garder si ton débit et ton ping, mesurés avant/après sur ta box, le confirment.",
+                Desc = "CUBIC, l'algorithme par défaut de Windows, interprète toute perte de paquet comme un embouteillage et casse son débit — or sur un lien RADIO, des paquets se perdent sans qu'il y ait le moindre embouteillage. BBR2 raisonne en débit et en temps de trajet plutôt qu'en pertes : sur une box 4G/5G, il tient un débit bien plus stable et remplit moins les files d'attente (donc moins de bufferbloat). Inutile sur fibre/ADSL, où CUBIC fait très bien l'affaire. Demande Windows 11 22H2 ou plus récent ; si ta version ne connaît pas BBR2, l'application échouera proprement sans rien casser. Défaut connu sur certaines versions (signalé par des utilisateurs depuis 24H2) : des applis qui se parlent en boucle locale, comme Steam, peuvent ne plus se connecter ; dans ce cas, « Rétablir ». Remplace le réglage « CTCP » (même paramètre). « Rétablir » remet CUBIC. Effet non démontré par une mesure d'ONYX : à garder si ton débit et ton ping, mesurés avant/après sur ta box, le confirment.",
                 Apply  = () => Sys.RunThrow(Sys.Sys32("netsh.exe"), "interface tcp set supplemental template=internet congestionprovider=bbr2", "Activation de BBR2"),
                 Revert = () => Sys.RunThrow(Sys.Sys32("netsh.exe"), "interface tcp set supplemental template=internet congestionprovider=cubic", "Retour à CUBIC"),
                 Check  = () => Sys.CongestionProviderIs("bbr2")
@@ -3184,12 +3240,227 @@ namespace BTOptimizer
                 Check  = () => Sys.IntEquals(Sys.GetMachine(DoPolicyKey, "DOPercentageMaxBackgroundBandwidth"), 10)
             });
 
+            // ---- Repris de dépôts GitHub (ChrisTitusTech/winutil, Raphire/Win11Debloat) le 25/12/2026 ----
+            // Chaque valeur est documentée par l'éditeur, ou marquée « source communautaire » dans sa fiche.
+            // Aucun préréglage ne les coche : ils retirent des fonctions ou changent des habitudes.
+
+            list.Add(new Tweak
+            {
+                Id = "notepad_ai_off", Category = Cat.Privacy,
+                Risque = Risque.Fonction,
+                Name = "Retirer l'IA du Bloc-notes",
+                Desc = "Enlève les fonctions d'IA du Bloc-notes (réécriture, résumé). Stratégie documentée par Microsoft. Inutile si ton Bloc-notes n'affiche pas ces boutons. Aucun effet sur les FPS. « Rétablir » les remet.",
+                BackupKeys = new[] { @"HKLM\SOFTWARE\Policies\WindowsNotepad" },
+                Apply  = () => Sys.SetMachine(@"SOFTWARE\Policies\WindowsNotepad", "DisableAIFeatures", 1, RegistryValueKind.DWord),
+                Revert = () => Sys.DelMachine(@"SOFTWARE\Policies\WindowsNotepad", "DisableAIFeatures"),
+                Check  = () => Sys.IntEquals(Sys.GetMachine(@"SOFTWARE\Policies\WindowsNotepad", "DisableAIFeatures"), 1)
+            });
+
+            // policy-csp-windowsai (Microsoft Learn)
+            var PaintIa = new Dictionary<string, int> { { "DisableCocreator", 1 }, { "DisableGenerativeFill", 1 }, { "DisableImageCreator", 1 } };
+            list.Add(new Tweak
+            {
+                Id = "paint_ai_off", Category = Cat.Privacy,
+                Risque = Risque.Fonction,
+                Name = "Retirer l'IA de Paint",
+                Desc = "Coupe Cocreator, le remplissage génératif et le créateur d'images de Paint. Documenté par Microsoft pour Pro, Entreprise et Éducation ; rien n'est garanti sur l'édition Famille. Aucun effet sur les FPS. « Rétablir » les remet.",
+                BackupKeys = new[] { @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint" },
+                Apply  = () => { foreach (var v in PaintIa) Sys.SetMachine(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint", v.Key, v.Value, RegistryValueKind.DWord); },
+                Revert = () => { foreach (var v in PaintIa) Sys.DelMachine(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint", v.Key); },
+                Check  = () => { foreach (var v in PaintIa) if (!Sys.IntEquals(Sys.GetMachine(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint", v.Key), v.Value)) return false; return true; }
+            });
+
+            list.Add(new Tweak
+            {
+                Id = "click_to_do_off", Category = Cat.Privacy,
+                Risque = Risque.Fonction,
+                Name = "Désactiver « Cliquer pour agir » (Click to Do)",
+                Desc = "Coupe l'analyse de l'écran qui propose des actions sur le texte et les images (PC Copilot+). Inutile sur un PC sans cette fonction. Documenté par Microsoft pour Pro, Entreprise et Éducation. « Rétablir » la remet.",
+                BackupKeys = new[] { @"HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI" },
+                Apply  = () => Sys.SetMachine(@"SOFTWARE\Policies\Microsoft\Windows\WindowsAI", "DisableClickToDo", 1, RegistryValueKind.DWord),
+                Revert = () => Sys.DelMachine(@"SOFTWARE\Policies\Microsoft\Windows\WindowsAI", "DisableClickToDo"),
+                Check  = () => Sys.IntEquals(Sys.GetMachine(@"SOFTWARE\Policies\Microsoft\Windows\WindowsAI", "DisableClickToDo"), 1)
+            });
+
+            // chromium/components/policy : GenAiDefaultSettings 2 = interdit ; modèles locaux 1 = ni téléchargés ni gardés.
+            var ChromeIa = new Dictionary<string, int> { { "GenAiDefaultSettings", 2 }, { "GenAILocalFoundationalModelSettings", 1 } };
+            list.Add(new Tweak
+            {
+                Id = "chrome_ia_off", Category = Cat.Rapidite,
+                Risque = Risque.Fonction,
+                Name = "Google Chrome : couper l'IA et supprimer ses modèles du disque",
+                Desc = "Chrome peut télécharger des modèles d'IA sur ton disque (Gemini Nano). GenAILocalFoundationalModelSettings l'interdit et efface ceux déjà là ; GenAiDefaultSettings coupe Gemini, Google Lens et le mode IA. Chrome affichera « Géré par votre organisation ». Inutile sans Chrome. « Rétablir » rend la main à Chrome.",
+                BackupKeys = new[] { @"HKLM\SOFTWARE\Policies\Google\Chrome" },
+                Apply  = () => { foreach (var v in ChromeIa) Sys.SetMachine(@"SOFTWARE\Policies\Google\Chrome", v.Key, v.Value, RegistryValueKind.DWord); },
+                Revert = () => { foreach (var v in ChromeIa) Sys.DelMachine(@"SOFTWARE\Policies\Google\Chrome", v.Key); },
+                Check  = () => { foreach (var v in ChromeIa) if (!Sys.IntEquals(Sys.GetMachine(@"SOFTWARE\Policies\Google\Chrome", v.Key), v.Value)) return false; return true; }
+            });
+
+            // learn.microsoft.com/deployedge/microsoft-edge-browser-policies : encore prises en charge. Les stratégies
+            // obsolètes ou réservées aux comptes Entra, que d'autres outils écrivent encore, sont laissées de côté.
+            var EdgeAllege = new Dictionary<string, int>
+            {
+                { "HubsSidebarEnabled", 0 },
+                { "EdgeShoppingAssistantEnabled", 0 },
+                { "NewTabPageContentEnabled", 0 },
+                { "NewTabPagePrerenderEnabled", 0 },
+                { "ShowRecommendationsEnabled", 0 },
+                { "PersonalizationReportingEnabled", 0 },
+                { "SpotlightExperiencesAndRecommendationsEnabled", 0 },
+                { "ShowMicrosoftRewards", 0 },
+                { "MicrosoftEdgeInsiderPromotionEnabled", 0 },
+            };
+            list.Add(new Tweak
+            {
+                Id = "edge_allege", Category = Cat.Rapidite,
+                Risque = Risque.Fonction,
+                Name = "Microsoft Edge : retirer barre latérale, achats, actualités et promotions",
+                Desc = "Neuf stratégies documentées : barre latérale, assistant d'achat, actualités et préchargement de la page Nouvel onglet, recommandations, personnalisation, Rewards. Limite donnée par Microsoft : si Edge est connecté à un compte Microsoft, seules la personnalisation et les suggestions sont prises en compte. Edge affichera « Géré par votre organisation ». Gain non mesuré. « Rétablir » remet tout.",
+                BackupKeys = new[] { @"HKLM\SOFTWARE\Policies\Microsoft\Edge" },
+                Apply  = () => { foreach (var v in EdgeAllege) Sys.SetMachine(@"SOFTWARE\Policies\Microsoft\Edge", v.Key, v.Value, RegistryValueKind.DWord); },
+                Revert = () => { foreach (var v in EdgeAllege) Sys.DelMachine(@"SOFTWARE\Policies\Microsoft\Edge", v.Key); },
+                Check  = () => { foreach (var v in EdgeAllege) if (!Sys.IntEquals(Sys.GetMachine(@"SOFTWARE\Policies\Microsoft\Edge", v.Key), v.Value)) return false; return true; }
+            });
+
+            // brave-core/components/policy : définitions des stratégies de Brave.
+            var BraveAllege = new Dictionary<string, int>
+            {
+                { "BraveRewardsDisabled", 1 }, { "BraveWalletDisabled", 1 }, { "BraveVPNDisabled", 1 },
+                { "BraveTalkDisabled", 1 }, { "BraveNewsDisabled", 1 }, { "BraveAIChatEnabled", 0 },
+            };
+            list.Add(new Tweak
+            {
+                Id = "brave_allege", Category = Cat.Rapidite,
+                Risque = Risque.Fonction,
+                Name = "Brave : retirer Rewards, portefeuille crypto, VPN, Talk, News et l'IA",
+                Desc = "Pose les stratégies de Brave (dont BraveAIChatEnabled) : le navigateur garde son bloqueur de publicités, sans les modules annexes. Ne le prends pas si tu utilises le portefeuille ou Rewards. Inutile sans Brave. Gain non mesuré. « Rétablir » les remet.",
+                BackupKeys = new[] { @"HKLM\SOFTWARE\Policies\BraveSoftware\Brave" },
+                Apply  = () => { foreach (var v in BraveAllege) Sys.SetMachine(@"SOFTWARE\Policies\BraveSoftware\Brave", v.Key, v.Value, RegistryValueKind.DWord); },
+                Revert = () => { foreach (var v in BraveAllege) Sys.DelMachine(@"SOFTWARE\Policies\BraveSoftware\Brave", v.Key); },
+                Check  = () => { foreach (var v in BraveAllege) if (!Sys.IntEquals(Sys.GetMachine(@"SOFTWARE\Policies\BraveSoftware\Brave", v.Key), v.Value)) return false; return true; }
+            });
+
+            list.Add(new Tweak
+            {
+                Id = "device_apps_off", Category = Cat.Rapidite,
+                Risque = Risque.Fonction,
+                Name = "Empêcher Windows d'installer seul les applis des périphériques",
+                Desc = "Brancher une souris ou un casque peut faire installer l'appli de la marque sans te demander. Cette stratégie documentée par Microsoft bloque ce téléchargement ; les pilotes ne sont pas touchés. Si tu veux l'appli, prends-la sur le site de la marque. « Rétablir » réautorise.",
+                BackupKeys = new[] { @"HKLM\SOFTWARE\Policies\Microsoft\Windows\Device Metadata" },
+                Apply  = () => Sys.SetMachine(@"SOFTWARE\Policies\Microsoft\Windows\Device Metadata", "PreventDeviceMetadataFromNetwork", 1, RegistryValueKind.DWord),
+                Revert = () => Sys.DelMachine(@"SOFTWARE\Policies\Microsoft\Windows\Device Metadata", "PreventDeviceMetadataFromNetwork"),
+                Check  = () => Sys.IntEquals(Sys.GetMachine(@"SOFTWARE\Policies\Microsoft\Windows\Device Metadata", "PreventDeviceMetadataFromNetwork"), 1)
+            });
+
+            list.Add(new Tweak
+            {
+                Id = "logon_blur_off", Category = Cat.Rapidite,
+                Name = "Écran de connexion net (sans flou)",
+                Desc = "Retire l'effet de flou derrière le mot de passe. Purement visuel : aucun gain en jeu. « Rétablir » le remet.",
+                BackupKeys = new[] { @"HKLM\SOFTWARE\Policies\Microsoft\Windows\System" },
+                Apply  = () => Sys.SetMachine(@"SOFTWARE\Policies\Microsoft\Windows\System", "DisableAcrylicBackgroundOnLogon", 1, RegistryValueKind.DWord),
+                Revert = () => Sys.DelMachine(@"SOFTWARE\Policies\Microsoft\Windows\System", "DisableAcrylicBackgroundOnLogon"),
+                Check  = () => Sys.IntEquals(Sys.GetMachine(@"SOFTWARE\Policies\Microsoft\Windows\System", "DisableAcrylicBackgroundOnLogon"), 1)
+            });
+
+            list.Add(new Tweak
+            {
+                Id = "verbose_status", Category = Cat.Rapidite,
+                Name = "Afficher ce que fait Windows au démarrage et à l'arrêt",
+                Desc = "Remplace « Veuillez patienter » par l'étape en cours : utile pour savoir quel service ralentit le démarrage. N'accélère rien par lui-même. « Rétablir » remet les messages courts.",
+                BackupKeys = new[] { @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" },
+                Apply  = () => Sys.SetMachine(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "VerboseStatus", 1, RegistryValueKind.DWord),
+                Revert = () => Sys.DelMachine(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "VerboseStatus"),
+                Check  = () => Sys.IntEquals(Sys.GetMachine(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "VerboseStatus"), 1)
+            });
+
+            // support.microsoft.com « Stop error information isn't displayed on the blue screen in Windows »
+            list.Add(new Tweak
+            {
+                Id = "bsod_details", Category = Cat.Systeme, Reboot = true,
+                Name = "Écran bleu : afficher les codes détaillés",
+                Desc = "Ajoute les quatre paramètres techniques à l'écran d'erreur, pour trouver la cause d'un plantage (overclocking, pilote, mémoire). N'évite aucun plantage. « Rétablir » remet l'écran simple.",
+                BackupKeys = new[] { @"HKLM\SYSTEM\CurrentControlSet\Control\CrashControl" },
+                Apply  = () => Sys.SetMachine(@"SYSTEM\CurrentControlSet\Control\CrashControl", "DisplayParameters", 1, RegistryValueKind.DWord),
+                Revert = () => Sys.DelMachine(@"SYSTEM\CurrentControlSet\Control\CrashControl", "DisplayParameters"),
+                Check  = () => Sys.IntEquals(Sys.GetMachine(@"SYSTEM\CurrentControlSet\Control\CrashControl", "DisplayParameters"), 1)
+            });
+
+            list.Add(new Tweak
+            {
+                Id = "alttab_fenetres", Category = Cat.Rapidite,
+                Name = "Alt+Tab : seulement les fenêtres, pas les onglets",
+                Desc = "Retire les onglets de Microsoft Edge de la liste Alt+Tab : tu retrouves ton jeu plus vite. Inutile si Edge est fermé. Même réglage que Paramètres > Système > Multitâche ; valeur de source communautaire (Win11Debloat). « Rétablir » rend le choix à Windows.",
+                BackupKeys = new[] { @"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" },
+                Apply  = () => Sys.SetUser(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "MultiTaskingAltTabFilter", 3, RegistryValueKind.DWord),
+                Revert = () => Sys.DelUser(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "MultiTaskingAltTabFilter"),
+                Check  = () => Sys.IntEquals(Sys.GetUser(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "MultiTaskingAltTabFilter"), 3)
+            });
+
+            list.Add(new Tweak
+            {
+                Id = "explorer_type_dossier", Category = Cat.Rapidite,
+                Name = "Explorateur : ne plus deviner le type de chaque dossier",
+                Desc = "Windows examine le contenu d'un dossier pour choisir un affichage (photos, musique…), ce qui peut faire attendre sur un gros dossier de clips ou de téléchargements. Tous les dossiers prennent l'affichage général. Les dossiers déjà ouverts gardent leur vue. Source communautaire (winutil, Win11Debloat), gain non mesuré. « Rétablir » remet la détection.",
+                BackupKeys = new[] { @"HKCU\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell" },
+                Apply  = () => Sys.SetUser(@"Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell", "FolderType", "NotSpecified", RegistryValueKind.String),
+                Revert = () => Sys.DelUser(@"Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell", "FolderType"),
+                Check  = () => Sys.StrEquals(Sys.GetUser(@"Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell", "FolderType"), "NotSpecified")
+            });
+
+            // System.IsPinnedToNameSpaceTree : learn.microsoft.com « Integrate a Cloud Storage Provider ».
+            list.Add(new Tweak
+            {
+                Id = "explorer_sans_accueil", Category = Cat.Rapidite,
+                Risque = Risque.Fonction,
+                Name = "Explorateur : retirer Accueil et Galerie du volet de gauche",
+                Desc = "Enlève ces deux entrées de Windows 11 ; tes fichiers et tes photos ne bougent pas. Confort seulement. Prend effet au redémarrage de l'Explorateur. « Rétablir » les remet.",
+                BackupKeys = new[] { @"HKCU\Software\Classes\CLSID\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}", @"HKCU\Software\Classes\CLSID\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}" },
+                Apply  = () =>
+                {
+                    Sys.SetUser(@"Software\Classes\CLSID\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}", "System.IsPinnedToNameSpaceTree", 0, RegistryValueKind.DWord);
+                    Sys.SetUser(@"Software\Classes\CLSID\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}", "System.IsPinnedToNameSpaceTree", 0, RegistryValueKind.DWord);
+                },
+                Revert = () =>
+                {
+                    Sys.DelUser(@"Software\Classes\CLSID\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}", "System.IsPinnedToNameSpaceTree");
+                    Sys.DelUser(@"Software\Classes\CLSID\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}", "System.IsPinnedToNameSpaceTree");
+                },
+                Check  = () => Sys.IntEquals(Sys.GetUser(@"Software\Classes\CLSID\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}", "System.IsPinnedToNameSpaceTree"), 0)
+                            && Sys.IntEquals(Sys.GetUser(@"Software\Classes\CLSID\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}", "System.IsPinnedToNameSpaceTree"), 0)
+            });
+
+            list.Add(new Tweak
+            {
+                Id = "taskbar_dernier_clic", Category = Cat.Rapidite,
+                Name = "Barre des tâches : un clic rouvre la dernière fenêtre",
+                Desc = "Avec plusieurs fenêtres d'une même appli, un clic revient à la dernière utilisée au lieu d'afficher les miniatures. Confort seulement. Source communautaire (Win11Debloat). Prend effet au redémarrage de l'Explorateur. « Rétablir » remet les miniatures.",
+                BackupKeys = new[] { @"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" },
+                Apply  = () => Sys.SetUser(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "LastActiveClick", 1, RegistryValueKind.DWord),
+                Revert = () => Sys.DelUser(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "LastActiveClick"),
+                Check  = () => Sys.IntEquals(Sys.GetUser(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "LastActiveClick"), 1)
+            });
+
+            list.Add(new Tweak
+            {
+                Id = "task_view_button_off", Category = Cat.Rapidite,
+                Name = "Barre des tâches : masquer le bouton Vue des tâches",
+                Desc = "Libère une place dans la barre ; Win+Tab marche toujours. Confort seulement. « Rétablir » remet le bouton.",
+                BackupKeys = new[] { @"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" },
+                Apply  = () => Sys.SetUser(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowTaskViewButton", 0, RegistryValueKind.DWord),
+                Revert = () => Sys.SetUser(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowTaskViewButton", 1, RegistryValueKind.DWord),
+                Check  = () => Sys.IntEquals(Sys.GetUser(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowTaskViewButton"), 0)
+            });
+
             // Règle de fin : Confidentialité et Souris ne sont pas des réglages de performance, leur
             // preuve est « sans objet ». Ne remplace que NonMesure : une preuve posée plus haut
             // (msi_usb : dépend du PC) reste telle quelle.
             foreach (Tweak t in list)
                 if (t.Preuve == NiveauPreuve.NonMesure && (t.Category == Cat.Privacy || t.Category == Cat.Souris))
                     t.Preuve = NiveauPreuve.SansObjet;
+
+            // Portée Windows, en dernier : ce que cette version ou cette édition ignore sort des préréglages.
+            PorteeWindows.Marque(list, Sys.Cible);
 
             return list;
         }

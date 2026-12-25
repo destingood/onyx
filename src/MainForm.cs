@@ -766,7 +766,7 @@ namespace BTOptimizer
                 + sel.Count + " optimisations orientées input lag + performances :\n"
                 + "• souris/clavier en prise directe (accélération off, file d'attente)\n"
                 + "• timer 1 ms + tick fixe, priorité planificateur aux jeux\n"
-                + "• alimentation : " + (sel.Any(t => t.Id == "power_ultimate") ? "plan « Performances ultimes » + " : "") + "bridage d'alim (throttling) coupé\n"
+                + "• alimentation : " + (sel.Any(t => t.Id == "power_ultimate") ? "plan « Performances ultimes » + " : sel.Any(t => t.Id == "x3d_plan_equilibre") ? "plan Équilibré (X3D) + " : "") + "bridage d'alim (throttling) coupé\n"
                 + "• GPU en mode MSI, HAGS, Game Mode, MPO off\n"
                 + "• réseau réactif (Nagle off, throttling off, RSC/QoS)\n\n"
                 + "Tout est réversible (sauvegarde .reg automatique)."
@@ -801,7 +801,7 @@ namespace BTOptimizer
             string msg = "Appliquer le pack 500 FPS ?\n\n"
                 + sel.Count + " optimisations qui lèvent les freins Windows aux très hauts FPS :\n"
                 + "• GPU : HAGS, vrai plein écran, MPO off, Mode Jeu, Game DVR off\n"
-                + "• CPU : Performances ultimes, turbo agressif, zéro throttling\n"
+                + "• CPU : " + (sel.Any(t => t.Id == "power_ultimate") ? "Performances ultimes" : "plan Équilibré (X3D)") + ", état minimal 100 %, zéro throttling\n"
                 + "• planificateur : priorité au jeu, timer 1 ms, MMCSS réactif\n\n"
                 + "Rappel honnête : les 500 FPS se DÉBLOQUENT ensuite dans chaque jeu\n"
                 + "(limite de FPS → 500/illimitée, V-Sync off) — le panneau te guide jeu par jeu.\n\n"
@@ -838,7 +838,7 @@ namespace BTOptimizer
             Log("  • Châssis : " + (_hw.IsLaptop
                 ? "portable → économie préservée (pas de CPU 100% permanent, veille USB/PCIe gardées)."
                 : "PC fixe → perfs à fond" + (_hw.HasTouch ? "." : ", services capteurs/luminosité coupés.")), 0);
-            Log("  • OS : " + (_hw.IsWin11 ? "Windows 11 → Widgets/Chat/Copilot retirés." : "Windows 10 → tweaks Win11 écartés."), 0);
+            Log("  • OS : " + PorteeWindows.NomVersion(Sys.Cible.Build) + " → " + _tweaks.Count(t => t.HorsPortee != null) + " réglage(s) sans effet ici, écartés.", 0);
             Log("  • Périphériques : " + (_hw.HasPrinter ? "imprimante détectée → spouleur conservé" : "aucune imprimante → spouleur coupé")
                 + (_hw.HasBluetooth ? " · Bluetooth présent." : " · pas de Bluetooth."), 0);
             Log("  • Réseau : MSI carte réseau activé (latence).", 0);

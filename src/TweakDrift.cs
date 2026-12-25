@@ -157,7 +157,7 @@ namespace BTOptimizer
             foreach (var e in journal)
             {
                 Tweak t;
-                if (e == null || !byId.TryGetValue(e.Id, out t) || t.Check == null) continue;
+                if (e == null || !byId.TryGetValue(e.Id, out t) || t.Check == null || t.HorsPortee != null) continue;
                 // Intégrité de la mémoire : son propre constat, jamais re-coupée dans un lot.
                 if (IntegriteMemoire.AvisSepare(t.Id)) continue;
                 bool? state;
@@ -174,6 +174,26 @@ namespace BTOptimizer
         {
             try { return Compare(Load(), Catalog.All()); }
             catch { return new List<Drifted>(); }
+        }
+
+        /// <summary>
+        /// Alerte à la première visite du Gardien après un changement de pilote graphique, sinon null.
+        /// Les versions vues sont notées : les Check() ne sont relus qu'une fois par pilote. Fil de fond.
+        /// </summary>
+        public static string AlertePiloteGraphique()
+        {
+            try
+            {
+                string version = InstallGraphique.VersionsPilotes();
+                string chemin = AppPaths.File("bt-pilote-vu.txt");
+                string vue = System.IO.File.Exists(chemin) ? System.IO.File.ReadAllText(chemin).Trim() : null;
+                if (string.IsNullOrEmpty(version) || version == vue) return null;
+                var noms = new List<string>();
+                foreach (Drifted d in Detect()) noms.Add(d.Name);
+                System.IO.File.WriteAllText(chemin, version);
+                return ConstatsMateriel.AlertePilote(vue, version, noms);
+            }
+            catch (Exception ex) { JournalTechnique.Echec("TweakDrift.AlertePiloteGraphique", ex); return null; }
         }
 
         /// <summary>Identifiants des réglages à ré-appliquer.</summary>

@@ -72,6 +72,104 @@ namespace BTOptimizer
 
         private const string PrefixeOptimales = "e9a42b02-d5df-448d-aa00-03f14749eb6";
 
+        /// <summary>Plan « Utilisation normale » (Équilibré) de Windows.</summary>
+        public const string PlanEquilibre = "381b4222-f694-41f0-9685-ff5bb260df2e";
+
+        /// <summary>
+        /// Plan à activer le temps de la partie, null = ne pas y toucher. Un jeu qu'ONYX n'a pas pu
+        /// placer (anticheat) sur un X3D à deux CCD ne compte plus que sur le pilote AMD, qui gare
+        /// l'autre CCD dans le plan Équilibré : Performances l'en empêcherait.
+        /// </summary>
+        public static string PlanVoulu(bool x3dDeuxCcd, bool place, string planActif)
+        {
+            if (planActif == null) return null;
+            if (x3dDeuxCcd && !place)
+            {
+                bool performances = string.Equals(planActif, PlanPerformances, StringComparison.OrdinalIgnoreCase)
+                                 || planActif.StartsWith(PrefixeOptimales, StringComparison.OrdinalIgnoreCase);
+                return performances ? PlanEquilibre : null;
+            }
+            return DoitBasculer(planActif) ? PlanPerformances : null;
+        }
+
+        /// <summary>Le jeu est placé si TOUS ses processus ont accepté : un seul refus laisse
+        /// peut-être le vrai jeu libre et n'a placé que son lanceur.</summary>
+        public static bool Place(int poses, int processus) { return processus > 0 && poses == processus; }
+
+        private static bool Refuse(Tuple<string, long> p)
+        {
+            return p != null && string.Equals(p.Item1, "Disabled", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Jeu à profiler parmi les processus relevés : celui déjà en cours, sinon un profil du fichier,
+        /// sinon (option « pour tous ») un jeu installé. Un jeu connu l'est par un exécutable distinctif ;
+        /// les autres attendent le plein écran, car leur dossier contient aussi des outils.
+        /// Un jeu mis sur « Désactivé » n'est jamais profilé.
+        /// </summary>
+        public static string JeuAProfiler(IDictionary<string, Tuple<string, long>> profils, Func<string, string[]> exesDe,
+            bool pourTous, IDictionary<string, string> index, IEnumerable<string> noms, bool pleinEcran, string enCours)
+        {
+            if (noms == null) return null;
+            var releve = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string n in noms) if (!string.IsNullOrEmpty(n)) releve.Add(n);
+
+            var actifs = new List<KeyValuePair<string, string[]>>();
+            var refuses = new HashSet<string>(StringComparer.Ordinal);
+            foreach (KeyValuePair<string, Tuple<string, long>> p in profils)
+            {
+                string[] exes = exesDe(p.Key) ?? ExesIndex(index, p.Key);
+                if (!Refuse(p.Value)) { actifs.Add(new KeyValuePair<string, string[]>(p.Key, exes)); continue; }
+                foreach (string exe in exes) refuses.Add(JournalJeu.Cle(exe));
+            }
+
+            var installes = new List<string>();
+            if (pourTous && index != null)
+                foreach (string n in releve)
+                {
+                    string jeu, cle = JournalJeu.Cle(n);
+                    Tuple<string, long> p;
+                    if (!index.TryGetValue(cle, out jeu) || refuses.Contains(cle)) continue;
+                    if (profils.TryGetValue(jeu, out p) && Refuse(p)) continue;
+                    bool deja = string.Equals(jeu, enCours, StringComparison.OrdinalIgnoreCase);
+                    if (deja) return enCours;
+                    if (pleinEcran || VeilleJeu.JeuConnuParmi(new[] { n }) != null) installes.Add(jeu);
+                }
+
+            if (enCours != null)
+            {
+                var lui = actifs.FindAll(kv => string.Equals(kv.Key, enCours, StringComparison.OrdinalIgnoreCase));
+                if (JeuDetecte(lui, releve) != null) return enCours;
+            }
+            return JeuDetecte(actifs, releve) ?? (installes.Count > 0 ? installes[0] : null);
+        }
+
+        /// <summary>Exécutables d'un jeu d'après l'index des jeux installés (vide si inconnu).</summary>
+        public static string[] ExesIndex(IDictionary<string, string> index, string jeu)
+        {
+            var l = new List<string>();
+            if (index != null)
+                foreach (KeyValuePair<string, string> kv in index)
+                    if (string.Equals(kv.Value, jeu, StringComparison.OrdinalIgnoreCase)) l.Add(kv.Key);
+            return l.ToArray();
+        }
+
+        /// <summary>Mode montré par la fenêtre des profils pour un jeu dont l'entrée vaut
+        /// <paramref name="enregistre"/> (null : aucune entrée).</summary>
+        public static string ModeAffiche(string enregistre, bool pourTous)
+        {
+            return enregistre ?? (pourTous ? "Auto" : "Disabled");
+        }
+
+        /// <summary>Mode à écrire, null = aucune entrée. « Désactivé » ne s'écrit que s'il dit quelque
+        /// chose (option « pour tous ») ; un refus déjà noté est gardé.</summary>
+        public static string ModeAEcrire(string choix, string enregistre, bool pourTous)
+        {
+            if (choix == "Disabled") return pourTous || enregistre == "Disabled" ? "Disabled" : null;
+            if (choix == "Auto" && enregistre == null && pourTous) return null;
+            return choix;
+        }
+
         public enum Reprendre { Rien, Adopter, Retablir }
 
         /// <summary>

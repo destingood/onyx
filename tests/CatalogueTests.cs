@@ -25,6 +25,8 @@ namespace BTOptimizer.Tests
             Banc.Verifie("identifiants uniques" + (doublons.Count > 0 ? " (doublon : " + string.Join(", ", doublons) + ")" : ""),
                 true, doublons.Count == 0);
 
+            VenusDeGitHub(src);
+
             foreach (string id in new[] { "sysresp", "netthrottle", "tcp_bbr2" })
             {
                 Match d = Regex.Match(src, "\\bId = \"" + id + "\"[\\s\\S]*?\\bDesc = \"((?:[^\"\\\\]|\\\\.)*)\"");
@@ -76,6 +78,40 @@ namespace BTOptimizer.Tests
                 veille.Contains("Preuve = NiveauPreuve.NonMesure") && veille.Contains("non démontré") && veille.Contains("171 W"));
             Banc.Verifie("cpu_idle_disable : toujours annoncé « jamais coché automatiquement »", true,
                 veille.Contains("JAMAIS"));
+
+            // Décision de Lucas du 26/11/2026 : le turbo reste en mode efficace (3), ONYX ne le passe plus
+            // en agressif de lui-même. Mesure du jour sur le PC de test : d'agressif à efficace, la
+            // fréquence au repos n'a pas bougé (96-97 % du maximum).
+            foreach (string id in new[] { "cpu_boost_aggressive", "cpu_perf_boost_aggressive" })
+            {
+                string turbo = BlocDe(src, id);
+                Banc.Verifie(id + " : dans aucun preset", false,
+                    turbo.Contains("Esport = true") || turbo.Contains("Recommended = true"));
+                Banc.Verifie(id + " : gain annoncé comme non démontré, à activer soi-même", true,
+                    turbo.Contains("non démontré") && turbo.Contains("soi-même"));
+                Banc.Verifie(id + " : « Rétablir » remet le mode efficace (3)", true, turbo.Contains(", 3, 3)"));
+            }
+
+            // 25/12/2026 : préréglages « plus de FPS, moins de latence ».
+            string profils = BlocDe(src, "profils_jeux_auto");
+            Banc.Verifie("profils_jeux_auto : dans Recommandé et eSport", true,
+                profils.Contains("Recommended = true") && profils.Contains("Esport = true"));
+            Banc.Verifie("profils_jeux_auto : gain non mesuré, annulation par Revert()", true,
+                profils.Contains("Preuve = NiveauPreuve.NonMesure") && profils.Contains("RevertRequis()"));
+            string x3d = BlocDe(src, "x3d_plan_equilibre");
+            Banc.Verifie("x3d_plan_equilibre : dans Recommandé et eSport, gain non mesuré", true,
+                x3d.Contains("Recommended = true") && x3d.Contains("Esport = true") && x3d.Contains("Preuve = NiveauPreuve.NonMesure"));
+            Banc.Verifie("x3d_plan_equilibre : au catalogue des seuls X3D à deux CCD", true,
+                Regex.IsMatch(src, @"if \(X3DDeuxCcd\.Value\)\s*list\.Add\(new Tweak\s*\{\s*Id = ""x3d_plan_equilibre"""));
+            Banc.Verifie("x3d_plan_equilibre : avant les réglages écrits dans le plan actif", true,
+                src.IndexOf("\"x3d_plan_equilibre\"") > 0 && src.IndexOf("\"x3d_plan_equilibre\"") < src.IndexOf("Sys.SetPowerValue("));
+            Banc.Verifie("Benchmark : pas de conflit avec le plan Équilibré du X3D", true,
+                (Source("Hardware.cs") ?? "").Contains("ConstatsMateriel.ConflitsX3D"));
+            Banc.Verifie("cpu_unpark_cores : « Rétablir » remet la valeur par défaut du plan, pas 10 % en dur", true,
+                BlocDe(src, "cpu_unpark_cores").Contains("Sys.RestorePowerDefault("));
+            foreach (string ecran in new[] { "Fps500Form.cs", "LatencyGuideForm.cs", "OverclockForm.cs" })
+                Banc.Verifie(ecran + " : ne pousse plus Performances ultimes sur un X3D à deux CCD", true,
+                    (Source(ecran) ?? "").Contains("Catalog.PlanEquilibreConseille"));
 
             // « Rétablir » du profil NVIDIA : valeur d'usine du mode d'alimentation = 5
             // (PREFERRED_PSTATE_DEFAULT = OPTIMAL_POWER, « Normal », NvApiDriverSettings.h), pas 0 (Adaptatif).
@@ -164,8 +200,52 @@ namespace BTOptimizer.Tests
             Banc.Egal("liste « Sûr » figée (24 réglages)", attendu, string.Join(" ", sur));
         }
 
+        /// <summary>Réglages repris de dépôts GitHub (winutil, Win11Debloat) le 25/12/2026.</summary>
+        private static void VenusDeGitHub(string src)
+        {
+            var cles = new Dictionary<string, string[]>
+            {
+                { "notepad_ai_off", new[] { @"SOFTWARE\Policies\WindowsNotepad", "DisableAIFeatures" } },
+                { "paint_ai_off", new[] { @"CurrentVersion\Policies\Paint", "PaintIa" } },
+                { "click_to_do_off", new[] { @"Windows\WindowsAI", "DisableClickToDo" } },
+                { "chrome_ia_off", new[] { "GenAiDefaultSettings", "GenAILocalFoundationalModelSettings" } },
+                { "edge_allege", new[] { @"Policies\Microsoft\Edge", "EdgeAllege" } },
+                { "brave_allege", new[] { @"Policies\BraveSoftware\Brave", "BraveAIChatEnabled" } },
+                { "device_apps_off", new[] { @"Windows\Device Metadata", "PreventDeviceMetadataFromNetwork" } },
+                { "logon_blur_off", new[] { "DisableAcrylicBackgroundOnLogon" } },
+                { "verbose_status", new[] { "VerboseStatus" } },
+                { "bsod_details", new[] { @"Control\CrashControl", "DisplayParameters" } },
+                { "alttab_fenetres", new[] { "MultiTaskingAltTabFilter" } },
+                { "explorer_type_dossier", new[] { "FolderType", "NotSpecified" } },
+                { "explorer_sans_accueil", new[] { "System.IsPinnedToNameSpaceTree" } },
+                { "taskbar_dernier_clic", new[] { "LastActiveClick" } },
+                { "task_view_button_off", new[] { "ShowTaskViewButton" } },
+            };
+            foreach (var c in cles)
+            {
+                string bloc = BlocDe(src, c.Key);
+                Banc.Verifie(c.Key + " : écrit la valeur documentée", true, bloc != "" && Array.TrueForAll(c.Value, bloc.Contains));
+                Banc.Verifie(c.Key + " : dans aucun préréglage (décision de Lucas)", false,
+                    bloc.Contains("Recommended = true") || bloc.Contains("Esport = true"));
+                Banc.Verifie(c.Key + " : sauvegardé, relu et réversible", true, bloc.Contains("BackupKeys = ")
+                    && Regex.IsMatch(bloc, @"\bCheck\s*= ") && Regex.IsMatch(bloc, @"\bRevert\s*= "));
+            }
+            // Le préréglage Benchmark part de TOUT le catalogue : il doit écarter ces réglages par leur nom.
+            string mat = Source("Hardware.cs") ?? "";
+            string auChoix = Regex.Match(mat, @"AuChoix =\s*\{[^}]*\}").Value;
+            foreach (string id in cles.Keys)
+                Banc.Verifie(id + " : hors du préréglage Benchmark", true, auChoix.Contains("\"" + id + "\""));
+            Banc.Verifie("Benchmark : écarte les réglages au choix", true,
+                mat.Substring(Math.Max(0, mat.IndexOf("BenchmarkIds(List<Tweak> all)", StringComparison.Ordinal)))
+                   .Contains("foreach (string id in AuChoix) ids.Remove(id);"));
+            // Obsolètes ou réservées aux comptes Entra (learn.microsoft.com/deployedge) : écrites pour rien.
+            foreach (string morte in new[] { "CryptoWalletEnabled", "EdgeFollowEnabled", "GamerModeEnabled", "WebWidgetAllowed" })
+                Banc.Verifie("Edge : stratégie sans effet écartée (" + morte + ")", false, src.Contains("\"" + morte + "\""));
+            Banc.Verifie("edge_allege : dit la limite avec un compte Microsoft", true, BlocDe(src, "edge_allege").Contains("compte Microsoft"));
+        }
+
         /// <summary>Texte d'un réglage : de « Id = "&lt;id&gt;" » jusqu'au « }); » suivant.</summary>
-        private static string BlocDe(string src, string id)
+        internal static string BlocDe(string src, string id)
         {
             Match m = Regex.Match(src, "\\bId = \"" + Regex.Escape(id) + "\"[\\s\\S]*?\\}\\);");
             return m.Success ? m.Value : "";

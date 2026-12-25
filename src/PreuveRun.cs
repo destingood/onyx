@@ -209,7 +209,7 @@ namespace BTOptimizer
             {
                 EngineResult r = Engine.Run(l, true, false, false, log);
                 Ajoute(rap.EchecsApplication, r.Failed);
-                List<Tweak> ok = l.Where(t => !r.Failed.Contains(t)).ToList();
+                List<Tweak> ok = l.Where(t => !r.Failed.Contains(t) && !r.Ignores.Contains(t)).ToList();
                 enCours.AddRange(ok);
                 return ok;
             };
