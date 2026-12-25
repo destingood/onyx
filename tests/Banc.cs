@@ -159,6 +159,7 @@ namespace BTOptimizer.Tests
             VueJeuxTests.Tout();
             RaccourcisTests.Tout();
             ListeModeJeuTests.Tout();
+            FenetresTests.Tout();
             FicheSteamTests.Tout();
             NotifCategoriesTests.Tout();
             PopulairesTests.Tout();

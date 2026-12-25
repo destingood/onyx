@@ -5,6 +5,15 @@ celles qui ne le garantissent pas sont signalées (voir plus bas). Aucune n'util
 d'injection (compatible anticheat), et rien n'est modifié sans ton action. Les versions suivent
 l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche automatiquement.
 
+## v16.18 — Options du Mode Jeu enfin accessibles
+
+- **Quatre fonctions du Mode Jeu n'avaient aucun bouton pour les ouvrir.** Elles sont maintenant dans
+  page Jeux → « Mode Jeu » :
+  - **équilibrage du fond** et **profil NVIDIA du jeu** (16.17) : actifs d'eux-mêmes, ils peuvent enfin se
+    couper. Décocher le profil NVIDIA rend les réglages d'origine du pilote ;
+  - **lanceur un cran au-dessus** (16.12) ;
+  - **liste du Mode Jeu dans un fichier** : l'enregistrer, la recharger (16.12).
+
 ## v16.17 — Profils de jeux automatiques, réglages adaptés à ta version de Windows, résultats relus, outils libres de GitHub
 
 - **ONYX connaît ta version et ton édition de Windows.** Un réglage qu'elles ignorent (Recall avant

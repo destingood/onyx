@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.IO;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace BTOptimizer
@@ -14,7 +16,7 @@ namespace BTOptimizer
         private readonly Action<string, int> _log;
         private static readonly Color Accent = Theme.AccentColor;
         private CheckedListBox _list;
-        private CheckBox _fps, _winKey, _raccourcis;
+        private CheckBox _fps, _winKey, _raccourcis, _equilibrage, _nvidia, _lanceur;
         private string[] _svcs;
 
         public GameModeForm(Action<string, int> log)
@@ -29,7 +31,7 @@ namespace BTOptimizer
         private void Build()
         {
             Text = "ONYX — Réglages Mode Jeu";
-            ClientSize = new Size(560, 510);
+            ClientSize = new Size(560, 640);
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false; MinimizeBox = false;
@@ -89,6 +91,28 @@ namespace BTOptimizer
                 Location = new Point(18, 476), Size = new Size(524, 24), Checked = clavier.Raccourcis
             };
             Controls.Add(_winKey); Controls.Add(_raccourcis);
+            // Options du Mode Jeu actives d'elles-mêmes : elles doivent pouvoir se couper d'ici.
+            _equilibrage = new CheckBox
+            {
+                Text = "Équilibrer le fond : un programme qui consomme passe un cran sous la normale",
+                Location = new Point(18, 504), Size = new Size(524, 24), Checked = GameBoost.EquilibrageDynamique
+            };
+            _nvidia = new CheckBox
+            {
+                Text = "Profil NVIDIA du jeu : mode faible latence (décocher rend les réglages d'origine)",
+                Location = new Point(18, 532), Size = new Size(524, 24), Checked = NvProfilMachine.Actif
+            };
+            _lanceur = new CheckBox
+            {
+                Text = "Lanceur un cran au-dessus (Steam, Epic, EA…) : overlay plus réactif, pas plus de FPS",
+                Location = new Point(18, 560), Size = new Size(524, 24), Checked = GameBoost.LanceurPrioritaire
+            };
+            Controls.Add(_equilibrage); Controls.Add(_nvidia); Controls.Add(_lanceur);
+            var exporte = MakeBtn("Enregistrer la liste dans un fichier…", 18, 594, 256, 32, false);
+            exporte.Click += (s, e) => ExporteListe();
+            var importe = MakeBtn("Charger une liste…", 286, 594, 154, 32, false);
+            importe.Click += (s, e) => ImporteListe();
+            Controls.Add(exporte); Controls.Add(importe);
             var close = MakeBtn("Fermer", 452, 374, 90, 38, false);
             close.Click += (s, e) => Close();
             Controls.Add(save); Controls.Add(close);
@@ -142,17 +166,97 @@ namespace BTOptimizer
                 "Mode Jeu", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        private void Save()
+        /// <summary>Ce qui est décoché à l'écran, donc gardé pendant la partie.</summary>
+        private void Exclus(out List<string> services, out List<string> applis)
         {
-            var excluded = new List<string>();
+            services = new List<string>();
             for (int i = 0; i < _svcs.Length; i++)
-                if (!_list.GetItemChecked(i)) excluded.Add(_svcs[i]);   // décoché = exclu (gardé)
-            GameBoost.SaveExclusions(excluded);
-
-            var exclApps = new List<string>();
+                if (!_list.GetItemChecked(i)) services.Add(_svcs[i]);
+            applis = new List<string>();
             for (int i = 0; i < ApplisDeFond.Catalogue.Length; i++)
-                if (!_list.GetItemChecked(_svcs.Length + i)) exclApps.Add(ApplisDeFond.Catalogue[i].Cle);
+                if (!_list.GetItemChecked(_svcs.Length + i)) applis.Add(ApplisDeFond.Catalogue[i].Cle);
+        }
+
+        private static string DossierListes()
+        {
+            string d = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            // Dossier impossible à créer : la boîte de dialogue s'ouvre ailleurs, sans conséquence.
+            try { if (!string.IsNullOrEmpty(d)) d = Directory.CreateDirectory(Path.Combine(d, "ONYX")).FullName; } catch { }
+            return d ?? "";
+        }
+
+        private void ExporteListe()
+        {
+            using (var d = new SaveFileDialog
+            {
+                Title = "Enregistrer la liste du Mode Jeu", Filter = "Liste ONYX (*.txt)|*.txt", DefaultExt = "txt", AddExtension = true,
+                FileName = "mode-jeu-onyx.txt", InitialDirectory = DossierListes()
+            })
+            {
+                if (d.ShowDialog(this) != DialogResult.OK) return;
+                try
+                {
+                    List<string> services, applis;
+                    Exclus(out services, out applis);
+                    File.WriteAllText(d.FileName, ListeModeJeu.Ecrit(services, applis));
+                    if (_log != null) _log("Mode Jeu : liste enregistrée dans " + d.FileName + ".", 0);
+                }
+                catch (Exception ex) { MessageBox.Show(this, "Enregistrement impossible : " + ex.Message, "Mode Jeu", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+            }
+        }
+
+        private void ImporteListe()
+        {
+            using (var d = new OpenFileDialog { Title = "Charger une liste du Mode Jeu", Filter = "Liste ONYX (*.txt)|*.txt", InitialDirectory = DossierListes() })
+            {
+                if (d.ShowDialog(this) != DialogResult.OK) return;
+                ListeModeJeu.Contenu c = null;
+                try
+                {
+                    if (new FileInfo(d.FileName).Length <= 200000)
+                    {
+                        var cles = new List<string>();
+                        foreach (ApplisDeFond.Categorie k in ApplisDeFond.Catalogue) cles.Add(k.Cle);
+                        c = ListeModeJeu.Lit(File.ReadAllText(d.FileName), _svcs, cles);
+                    }
+                }
+                catch (Exception ex) { if (_log != null) _log("Mode Jeu : liste illisible (" + ex.Message + ").", 2); }
+                if (c == null) { MessageBox.Show(this, ListeModeJeu.Bilan(null), "Mode Jeu", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+                if (MessageBox.Show(this, ListeModeJeu.Bilan(c) + "\n\nRemplacer tes réglages actuels par cette liste ?", "Mode Jeu",
+                                    MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                GameBoost.SaveExclusions(c.Services);
+                ApplisDeFond.EnregistrerExclusions(c.Applis);
+                Populate();
+            }
+        }
+
+        /// <summary>Rend les réglages NVIDIA d'origine ; le texte des échecs, vide si tout est rendu.</summary>
+        private static string RendNvidia()
+        {
+            var echecs = new List<string>();
+            try { NvProfilMachine.Retablit(delegate (string m, int l) { if (l == 2) echecs.Add(m); }); }
+            catch (Exception ex) { echecs.Add("Profil NVIDIA : " + ex.Message); }
+            return string.Join("\n", echecs);
+        }
+
+        private async void Save()
+        {
+            List<string> excluded, exclApps;
+            Exclus(out excluded, out exclApps);
+            GameBoost.SaveExclusions(excluded);
             ApplisDeFond.EnregistrerExclusions(exclApps);
+            GameBoost.EquilibrageDynamique = _equilibrage.Checked;
+            GameBoost.LanceurPrioritaire = _lanceur.Checked;
+            NvProfilMachine.Actif = _nvidia.Checked;
+            string echecs = "";
+            if (!_nvidia.Checked)
+            {
+                // Hors du fil graphique : le pilote peut mettre du temps à répondre. Fenêtre bloquée
+                // en attendant, pour que l'échec éventuel soit toujours montré.
+                Enabled = false;
+                try { echecs = await Task.Run(() => RendNvidia()); }
+                finally { Enabled = true; }
+            }
             JournalJeu.MesureFps = _fps.Checked;
             ClavierJeu.Reglages = new ClavierJeu.Options { ToucheWindows = _winKey.Checked, Raccourcis = _raccourcis.Checked };
 
@@ -160,8 +264,9 @@ namespace BTOptimizer
                                  + " famille(s) d'applications exclu(s) de la suspension.", 0);
             MessageBox.Show(this, "Réglages enregistrés.\n\n"
                 + (_svcs.Length - excluded.Count) + " service(s) seront suspendus, " + excluded.Count + " gardé(s).\n"
-                + (ApplisDeFond.Catalogue.Length - exclApps.Count) + " famille(s) d'applications seront passées en mode Efficacité (rien n'est fermé).",
-                "Mode Jeu", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                + (ApplisDeFond.Catalogue.Length - exclApps.Count) + " famille(s) d'applications seront passées en mode Efficacité (rien n'est fermé)."
+                + (echecs.Length > 0 ? "\n\nProfil NVIDIA non rendu, réessaie en enregistrant à nouveau :\n" + echecs : ""),
+                "Mode Jeu", MessageBoxButtons.OK, echecs.Length > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
         }
     }
 }

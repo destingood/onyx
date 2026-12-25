@@ -11,8 +11,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCopyright("Outil local — assistant IA et recherche web optionnels et désactivables")]
 // Une seule source de version : AssemblyFileVersion suit AssemblyVersion (le .iss lit la
 // version de FICHIER du binaire — sans ça, l'installateur affichait une version périmée).
-[assembly: AssemblyVersion("16.17.0.0")]
-[assembly: AssemblyFileVersion("16.17.0.0")]
+[assembly: AssemblyVersion("16.18.0.0")]
+[assembly: AssemblyFileVersion("16.18.0.0")]
 
 namespace BTOptimizer
 {
@@ -2222,7 +2222,6 @@ namespace BTOptimizer
                 case "RaccourcisForm": return new RaccourcisForm(null);
                 case "NotificationsForm": return new NotificationsForm();
                 case "ServeursDiscordForm": return new ServeursDiscordForm();
-                case "BoostConfigForm": return new BoostConfigForm(log);
                 default: return null;
             }
         }
