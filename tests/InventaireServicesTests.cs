@@ -129,6 +129,8 @@ namespace BTOptimizer.Tests
             Banc.Verifie("sans raccord, une sonde tierce reste inconnue", true,
                 avant.Verdict == InventaireServices.Verdict.Inconnu);
 
+            Banc.Verifie("saisie de texte de Windows 10 : jamais arrêtée pendant une partie", true,
+                Svc("TabletInputService", SousWindows, true, 2).Verdict == InventaireServices.Verdict.Utile);
             InventaireServices.SuspendableAussi(new[] { "SondeBidule" });
 
             var apres = Svc("SondeBidule", SousTiers, true, 2);

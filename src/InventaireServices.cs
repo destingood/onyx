@@ -148,6 +148,7 @@ namespace BTOptimizer
             new[] { "GamingServices", "installation et lancement des jeux du Game Pass" },
             new[] { "GamingServicesNet", "réseau des services de jeu du Store" },
             new[] { "Themes", "sans lui l'interface repasse en apparence classique, pour zéro image gagnée" },
+            new[] { "TabletInputService", "saisie de texte sous Windows 10 : sans lui, la recherche du menu Démarrer peut ne plus accepter le clavier" },
             new[] { "TextInputManagementService", "saisie de texte : le couper rend le clavier inutilisable dans certaines applications" }
         };
 
@@ -165,7 +166,6 @@ namespace BTOptimizer
             new[] { "WMPNetworkSvc", "partage média sur le réseau" },
             new[] { "SSDPSRV", "découverte des appareils du réseau (UPnP)" },
             new[] { "upnphost", "hôte UPnP" },
-            new[] { "TabletInputService", "saisie tactile et stylet" },
             new[] { "NvTelemetryContainer", "télémétrie NVIDIA — à ne pas confondre avec le conteneur d'affichage, lui indispensable" }
         };
 

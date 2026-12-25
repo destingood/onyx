@@ -134,6 +134,15 @@ namespace BTOptimizer
                 string retard = ConstatsMateriel.WindowsEnRetard(Sys.QueryCpu().Name,
                     Environment.OSVersion.Version.Build, ubr == null ? 0 : Convert.ToInt32(ubr));
                 if (retard != null) f.Add(new Finding(1, retard, FixKind.WindowsUpdate, "Windows Update"));
+                string fin = SupportWindows.Constat(Environment.OSVersion.Version.Build,
+                    ubr == null ? 0 : Convert.ToInt32(ubr), Sys.Cible.Edition, DateTime.Today);
+                if (fin != null) f.Add(new Finding(2, fin, FixKind.WindowsUpdate, "Windows Update"));
+                string souris = ProblemesConnus.SourisSaccadee(Environment.OSVersion.Version.Build,
+                    ubr == null ? 0 : Convert.ToInt32(ubr));
+                if (souris != null) f.Add(new Finding(1, souris, FixKind.WindowsUpdate, "Windows Update"));
+                string saisie = ProblemesConnus.SaisieCoupee(Environment.OSVersion.Version.Build,
+                    Sys.GetServiceStart("TabletInputService"));
+                if (saisie != null) f.Add(new Finding(2, saisie));
                 // Problème connu : mise à jour Windows précise + pilote trop ancien.
                 GpuDrv gd = GpuDriver();
                 string connu = gd == null ? null : ProblemesConnus.Constat(Environment.OSVersion.Version.Build,

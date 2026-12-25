@@ -18,7 +18,7 @@ namespace BTOptimizer
         // (libellé affiché, motif de nom de paquet Appx, "certains l'utilisent" ?)
         private static readonly Tuple<string, string, bool>[] Catalog =
         {
-            Tuple.Create("Xbox (overlay, barre de jeu, appli Xbox)", "Microsoft.Xbox", false),
+            Tuple.Create("Xbox : superpositions et barre de jeu (connexion au compte gardée)", "Microsoft.Xbox", false),
             Tuple.Create("Xbox Game Bar",                            "Microsoft.XboxGamingOverlay", false),
             Tuple.Create("Solitaire Collection",                     "Microsoft.MicrosoftSolitaireCollection", false),
             Tuple.Create("Cortana (retirée par Microsoft, non réinstallable)", "Microsoft.549981C3F5F10", false),
@@ -101,10 +101,13 @@ namespace BTOptimizer
                 if (_list.GetItemChecked(i)) sel.Add(Catalog[i]);
             if (sel.Count == 0) { SetStatus("Rien de coché.", 0); return; }
 
+            // Vrai sur un X3D à deux CCD ; déjà calculé au chargement du catalogue, donc sans WMI ici.
+            string avis = ApplisWindows.Avertissement(sel.ConvertAll(a => a.Item2), BTOptimizer.Catalog.PlanEquilibreConseille);
             if (MessageBox.Show(this,
                     "Retirer " + sel.Count + " application(s) de Windows ?\r\n\r\n"
                     + "⚠️ IRRÉVERSIBLE : pour les récupérer, il faudra les réinstaller une par une "
-                    + "depuis le Microsoft Store — et seulement celles qui y sont encore publiées. Continuer ?",
+                    + "depuis le Microsoft Store — et seulement celles qui y sont encore publiées."
+                    + (avis == "" ? "" : "\r\n\r\n" + avis) + "\r\n\r\nContinuer ?",
                     "Retirer des applis Windows", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK)
                 return;
 
@@ -112,18 +115,21 @@ namespace BTOptimizer
             SetStatus("Suppression de " + sel.Count + " appli(s)…", 0);
             Task.Run(() =>
             {
-                int ok = 0;
+                int ok = 0, absentes = 0, echecs = 0;
                 foreach (var a in sel)
                 {
-                    try { if (Sys.RemoveAppxByName(a.Item2, RelayLog)) ok++; }
-                    catch { }
+                    RetraitAppli r;
+                    try { r = Sys.RemoveAppxByName(a.Item2, RelayLog); }
+                    catch (Exception ex) { r = RetraitAppli.Echec; RelayLog("Échec : " + a.Item2 + " (" + ex.Message + ")", 2); }
+                    if (r == RetraitAppli.Retiree) ok++; else if (r == RetraitAppli.Absente) absentes++; else echecs++;
                 }
-                int done = ok, total = sel.Count;
+                string bilan = ApplisWindows.Bilan(ok, absentes, echecs);
+                int niveau = echecs > 0 ? 2 : ok > 0 ? 1 : 0;
                 try { BeginInvoke((Action)(() =>
                 {
                     _busy = false; SetBusy(false);
                     for (int i = Catalog.Length - 1; i >= 0; i--) _list.SetItemChecked(i, false);
-                    SetStatus("Terminé : " + done + "/" + total + " appli(s) retirée(s). Certaines exigent une déconnexion pour disparaître partout.", done > 0 ? 1 : 2);
+                    SetStatus("Terminé : " + bilan + ".", niveau);
                 })); }
                 catch { _busy = false; }
             });

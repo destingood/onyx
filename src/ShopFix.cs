@@ -90,6 +90,7 @@ namespace BTOptimizer
             items.Add(CheckDeliveryPolicy());
             items.Add(CheckStorePolicy());
             items.Add(CheckIpv6());
+            items.Add(CheckBbr2());
             items.Add(CheckProxy());
             items.Add(CheckFirewallBlocks());
             items.Add(CheckTime());
@@ -491,6 +492,28 @@ namespace BTOptimizer
                 {
                     Sys.DelMachine(@"SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters", "DisabledComponents");
                     log("IPv6 : valeur DisabledComponents retirée (défaut Windows). Redémarrage nécessaire.", 2);
+                }
+            };
+        }
+
+        // --- 8 bis. BBR2 ------------------------------------------------------
+        // Les lanceurs parlent à leur propre service en boucle locale, que BBR2 peut bloquer sous Windows 11
+        // (forums Blizzard et Steam, 2026). CUBIC est l'algorithme par défaut de Windows.
+        private static Item CheckBbr2()
+        {
+            bool bad = Sys.CongestionProviderIs("bbr2") == true;
+            return new Item
+            {
+                Id = "bbr2",
+                Name = "Algorithme TCP BBR2 actif",
+                Problem = bad, DefaultCheck = bad,
+                Status = bad
+                    ? "BBR2 peut bloquer Steam (aucune fenêtre) et Battle.net (« agent endormi ») sous Windows 11"
+                    : "pas de BBR2",
+                Repair = delegate(Action<string, int> log)
+                {
+                    Sys.RunThrow(Sys.Sys32("netsh.exe"), "interface tcp set supplemental template=internet congestionprovider=cubic", "Retour à CUBIC");
+                    log("TCP : CUBIC remis, l'algorithme par défaut de Windows. Relance Steam ou Battle.net.", 1);
                 }
             };
         }

@@ -1233,9 +1233,10 @@ namespace BTOptimizer
 
             list.Add(new Tweak
             {
-                Id = "ipv6_tunnels_off", Category = Cat.Reseau, Esport = true, Reboot = true,
+                Id = "ipv6_tunnels_off", Category = Cat.Reseau, Reboot = true,
+                Risque = Risque.Fonction,
                 Name = "Désactiver les tunnels IPv6 (Teredo / 6to4 / ISATAP)",
-                Desc = "Coupe les interfaces de tunnel IPv6 (Teredo, 6to4, ISATAP) souvent inutiles et sources de latence/instabilité, tout en gardant l'IPv6 natif et l'IPv4 intacts (DisabledComponents=0x01). « Rétablir » réactive les tunnels.",
+                Desc = "Coupe les tunnels IPv6 (Teredo, 6to4, ISATAP) et garde l'IPv6 natif et l'IPv4 (DisabledComponents=0x01). Aucun gain de latence démontré. Contrepartie : le multijoueur et le chat vocal de certains jeux Xbox passent par Teredo et ne marchent plus sans lui. Microsoft déconseille de désactiver des composants d'IPv6. « Rétablir » réactive les tunnels.",
                 BackupKeys = new[] { @"HKLM\SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters" },
                 Apply  = () => Sys.SetMachine(@"SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters", "DisabledComponents", 1, RegistryValueKind.DWord),
                 Revert = () => Sys.DelMachine(@"SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters", "DisabledComponents"),
@@ -1878,7 +1879,7 @@ namespace BTOptimizer
                 Id = "xbox_services_off", Category = Cat.Services,
                 Risque = Risque.Fonction,
                 Name = "Désactiver les services Xbox (si tu ne joues pas à des jeux Xbox/PC Game Pass)",
-                Desc = "Arrête les services Xbox Live/Game Save. À ÉVITER si tu utilises le Game Pass ou des jeux du Microsoft Store. Réversible.",
+                Desc = "Arrête les services Xbox : connexion Xbox Live, sauvegardes en ligne, multijoueur et accessoires Xbox. À ÉVITER si tu utilises le Game Pass, des jeux du Microsoft Store ou une manette Xbox. Aucun gain de FPS mesuré : ces services ne démarrent qu'à la demande. Dans aucun préréglage. Réversible.",
                 Apply = () =>
                 {
                     Sys.ConfigureService("XblAuthManager", "disabled", true, false);
@@ -2038,7 +2039,7 @@ namespace BTOptimizer
                 Id = "tablet_service_off", Category = Cat.Services,
                 Risque = Risque.Fonction,
                 Name = "Désactiver le service clavier tactile / manuscrit (PC sans tactile)",
-                Desc = "Arrête TabletInputService (clavier tactile, saisie manuscrite), inutile sur un PC de bureau sans écran tactile. « Rétablir » le remet à la demande.",
+                Desc = "Arrête TabletInputService (clavier tactile, saisie manuscrite). Déconseillé : sous Windows 10 et Windows 11 21H2, la recherche du menu Démarrer peut alors ne plus accepter le clavier. « Rétablir » le remet à la demande.",
                 Apply  = () => Sys.ConfigureService("TabletInputService", "disabled", true, false),
                 Revert = () => Sys.ConfigureService("TabletInputService", "demand", false, false),
                 Check  = () => Sys.ServiceDisabled("TabletInputService")
@@ -2062,9 +2063,9 @@ namespace BTOptimizer
             list.Add(new Tweak
             {
                 Id = "llmnr_off", Category = Cat.Reseau, Recommended = true,
-                Risque = Risque.Securite,
-                Name = "Désactiver LLMNR (résolution multicast) — sécurité + latence",
-                Desc = "Coupe la résolution de noms multicast LLMNR : réduit une surface d'attaque connue et évite des requêtes réseau inutiles. Le DNS classique reste intact. « Rétablir » réactive.",
+                Risque = Risque.Fonction,
+                Name = "Désactiver LLMNR (résolution multicast) — sécurité",
+                Desc = "Coupe la résolution de noms multicast LLMNR : réduit une surface d'attaque connue. Le DNS classique reste intact. Contrepartie : sur un réseau local, un ancien PC ou NAS peut ne plus être trouvé par son nom. « Rétablir » réactive.",
                 BackupKeys = new[] { @"HKLM\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient" },
                 Apply  = () => Sys.SetMachine(@"SOFTWARE\Policies\Microsoft\Windows NT\DNSClient", "EnableMulticast", 0, RegistryValueKind.DWord),
                 Revert = () => Sys.DelMachine(@"SOFTWARE\Policies\Microsoft\Windows NT\DNSClient", "EnableMulticast"),
@@ -2190,7 +2191,7 @@ namespace BTOptimizer
             {
                 Id = "wait_kill_service", Category = Cat.Rapidite,
                 Name = "Réduire le délai d'arrêt des services (arrêt plus rapide)",
-                Desc = "Windows attend moins longtemps un service récalcitrant avant de l'arrêter (2 s au lieu de 5). « Rétablir » remet 5 s.",
+                Desc = "Windows attend moins longtemps un service récalcitrant avant de l'arrêter (2 s au lieu de 5). Ne change rien en jeu. Contrepartie : un service encore en train d'écrire est coupé plus tôt. « Rétablir » remet 5 s.",
                 BackupKeys = new[] { @"HKLM\SYSTEM\CurrentControlSet\Control" },
                 Apply  = () => Sys.SetMachine(@"SYSTEM\CurrentControlSet\Control", "WaitToKillServiceTimeout", "2000", RegistryValueKind.String),
                 Revert = () => Sys.SetMachine(@"SYSTEM\CurrentControlSet\Control", "WaitToKillServiceTimeout", "5000", RegistryValueKind.String),
@@ -2797,7 +2798,7 @@ namespace BTOptimizer
             {
                 Id = "games_cpu_priority_high", Category = Cat.Systeme, Esport = true,
                 Name = "Priorité CPU « Haute » pour les jeux compétitifs (CS2, OW2, Valorant…)",
-                Desc = "Windows lance ces jeux en priorité processeur Haute (PerfOptions, mécanisme officiel — aucune injection, compatible anti-cheat) : quand le CPU sature, le jeu passe devant les tâches de fond. Précieux sur les machines limitées par le CPU. Réversible.",
+                Desc = "Windows lance ces jeux en priorité processeur Haute (PerfOptions, mécanisme officiel — aucune injection, compatible anti-cheat) : quand le processeur sature, le jeu passe devant les tâches de fond. Utile seulement si d'autres programmes chargent le processeur pendant la partie ; aucun effet attendu quand c'est la carte graphique qui limite. Contrepartie : un jeu qui prend tout le processeur peut faire attendre le reste (voix, enregistrement). Réversible.",
                 BackupKeys = new[] { @"HKLM\" + GameScan.IfeoKey },
                 Apply = () =>
                 {
@@ -2972,10 +2973,10 @@ namespace BTOptimizer
 
             list.Add(new Tweak
             {
-                Id = "tcp_ctcp", Category = Cat.Reseau, Esport = true,
+                Id = "tcp_ctcp", Category = Cat.Reseau,
                 Risque = Risque.AnnulationNonGarantie,
-                Name = "Contrôle de congestion TCP « CTCP » (montée en débit plus rapide)",
-                Desc = "Remplace l'algorithme de congestion du profil Internet par CTCP : le débit remonte plus vite après une perte de paquets — téléchargements et jeux TCP plus réactifs sur connexion chargée. « Rétablir » remet CUBIC, l'algorithme par défaut de Windows.",
+                Name = "Contrôle de congestion TCP « CTCP » (ancien algorithme de Windows)",
+                Desc = "Remplace CUBIC, l'algorithme par défaut de Windows, par CTCP, l'ancien. Aucune mesure ne montre un gain en jeu, et la plupart des jeux en ligne utilisent l'UDP, que ce réglage ne touche pas. « Rétablir » remet CUBIC.",
                 Apply  = () => Sys.RunThrow(Sys.Sys32("netsh.exe"), "interface tcp set supplemental template=internet congestionprovider=ctcp", "Activation de CTCP"),
                 Revert = () => Sys.RunThrow(Sys.Sys32("netsh.exe"), "interface tcp set supplemental template=internet congestionprovider=cubic", "Retour à CUBIC"),
                 Check  = () => Sys.CongestionCtcp()
@@ -2997,7 +2998,7 @@ namespace BTOptimizer
                 Id = "fast_close", Category = Cat.Rapidite,
                 Risque = Risque.Fonction,
                 Name = "Fermetures et menus plus rapides (délais Windows raccourcis)",
-                Desc = "Menus plus vifs (8 ms au lieu de 400) et arrêt du PC plus rapide : les applis qui ne répondent "
+                Desc = "Menus sans délai (0 ms au lieu de 400) et arrêt du PC plus rapide : les applis qui ne répondent "
                      + "pas sont fermées après 1-2 s au lieu de 5-20. ATTENTION : à l'arrêt, Windows peut fermer d'office "
                      + "une appli avec du travail non enregistré (AutoEndTasks). « Rétablir » remet les valeurs par défaut.",
                 BackupKeys = new[] { @"HKCU\Control Panel\Desktop", @"HKLM\SYSTEM\CurrentControlSet\Control" },
@@ -3006,7 +3007,7 @@ namespace BTOptimizer
                     Sys.SetUser(@"Control Panel\Desktop", "AutoEndTasks", "1", RegistryValueKind.String);
                     Sys.SetUser(@"Control Panel\Desktop", "HungAppTimeout", "1000", RegistryValueKind.String);
                     Sys.SetUser(@"Control Panel\Desktop", "WaitToKillAppTimeout", "2000", RegistryValueKind.String);
-                    Sys.SetUser(@"Control Panel\Desktop", "MenuShowDelay", "8", RegistryValueKind.String);
+                    Sys.SetUser(@"Control Panel\Desktop", "MenuShowDelay", "0", RegistryValueKind.String);
                     Sys.SetMachine(@"SYSTEM\CurrentControlSet\Control", "WaitToKillServiceTimeout", "2000", RegistryValueKind.String);
                 },
                 Revert = () =>
@@ -3019,7 +3020,9 @@ namespace BTOptimizer
                 },
                 // Idem : le délai de menu est en ruche utilisateur, le délai des services en ruche
                 // machine. Les deux ou rien.
-                Check = () => Sys.StrEquals(Sys.GetUser(@"Control Panel\Desktop", "MenuShowDelay"), "8")
+                // « 8 » : valeur posée jusqu'à la 16.21, avant l'accord avec « Menus instantanés ».
+                Check = () => (Sys.StrEquals(Sys.GetUser(@"Control Panel\Desktop", "MenuShowDelay"), "0")
+                               || Sys.StrEquals(Sys.GetUser(@"Control Panel\Desktop", "MenuShowDelay"), "8"))
                            && Sys.StrEquals(Sys.GetMachine(@"SYSTEM\CurrentControlSet\Control", "WaitToKillServiceTimeout"), "2000")
             });
 
@@ -3199,7 +3202,7 @@ namespace BTOptimizer
                 Risque = Risque.AnnulationNonGarantie,
                 Preuve = NiveauPreuve.NonMesure,
                 Name = "5G/4G : contrôle de congestion BBR2 (au lieu de CUBIC)",
-                Desc = "CUBIC, l'algorithme par défaut de Windows, interprète toute perte de paquet comme un embouteillage et casse son débit — or sur un lien RADIO, des paquets se perdent sans qu'il y ait le moindre embouteillage. BBR2 raisonne en débit et en temps de trajet plutôt qu'en pertes : sur une box 4G/5G, il tient un débit bien plus stable et remplit moins les files d'attente (donc moins de bufferbloat). Inutile sur fibre/ADSL, où CUBIC fait très bien l'affaire. Demande Windows 11 22H2 ou plus récent ; si ta version ne connaît pas BBR2, l'application échouera proprement sans rien casser. Défaut connu sur certaines versions (signalé par des utilisateurs depuis 24H2) : des applis qui se parlent en boucle locale, comme Steam, peuvent ne plus se connecter ; dans ce cas, « Rétablir ». Remplace le réglage « CTCP » (même paramètre). « Rétablir » remet CUBIC. Effet non démontré par une mesure d'ONYX : à garder si ton débit et ton ping, mesurés avant/après sur ta box, le confirment.",
+                Desc = "CUBIC, l'algorithme par défaut de Windows, interprète toute perte de paquet comme un embouteillage et casse son débit — or sur un lien RADIO, des paquets se perdent sans qu'il y ait le moindre embouteillage. BBR2 raisonne en débit et en temps de trajet plutôt qu'en pertes : sur une box 4G/5G, il tient un débit bien plus stable et remplit moins les files d'attente (donc moins de bufferbloat). Inutile sur fibre/ADSL, où CUBIC fait très bien l'affaire. Demande Windows 11 22H2 ou plus récent ; si ta version ne connaît pas BBR2, l'application échouera proprement sans rien casser. Défaut signalé par des utilisateurs sous Windows 11 24H2 et 25H2 : les applis qui se parlent en boucle locale se bloquent. Steam peut ne plus afficher de fenêtre et Battle.net dire que son agent dort ; dans ce cas, « Rétablir ». Remplace le réglage « CTCP » (même paramètre). « Rétablir » remet CUBIC. Effet non démontré par une mesure d'ONYX : à garder si ton débit et ton ping, mesurés avant/après sur ta box, le confirment.",
                 Apply  = () => Sys.RunThrow(Sys.Sys32("netsh.exe"), "interface tcp set supplemental template=internet congestionprovider=bbr2", "Activation de BBR2"),
                 Revert = () => Sys.RunThrow(Sys.Sys32("netsh.exe"), "interface tcp set supplemental template=internet congestionprovider=cubic", "Retour à CUBIC"),
                 Check  = () => Sys.CongestionProviderIs("bbr2")
@@ -3209,10 +3212,11 @@ namespace BTOptimizer
             {
                 Id = "ipv6_restore", Category = Cat.Reseau, Reboot = true,
                 Name = "IPv4 partagée (CGNAT) : rendre l'IPv6 complète au système",
-                Desc = "Sur une box 4G/5G, ton adresse IPv4 est PARTAGÉE avec d'autres abonnés (CGNAT) : aucune redirection de port ne fonctionne et le NAT reste « strict » dans les jeux. L'IPv6, elle, te donne une adresse à toi — c'est la seule sortie propre. Or beaucoup d'« optimiseurs » (et l'optimisation « tunnels IPv6 » de cette app, pensée pour la fibre) écrivent DisabledComponents et bride l'IPv6. Ceci l'efface et rend l'IPv6 entière. À cocher si tu es sur box mobile ; sur fibre, laisse plutôt l'autre réglage. Les deux touchent la MÊME valeur : activer l'un désactive l'autre, c'est normal.",
+                Desc = "Sur une box 4G/5G, ton adresse IPv4 est PARTAGÉE avec d'autres abonnés (CGNAT) : aucune redirection de port ne fonctionne et le NAT reste « strict » dans les jeux. L'IPv6, elle, te donne une adresse à toi — c'est la seule sortie propre. Or beaucoup d'« optimiseurs » (et le réglage « tunnels IPv6 » de cette app) écrivent DisabledComponents et brident l'IPv6. Ceci l'efface et rend l'IPv6 entière. Sur un Windows d'origine, il n'y a rien à rétablir. Les deux touchent la MÊME valeur : activer l'un désactive l'autre, c'est normal.",
                 BackupKeys = new[] { @"HKLM\SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters" },
                 Apply  = () => Sys.DelMachine(Tcpip6Key, "DisabledComponents"),
-                Revert = () => Sys.SetMachine(Tcpip6Key, "DisabledComponents", 1, RegistryValueKind.DWord),
+                // Le journal remet la valeur trouvée. Sans journal, écrire 1 couperait les tunnels d'un PC sain.
+                Revert = () => { },
                 Check  = () => Sys.GetMachine(Tcpip6Key, "DisabledComponents") == null
                             || Sys.IntEquals(Sys.GetMachine(Tcpip6Key, "DisabledComponents"), 0)
             });

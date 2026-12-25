@@ -77,6 +77,32 @@ namespace BTOptimizer
             return null;
         }
 
+        /// <summary>
+        /// Souris qui saccade dans certains jeux, ou null. Défaut de Windows 11 24H2, 25H2 et 26H2,
+        /// corrigé par KB5127648 (13 octobre 2026, révision 9711 des trois builds) :
+        /// support.microsoft.com, « KB5127648 (OS Builds 26300.9711, 26200.9711, 26100.9711) ».
+        /// </summary>
+        public static string SourisSaccadee(int build, int ubr)
+        {
+            if (build != 26100 && build != 26200 && build != 26300) return null;
+            if (ubr <= 0 || ubr >= 9711) return null;
+            return "Il te manque la mise à jour Windows KB5127648 (13/10/2026). Elle corrige un défaut de Windows qui "
+                 + "peut faire saccader la souris dans certains jeux. Mets Windows à jour.";
+        }
+
+        /// <summary>
+        /// Service de saisie désactivé (Start = 4), ou null. Jusqu'à Windows 11 21H2, TabletInputService
+        /// lance ctfmon.exe : sans lui, la recherche de Windows et des fenêtres de connexion ignorent le
+        /// clavier (github.com/Open-Shell/Open-Shell-Menu/issues/1725). Un ancien préréglage d'ONYX le coupait.
+        /// </summary>
+        public static string SaisieCoupee(int build, int demarrage)
+        {
+            if (build >= 22621 || demarrage != 4) return null;
+            return "Le service de saisie de Windows (TabletInputService) est désactivé. La recherche du menu Démarrer et "
+                 + "certaines fenêtres de connexion peuvent ne plus accepter le clavier. Rétablis le réglage « Désactiver "
+                 + "le service clavier tactile / manuscrit », puis redémarre le PC.";
+        }
+
         /// <summary>Premier problème connu qui s'applique, ou null.</summary>
         public static string Constat(int build, int ubr, string gpu, string versionPilote)
         {

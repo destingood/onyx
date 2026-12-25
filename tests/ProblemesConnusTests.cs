@@ -34,6 +34,31 @@ namespace BTOptimizer.Tests
             Banc.Verifie("pilote illisible : rien (pas d'affirmation sans lecture)", true,
                 ProblemesConnus.Constat(26200, 6899, Rtx, "") == null);
 
+            // ---- Souris saccadée dans certains jeux : corrigé par KB5127648 (13/10/2026, révision 9711)
+            string s = ProblemesConnus.SourisSaccadee(26200, 9710);
+            Banc.Verifie("souris saccadée : 25H2 avant 9711, signalé, KB nommée", true, s != null && s.Contains("KB5127648"));
+            Banc.Verifie("souris saccadée : 24H2 et 26H2 avant 9711, signalé", true,
+                ProblemesConnus.SourisSaccadee(26100, 8000) != null && ProblemesConnus.SourisSaccadee(26300, 9000) != null);
+            Banc.Verifie("souris saccadée : mise à jour en place, rien", true, ProblemesConnus.SourisSaccadee(26300, 9711) == null);
+            Banc.Verifie("souris saccadée : autre version de Windows, rien", true,
+                ProblemesConnus.SourisSaccadee(22631, 100) == null && ProblemesConnus.SourisSaccadee(28000, 100) == null);
+            Banc.Verifie("souris saccadée : révision illisible, rien", true, ProblemesConnus.SourisSaccadee(26200, 0) == null);
+
+            // ---- Service de saisie coupé : la recherche de Windows 10 n'accepte plus le clavier
+            string c = ProblemesConnus.SaisieCoupee(19045, 4);
+            Banc.Verifie("saisie coupée : Windows 10, signalé, réglage nommé", true, c != null && c.Contains("clavier tactile"));
+            Banc.Verifie("saisie coupée : Windows 11 21H2, signalé", true, ProblemesConnus.SaisieCoupee(22000, 4) != null);
+            Banc.Verifie("saisie coupée : service à la demande ou absent, rien", true,
+                ProblemesConnus.SaisieCoupee(19045, 3) == null && ProblemesConnus.SaisieCoupee(19045, -1) == null);
+            Banc.Verifie("saisie coupée : Windows 11 22H2 et plus, rien", true, ProblemesConnus.SaisieCoupee(22621, 4) == null);
+            string diag = CatalogueTests.Source("Diagnostics.cs");
+            Banc.Verifie("le diagnostic affiche les deux constats", true,
+                diag.Contains("ProblemesConnus.SourisSaccadee(") && diag.Contains("ProblemesConnus.SaisieCoupee("));
+
+            // ---- Vitesse du processeur mal affichée depuis KB5132057 : expliquée par le Copilote
+            Banc.Verifie("Copilote : vitesse du processeur mal affichée, KB nommée", true,
+                CatalogueTests.Source("KnowledgeBase.cs").Contains("KB5132057"));
+
             // ---- Gigabyte Control Center en arrière-plan (mesuré sur la machine de test, 24/11/2026)
             const string Gcc = @"C:\Program Files\GIGABYTE\Control Center\GCC.exe";
             string g = ProblemesConnus.LogicielCarteMere(new[] { "explorer", "GCC" }, new[] { @"C:\Windows\explorer.exe", Gcc });

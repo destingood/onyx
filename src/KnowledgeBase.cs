@@ -59,6 +59,7 @@ namespace BTOptimizer
             "Quand la VRAM de la carte graphique déborde (textures Ultra en 4K sur une petite carte), le jeu pioche dans la RAM système bien plus lente → grosses saccades. Baisser la qualité des textures d'un cran est le remède gratuit.",
             "Si en jeu le GPU est utilisé à moins de ~95 % (visible dans l'overlay ou HWiNFO) et que les FPS plafonnent, c'est souvent le PROCESSEUR ou la RAM qui limite : baisser la résolution n'aidera pas ; réduire distance d'affichage, ombres et foule oui.",
             "Un navigateur avec beaucoup d'onglets (Chrome, Edge) mange RAM et CPU en fond et fait chuter les FPS : le fermer avant de jouer libère des ressources, gratuitement.",
+            "Depuis la mise à jour KB5132057 (novembre 2026), le Gestionnaire des tâches de Windows 11 peut afficher une vitesse de processeur trop basse, bloquée à la fréquence de base. Microsoft confirme que seul l'affichage est faux : ni le PC ni ONYX ne brident le processeur.",
             "Le mode d'alimentation « Performances élevées » (ou « Performances optimales ») empêche le CPU de se brider en jeu : à activer dans les options d'alimentation de Windows, réversible.",
             "Le Mode Jeu de Windows priorise le jeu au premier plan et limite les tâches de fond pendant la partie : à laisser activé (Paramètres → Jeux → Mode Jeu).",
             "Le Resizable BAR (NVIDIA) / Smart Access Memory (AMD) laisse le CPU accéder à toute la VRAM d'un coup : quelques % de FPS gratuits sur les cartes récentes, à activer dans le BIOS.",

@@ -61,6 +61,10 @@ namespace BTOptimizer
             // Planification GPU à accélération matérielle : Windows 10 2004.
             { "hags", new Regle { Min = 19041 } },
             // learn.microsoft.com/windows/client-management/manage-notepad : Windows 11 22H2, Bloc-notes 11.2503.16.0.
+            // TabletInputService n'existe plus à partir de 22H2 (remplacé par TextInputManagementService) :
+            // github.com/Open-Shell/Open-Shell-Menu/issues/1725, et absent du PC de test (26300).
+            { "tablet_service_off", new Regle { Max = 22620,
+                ApresMax = "ce service n'y existe plus" } },
             { "notepad_ai_off", new Regle { Min = 22621 } },
             // policy-csp-windowsai, DisableCocreator / DisableGenerativeFill / DisableImageCreator : 22621.4870 et 26100.3360.
             // Famille absente du tableau « Editions » mais pas déclarée ignorée : laissée, la fiche le dit.
@@ -119,7 +123,11 @@ namespace BTOptimizer
         /// <summary>« Windows 11 24H2 » pour un build ; le numéro seul si la version n'est pas connue.</summary>
         public static string NomVersion(int build)
         {
-            if (build >= 26200) return "Windows 11 25H2 ou plus récent";
+            // 26H1 (28000) n'équipe que des appareils neufs ; 26H2 (26300) est sortie après, avec un numéro plus bas.
+            if (build >= 28000 && build < 29000) return "Windows 11 26H1";
+            if (build >= 26400) return "Windows 11 (build " + build + ")";
+            if (build >= 26300) return "Windows 11 26H2";
+            if (build >= 26200) return "Windows 11 25H2";
             if (build >= 26100) return "Windows 11 24H2";
             if (build >= 22631) return "Windows 11 23H2";
             if (build >= 22621) return "Windows 11 22H2";

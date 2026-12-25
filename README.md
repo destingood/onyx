@@ -66,8 +66,8 @@ seul), mais selon l'humeur de SAC il peut être bloqué : **préfère le `.bat`*
   qui retire les réglages néfastes laissés par d'anciens guides.
 - **Presets** : `Recommandé` (sûr), **`Auto (adapté à mon PC)`** (détecte SSD/HDD, GPU,
   RAM → coche intelligemment : pas de SysMain/Prefetch off sur disque mécanique, sécurité
-  et expérimental laissés à ton choix), `eSport` (agressif), **`Benchmark`** (tout sauf
-  sécurité), `Tout`, `Rien`.
+  et expérimental laissés à ton choix), `eSport` (agressif), **`Benchmark`** (tout, sauf la
+  sécurité, les réglages déconseillés par les avis publiés, le confort et ce dont ton PC se sert), `Tout`, `Rien`.
 - **Barre de recherche** : filtre les 62 optimisations par nom, catégorie ou description.
 - **Détection matérielle** affichée au démarrage (CPU, RAM, GPU, type de disque).
 - **Timer Windows 1 ms** en direct + **affichage temps réel de la résolution du

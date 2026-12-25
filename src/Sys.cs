@@ -343,14 +343,15 @@ namespace BTOptimizer
             get { return Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"); }
         }
 
-        public static bool RemoveAppxByName(string namePattern, Action<string, int> log)
+        public static RetraitAppli RemoveAppxByName(string namePattern, Action<string, int> log)
         {
-            string cmd = "-NoProfile -ExecutionPolicy Bypass -Command \"Get-AppxPackage -AllUsers -Name '"
-                       + namePattern + "*' | Remove-AppxPackage -ErrorAction SilentlyContinue\"";
-            NativeResult r = Run(PowerShellExe, cmd, 300000);
-            bool ok = r.ExitCode == 0;
-            if (log != null) log((ok ? "Retiré : " : "Absent/échec : ") + namePattern, ok ? 1 : 2);
-            return ok;
+            string script = ApplisWindows.Commande(namePattern);
+            RetraitAppli r = script == null ? RetraitAppli.Echec : ApplisWindows.Lire(
+                Run(PowerShellExe, "-NoProfile -ExecutionPolicy Bypass -Command \"" + script + "\"", 300000).ExitCode);
+            if (log != null)
+                log((r == RetraitAppli.Retiree ? "Retiré : " : r == RetraitAppli.Absente ? "Déjà absent : " : "Échec : ")
+                    + namePattern, r == RetraitAppli.Retiree ? 1 : r == RetraitAppli.Absente ? 0 : 2);
+            return r;
         }
 
         // ------------------------------------------------------------------
@@ -1828,13 +1829,16 @@ namespace BTOptimizer
                 return;
             }
             log("Restauration depuis : " + folder, 0);
+            int ok = 0;
             foreach (string f in files)
             {
                 NativeResult r = Run(Sys32("reg.exe"), "import \"" + f + "\"");
-                if (r.ExitCode == 0) log("Importé : " + Path.GetFileName(f), 1);
+                if (r.ExitCode == 0) { ok++; log("Importé : " + Path.GetFileName(f), 1); }
                 else log("Échec import : " + Path.GetFileName(f), 3);
             }
-            log("Restauration terminée. Un redémarrage peut être nécessaire.", 2);
+            int ko = files.Length - ok;
+            log((ko == 0 ? "Restauration terminée : " : "Restauration INCOMPLÈTE : ") + ok + " fichier(s) importé(s), " + ko + " en échec."
+                + (ok > 0 ? " Un redémarrage peut être nécessaire." : ""), ko == 0 ? 1 : 3);
         }
 
         private static string SanitizeFileName(string s)

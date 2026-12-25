@@ -5,6 +5,44 @@ celles qui ne le garantissent pas sont signalées (voir plus bas). Aucune n'util
 d'injection (compatible anticheat), et rien n'est modifié sans ton action. Les versions suivent
 l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche automatiquement.
 
+## v16.22 — Les préréglages ne coupent plus ce dont ton PC se sert
+
+- **Préréglage Benchmark corrigé.** Il cochait presque tout le catalogue sans regarder ton PC. Il pouvait donc couper
+  les services Xbox (Game Pass, multijoueur, accessoires), l'imprimante, la recherche de Windows, le Wi-Fi et le Bluetooth
+  d'un portable. Il tient maintenant compte de ton matériel, et ces réglages ne s'activent plus qu'à la main.
+- **Turbo agressif retiré de Benchmark**, comme des autres préréglages.
+- **Fin des mises à jour de Windows.** Le diagnostic te prévient quand ta version de Windows ne reçoit plus de mises à
+  jour de sécurité, et te dit quoi faire. C'est le cas de Windows 11 24H2 Famille et Pro depuis le 13/10/2026, et de
+  Windows 10 sans le programme de mises à jour prolongées. Ça protège ton PC, ça ne change pas tes FPS.
+- **Priorité « Haute » des jeux : un avis honnête.** Elle aide si d'autres programmes chargent le processeur, pas quand
+  c'est la carte graphique qui limite. La fiche donne le pour, le contre et la source Microsoft.
+- **Windows 11 26H2 et 26H1** sont nommés correctement.
+- **Recherche du menu Démarrer sous Windows 10 : corrigé.** Les préréglages Agressif et Benchmark coupaient un service
+  dont Windows 10 et Windows 11 21H2 se servent pour la saisie : la recherche pouvait ne plus accepter le clavier. Aucun
+  préréglage n'y touche plus. S'il est coupé sur ton PC, le diagnostic te le dit : rétablis « Désactiver le service
+  clavier tactile / manuscrit », puis redémarre.
+- **Retrait des applis Xbox : corrigé.** Cocher « Xbox » enlevait aussi la connexion au compte, dont l'appli Xbox a besoin.
+  Elle est maintenant gardée. Si tu l'avais perdue, réinstalle « Xbox Identity Provider » depuis le Microsoft Store.
+- **Retrait des applis Windows : un vrai bilan.** ONYX vérifie après coup et distingue ce qui est retiré, déjà absent ou en
+  échec. Avant de retirer la barre de jeu, il prévient du message « ms-gamebar » qui peut apparaître et dit comment l'éviter.
+- **Souris qui saccade dans certains jeux.** Microsoft a corrigé ce défaut de Windows 11 en octobre 2026 (KB5127648). Le
+  diagnostic te prévient si cette mise à jour te manque.
+- **Vitesse du processeur trop basse dans le Gestionnaire des tâches ?** Depuis novembre 2026, c'est un défaut d'affichage
+  reconnu par Microsoft. Le Copilote l'explique : ton processeur n'est pas bridé.
+- **Steam ou Battle.net qui ne s'ouvre plus : une cause trouvée.** Le réglage réseau BBR2 peut bloquer ces lanceurs sous
+  Windows 11 24H2 et 25H2, d'après plusieurs signalements. Benchmark l'activait, et « Réseau : TOUT optimiser » aussi sur une
+  box 4G ou 5G. Plus maintenant. Si tu l'as, la réparation des boutiques le voit et remet le réglage d'origine de Windows.
+- **Multijoueur Xbox : corrigé.** Plusieurs préréglages coupaient les tunnels IPv6, dont certains jeux Xbox ont besoin pour
+  jouer et parler en ligne, sans gain démontré. Aucun préréglage ne le fait plus. Si c'est déjà fait sur ton PC, clique sur
+  « Rétablir les déconseillés » dans la page Optimiser, puis redémarre.
+- **Benchmark ne se contredit plus.** Il cochait à la fois « couper les tunnels IPv6 » et « les rendre », et deux algorithmes
+  réseau opposés. Un contrôle automatique empêche que ça revienne.
+- **Ces réglages ne s'activent plus qu'à la main** : mises à jour du Microsoft Store, redémarrage de Windows Update, recherche
+  de pilotes, alerte de disque plein, écran de verrouillage, historique du presse-papiers (Win + V) et algorithme réseau CTCP. Ils
+  n'apportent aucun gain démontré en jeu, et certains retardent des mises à jour.
+- **« Réseau : TOUT optimiser » annonce le vrai résultat** : ce qui est en place, sans objet ou en échec, et non le nombre demandé.
+- **« Rétablir » de l'IPv6 complète : corrigé.** Sur un PC où rien n'était coupé, il pouvait couper les tunnels.
+
 ## v16.21 — Revenir en arrière pour de bon, et des avis pour et contre sur les réglages
 
 Les avis publiés sur les autres optimiseurs reviennent sur le même reproche : « c'est pire qu'avant, et même désinstallé, ça le

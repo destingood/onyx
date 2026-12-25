@@ -267,7 +267,7 @@ namespace BTOptimizer
                 "Coche « MMCSS : désactiver le mode paresseux (NoLazyMode) ».");
             AddCheck(gWin, GamesPriorityHigh(),
                 "Priorité CPU « Haute » pour les jeux", "Les jeux compétitifs passent devant les tâches de fond quand le CPU sature.",
-                "Coche « Priorité CPU Haute pour les jeux compétitifs » — le levier qui aide quand c'est le CPU qui limite (ex. OW2).");
+                "Coche « Priorité CPU Haute pour les jeux compétitifs » — utile si des programmes de fond chargent le processeur, sans effet si la carte graphique limite.");
             try
             {
                 double ms = Native.CurrentTimerMs();

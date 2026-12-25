@@ -14,8 +14,8 @@ namespace BTOptimizer
     /// (vérifié, retour arrière automatique s'il ne répond pas) → mesure après.
     ///
     /// Deux garde-fous d'honnêteté :
-    ///  • sur un lien mobile ou en CGNAT, on N'applique PAS la coupure des tunnels IPv6 :
-    ///    l'IPv6 est justement la sortie de secours du NAT partagé ;
+    ///  • derrière une IPv4 partagée (CGNAT), on rend l'IPv6 et Teredo : c'est la sortie de secours
+    ///    du NAT. La coupure des tunnels n'est jamais posée ici, elle est écartée des préréglages ;
     ///  • un DNS n'est adopté que s'il est NETTEMENT plus rapide ET qu'il répond après bascule.
     /// </summary>
     internal static class NetAllFix
@@ -74,12 +74,12 @@ namespace BTOptimizer
             L("   Lien : " + MobileNet.AccessLabel(rep.Kind) + (sharedIp ? " · IPv4 partagée (CGNAT)" : ""), 0);
 
             L("④ Optimisations réseau du catalogue (sauvegarde .reg automatique)…", 0);
-            ApplyCatalog(o, sharedIp, L);
+            ApplyCatalog(o, L);
 
             if (mobile || sharedIp)
             {
                 L("⑤ Réglages spécifiques 4G/5G…", 0);
-                ApplyMobileExtras(o, mobile, sharedIp, L);
+                ApplyMobileExtras(o, sharedIp, L);
             }
             else o.Skipped.Add("Réglages spéciaux 4G/5G : non appliqués — ton lien n'en est pas un (c'est très bien).");
 
@@ -101,7 +101,7 @@ namespace BTOptimizer
         }
 
         // ------------------------------------------------------------------
-        private static void ApplyCatalog(Outcome o, bool sharedIp, Action<string, int> L)
+        private static void ApplyCatalog(Outcome o, Action<string, int> L)
         {
             try
             {
@@ -110,12 +110,6 @@ namespace BTOptimizer
                 {
                     if (t.Category != Cat.Reseau) continue;
                     if (!t.Recommended && !t.Esport) continue;
-                    if (sharedIp && t.Id == "ipv6_tunnels_off")
-                    {
-                        o.Skipped.Add("Tunnels IPv6 laissés en place — ton adresse IPv4 est partagée (CGNAT), "
-                                    + "l'IPv6 est ta seule sortie propre pour le jeu.");
-                        continue;
-                    }
                     bool? already = null;
                     try { if (t.Check != null) already = t.Check(); } catch { }
                     if (already == true) continue;         // déjà actif : on n'y touche pas
@@ -123,20 +117,25 @@ namespace BTOptimizer
                 }
                 if (sel.Count == 0) { o.Done.Add("Optimisations réseau : déjà toutes actives."); return; }
 
-                Engine.Run(sel, true, true, false, L);     // apply, backup .reg, pas de 2e point de restauration
-                foreach (Tweak t in sel) if (t.Reboot) o.RebootNeeded = true;
-                o.Done.Add(sel.Count + " optimisation(s) réseau appliquée(s) (réversibles depuis l'optimiseur).");
+                EngineResult r = Engine.Run(sel, true, true, false, L);     // apply, backup .reg, pas de 2e point de restauration
+                Note(o, r, "Réglages réseau");
             }
             catch (Exception ex) { L("   Catalogue réseau : " + ex.Message, 3); }
         }
 
-        /// <summary>Les réglages qui n'ont de sens QUE sur un accès mobile ou en IPv4 partagée :
-        /// BBR2 (lien radio), IPv6 complète et Teredo (sortie du CGNAT). Hors presets par
-        /// nature — c'est ici, une fois le lien reconnu, qu'ils prennent tout leur sens.</summary>
-        private static void ApplyMobileExtras(Outcome o, bool mobile, bool sharedIp, Action<string, int> L)
+        /// <summary>Compte-rendu tiré du résultat, pas de la demande.</summary>
+        private static void Note(Outcome o, EngineResult r, string quoi)
+        {
+            if (r.RebootNeeded) o.RebootNeeded = true;
+            (r.Ok > 0 && !r.PrepFailed ? o.Done : o.Skipped).Add(quoi + " : " + r.Bilan(true));
+        }
+
+        /// <summary>Les réglages qui n'ont de sens QUE derrière une IPv4 partagée : IPv6 complète et
+        /// Teredo (sortie du CGNAT). Hors presets par nature, posés ici une fois le lien reconnu.
+        /// BBR2 n'en fait plus partie : il peut bloquer Steam et Battle.net (voir AvisReglages).</summary>
+        private static void ApplyMobileExtras(Outcome o, bool sharedIp, Action<string, int> L)
         {
             var ids = new List<string>();
-            if (mobile) ids.Add("tcp_bbr2");                 // congestion adaptée au radio
             if (sharedIp) { ids.Add("ipv6_restore"); ids.Add("teredo_client"); }
 
             foreach (string id in ids)
@@ -150,9 +149,8 @@ namespace BTOptimizer
                 if (already == true) continue;
                 try
                 {
-                    Engine.Run(new List<Tweak> { t }, true, true, false, L);
-                    if (t.Reboot) o.RebootNeeded = true;
-                    o.Done.Add(t.Name);
+                    EngineResult r = Engine.Run(new List<Tweak> { t }, true, true, false, L);
+                    Note(o, r, t.Name);
                 }
                 catch (Exception ex) { o.Skipped.Add(t.Name + " — refusé : " + ex.Message); }
             }

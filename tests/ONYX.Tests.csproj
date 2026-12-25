@@ -65,6 +65,7 @@
     <Compile Include="..\src\Doublons.cs" />
     <Compile Include="..\src\SuiviParallele.cs" />
     <Compile Include="..\src\ConstatsMateriel.cs" />
+    <Compile Include="..\src\ApplisWindows.cs" />
     <Compile Include="..\src\ProblemesConnus.cs" />
     <Compile Include="..\src\ShadersPrecompiles.cs" />
     <Compile Include="..\src\ModeXbox.cs" />
@@ -146,6 +147,8 @@
     <Compile Include="..\src\VeilleJeu.cs" />
     <Compile Include="..\src\ModeJeuRegles.cs" />
     <Compile Include="..\src\AvisReglages.cs" />
+    <Compile Include="..\src\SupportWindows.cs" />
+    <Compile Include="..\src\GardeMateriel.cs" />
     <Compile Include="..\src\OutilsLibres.cs" />
     <Compile Include="..\src\RangementApplis.cs" />
     <Compile Include="..\src\RangementOutils.cs" />

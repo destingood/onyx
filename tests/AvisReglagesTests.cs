@@ -32,12 +32,16 @@ namespace BTOptimizer.Tests
                     bloc.Contains("Recommended = true") || bloc.Contains("Esport = true"));
             }
 
+            Banc.Verifie("priorité Haute des jeux : a un avis", true, AvisReglages.De("games_cpu_priority_high") != null);
+            Banc.Verifie("priorité Haute des jeux : plus de gain annoncé sans mesure", false,
+                CatalogueTests.BlocDe(src, "games_cpu_priority_high").Contains("Précieux"));
+
             // Liste figée : y ajouter ou en retirer un réglage est une décision.
             var hors = new List<string>(AvisReglages.HorsAuto);
             hors.Sort(StringComparer.Ordinal);
             Banc.Egal("réglages écartés des sélections automatiques",
-                "background_apps_policy bg_apps cpu_idle_disable dynamic_tick fso_disable hags input_queues mpo_off "
-                + "netthrottle prefetch_off sysmain_off vbs_off", string.Join(" ", hors));
+                "background_apps_policy bg_apps cpu_idle_disable dynamic_tick fso_disable hags input_queues ipv6_tunnels_off "
+                + "mpo_off netthrottle prefetch_off sysmain_off tablet_service_off tcp_bbr2 tcp_ctcp vbs_off", string.Join(" ", hors));
 
             Banc.Verifie("réglage sans avis : rien d'inventé", true, AvisReglages.De("numlock_boot") == null
                 && AvisReglages.Texte("numlock_boot") == "" && AvisReglages.Etiquette("numlock_boot", true) == "");

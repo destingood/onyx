@@ -236,12 +236,84 @@ namespace BTOptimizer.Tests
             foreach (string id in cles.Keys)
                 Banc.Verifie(id + " : hors du préréglage Benchmark", true, auChoix.Contains("\"" + id + "\""));
             Banc.Verifie("Benchmark : écarte les réglages au choix", true,
-                mat.Substring(Math.Max(0, mat.IndexOf("BenchmarkIds(List<Tweak> all)", StringComparison.Ordinal)))
+                mat.Substring(Math.Max(0, mat.IndexOf("BenchmarkIds(List<Tweak> all, HwProfile hw)", StringComparison.Ordinal)))
                    .Contains("foreach (string id in AuChoix) ids.Remove(id);"));
             // Obsolètes ou réservées aux comptes Entra (learn.microsoft.com/deployedge) : écrites pour rien.
             foreach (string morte in new[] { "CryptoWalletEnabled", "EdgeFollowEnabled", "GamerModeEnabled", "WebWidgetAllowed" })
                 Banc.Verifie("Edge : stratégie sans effet écartée (" + morte + ")", false, src.Contains("\"" + morte + "\""));
             Banc.Verifie("edge_allege : dit la limite avec un compte Microsoft", true, BlocDe(src, "edge_allege").Contains("compte Microsoft"));
+        }
+
+        /// <summary>Un préréglage ne doit ni se contredire, ni baisser une protection, ni couper un lanceur de jeux.</summary>
+        internal static void Prereglages()
+        {
+            string src = Source() ?? "", mat = Source("Hardware.cs") ?? "";
+            string auChoix = Regex.Match(mat, @"AuChoix =\s*\{[^}]*\}").Value;
+            string agressif = Regex.Match(mat, @"AggroExtras =\s*\{[^}]*\}").Value;
+            Banc.Verifie("listes AuChoix et AggroExtras lisibles", true, auChoix != "" && agressif != "");
+
+            foreach (string id in new[] { "ipv6_restore", "teredo_client", "store_auto_update_off", "wu_reboot_off",
+                                          "driver_search_off", "low_disk_warning_off", "no_lock_screen", "clipboard_history_off" })
+                Banc.Verifie(id + " : au choix, hors de Benchmark", true, auChoix.Contains("\"" + id + "\""));
+
+            // Choix assumés pour un joueur (pilote maîtrisé, bande passante) : signalés, pas cachés.
+            var admis = new HashSet<string> { "wu_driver_exclude", "do_bg_bandwidth" };
+            var ecritures = new Dictionary<string, KeyValuePair<string, string>>();
+            foreach (var (id, bloc) in Blocs(src))
+            {
+                bool choix = auChoix.Contains("\"" + id + "\"");
+                if (choix)
+                    Banc.Verifie(id + " : au choix, donc dans aucun préréglage", false, agressif.Contains("\"" + id + "\"")
+                        || bloc.Contains("Recommended = true") || bloc.Contains("Esport = true"));
+                if (choix || AvisReglages.EstHorsAuto(id) || id == "spectre_off" || id == "vbs_off") continue;
+
+                if (bloc.Contains("Risque = Risque.Securite") && !admis.Contains(id))
+                    Banc.Verifie(id + " : baisse une protection, donc hors des préréglages", true, false);
+
+                // Deux réglages d'un même préréglage n'écrivent jamais deux valeurs différentes au même endroit.
+                foreach (KeyValuePair<string, string> e in Ecritures(bloc))
+                {
+                    if (ecritures.TryGetValue(e.Key, out var autre) && autre.Value != e.Value)
+                        Banc.Verifie(id + " contredit " + autre.Key + " sur " + e.Key, false, true);
+                    else ecritures[e.Key] = new KeyValuePair<string, string>(id, e.Value);
+                }
+            }
+            Banc.Verifie("écritures du catalogue comparées", true, ecritures.Count > 100);
+
+            // Sans journal, « Rétablir » écrivait 1 : il coupait les tunnels d'un PC qui n'avait rien.
+            Banc.Verifie("ipv6_restore : Rétablir ne coupe pas les tunnels d'un PC sain", true,
+                BlocDe(src, "ipv6_restore").Contains("Revert = () => { }"));
+            Banc.Verifie("llmnr_off : réduit une surface d'attaque, pas une protection", false,
+                BlocDe(src, "llmnr_off").Contains("Risque.Securite"));
+            Banc.Verifie("tcp_ctcp : plus de gain promis", false, Regex.IsMatch(BlocDe(src, "tcp_ctcp"), "plus rapide|plus réactifs"));
+            Banc.Verifie("ipv6_tunnels_off : dit ce que perd le multijoueur Xbox", true, BlocDe(src, "ipv6_tunnels_off").Contains("Xbox"));
+            Banc.Verifie("tcp_bbr2 : nomme Steam et Battle.net", true,
+                BlocDe(src, "tcp_bbr2").Contains("Steam") && BlocDe(src, "tcp_bbr2").Contains("Battle.net"));
+
+            string net = Source("NetAllFix.cs") ?? "";
+            Banc.Verifie("réparation réseau : n'active plus BBR2", false, net.Contains("\"tcp_bbr2\""));
+            Banc.Verifie("réparation réseau : annonce le résultat, pas la demande", false,
+                net.Contains("sel.Count + ") || Regex.IsMatch(net, @"^\s*Engine\.Run\(", RegexOptions.Multiline));
+            Banc.Verifie("restaurer une sauvegarde .reg : compte les échecs", true,
+                (Source("Sys.cs") ?? "").Contains("fichier(s) importé(s), "));
+            string boutique = Source("ShopFix.cs") ?? "";
+            Banc.Verifie("réparation des boutiques : reconnaît BBR2 et remet CUBIC", true,
+                boutique.Contains("items.Add(CheckBbr2());") && boutique.Contains("CongestionProviderIs(\"bbr2\")") && boutique.Contains("congestionprovider=cubic"));
+        }
+
+        /// <summary>Ce qu'un réglage écrit quand on l'applique : emplacement → valeur.</summary>
+        private static Dictionary<string, string> Ecritures(string bloc)
+        {
+            var r = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            int a = bloc.IndexOf("Apply", StringComparison.Ordinal), z = bloc.IndexOf("Revert", StringComparison.Ordinal);
+            if (a < 0 || z < a) return r;
+            string applique = bloc.Substring(a, z - a);
+            foreach (Match m in Regex.Matches(applique, @"Sys\.(Set|Del)(Machine|User)\((@""[^""]+""|\w+), ""([^""]*)""(?:, ([^,]+),)?"))
+                r[m.Groups[2].Value + " " + m.Groups[3].Value.Replace("Tcpip6Key", "@\"SYSTEM\\CurrentControlSet\\Services\\Tcpip6\\Parameters\"")
+                  + " " + m.Groups[4].Value] = m.Groups[1].Value == "Del" ? "(absente)" : m.Groups[5].Value;
+            foreach (Match m in Regex.Matches(applique, @"netsh\.exe""\), ""([^""=]+(?:=[^""= ]+ )?\w+)=(\w+)"""))
+                r["netsh " + m.Groups[1].Value] = m.Groups[2].Value;
+            return r;
         }
 
         /// <summary>Texte d'un réglage : de « Id = "&lt;id&gt;" » jusqu'au « }); » suivant.</summary>

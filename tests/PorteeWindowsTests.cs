@@ -26,6 +26,7 @@ namespace BTOptimizer.Tests
             Bornes("copilot_off", "Professional", new[] { 19045, 22621, 22631 }, new[] { 17763, 26100, 26300 });
             Bornes("dx_vrr", "Core", new[] { 18362, 19045, 26300 }, new[] { 17763 });
             Bornes("hags", "Core", new[] { 19041, 19045, 26300 }, new[] { 17763 });
+            Bornes("tablet_service_off", "Core", new[] { 17763, 19045, 22000 }, new[] { 22621, 26300 });
             Bornes("notepad_ai_off", "Core", new[] { 22621, 26300 }, new[] { 19045, 22000 });
             Bornes("paint_ai_off", "Professional", new[] { 22621, 26300 }, new[] { 19045, 22000 });
             Bornes("click_to_do_off", "Professional", new[] { 26100, 26300 }, new[] { 19045, 22631 });
@@ -41,6 +42,11 @@ namespace BTOptimizer.Tests
             Banc.Verifie("édition illisible : rien n'est écarté", true, Raison("consumer_features_off", 26100, "") == null);
             Banc.Verifie("réglage sans règle : valable partout", true, Raison("mouse_accel", 17763, "Core") == null);
             Banc.Verifie("la raison nomme la version de départ", true, Raison("recall_off", 22631, "Core").Contains("24H2"));
+
+            Banc.Egal("noms : 26H2", "Windows 11 26H2", PorteeWindows.NomVersion(26300));
+            Banc.Egal("noms : 25H2", "Windows 11 25H2", PorteeWindows.NomVersion(26200));
+            Banc.Egal("noms : 26H1", "Windows 11 26H1", PorteeWindows.NomVersion(28000));
+            Banc.Egal("noms : version encore inconnue", "Windows 11 (build 29000)", PorteeWindows.NomVersion(29000));
 
             // Marquage : décoché de tous les presets, donc jamais appliqué d'office.
             var flip = new Tweak { Id = "windowed_flip", Recommended = true, Esport = true, Preuve = NiveauPreuve.Mesure };

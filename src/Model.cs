@@ -6,7 +6,7 @@ namespace BTOptimizer
     public enum Risque
     {
         Aucun,                 // rien à perdre : annulable à l'identique, aucun effet de bord
-        Securite,              // baisse une protection (Spectre, VBS, mises à jour retardées, LLMNR…)
+        Securite,              // baisse une protection (Spectre, VBS, mises à jour retardées…)
         Fonction,              // coupe une fonction que l'utilisateur peut remarquer
         AnnulationNonGarantie  // « Rétablir » ne rend pas l'état d'origine à coup sûr (écriture non journalisée)
     }

@@ -482,9 +482,10 @@ namespace BTOptimizer
             };
             _btnBench.Click += (s, e) =>
             {
-                var ids = Hardware.BenchmarkIds(_tweaks);
+                if (_hw == null) _hw = Hardware.Detect();
+                var ids = Hardware.BenchmarkIds(_tweaks, _hw);
                 ApplyPreset(t => ids.Contains(t.Id));
-                Log("Preset Benchmark : tout sélectionné sauf les tweaks sécurité (Spectre, VBS).", 0);
+                Log("Preset Benchmark : tout sélectionné, sauf ce qui réduit la sécurité, ce que les avis publiés déconseillent, le confort et ce dont ce PC se sert (imprimante, Bluetooth, tactile, Xbox).", 0);
             };
             _btnApply.Click += OnApplyClicked;
             _btnRevert.Click += OnRevertClicked;

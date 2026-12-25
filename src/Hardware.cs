@@ -210,12 +210,12 @@ namespace BTOptimizer
             "ssdp_off", "wcncsvc_off", "dot3svc_off", "wfds_off", "diag_collector_off", "ajrouter_off",
             "fax_off", "wallet_service_off", "wisvc_off", "wmp_network_off", "dmwappush_off", "retail_demo_off",
             "semgr_off", "ndu_off", "geo_service_off", "phone_service_off", "smartcard_off",
-            "store_auto_update_off", "first_logon_anim_off", "low_disk_warning_off", "auto_end_tasks",
+            "first_logon_anim_off", "auto_end_tasks",
             "wait_kill_service", "recent_docs_off", "online_speech_off", "inking_personalization_off",
-            "lang_list_access_off", "voice_activation_off", "clipboard_cloud_off", "clipboard_history_off",
+            "lang_list_access_off", "voice_activation_off", "clipboard_cloud_off",
             "settings_sync_off", "search_history_off", "find_my_device_off", "spooler_off", "printnotify_off",
-            "tablet_service_off", "sensor_service_off", "displayenhancement_off", "crash_dump_minimal",
-            "no_lock_screen", "llmnr_off", "ipv6_tunnels_off", "smb_throttle_off", "numlock_boot"
+            "sensor_service_off", "displayenhancement_off", "crash_dump_minimal",
+            "llmnr_off", "smb_throttle_off", "numlock_boot"
         };
 
         /// <summary>Overload compat (niveau Équilibré).</summary>
@@ -283,21 +283,12 @@ namespace BTOptimizer
                 ids.Add("displayenhancement_off");
             }
 
-            // Écran tactile : ne pas couper les services tactiles/capteurs.
-            if (hw.HasTouch)
-            {
-                ids.Remove("sensor_service_off");
-                ids.Remove("displayenhancement_off");
-                ids.Remove("tablet_service_off");
-            }
-
             // --- Version de Windows --- : ce que ce Windows ignore est retiré à la fin (PorteeWindows, via have).
             if (level >= LevelBalanced) { ids.Add("widgets_off"); ids.Add("chat_taskbar_off"); ids.Add("copilot_off"); }
 
-            // --- Bluetooth / Imprimante ---
-            if (!hw.HasBluetooth) ids.Remove("audio_bt_absolute_volume_off");
-            if (hw.HasPrinter) { ids.Remove("spooler_off"); ids.Remove("printnotify_off"); }
-            else if (level >= LevelBalanced) { ids.Add("spooler_off"); ids.Add("printnotify_off"); }
+            // --- Bluetooth, imprimante, écran tactile : ne pas couper ce dont le PC se sert ---
+            if (level >= LevelBalanced) { ids.Add("spooler_off"); ids.Add("printnotify_off"); }
+            foreach (string id in GardeMateriel.AEcarter(hw.HasBluetooth, hw.HasPrinter, hw.HasTouch)) ids.Remove(id);
 
             // --- Jamais en auto (sécurité / avancé), quel que soit le niveau : appliqué EN DERNIER ---
             ids.Remove("spectre_off");
@@ -331,18 +322,27 @@ namespace BTOptimizer
             return ids;
         }
 
-        /// <summary>Confort et fonctions retirées (IA, navigateurs, Explorateur) : aucun effet attendu sur un
-        /// benchmark, donc jamais pris par un préréglage. Lucas décide s'ils y entrent.</summary>
+        /// <summary>Jamais pris par un préréglage : confort et fonctions retirées (IA, navigateurs, Explorateur),
+        /// sans effet attendu sur un benchmark ; puis ce qui casse une fonction que le PC ne montre pas
+        /// (Game Pass, Wi-Fi, recherche, démarrage) et le turbo agressif. Lucas décide s'ils y entrent.</summary>
         public static readonly string[] AuChoix =
         {
             "notepad_ai_off", "paint_ai_off", "click_to_do_off", "chrome_ia_off", "edge_allege", "brave_allege",
             "device_apps_off", "logon_blur_off", "verbose_status", "bsod_details", "alttab_fenetres",
             "explorer_type_dossier", "explorer_sans_accueil", "taskbar_dernier_clic", "task_view_button_off",
+            "xbox_services_off", "rmsvc_off", "wsearch_off", "msi_storage",
+            "cpu_boost_aggressive", "cpu_perf_boost_aggressive",
+            // Réservés à une IPv4 partagée : la réparation réseau les pose quand elle reconnaît ce lien.
+            "ipv6_restore", "teredo_client",
+            // Mises à jour retardées : aucun gain en jeu, et le PC reste moins à jour.
+            "store_auto_update_off", "wu_reboot_off", "driver_search_off",
+            // Alerte ou fonction retirée, sans gain.
+            "low_disk_warning_off", "no_lock_screen", "clipboard_history_off",
         };
 
         /// <summary>Preset Benchmark : tout SAUF les réglages au choix, ceux que les avis publiés déconseillent, ceux qui réduisent la sécurité et
         /// les réglages expérimentaux/haute chaleur (jamais appliqués automatiquement).</summary>
-        public static HashSet<string> BenchmarkIds(List<Tweak> all)
+        public static HashSet<string> BenchmarkIds(List<Tweak> all, HwProfile hw)
         {
             var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (Tweak t in all) if (t.HorsPortee == null) ids.Add(t.Id);
@@ -351,6 +351,7 @@ namespace BTOptimizer
             foreach (string id in NeverAuto) ids.Remove(id);
             foreach (string id in AuChoix) ids.Remove(id);
             foreach (string id in AvisReglages.HorsAuto) ids.Remove(id);
+            foreach (string id in GardeMateriel.AEcarter(hw.HasBluetooth, hw.HasPrinter, hw.HasTouch)) ids.Remove(id);
             // Ryzen X3D à deux CCD : Performances ultimes déferait le plan Équilibré, et couper la
             // Game Bar empêche le pilote AMD de reconnaître les jeux.
             if (ids.Contains("x3d_plan_equilibre")) foreach (string id in ConstatsMateriel.ConflitsX3D) ids.Remove(id);

@@ -87,6 +87,7 @@ namespace BTOptimizer.Tests
             ProfilJeuTests.Tout();
             CompetitionTests.Tout();
             CatalogueTests.Tout();
+            CatalogueTests.Prereglages();
             PorteeWindowsTests.Tout();
             OutilsLibresTests.Tout();
             RangementApplisTests.Tout();
@@ -173,6 +174,9 @@ namespace BTOptimizer.Tests
             AvisReglagesTests.Tout();
             PageDemarrageTests.Tout();
             RetourTests.Tout();
+            SupportWindowsTests.Tout();
+            ApplisWindowsTests.Tout();
+            GardeMaterielTests.Tout();
             return Banc.Bilan();
         }
     }

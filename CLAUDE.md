@@ -109,7 +109,8 @@ Message de fin : `r.Bilan(apply) + r.Details()`, jamais `list.Count` (c'est la d
 | 17763 | 10 1809 / LTSC 2019 | | 22000 | 11 21H2 |
 | 19041 | 10 2004 | | 22621 / 22631 | 11 22H2 / 23H2 |
 | 19044 / 19045 | 10 21H2 / 22H2 | | 26100 | 11 24H2 |
-| 20348 | Server 2022 | | 26200 et + | 11 25H2 et suivantes |
+| 20348 | Server 2022 | | 26200 | 11 25H2 |
+| | | | 26300 / 28000 | 11 26H2 / 26H1 (appareils neufs) |
 
 `EditionID` : `Core*` = Famille, `Professional*`, `Enterprise*` (`…S` = LTSC), `Education*`, `IoTEnterprise*`, `Server*`.
 Beaucoup de stratégies (`SOFTWARE\Policies`) ne valent que pour Entreprise et Éducation : lire le
