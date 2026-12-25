@@ -39,6 +39,7 @@ système. Attendu : `TEST TERMINÉ — … 0 erreur(s).` Les lignes `[!]` décri
 | `-portee` | réglages ignorés par ce Windows, et pourquoi | non |
 | `-topologie`, `-coherence` | processeur ; cohérence FPS / pilote NVIDIA | non |
 | `-apply` / `-revert` `reco\|esport\|all\|profile\|ids=a,b` | applique / rétablit | **oui** |
+| `-revert onyx` | défait tout ce qu'ONYX a posé, et rien d'autre ; lancé par la désinstallation | **oui** |
 | `-prove` | applique par lots mesurés, annule les régressions | **oui** |
 | `-allerretour` | applique puis rétablit chaque réglage et compare ; refusé hors machine virtuelle | **oui** |
 
@@ -66,7 +67,7 @@ Catalog.All()  Tweaks.cs          ~225 Tweak ; PorteeWindows.Marque() en tout de
 | `NonConfirmes` | écrit sans erreur, non visible à la relecture (normal avant un redémarrage) |
 | `PrepFailed` | sauvegarde impossible, rien n'a été modifié |
 
-`Reserves` donne le texte des deux catégories intermédiaires : l'ajouter à tout nouveau message de fin.
+Message de fin : `r.Bilan(apply) + r.Details()`, jamais `list.Count` (c'est la demande, pas le résultat).
 
 ## Ajouter ou modifier un réglage
 
@@ -86,6 +87,14 @@ Catalog.All()  Tweaks.cs          ~225 Tweak ; PorteeWindows.Marque() en tout de
 5. **Portée** : si une version ou une édition l'ignore, une ligne dans `PorteeWindows.Regles` avec sa source.
 6. Le mettre dans un préréglage est une décision de Lucas. Benchmark part de tout le catalogue : un réglage de
    confort va aussi dans `Hardware.AuChoix`, sinon il y entre.
+
+## Avis publiés (`src/AvisReglages.cs`)
+
+- Un avis = un pour, un contre, une source ouverte et lue. Sans source fiable, pas d'avis. Jamais de « +X FPS » dans `Pour`.
+- `HorsAuto` retire le réglage d'Auto, de Benchmark et de « Sûr » ; il doit alors perdre `Recommended` et `Esport`
+  (vérifié par `AvisReglagesTests`). Il reste activable à la main.
+- `ARevoir` exclut « Dépend du PC » : HAGS est obligatoire pour DLSS Frame Generation.
+- Contrôle visuel : `BT_UITEST=1 BT_AVIS_UI=1 BT_UISHOT=<dossier>` avec la version BTTEST.
 
 ## Portée Windows (`src/PorteeWindows.cs`)
 
@@ -120,7 +129,10 @@ Windows 7 et 8.1 sont hors de portée : .NET 10 ne s'y exécute pas.
 |---|---|
 | Accès système (registre, services, powercfg, sauvegardes) | `Sys.cs`, `Native.cs` |
 | État d'origine et rétablissement | `EtatOrigine.cs` (pur), `EtatOrigineMachine.cs` |
+| Dernier lot, « Tout rétablir », bilan de fin | `Retour.cs` (pur), `RetourMachine.cs` : tout nouvel état durable posé hors `Tweak` y ajoute son étape |
+| Désinstallation | `installer/Desinstallation.iss` ; toute nouvelle tâche planifiée va aussi dans `Retour.Taches` |
 | Preuve avant/après | `Preuve.cs` (pur), `PreuveRun.cs`, `PreuveForm.cs` |
+| Avis et mesures publiés, réglages écartés des sélections | `AvisReglages.cs` (pur) |
 | Profil par jeu (priorité, cœurs, plan) | `ProfilJeu.cs` (pur), `ProfilJeuMachine.cs`, `GameProfileForm.cs`, `Topologie.cs` |
 | FPS et latence (ETW) | `FpsEtw*.cs`, `EtwLive.cs`, `DpcIsr.cs`, `LatenceMesure.cs` |
 | Fenêtre principale, pages, thème | `DashboardForm.cs`, `Page*.cs`, `FpsUi.cs`, `OnyxDesign.cs` |

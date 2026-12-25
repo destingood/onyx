@@ -533,6 +533,14 @@ namespace BTOptimizer
             }
         }
 
+        /// <summary>Réglages dont l'état d'origine est noté.</summary>
+        internal static List<string> Ids()
+        {
+            lock (Verrou)
+            using (VerrouPartage.Prend())
+                return Charge().Entrees.ConvertAll(e => e.Id);
+        }
+
         /// <summary>Copie profonde de l'entrée du journal pour ce réglage ; null s'il n'y en a pas (test aller-retour).</summary>
         internal static EtatOrigine.Entree EntreeDe(string id)
         {

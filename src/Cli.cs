@@ -10,6 +10,7 @@ namespace BTOptimizer
     /// Mode ligne de commande (sans interface) :
     ///   BTOptimizer.exe -apply reco|esport|all|profile [-backup] [-restorepoint]
     ///   BTOptimizer.exe -revert profile|all
+    ///   BTOptimizer.exe -revert onyx   (défait tout ce qu'ONYX a posé, et rien d'autre ; lancé par la désinstallation)
     ///   BTOptimizer.exe -prove   (optimisation prouvée : lots mesurés, régressions annulées)
     ///   BTOptimizer.exe -fps [jeu.exe] [secondes]   (contrôle du compteur de FPS, en administrateur)
     ///   BTOptimizer.exe -allerretour [all|ids=a,b,c]   (applique puis rétablit chaque réglage et compare
@@ -197,6 +198,17 @@ namespace BTOptimizer
             Sys.Init();
             List<Tweak> all = Catalog.All();
             List<Tweak> sel;
+            if (mode == "onyx")
+            {
+                if (apply) { log("« onyx » ne vaut que pour -revert (il défait ce qu'ONYX a posé).", 3); return 3; }
+                RetourMachine.Rapport rap = RetourMachine.Tout(all, log);
+                foreach (string l in rap.Texte().Split('\n')) if (l.Length > 0) log(l, rap.Complet ? 1 : 2);
+                if (rap.Vide) return 3;
+                if (rap.Reglages != null && rap.Reglages.PrepFailed) return 4;
+                return rap.Complet ? 0 : 5;
+            }
+            // Le gardien passe par ici à chaque ouverture de session.
+            RetourMachine.LotSuspendu = mode == "profile";
             if (mode.StartsWith("ids=", StringComparison.Ordinal))
             {
                 sel = SelectionParIds(all, mode, log);

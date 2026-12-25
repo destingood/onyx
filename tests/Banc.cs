@@ -170,7 +170,9 @@ namespace BTOptimizer.Tests
             ServeursDiscordTests.Tout();
             FpsEtwTests.Tout();
             FicheAppliTests.Tout();
+            AvisReglagesTests.Tout();
             PageDemarrageTests.Tout();
+            RetourTests.Tout();
             return Banc.Bilan();
         }
     }

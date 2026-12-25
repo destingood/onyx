@@ -9,14 +9,15 @@ namespace BTOptimizer
     /// dessinées, aucune n'a de handle Windows. Remplace ~210 cartes × 6 contrôles (2,1 s à l'ouverture).
     /// Rendu repris des anciennes cartes : puits d'icône, titre, description repliée à 52 px,
     /// « Détails ↓ » si elle dépasse, ligne de statut, interrupteur en haut à droite.
-    /// Clavier : flèches/Début/Fin = carte, Espace = bascule, Entrée = déplier. Lecteur d'écran :
+    /// Un réglage discuté montre le verdict des avis publiés ; déplié, le pour, le contre et la source.
+    /// Clavier : flèches/Début/Fin = carte, Espace = bascule, Entrée = déplier, Ctrl+Entrée = ouvrir la source. Lecteur d'écran :
     /// chaque carte est un enfant accessible (case à cocher).</summary>
     internal sealed class TweakListe : Control
     {
-        private const int HautPad = 4, BasPad = 20, PasMolette = 60, DescCompacte = 52;
+        private const int HautPad = 4, BasPad = 20, PasMolette = 60, DescCompacte = 52, LigneAvis = 20;
         private const TextFormatFlags Wrap = TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix;
 
-        private readonly VScrollBar _vs = new VScrollBar();
+        private readonly VScrollBar _vs = new BarreSombre();
         private List<Tweak> _items = new List<Tweak>();
         private readonly Dictionary<string, int> _index = new Dictionary<string, int>();
         private readonly Dictionary<string, bool> _etats = new Dictionary<string, bool>();
@@ -26,7 +27,7 @@ namespace BTOptimizer
         private int _largeurMesure = -1;
         private GrilleCartes.Case[] _cases = new GrilleCartes.Case[0];
         private int _total;
-        private int _survol = -1, _survolZone;   // zone : 0 carte, 1 interrupteur, 2 détails
+        private int _survol = -1, _survolZone;   // zone : 0 carte, 1 interrupteur, 2 détails, 3 source
         private int _focus = -1;
         private bool _etatsCharges;
 
@@ -104,6 +105,20 @@ namespace BTOptimizer
         private static string Cle(Tweak t) { return t.Id ?? t.Name ?? ""; }
         private bool EtatDe(Tweak t) { bool v; return _etats.TryGetValue(Cle(t), out v) && v; }
 
+        /// <summary>Barre de défilement au thème sombre de Windows : la barre par défaut est blanche.</summary>
+        private sealed class BarreSombre : VScrollBar
+        {
+            protected override void OnHandleCreated(EventArgs e)
+            {
+                base.OnHandleCreated(e);
+                try { if (Theme.Dark) SetWindowTheme(Handle, "DarkMode_Explorer", null); }
+                catch { }   // purement visuel : la barre reste claire
+            }
+
+            [System.Runtime.InteropServices.DllImport("uxtheme.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+            private static extern int SetWindowTheme(IntPtr fenetre, string appli, string ids);
+        }
+
         // ------------------------------------------------------------------ disposition
 
         private int LargeurDispo { get { return Math.Max(300, ClientSize.Width - SystemInformation.VerticalScrollBarWidth); } }
@@ -147,17 +162,30 @@ namespace BTOptimizer
         {
             if (m[1] < 0)
             {
-                m[1] = Math.Max(48, TextRenderer.MeasureText(t.Desc ?? "", FpsUi.Body, new Size(Math.Max(1, w - 32), 0), Wrap).Height + 4);
+                m[1] = Math.Max(48, TextRenderer.MeasureText(TexteDeplie(t), FpsUi.Body, new Size(Math.Max(1, w - 32), 0), Wrap).Height + 4);
                 MesuresDescPourTest++;
             }
             return m[1];
+        }
+
+        /// <summary>Texte de la carte dépliée : la description, puis le pour et le contre publiés.</summary>
+        private static string TexteDeplie(Tweak t)
+        {
+            string points = AvisReglages.Points(t.Id);
+            return (t.Desc ?? "") + (points == "" ? "" : "\n\n" + points);
+        }
+
+        /// <summary>Lignes ajoutées sous la description : verdict, et source quand la carte est dépliée.</summary>
+        private int HauteurAvis(Tweak t)
+        {
+            return AvisReglages.De(t.Id) == null ? 0 : _deplies.Contains(Cle(t)) ? 2 * LigneAvis : LigneAvis;
         }
 
         private int Hauteur(Tweak t, int w)
         {
             int[] m = Mesures(t, w);
             int descH = _deplies.Contains(Cle(t)) ? Math.Max(DescCompacte, Pleine(t, m, w)) : DescCompacte;
-            return 16 + m[0] + 8 + descH + 16 + 46;
+            return 16 + m[0] + 8 + descH + HauteurAvis(t) + 16 + 46;
         }
 
         /// <summary>Rectangle de la carte en coordonnées client, défilement compris.</summary>
@@ -167,7 +195,7 @@ namespace BTOptimizer
             return new Rectangle(c.X, c.Y + HautPad - Defilement, c.W, c.H);
         }
 
-        private struct Geo { public Rectangle Carte, Nom, Desc, Statut, Interrupteur, Details; public bool ADetails; }
+        private struct Geo { public Rectangle Carte, Nom, Desc, Source, Avis, Statut, Interrupteur, Details; public bool ADetails; }
 
         private Geo Geometrie(int index)
         {
@@ -180,9 +208,12 @@ namespace BTOptimizer
             g.Nom = new Rectangle(r.X + 60, r.Y + 16, Math.Max(80, w - 138), m[0]);
             g.Interrupteur = new Rectangle(r.X + w - 62, r.Y + 16, 46, 24);
             g.Desc = new Rectangle(r.X + 16, g.Nom.Bottom + 8, w - 32, descH);
-            int bas = g.Desc.Bottom + 16;
+            int avis = HauteurAvis(t);
+            if (avis > LigneAvis) g.Source = new Rectangle(r.X + 16, g.Desc.Bottom + 2, w - 32, LigneAvis);
+            if (avis > 0) g.Avis = new Rectangle(r.X + 16, g.Desc.Bottom + 10 + avis - LigneAvis, w - 32, LigneAvis);
+            int bas = g.Desc.Bottom + avis + 16;
             g.Statut = new Rectangle(r.X + 16, bas, Math.Max(1, w - 158), 36);
-            g.ADetails = Pleine(t, m, w) > DescCompacte;
+            g.ADetails = avis > 0 || Pleine(t, m, w) > DescCompacte;
             g.Details = new Rectangle(r.X + w - 126, bas - 2, 110, 32);
             return g;
         }
@@ -195,6 +226,7 @@ namespace BTOptimizer
             Geo g = Geometrie(index);
             if (g.Interrupteur.Contains(p)) zone = 1;
             else if (g.ADetails && g.Details.Contains(p)) zone = 2;
+            else if (g.Source.Contains(p)) zone = 3;
         }
 
         protected override void OnResize(EventArgs e)
@@ -230,8 +262,14 @@ namespace BTOptimizer
                 : t.Category == Cat.Alim ? NavIcons.Optimisations : NavIcons.Systeme;
             OnyxDesign.IconWell(gr, icon, new Rectangle(g.Carte.X + 16, g.Carte.Y + 16, 32, 32), actif);
             TextRenderer.DrawText(gr, t.Name ?? "", FpsUi.H3, g.Nom, FpsUi.Ink, Wrap);
-            TextRenderer.DrawText(gr, t.Desc ?? "", FpsUi.Body, g.Desc, FpsUi.Dim, Wrap | TextFormatFlags.TextBoxControl | TextFormatFlags.EndEllipsis);
+            TextRenderer.DrawText(gr, _deplies.Contains(Cle(t)) ? TexteDeplie(t) : t.Desc ?? "", FpsUi.Body, g.Desc, FpsUi.Dim, Wrap | TextFormatFlags.TextBoxControl | TextFormatFlags.EndEllipsis);
             TextRenderer.DrawText(gr, Statut(t), FpsUi.Tiny, g.Statut, t.Risque != Risque.Aucun || t.Reboot ? FpsUi.Warn : FpsUi.Dim, Wrap);
+            const TextFormatFlags ligne = TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis;
+            AvisReglage avis = AvisReglages.De(t.Id);
+            if (avis != null)
+                TextRenderer.DrawText(gr, AvisReglages.Etiquette(t.Id, actif), FpsUi.Small, g.Avis, CouleurAvis(avis, actif), ligne);
+            if (avis != null && g.Source.Height > 0)
+                TextRenderer.DrawText(gr, "Source : " + avis.Source + " ↗", FpsUi.Small, g.Source, _survol == index && _survolZone == 3 ? FpsUi.Ink : FpsUi.Gold, ligne);
             ToggleSwitch.Dessine(gr, g.Interrupteur, actif, occupe || !Enabled, Focused && ShowFocusCues && _focus == index);
             if (g.ADetails)
             {
@@ -240,6 +278,12 @@ namespace BTOptimizer
                 TextRenderer.DrawText(gr, _deplies.Contains(Cle(t)) ? "Réduire ↑" : "Détails ↓", FpsUi.Small, Rectangle.Inflate(g.Details, -8, -2), FpsUi.Ink,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
             }
+        }
+
+        private static Color CouleurAvis(AvisReglage a, bool actif)
+        {
+            return AvisReglages.ARevoir(a.Id, actif) || a.Verdict == VerdictAvis.PeutNuire ? FpsUi.Warn
+                : a.Verdict == VerdictAvis.Utile ? FpsUi.Ok : FpsUi.Dim;
         }
 
         internal static string Statut(Tweak t)
@@ -290,6 +334,13 @@ namespace BTOptimizer
             Recalcule();
             Invalidate();
             AmeneDansLaVue(index);
+        }
+
+        private void OuvreSource(int index)
+        {
+            if (index < 0 || index >= _items.Count) return;
+            AvisReglage a = AvisReglages.De(_items[index].Id);
+            if (a != null) ExtensionsNavigateurForm.Ouvre(a.Url);
         }
 
         private void ChoisitFocus(int index)
@@ -359,6 +410,7 @@ namespace BTOptimizer
             ChoisitFocus(i);
             if (zone == 1) Basculer(i);
             else if (zone == 2) BasculeDetails(i);
+            else if (zone == 3) OuvreSource(i);
         }
 
         protected override void OnMouseWheel(MouseEventArgs e)
@@ -397,7 +449,7 @@ namespace BTOptimizer
                 case Keys.End: ChoisitFocus(_items.Count - 1); break;
                 case Keys.PageUp: ChoisitFocus(f - page); break;
                 case Keys.PageDown: ChoisitFocus(f + page); break;
-                case Keys.Enter: BasculeDetails(f); break;
+                case Keys.Enter: if (e.Control) OuvreSource(f); else BasculeDetails(f); break;
                 case Keys.Space: break;   // au relâchement, comme ToggleSwitch : pas de répétition
                 default: return;
             }
@@ -451,8 +503,8 @@ namespace BTOptimizer
             public CarteAcc(TweakListe l, int i) { _l = l; _i = i; }
             private Tweak T { get { return _i < _l.Nombre ? _l._items[_i] : null; } }
             public override string Name { get { return T == null ? "" : T.Name; } }
-            public override string Description { get { return T == null ? "" : T.Desc; } }
-            public override string Help { get { return T == null ? "" : Statut(T); } }
+            public override string Description { get { return T == null ? "" : AvisReglages.Complet(T); } }
+            public override string Help { get { return T == null ? "" : (Statut(T) + ". " + AvisReglages.Etiquette(T.Id, _l.EtatDe(T))).TrimEnd(' ', '.'); } }
             public override AccessibleRole Role { get { return AccessibleRole.CheckButton; } }
             public override AccessibleObject Parent { get { return _l.AccessibilityObject; } }
             public override Rectangle Bounds { get { return _i < _l.Nombre ? _l.RectangleToScreen(_l.RectCarte(_i)) : Rectangle.Empty; } }

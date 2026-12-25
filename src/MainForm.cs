@@ -377,7 +377,7 @@ namespace BTOptimizer
                     cb.ForeColor = SystemColors.ControlText;
                     cb.Tag = t;
                     cb.Checked = t.Recommended;
-                    tip.SetToolTip(cb, t.Desc);
+                    tip.SetToolTip(cb, AvisReglages.Complet(t));
 
                     _baseText[t.Id] = text;
                     _boxes.Add(cb);
@@ -828,7 +828,7 @@ namespace BTOptimizer
             Log("Adapté à ton matériel : " + _hw.Summary(), 0);
             // Explique les décisions prises d'après le matériel détecté.
             Log("  • Disque : " + (_hw.AllSsd
-                ? "SSD → SysMain/Prefetch désactivés (inutiles sur SSD)."
+                ? "SSD → préchargement conservé (aucun gain mesuré à le couper)."
                 : "HDD présent → préchargement conservé, disque laissé libre de se garer."), 0);
             Log("  • RAM : " + _hw.RamGB + " Go → " + (_hw.RamGB >= 16
                 ? "combinaison de pages mémoire désactivée (moins de CPU)."
@@ -842,13 +842,7 @@ namespace BTOptimizer
             Log("  • Périphériques : " + (_hw.HasPrinter ? "imprimante détectée → spouleur conservé" : "aucune imprimante → spouleur coupé")
                 + (_hw.HasBluetooth ? " · Bluetooth présent." : " · pas de Bluetooth."), 0);
             Log("  • Réseau : MSI carte réseau activé (latence).", 0);
-            if (_hw.MaxHz >= 240 && level == Hardware.LevelPrudent)
-                Log("  • Écran : " + _hw.MaxHz + " Hz — le pack très hauts FPS s'active aux niveaux Équilibré/Agressif.", 0);
-            else if (_hw.MaxHz >= 240)
-                Log("  • Écran : " + _hw.MaxHz + " Hz → pack très hauts FPS (files d'entrée courtes"
-                    + (ids.Contains("dynamic_tick") ? ", tick noyau fixe" : "")
-                    + (ids.Contains("cpu_idle_disable") ? ", CPU sans veille (C-States off)" : "") + ").", 0);
-            else if (_hw.MaxHz > 0)
+            if (_hw.MaxHz > 0)
                 Log("  • Écran : " + _hw.MaxHz + " Hz.", 0);
             try
             {
@@ -1125,11 +1119,11 @@ namespace BTOptimizer
             Task.Run(() =>
             {
                 EngineResult res = Engine.Run(sel, apply, doBackup, doPoint, Log);
-                BeginInvoke((Action)(() => OnOperationDone(res)));
+                BeginInvoke((Action)(() => OnOperationDone(res, apply)));
             });
         }
 
-        private void OnOperationDone(EngineResult res)
+        private void OnOperationDone(EngineResult res, bool apply)
         {
             SetBusy(false);
             RefreshStates();
@@ -1142,12 +1136,10 @@ namespace BTOptimizer
                     "ONYX", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-            if (res.RebootNeeded)
-            {
-                MessageBox.Show(this,
-                    "Certaines modifications nécessitent un redémarrage pour prendre effet.",
-                    "Redémarrage conseillé", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
+            // Un échec se dit : seul le journal en parlait. Réussite complète sans redémarrage : rien à signaler.
+            if (res.RebootNeeded || res.Ko > 0 || res.Reserves.Length > 0)
+                MessageBox.Show(this, res.Bilan(apply) + res.Details(),
+                    "ONYX", MessageBoxButtons.OK, res.Ko > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
             // Boucle optimise → ÉQUIPE → vérifie : après le 1 clic, on unifie les applis avec
             // l'optimiseur — un PC « optimisé » doit aussi avoir ses runtimes de jeu. Détection
             // des bibliothèques essentielles manquantes EN FOND (I/O), puis offres enchaînées.

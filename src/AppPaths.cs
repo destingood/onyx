@@ -35,7 +35,7 @@ namespace BTOptimizer
                         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ONYX");
                     try { Directory.CreateDirectory(fallback); } catch { }
                     if (!IsWritable(fallback)) { _dir = exeDir; return _dir; }   // dernier recours : on n'aggrave pas
-                    Migrate(exeDir, fallback);
+                    Migre(exeDir, fallback);
                     _dir = fallback;
                     return _dir;
                 }
@@ -60,11 +60,11 @@ namespace BTOptimizer
         }
 
         /// <summary>Recopie les données existantes vers le nouveau dossier (jamais d'écrasement).</summary>
-        private static void Migrate(string from, string to)
+        internal static void Migre(string from, string to)
         {
             try
             {
-                foreach (var pattern in new[] { "bt-*.txt", "bt-*.csv", "bt-*.md" })
+                foreach (var pattern in new[] { "bt-*.txt", "bt-*.csv", "bt-*.md", "bt-*.json", "bt-*.nip" })
                     foreach (var f in Directory.EnumerateFiles(from, pattern))
                     {
                         try

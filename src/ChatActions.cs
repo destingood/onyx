@@ -1702,7 +1702,7 @@ namespace BTOptimizer
             var a = new DocAssistant.ChatAction();
             a.Label = (retablir ? "Rétablir : " : "Appliquer : ") + t.Name;
             a.AutoRun = false; a.IsChange = true;
-            string w = retablir ? "Remet la valeur qu'avait Windows avant ce réglage." : (t.Desc ?? "");
+            string w = retablir ? "Remet la valeur qu'avait Windows avant ce réglage." : AvisReglages.Complet(t);
             if (!retablir && t.Risque == Risque.Fonction) w += " ⚠ Coupe une fonction de Windows que tu peux remarquer.";
             if (t.Reboot) w += " Redémarrage nécessaire pour l'effet complet.";
             if (!retablir) w += " Sauvegarde du registre avant, annulable en un clic (« Rétablir »).";

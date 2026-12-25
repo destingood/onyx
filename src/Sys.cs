@@ -2058,6 +2058,8 @@ namespace BTOptimizer
             File.WriteAllLines(GpuOcConfigPath, new[] { "pl=" + powerLimit });
         }
 
+        public static void OublieGpuOc() { File.Delete(GpuOcConfigPath); }
+
         public static bool LoadGpuOcConfig(out int powerLimit)
         {
             powerLimit = 0;

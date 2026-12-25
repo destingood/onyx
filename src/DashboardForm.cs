@@ -2105,9 +2105,11 @@ namespace BTOptimizer
             Cursor = Cursors.WaitCursor;
             System.Threading.Tasks.Task.Run(() =>
             {
-                try { Engine.Run(list, true, true, false, Log); } catch { }   // apply=true, backup .reg=true
+                string bilan;
+                try { EngineResult r = Engine.Run(list, true, true, false, Log); bilan = r.Bilan(true) + r.Details(); }   // apply=true, backup .reg=true
+                catch (Exception ex) { bilan = "Application interrompue : " + ex.Message; Log(bilan, 3); }
                 try { BeginInvoke((Action)(() => { Cursor = Cursors.Default;
-                    MessageBox.Show(this, list.Count + " optimisation(s) du profil appliquée(s).", "Profil importé", MessageBoxButtons.OK, MessageBoxIcon.Information); })); }
+                    MessageBox.Show(this, bilan, "Profil importé", MessageBoxButtons.OK, MessageBoxIcon.Information); })); }
                 catch { }
             });
         }

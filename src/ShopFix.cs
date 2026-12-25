@@ -397,21 +397,32 @@ namespace BTOptimizer
         }
 
         // --- 5. Applications UWP en arrière-plan -----------------------------
+        private const string StrategieFond = @"SOFTWARE\Policies\Microsoft\Windows\AppPrivacy";
+
         private static Item CheckBackgroundApps()
         {
-            bool bad = Sys.IntEquals(Sys.GetUser(
+            bool utilisateur = Sys.IntEquals(Sys.GetUser(
                 @"Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications", "GlobalUserDisabled"), 1);
+            // La stratégie machine a le même effet et l'emporte sur l'interrupteur : la réparer aussi,
+            // sinon ONYX annonçait « autorisées » alors qu'elles étaient coupées.
+            bool strategie = Sys.IntEquals(Sys.GetMachine(StrategieFond, "LetAppsRunInBackground"), 2);
+            bool bad = utilisateur || strategie;
             return new Item
             {
                 Id = "bg_apps",
                 Name = "Applications en arrière-plan (UWP) coupées",
                 Problem = bad, DefaultCheck = bad,
                 Status = bad
-                    ? "coupées globalement — les jeux Store/Game Pass peuvent mal se connecter"
+                    ? (strategie ? "coupées par une stratégie Windows" : "coupées globalement") + " — les jeux Store/Game Pass peuvent mal se connecter"
                     : "autorisées (réglage Windows par défaut)",
                 Repair = delegate(Action<string, int> log)
                 {
-                    Sys.DelUser(@"Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications", "GlobalUserDisabled");
+                    if (utilisateur) Sys.DelUser(@"Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications", "GlobalUserDisabled");
+                    if (strategie)
+                    {
+                        Sys.DelMachine(StrategieFond, "LetAppsRunInBackground");
+                        Sys.DelUser(@"Software\Microsoft\Windows\CurrentVersion\Search", "BackgroundAppGlobalToggle");
+                    }
                     log("Applications en arrière-plan (UWP) réautorisées.", 1);
                 }
             };

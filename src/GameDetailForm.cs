@@ -442,7 +442,7 @@ namespace BTOptimizer
                 + " pour " + _g.Name + " ?\n\n"
                 + list.Count + " optimisation(s) seront appliquées.\n"
                 + (full ? "Réglage adapté à ton matériel (niveau eSport).\n" : "Réglages sûrs, valables pour tous les jeux.\n")
-                + "\nUne sauvegarde du registre et un point de restauration sont créés avant, "
+                + "\nUne sauvegarde du registre est créée avant, "
                 + "et tout reste réversible depuis la page Optimisations.",
                 "ONYX — " + _g.Name, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
 
@@ -451,15 +451,20 @@ namespace BTOptimizer
             if (_btnFull != null) _btnFull.Enabled = false;
             Task.Run(() =>
             {
-                int n = list.Count;
-                try { Engine.Run(list, true, true, false, _log); try { AppStats.Invalidate(); } catch { } }
-                catch (Exception ex) { if (_log != null) _log("Boost " + _g.Name + " : " + ex.Message, 2); }
+                string bilan;
+                try
+                {
+                    EngineResult r = Engine.Run(list, true, true, false, _log ?? delegate { });
+                    bilan = r.Bilan(true) + r.Details();
+                    try { AppStats.Invalidate(); } catch { }
+                }
+                catch (Exception ex) { bilan = "Application interrompue : " + ex.Message; if (_log != null) _log("Boost " + _g.Name + " : " + ex.Message, 2); }
                 try { BeginInvoke((Action)(() =>
                 {
                     Cursor = Cursors.Default;
                     if (_btnLight != null) _btnLight.Enabled = true;
                     if (_btnFull != null) _btnFull.Enabled = true;
-                    MessageBox.Show(this, n + " optimisation(s) appliquée(s). Bon jeu ! 🎮",
+                    MessageBox.Show(this, bilan,
                         "ONYX", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 })); }
                 catch { }

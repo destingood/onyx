@@ -206,7 +206,7 @@ namespace BTOptimizer
         // Extras sûrs et réversibles ajoutés au niveau Agressif (le matériel filtre ensuite).
         private static readonly string[] AggroExtras =
         {
-            "input_queues", "dynamic_tick", "disk_timeout_off",
+            "disk_timeout_off",
             "ssdp_off", "wcncsvc_off", "dot3svc_off", "wfds_off", "diag_collector_off", "ajrouter_off",
             "fax_off", "wallet_service_off", "wisvc_off", "wmp_network_off", "dmwappush_off", "retail_demo_off",
             "semgr_off", "ndu_off", "geo_service_off", "phone_service_off", "smartcard_off",
@@ -247,17 +247,7 @@ namespace BTOptimizer
                 foreach (string id in AggroExtras) ids.Add(id);
 
             // --- Disque ---
-            if (hw.AllSsd)
-            {
-                ids.Add("sysmain_off");
-                ids.Add("prefetch_off");
-            }
-            else
-            {
-                ids.Remove("sysmain_off");
-                ids.Remove("prefetch_off");
-                ids.Remove("disk_timeout_off");
-            }
+            if (!hw.AllSsd) ids.Remove("disk_timeout_off");
 
             // --- RAM (combinaison de pages = redémarrage : pas au niveau Prudent) ---
             if (hw.RamGB >= 16 && level >= LevelBalanced)
@@ -286,7 +276,6 @@ namespace BTOptimizer
                 ids.Remove("usb_suspend");
                 ids.Remove("pcie_aspm_off");
                 ids.Remove("disk_timeout_off");
-                ids.Remove("dynamic_tick");   // tick noyau fixe = conso/chaleur : jamais sur portable
             }
             else if (!hw.HasTouch && level >= LevelBalanced)
             {
@@ -316,19 +305,11 @@ namespace BTOptimizer
             ids.Remove("wsearch_off");
             ids.Remove("msi_storage");
 
-            // --- Écran très haute fréquence (240 Hz+) : on vise les très hauts FPS ---
-            // Dès Équilibré (jamais en Prudent : redémarrage/consommation) ; le portable
-            // garde ses protections batterie/chaleur.
-            if (hw.MaxHz >= 240 && level >= LevelBalanced)
-            {
-                ids.Add("input_queues");             // files souris/clavier courtes (neutre batterie)
-                if (!hw.IsLaptop)
-                    ids.Add("dynamic_tick");         // tick noyau fixe : frame pacing plus régulier
-            }
-
             // EXPÉRIMENTAL / haute chaleur : JAMAIS en auto, quel que soit le niveau ou l'écran.
             // Filet de sécurité final — même si une branche ci-dessus les avait ajoutés.
             foreach (string id in NeverAuto) ids.Remove(id);
+            // Les mesures publiées n'y voient aucun gain, ou un risque (voir AvisReglages).
+            foreach (string id in AvisReglages.HorsAuto) ids.Remove(id);
 
             ids.RemoveWhere(id => !have.Contains(id));
             return ids;
@@ -359,7 +340,7 @@ namespace BTOptimizer
             "explorer_type_dossier", "explorer_sans_accueil", "taskbar_dernier_clic", "task_view_button_off",
         };
 
-        /// <summary>Preset Benchmark : tout SAUF les réglages au choix, ceux qui réduisent la sécurité et
+        /// <summary>Preset Benchmark : tout SAUF les réglages au choix, ceux que les avis publiés déconseillent, ceux qui réduisent la sécurité et
         /// les réglages expérimentaux/haute chaleur (jamais appliqués automatiquement).</summary>
         public static HashSet<string> BenchmarkIds(List<Tweak> all)
         {
@@ -369,6 +350,7 @@ namespace BTOptimizer
             ids.Remove("vbs_off");
             foreach (string id in NeverAuto) ids.Remove(id);
             foreach (string id in AuChoix) ids.Remove(id);
+            foreach (string id in AvisReglages.HorsAuto) ids.Remove(id);
             // Ryzen X3D à deux CCD : Performances ultimes déferait le plan Équilibré, et couper la
             // Game Bar empêche le pilote AMD de reconnaître les jeux.
             if (ids.Contains("x3d_plan_equilibre")) foreach (string id in ConstatsMateriel.ConflitsX3D) ids.Remove(id);

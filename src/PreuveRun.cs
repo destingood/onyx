@@ -152,6 +152,7 @@ namespace BTOptimizer
         /// </summary>
         public static Rapport Lance(List<Tweak> all, Action<string, int> log, Func<bool> arretDemande, IList<string> idsImposes)
         {
+            using IDisposable operation = RetourMachine.Operation();   // les étapes forment un seul lot à annuler
             var rap = new Rapport();
             DateTime debut = DateTime.Now;
             Func<bool> stop = arretDemande ?? (() => false);

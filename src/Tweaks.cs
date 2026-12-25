@@ -326,9 +326,9 @@ namespace BTOptimizer
 
             list.Add(new Tweak
             {
-                Id = "input_queues", Category = Cat.Souris, Esport = true, Reboot = true,
+                Id = "input_queues", Category = Cat.Souris, Reboot = true,
                 Name = "Réduire les files d'attente souris/clavier (32 au lieu de 100)",
-                Desc = "Buffers pilote plus petits = traitement plus direct des entrées. Expérimental : sans effet mesurable sur certaines machines.",
+                Desc = "Réduit la réserve où Windows garde les mouvements en attente. Cela ne rend pas la souris plus rapide : la réserve ne sert que si le PC prend du retard. Expérimental.",
                 BackupKeys = new[] { @"HKLM\SYSTEM\CurrentControlSet\Services\mouclass\Parameters",
                                      @"HKLM\SYSTEM\CurrentControlSet\Services\kbdclass\Parameters" },
                 Apply = () =>
@@ -459,9 +459,9 @@ namespace BTOptimizer
             // ================= GPU & JEUX =================
             list.Add(new Tweak
             {
-                Id = "hags", Category = Cat.Gpu, Esport = true, Reboot = true,
+                Id = "hags", Category = Cat.Gpu, Reboot = true,
                 Name = "Activer la planification GPU accélérée par matériel (HAGS)",
-                Desc = "Réduit la latence de la file de rendu sur GPU récents (NVIDIA GTX 10xx+/RTX, AMD RX 5000+). À éviter sur GPU anciens. Si un jeu affiche « dispositif de rendu perdu » (Overwatch…) : décoche, ou ☰ → Boutiques/crashs pour le couper avec preuve à l'appui.",
+                Desc = "Confie la file d'attente de la carte graphique à la carte elle-même (NVIDIA GTX 10xx et plus, AMD RX 5000 et plus). À activer si tu utilises la génération d'images DLSS (Frame Generation), qui l'exige ; sinon l'écart est minime. Si un jeu affiche « dispositif de rendu perdu » (Overwatch…) : décoche, ou ☰ → Boutiques/crashs pour le couper avec preuve à l'appui.",
                 BackupKeys = new[] { @"HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers" },
                 Apply = () => Sys.SetMachine(@"SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "HwSchMode", 2, RegistryValueKind.DWord),
                 Revert = () => Sys.DelMachine(@"SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "HwSchMode"),
@@ -513,10 +513,10 @@ namespace BTOptimizer
 
             list.Add(new Tweak
             {
-                Id = "fso_disable", Category = Cat.Gpu, Recommended = true, Esport = true,
+                Id = "fso_disable", Category = Cat.Gpu,
                 Preuve = NiveauPreuve.NonMesure,
                 Name = "Désactiver les optimisations plein écran (vrai plein écran exclusif)",
-                Desc = "Force le comportement plein écran classique : moins de latence de présentation dans les jeux plein écran.",
+                Desc = "Force l'ancien plein écran exclusif. Pour dépanner un jeu ancien qui saccade ou scintille en plein écran ; inutile si tes jeux tournent bien.",
                 BackupKeys = new[] { @"HKCU\System\GameConfigStore" },
                 Apply = () =>
                 {
@@ -690,7 +690,7 @@ namespace BTOptimizer
                 Id = "w32ps", Category = Cat.Systeme, Esport = true,
                 Preuve = NiveauPreuve.NonMesure,
                 Name = "Win32PrioritySeparation = 38 (quanta courts, priorité premier plan)",
-                Desc = "Le planificateur CPU réagit plus vite pour l'application au premier plan. Valeur prisée des joueurs (défaut Windows : 2).",
+                Desc = "Donne au programme au premier plan des tours de processeur plus courts et plus nombreux. Valeur prisée des joueurs (défaut Windows : 2), sans essai contrôlé trouvé qui montre un gain.",
                 BackupKeys = new[] { @"HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl" },
                 Apply = () => Sys.SetMachine(@"SYSTEM\CurrentControlSet\Control\PriorityControl", "Win32PrioritySeparation", 38, RegistryValueKind.DWord),
                 Revert = () => Sys.SetMachine(@"SYSTEM\CurrentControlSet\Control\PriorityControl", "Win32PrioritySeparation", 2, RegistryValueKind.DWord),
@@ -701,7 +701,7 @@ namespace BTOptimizer
             {
                 Id = "games_task", Category = Cat.Systeme, Esport = true,
                 Name = "Profil MMCSS 'Games' : priorité CPU/GPU haute pour les jeux",
-                Desc = "Les jeux qui utilisent le profil multimédia Games obtiennent une priorité d'ordonnancement plus élevée.",
+                Desc = "Monte la priorité du profil multimédia « Games » de Windows. Ne change rien pour un jeu qui ne s'inscrit pas à ce profil, et aucun n'a été vu le faire.",
                 BackupKeys = new[] { @"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile" },
                 Apply = () =>
                 {
@@ -722,7 +722,7 @@ namespace BTOptimizer
 
             list.Add(new Tweak
             {
-                Id = "netthrottle", Category = Cat.Systeme, Esport = true,
+                Id = "netthrottle", Category = Cat.Systeme,
                 Preuve = NiveauPreuve.NonMesure,
                 Name = "Désactiver le NetworkThrottlingIndex (bridage réseau multimédia)",
                 Desc = "Supprime la limite de paquets réseau traités par milliseconde pendant la lecture multimédia. Effet non démontré sur le ping : la limite ne s'applique que pendant une lecture multimédia. À garder si ta mesure avant/après le confirme.",
@@ -1015,7 +1015,7 @@ namespace BTOptimizer
             // ================= SERVICES & ARRIÈRE-PLAN =================
             list.Add(new Tweak
             {
-                Id = "bg_apps", Category = Cat.Services, Esport = true,
+                Id = "bg_apps", Category = Cat.Services,
                 Risque = Risque.Fonction,
                 Name = "Désactiver les applications en arrière-plan (UWP)",
                 Desc = "Empêche les applications du Store de tourner en fond. Peut retarder certaines notifications d'applis du Store. Si un jeu Store/Game Pass a une boutique qui charge à l'infini, rétablis ce réglage (ou menu ☰ → Boutiques en jeu).",
@@ -1029,8 +1029,8 @@ namespace BTOptimizer
             {
                 Id = "sysmain_off", Category = Cat.Services,
                 Risque = Risque.AnnulationNonGarantie,
-                Name = "Désactiver SysMain / Superfetch (recommandé seulement sur SSD)",
-                Desc = "Supprime le préchargement en fond. Sur SSD : libère CPU/disque. Sur disque dur mécanique : à ÉVITER (ralentit les chargements).",
+                Name = "Désactiver SysMain / Superfetch",
+                Desc = "Coupe le préchargement des applications que tu ouvres souvent. À essayer seulement si SysMain occupe vraiment ton disque ou ton processeur. Sur un disque dur mécanique : à ÉVITER, les chargements ralentissent.",
                 Apply = () => Sys.ConfigureService("SysMain", "disabled", true, false),
                 Revert = () => Sys.ConfigureService("SysMain", "auto", false, true),
                 Check = () => Sys.ServiceDisabled("SysMain")
@@ -1761,7 +1761,7 @@ namespace BTOptimizer
             {
                 Id = "prefetch_off", Category = Cat.Systeme,
                 Name = "Désactiver Prefetch/Superfetch (registre) — SSD uniquement",
-                Desc = "Coupe le préchargement disque au niveau noyau. Sur SSD : moins d'écritures, aucun intérêt de préchargement. Sur disque mécanique : à ÉVITER. « Rétablir » remet la valeur 3.",
+                Desc = "Coupe le préchargement disque au niveau noyau. Un peu moins d'écritures sur un SSD, mais les applications peuvent s'ouvrir plus lentement. Sur disque mécanique : à ÉVITER. « Rétablir » remet la valeur 3.",
                 BackupKeys = new[] { MemMgmt + @"\PrefetchParameters" },
                 Apply = () =>
                 {
@@ -2786,7 +2786,7 @@ namespace BTOptimizer
             {
                 Id = "mmcss_no_lazy", Category = Cat.Systeme, Esport = true,
                 Name = "MMCSS : désactiver le mode paresseux (NoLazyMode)",
-                Desc = "Empêche le planificateur multimédia de regrouper ses réveils pour économiser l'énergie : il reste réactif en continu pendant le jeu. Cible les très hauts FPS (240-500 Hz). Expérimental, réversible.",
+                Desc = "Empêche le planificateur multimédia de regrouper ses réveils pour économiser l'énergie : il reste réactif en continu pendant le jeu. Aucun gain mesuré n'a été publié. Expérimental, réversible.",
                 BackupKeys = new[] { @"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile" },
                 Apply  = () => Sys.SetMachine(MMKey, "NoLazyMode", 1, RegistryValueKind.DWord),
                 Revert = () => Sys.DelMachine(MMKey, "NoLazyMode"),
@@ -3081,13 +3081,13 @@ namespace BTOptimizer
             // ---- Compléments du pack CAPET (TUTO 2/3) non encore couverts ----
             list.Add(new Tweak
             {
-                Id = "background_apps_policy", Category = Cat.Services, Recommended = true, Esport = true,
+                Id = "background_apps_policy", Category = Cat.Services,
                 Risque = Risque.Fonction,
                 Name = "Forcer l'arrêt des applications en arrière-plan (stratégie Windows 11)",
                 Desc = "Complète « applications en arrière-plan » par la stratégie MACHINE de Windows 11 "
                      + "(LetAppsRunInBackground) + le nouvel interrupteur de recherche : les applis du Store ne "
                      + "tournent plus en fond, même après une mise à jour qui réactive le réglage par utilisateur. "
-                     + "Autant de CPU/RAM/réseau rendus au jeu. « Rétablir » enlève la stratégie.",
+                     + "Peut bloquer la boutique ou la connexion d'un jeu Store ou Game Pass. « Rétablir » enlève la stratégie.",
                 BackupKeys = new[] { @"HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy",
                                      @"HKCU\Software\Microsoft\Windows\CurrentVersion\Search" },
                 Apply = () =>

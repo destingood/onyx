@@ -11,8 +11,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCopyright("Outil local — assistant IA et recherche web optionnels et désactivables")]
 // Une seule source de version : AssemblyFileVersion suit AssemblyVersion (le .iss lit la
 // version de FICHIER du binaire — sans ça, l'installateur affichait une version périmée).
-[assembly: AssemblyVersion("16.20.0.0")]
-[assembly: AssemblyFileVersion("16.20.0.0")]
+[assembly: AssemblyVersion("16.21.0.0")]
+[assembly: AssemblyFileVersion("16.21.0.0")]
 
 namespace BTOptimizer
 {
@@ -1379,6 +1379,7 @@ namespace BTOptimizer
             // rapidement les corrections d'affichage sans dérouler tout le harnais mutatif.
             if (Environment.GetEnvironmentVariable("BT_UITEST") == "1")
             {
+                Application.EnableVisualStyles();   // comme l'application : sinon les captures montrent les anciennes barres blanches
                 int uiErr = 0;
                 try { Console.WriteLine("  " + Fonts.Diagnostic()); } catch { }
                 TestHwMonitor(ref uiErr);
@@ -1472,6 +1473,13 @@ namespace BTOptimizer
                     try { CapturePerformanceUi(Environment.GetEnvironmentVariable("BT_UISHOT")); }
                     catch (Exception ex) { uiErr++; Console.WriteLine("  Performances ERREUR : " + ex); }
                     Console.WriteLine("UITEST PERFORMANCES — " + uiErr + " erreur(s).");
+                    Environment.Exit(uiErr == 0 ? 0 : 1);
+                }
+                if (Environment.GetEnvironmentVariable("BT_AVIS_UI") == "1")
+                {
+                    try { CaptureAvisUi(Environment.GetEnvironmentVariable("BT_UISHOT")); }
+                    catch (Exception ex) { uiErr++; Console.WriteLine("  Avis ERREUR : " + ex); }
+                    Console.WriteLine("UITEST AVIS — " + uiErr + " erreur(s).");
                     Environment.Exit(uiErr == 0 ? 0 : 1);
                 }
                 if (Environment.GetEnvironmentVariable("BT_OUTILS_UI") == "1")
@@ -2134,6 +2142,7 @@ namespace BTOptimizer
                 }
             }
             TestShellUi(ref errors);
+            TestDernierLot(ref errors);
 
             // Outils libres : état de configuration et programme que « Ouvrir » lancerait (lecture seule).
             foreach (LibScan.LibItem o in LibScan.Items())
@@ -2709,6 +2718,109 @@ namespace BTOptimizer
                     page.PreviewScroll(370); Pump(100);
                     SaveGamesShot(dash, dir, "outils-" + size.Width);
                     Console.WriteLine("  Performances : filtres, recherche, état vide et grille OK à " + size.Width + "x" + size.Height);
+                }
+                dash.Hide();
+            }
+        }
+
+        /// <summary>Filtre « Avis » : tous les réglages discutés et eux seuls, déconseillés en tête, carte
+        /// dépliable avec sa source, bouton de rétablissement visible ici seulement. N'applique rien.</summary>
+        /// <summary>Journal du dernier lot, sur le vrai fichier (dossier de données du harnais), remis ensuite.
+        /// Engine.Run n'est pas appelé : il peut relever un service de ce PC (ServiceGuard).</summary>
+        private static void TestDernierLot(ref int errors)
+        {
+            string chemin = AppPaths.File("bt-dernier-lot.txt");
+            string garde = System.IO.File.Exists(chemin) ? System.IO.File.ReadAllText(chemin) : null;
+            var rien = new System.Collections.Generic.HashSet<string>();
+            string vu = "";
+            try
+            {
+                RetourMachine.OublieDuLot(RetourMachine.Lot());
+                vu += System.IO.File.Exists(chemin) ? "reste;" : "vide;";
+                RetourMachine.NoteLot(new[] { "a", "b", "c" }, new System.Collections.Generic.HashSet<string> { "a" }, 3);
+                vu += string.Join(",", RetourMachine.Lot()) + ";";
+                using (RetourMachine.Operation())
+                {
+                    RetourMachine.NoteLot(new string[0], rien, 1);          // étape sans effet : le lot d'avant reste
+                    vu += string.Join(",", RetourMachine.Lot()) + ";";
+                    RetourMachine.NoteLot(new[] { "d" }, rien, 1);
+                    RetourMachine.NoteLot(new[] { "e", "f" }, rien, 2);
+                    RetourMachine.OublieDuLot(new[] { "e" });               // régression annulée
+                }
+                vu += string.Join(",", RetourMachine.Lot()) + ";";
+                RetourMachine.NoteLot(new[] { "z" }, rien, 1);              // interrupteur seul
+                RetourMachine.LotSuspendu = true;
+                RetourMachine.NoteLot(new[] { "x", "y" }, rien, 2);         // gardien
+                vu += string.Join(",", RetourMachine.Lot());
+            }
+            catch (Exception ex) { vu += ex.Message; }
+            finally
+            {
+                RetourMachine.LotSuspendu = false;
+                if (garde == null) System.IO.File.Delete(chemin); else System.IO.File.WriteAllText(chemin, garde);
+            }
+            const string voulu = "vide;b,c;b,c;d,f;d,f";
+            if (vu != voulu) errors++;
+            Console.WriteLine("  Dernier lot : " + (vu == voulu ? "OK" : "ERREUR, attendu " + voulu + ", obtenu " + vu));
+        }
+
+        private static void CaptureAvisUi(string dir)
+        {
+            System.IO.Directory.CreateDirectory(dir);
+            using (var dash = new DashboardForm())
+            {
+                dash.StartPosition = FormStartPosition.Manual;
+                dash.Location = new System.Drawing.Point(-5000, -5000);
+                dash.Show(); Pump(450); dash.Goto(1); Pump(300);
+                Control page = dash.PageAt(1);
+                var liste = (TweakListe)page.Controls.Find("tweak-liste", true)[0];
+                Button puce = null, tout = null, revoir = null;
+                foreach (Control c in Descendants(page))
+                    if (c is Button b)
+                    {
+                        if (b.Text == "Avis") puce = b;
+                        else if (b.Text == "Tout") tout = b;
+                        else if (b.Text == "Rétablir les déconseillés") revoir = b;
+                    }
+                if (puce == null || tout == null || revoir == null) throw new InvalidOperationException("Puce ou bouton des avis absent.");
+                if (revoir.Visible) throw new InvalidOperationException("Bouton des déconseillés visible hors du filtre.");
+                // « Annuler le dernier lot » : absent sans lot, présent dès qu'il y en a un, sans rien recouvrir.
+                string lot = AppPaths.File("bt-dernier-lot.txt");
+                System.IO.File.Delete(lot);
+                Button annuler = null, retablir = null;
+                foreach (Control c in Descendants(page))
+                    if (c is Button b) { if (b.Text.Contains("Annuler le dernier lot")) annuler = b; else if (b.Text == "Tout rétablir") retablir = b; }
+                foreach (int larg in new[] { 1040, 1360 })
+                    foreach (bool present in new[] { false, true })
+                    {
+                        if (present) System.IO.File.WriteAllLines(lot, new[] { "game_mode", "menu_delay" }); else System.IO.File.Delete(lot);
+                        dash.ClientSize = new System.Drawing.Size(larg, 820); dash.Goto(0); Pump(200); dash.Goto(1); Pump(2500);
+                        if (annuler.Visible != present) throw new InvalidOperationException("Dernier lot : bouton visible = " + annuler.Visible + ", attendu " + present);
+                        foreach (Button b in new[] { annuler, retablir })
+                            foreach (Control c in b.Parent.Controls)
+                                if (b.Visible && c != b && c.Visible && c.Bounds.IntersectsWith(b.Bounds)) throw new InvalidOperationException("« " + b.Text + " » recouvre « " + c.Text + " » à " + larg);
+                        SaveGamesShot(dash, dir, "lot-" + larg + (present ? "-oui" : "-non"));
+                    }
+                System.IO.File.Delete(lot);
+                Console.WriteLine("  Dernier lot : bouton et place OK");
+                foreach (var size in new[] { new System.Drawing.Size(1360, 820), new System.Drawing.Size(1040, 680), new System.Drawing.Size(1680, 960) })
+                {
+                    dash.ClientSize = size; puce.PerformClick(); Pump(2500);   // le temps de lire l'état des réglages
+                    if (liste.Nombre != AvisReglages.Tous.Length) throw new InvalidOperationException("Avis : " + liste.Nombre + " cartes pour " + AvisReglages.Tous.Length + " avis.");
+                    for (int i = 0; i < AvisReglages.HorsAuto.Length; i++)
+                        if (!AvisReglages.EstHorsAuto(liste.At(i).Id)) throw new InvalidOperationException("Les déconseillés ne sont pas en tête.");
+                    if (!revoir.Visible || revoir.Left < 0 || revoir.Right > page.ClientSize.Width) throw new InvalidOperationException("Bouton des déconseillés coupé ou absent.");
+                    foreach (Control c in revoir.Parent.Controls)
+                        if (c != revoir && c.Visible && c is Button && c.Bounds.IntersectsWith(revoir.Bounds)) throw new InvalidOperationException("Bouton des déconseillés superposé à « " + c.Text + " ».");
+                    SaveGamesShot(dash, dir, "avis-" + size.Width);
+                    int avant = liste.RectCarte(0).Height;
+                    liste.TestClicDetails(0); Pump(100);
+                    if (liste.RectCarte(0).Height <= avant) throw new InvalidOperationException("L'avis ne se déplie pas.");
+                    SaveGamesShot(dash, dir, "avis-deplie-" + size.Width);
+                    liste.TestClicDetails(0);
+                    tout.PerformClick(); Pump(200);
+                    if (revoir.Visible) throw new InvalidOperationException("Bouton des déconseillés encore visible.");
+                    Console.WriteLine("  Avis : filtre, ordre, dépliage et bouton OK à " + size.Width + "x" + size.Height);
                 }
                 dash.Hide();
             }

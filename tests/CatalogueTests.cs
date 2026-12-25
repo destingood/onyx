@@ -189,15 +189,15 @@ namespace BTOptimizer.Tests
                 Match c = Regex.Match(bloc, @"\bCategory = Cat\.(\w+)");
                 if (preuve == "NonMesure" && c.Success && (c.Groups[1].Value == "Privacy" || c.Groups[1].Value == "Souris"))
                     preuve = "SansObjet";
-                if (preuve != "NonMesure") sur.Add(id);
+                if (preuve != "NonMesure" && !AvisReglages.EstHorsAuto(id)) sur.Add(id);
             }
             sur.Sort(StringComparer.Ordinal);
             const string attendu = "advertising_id_off consumer_features_off etw_diagtrack_off explorer_ads_off feedback_off "
-                + "filter_toggle_keys_off gpu_msi inking_personalization_off input_queues keyboard_delay lang_list_access_off "
+                + "filter_toggle_keys_off gpu_msi inking_personalization_off keyboard_delay lang_list_access_off "
                 + "lockscreen_tips_off mouse_markc_curve msi_network msi_usb search_highlights_off search_history_off "
                 + "sticky_keys_off suggested_content_off tailored_experiences_off telemetry_policy typing_insights_off "
                 + "usb_device_power windowed_flip";
-            Banc.Egal("liste « Sûr » figée (24 réglages)", attendu, string.Join(" ", sur));
+            Banc.Egal("liste « Sûr » figée (23 réglages)", attendu, string.Join(" ", sur));
         }
 
         /// <summary>Réglages repris de dépôts GitHub (winutil, Win11Debloat) le 25/12/2026.</summary>

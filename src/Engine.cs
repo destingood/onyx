@@ -24,6 +24,26 @@ namespace BTOptimizer
                      + (NonConfirmes.Count > 0 ? ", " + NonConfirmes.Count + " non confirmé(s)" : "");
             }
         }
+
+        /// <summary>Phrase de fin à montrer à l'utilisateur, tirée du résultat et non de la demande.</summary>
+        public string Bilan(bool apply)
+        {
+            return Retour.Bilan(apply, Ok, Ko, Reserves, RebootNeeded, PrepFailed ? PrepError ?? "sauvegarde impossible" : null);
+        }
+
+        /// <summary>Noms des réglages en échec ou non confirmés ; vide si tout est en place.</summary>
+        public string Details()
+        {
+            return Liste("En échec", Failed) + Liste("Écrits, mais non confirmés à la relecture", NonConfirmes);
+        }
+
+        private static string Liste(string titre, List<Tweak> l)
+        {
+            if (l.Count == 0) return "";
+            var noms = l.ConvertAll(t => "• " + t.Name);
+            if (noms.Count > 6) { int reste = noms.Count - 6; noms.RemoveRange(6, reste); noms.Add("• et " + reste + " autre(s)"); }
+            return "\n\n" + titre + " :\n" + string.Join("\n", noms);
+        }
     }
 
     /// <summary>
@@ -75,6 +95,12 @@ namespace BTOptimizer
             // de pilote…). Seules les réussites sont consignées.
             var done = new List<string>();
 
+            // Pour « Annuler le dernier lot » : ce qui était déjà en place avant n'est pas à défaire avec lui.
+            var dejaEnPlace = new HashSet<string>();
+            if (apply)
+                foreach (TweakDrift.Entry e in TweakDrift.Load())
+                    if (selection.Exists(t => t.Id == e.Id && t.Check == null)) dejaEnPlace.Add(e.Id);
+
             foreach (Tweak t in ordered)
             {
                 // Jamais au rétablissement : un réglage posé avant une mise à niveau doit pouvoir se défaire.
@@ -84,6 +110,7 @@ namespace BTOptimizer
                     log("Sans objet sur ce Windows : " + t.Name + " — " + t.HorsPortee, 0);
                     continue;
                 }
+                if (apply && !string.IsNullOrEmpty(t.Id) && Relit(t) == true) dejaEnPlace.Add(t.Id);
                 var services = new Sys.SuiviServices();
                 Sys.Suivi = services;
                 try
@@ -133,8 +160,18 @@ namespace BTOptimizer
             // pas une dérive à lui resignaler ensuite.
             try
             {
-                if (apply) TweakDrift.Record(done);
-                else TweakDrift.Forget(done);
+                if (apply)
+                {
+                    TweakDrift.Record(done);
+                    var ecrits = new List<string>(done);
+                    ecrits.AddRange(result.NonConfirmes.ConvertAll(t => t.Id));
+                    RetourMachine.NoteLot(ecrits, dejaEnPlace, selection.Count);
+                }
+                else
+                {
+                    TweakDrift.Forget(done);
+                    RetourMachine.OublieDuLot(done);
+                }
             }
             catch { }   // le suivi de dérive ne doit jamais faire échouer une application
 

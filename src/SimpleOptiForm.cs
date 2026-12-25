@@ -101,8 +101,8 @@ namespace BTOptimizer
                     lbl.Cursor = Cursors.Hand;
                     NeonSwitch captured = sw;
                     lbl.Click += (s, e) => { if (captured.Enabled) captured.Toggle(); };
-                    tip.SetToolTip(lbl, t.Desc);
-                    tip.SetToolTip(sw, t.Desc);
+                    tip.SetToolTip(lbl, AvisReglages.Complet(t));
+                    tip.SetToolTip(sw, AvisReglages.Complet(t));
                     _lbl[t.Id] = lbl;
 
                     gb.Controls.Add(sw);

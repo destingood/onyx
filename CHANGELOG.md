@@ -5,6 +5,34 @@ celles qui ne le garantissent pas sont signalées (voir plus bas). Aucune n'util
 d'injection (compatible anticheat), et rien n'est modifié sans ton action. Les versions suivent
 l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche automatiquement.
 
+## v16.21 — Revenir en arrière pour de bon, et des avis pour et contre sur les réglages
+
+Les avis publiés sur les autres optimiseurs reviennent sur le même reproche : « c'est pire qu'avant, et même désinstallé, ça le
+reste ». ONYX avait en partie ce défaut. Il est corrigé.
+
+- **« Annuler le dernier lot »** dans la page Optimiser : ton PC va moins bien depuis la dernière application ? Un clic remet ce
+  qu'elle a changé, et rien d'autre. Ce qui était déjà en place avant ne bouge pas.
+- **« Tout rétablir » remplace « Réinitialiser »** : il défait ce qu'ONYX a posé (optimisations, pilote NVIDIA, réseau, services,
+  réglages de jeux). Avant, il réécrivait tous les réglages du catalogue, même ceux que tu avais faits toi-même.
+- **Désinstaller propose de remettre Windows comme avant.** Les tâches planifiées d'ONYX sont retirées, ce qui n'était pas le cas.
+  Si tu refuses, ou si un réglage résiste, l'état d'origine est gardé : réinstaller ONYX permet encore de tout annuler. Tes
+  documents déposés dans le savoir du Copilote ne sont jamais effacés, et aucun redémarrage n'est imposé.
+- **Le résultat affiché est le vrai** : après un lot, un import de profil ou le boost d'un jeu, ONYX compte ce qui est
+  réellement en place et nomme ce qui a échoué. Avant, il annonçait le nombre demandé.
+- **L'état d'origine suit** quand ONYX doit changer de dossier de données.
+- **Filtre « Avis » dans la page Optimiser** : 24 réglages souvent conseillés sur Internet ont été comparés aux mesures et aux
+  retours publiés. La carte donne un verdict (Utile, Dépend du PC, Aucun effet montré, Peut nuire). « Détails » montre le pour,
+  le contre et un lien vers la source.
+- **« Rétablir les déconseillés »** : ONYX cherche ceux qui sont en place et que les sources déconseillent, puis remet leur
+  valeur d'origine après ton accord.
+- **Neuf réglages ne sont plus cochés d'office**, faute de gain démontré ou parce qu'ils peuvent gêner : plein écran
+  exclusif forcé, planification GPU (HAGS), files souris/clavier, NetworkThrottlingIndex, tick du noyau, SysMain, Prefetch et les
+  deux réglages des applications en arrière-plan. Ils restent disponibles un par un. HAGS reste à activer si tu utilises DLSS Frame Generation.
+- **Descriptions corrigées** : les promesses de latence sans preuve ont disparu.
+- **La réparation de la boutique des jeux** voit aussi les applications de fond coupées par une stratégie Windows, et la retire.
+  Avant, elle annonçait que tout allait bien.
+- La barre de défilement de la liste des optimisations est sombre.
+
 ## v16.20 — Une page pour les outils avancés, et des outils libres qui se configurent
 
 - **Les outils avancés ont leur page** : le menu à trois niveaux disparaît. Tout est rangé en huit catégories (Optimiser, Jeux,

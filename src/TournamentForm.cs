@@ -177,7 +177,7 @@ namespace BTOptimizer
             }
             catch { }
 
-            string[] keyIds = { "power_ultimate", "sysresp", "netthrottle", "gamedvr_off", "game_mode" };
+            string[] keyIds = { "power_ultimate", "sysresp", "gamedvr_off", "game_mode" };
             // Ryzen X3D à deux CCD : Performances ultimes y est volontairement écarté (voir Catalog).
             try { if (ConstatsMateriel.X3DDeuxCcd(Sys.QueryCpu().Name)) keyIds = keyIds.Except(ConstatsMateriel.ConflitsX3D).ToArray(); } catch { }
             int applied = 0;
@@ -188,7 +188,7 @@ namespace BTOptimizer
                         try { if (t.Check != null && t.Check() == true) applied++; } catch { }
             }
             catch { }
-            res.Add(new CheckResult("Optimisations clés (alim, réactivité, réseau, DVR)", applied == keyIds.Length,
+            res.Add(new CheckResult("Optimisations clés (alim, réactivité, DVR, Mode Jeu)", applied == keyIds.Length,
                 applied + "/" + keyIds.Length + " appliquées" + (applied == keyIds.Length ? "" : " — bouton ⚡ TOUT OPTIMISER")));
 
             return res;
