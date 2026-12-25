@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
+PackageIdentifier: DesTinGOOD.ONYX
+PackageVersion: 16.22.0.0
+InstallerType: inno
+Scope: machine
+InstallModes:
+  - interactive
+  - silent
+  - silentWithProgress
+UpgradeBehavior: install
+ProductCode: '{2B539D2F-3B49-466B-B095-FEB9A1123E65}_is1'
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/destingood/onyx-releases/releases/download/v16.22/ONYX-Setup-16.22.0.0.exe
+    InstallerSha256: 90D232ADC8FC71ED00091BADB7D7F02DED685E3CA6582D4501C91264E556B4CA
+ManifestType: installer
+ManifestVersion: 1.6.0
