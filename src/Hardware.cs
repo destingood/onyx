@@ -39,6 +39,23 @@ namespace BTOptimizer
     /// <summary>Détection matérielle (disque SSD/HDD, GPU, RAM, CPU) pour l'auto-tune intelligent.</summary>
     internal static class Hardware
     {
+        /// <summary>PC portable ou tablette, d'après Windows. Instantané, contrairement à Detect() : le catalogue
+        /// s'en sert à chaque chargement. Illisible = PC fixe, donc rien d'écarté.</summary>
+        public static readonly Lazy<bool> Portable = new Lazy<bool>(() =>
+        {
+            try { int role = PowerDeterminePlatformRoleEx(2); return role == 2 || role == 8; }   // Mobile, Slate
+            catch { return false; }
+        });
+
+        /// <summary>Pilote NVIDIA installé. Illisible = présent, donc rien d'écarté.</summary>
+        public static readonly Lazy<bool> PiloteNvidia = new Lazy<bool>(() =>
+        {
+            try { return Sys.MachineKeyExists(@"SYSTEM\CurrentControlSet\Services\nvlddmkm"); } catch { return true; }
+        });
+
+        [System.Runtime.InteropServices.DllImport("powrprof.dll")]
+        private static extern int PowerDeterminePlatformRoleEx(uint version);
+
         public static HwProfile Detect()
         {
             var hw = new HwProfile();
@@ -252,11 +269,7 @@ namespace BTOptimizer
             // --- RAM (combinaison de pages = redémarrage : pas au niveau Prudent) ---
             if (hw.RamGB >= 16 && level >= LevelBalanced)
                 ids.Add("disable_paging_combining");
-            else
-            {
-                ids.Remove("disable_paging_combining");
-                if (hw.RamGB < 16) ids.Remove("paging_executive");
-            }
+            else ids.Remove("disable_paging_combining");
 
             // --- GPU ---
             bool nvidia = hw.GpuVendor != null && hw.GpuVendor.IndexOf("NVIDIA", StringComparison.OrdinalIgnoreCase) >= 0;
@@ -270,18 +283,17 @@ namespace BTOptimizer
             if (hw.IsLaptop)
             {
                 ids.Remove("proc_min_100");
-                ids.Remove("power_throttling");
                 ids.Remove("cpu_perf_boost_aggressive");
                 ids.Remove("cpu_idle_disable");
-                ids.Remove("usb_suspend");
-                ids.Remove("pcie_aspm_off");
-                ids.Remove("disk_timeout_off");
             }
             else if (!hw.HasTouch && level >= LevelBalanced)
             {
                 ids.Add("sensor_service_off");
                 ids.Add("displayenhancement_off");
             }
+
+            // --- Batterie et carte graphique : même règle que Recommandé et eSport ---
+            foreach (string id in GardeMateriel.HorsPrereglages(hw.IsLaptop, nvidia)) ids.Remove(id);
 
             // --- Version de Windows --- : ce que ce Windows ignore est retiré à la fin (PorteeWindows, via have).
             if (level >= LevelBalanced) { ids.Add("widgets_off"); ids.Add("chat_taskbar_off"); ids.Add("copilot_off"); }

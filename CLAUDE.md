@@ -187,6 +187,8 @@ Avant d'écrire un nouvel outil de mesure ou de diagnostic, chercher dans `src/`
 - `proc_min_100` reste dans tous les préréglages (24/11/2026).
 - Turbo agressif (`cpu_boost_aggressive`, `cpu_perf_boost_aggressive`) dans aucun (26/11/2026).
 - Préréglages de jeux arrêtés à Fortnite, Cyberpunk 2077 et Black Ops 6 (27/11/2026).
+- Recommandé et eSport : aucun réglage « sans effet montré » ou « peut nuire » (`AvisReglages`, vérifié par `CatalogueTests`) ; ce qui
+  dépend du PC (portable, sans NVIDIA) se règle dans `GardeMateriel.HorsPrereglages`, jamais dans un écran (26/12/2026).
 - Pause de Windows Update pendant la partie : écartée après mesure (28/11/2026).
 - X3D à deux CCD : plan Équilibré (`x3d_plan_equilibre`), jamais `power_ultimate` dans un préréglage ; tout
   nouvel écran qui conseille un plan teste `Catalog.PlanEquilibreConseille` (25/12/2026).

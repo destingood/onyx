@@ -274,6 +274,31 @@ namespace BTOptimizer.Tests
                                           "driver_search_off", "low_disk_warning_off", "no_lock_screen", "clipboard_history_off" })
                 Banc.Verifie(id + " : au choix, hors de Benchmark", true, auChoix.Contains("\"" + id + "\""));
 
+            // Recommandé et eSport : rien que nos propres avis disent inutile, rien d'utile oublié (26/12/2026).
+            string[] vides = { "nagle", "timer_global", "sysresp", "games_task", "mmcss_no_lazy", "w32ps", "dns_priority",
+                               "paging_executive", "audio_proaudio_mmcss" };
+            foreach (string id in vides)
+                Banc.Verifie(id + " : avis « aucun effet montré »", true,
+                    AvisReglages.De(id) != null && AvisReglages.De(id).Verdict == VerdictAvis.SansEffetMontre);
+            foreach (var (id, bloc) in Blocs(src))
+            {
+                AvisReglage a = AvisReglages.De(id);
+                if (a == null || (a.Verdict != VerdictAvis.SansEffetMontre && a.Verdict != VerdictAvis.PeutNuire)) continue;
+                Banc.Verifie(id + " : sans effet montré, donc ni Recommandé ni eSport", false,
+                    Regex.IsMatch(bloc, @"(Recommended|Esport) = (true|!)"));
+            }
+            Banc.Verifie("filtre de netteté : un goût, pas une performance", false,
+                Regex.IsMatch(BlocDe(src, "nvidia_sharpen_old"), @"(Recommended|Esport) = true"));
+            foreach (string id in new[] { "windowed_flip", "hpet_cleanup", "sticky_keys_off", "edge_startup_boost_off", "restart_apps_off", "do_bg_bandwidth" })
+                Banc.Verifie(id + " : dans Recommandé et dans eSport", true,
+                    BlocDe(src, id).Contains("Recommended = true") && BlocDe(src, id).Contains("Esport = true"));
+            Banc.Verifie("w32ps : ne promet plus rien", true, BlocDe(src, "w32ps").Contains("même partage"));
+            Banc.Verifie("rsc_off : plus de millisecondes promises", false, BlocDe(src, "rsc_off").Contains("quelques ms"));
+            // Le contrôle avant tournoi ne réclame que ce que les préréglages de ce PC posent.
+            string tournoi = Source("TournamentForm.cs") ?? "";
+            Banc.Verifie("tournoi : ne réclame plus un réglage sans effet", false, tournoi.Contains("\"sysresp\""));
+            Banc.Verifie("tournoi : suit les préréglages de ce PC", true, tournoi.Contains("keyIds.Contains(t.Id) && (t.Recommended || t.Esport)"));
+
             // Choix assumés pour un joueur (pilote maîtrisé, bande passante) : signalés, pas cachés.
             var admis = new HashSet<string> { "wu_driver_exclude", "do_bg_bandwidth" };
             var ecritures = new Dictionary<string, KeyValuePair<string, string>>();

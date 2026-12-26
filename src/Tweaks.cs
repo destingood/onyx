@@ -363,7 +363,7 @@ namespace BTOptimizer
 
             list.Add(new Tweak
             {
-                Id = "sticky_keys_off", Category = Cat.Souris, Esport = true,
+                Id = "sticky_keys_off", Category = Cat.Souris, Recommended = true, Esport = true,
                 Name = "Désactiver les popups touches rémanentes / filtres (Shift x5)",
                 Desc = "Plus de fenêtre « touches rémanentes » qui vole le focus en pleine partie quand on spamme Shift ou qu'on maintient une touche. "
                      + "Seul le raccourci est coupé : si tu te sers de ces fonctions, elles restent actives. Effet immédiat, aucun gain de latence.",
@@ -673,7 +673,7 @@ namespace BTOptimizer
 
             list.Add(new Tweak
             {
-                Id = "windowed_flip", Category = Cat.Gpu, Esport = true,
+                Id = "windowed_flip", Category = Cat.Gpu, Recommended = true, Esport = true,
                 Preuve = NiveauPreuve.Mesure,
                 Name = "Optimisations pour les jeux en fenêtré (modèle flip, Windows 11)",
                 Desc = "Active le nouveau modèle de présentation pour les jeux en fenêtré/borderless : latence proche du plein écran exclusif. Sans effet sur Windows 10.",
@@ -686,7 +686,7 @@ namespace BTOptimizer
             // ================= SYSTÈME & PLANIFICATEUR =================
             list.Add(new Tweak
             {
-                Id = "sysresp", Category = Cat.Systeme, Recommended = true, Esport = true,
+                Id = "sysresp", Category = Cat.Systeme,
                 Preuve = NiveauPreuve.NonMesure,
                 Name = "SystemResponsiveness = 10 (priorité aux applications)",
                 Desc = "Réserve moins de CPU aux tâches multimédia de fond (20 % par défaut, 10 % ici). Effet non démontré en jeu : ne joue que sur les fils inscrits au service multimédia (MMCSS). À garder si ta mesure avant/après le confirme.",
@@ -698,10 +698,10 @@ namespace BTOptimizer
 
             list.Add(new Tweak
             {
-                Id = "w32ps", Category = Cat.Systeme, Esport = true,
+                Id = "w32ps", Category = Cat.Systeme,
                 Preuve = NiveauPreuve.NonMesure,
                 Name = "Win32PrioritySeparation = 38 (quanta courts, priorité premier plan)",
-                Desc = "Donne au programme au premier plan des tours de processeur plus courts et plus nombreux. Valeur prisée des joueurs (défaut Windows : 2), sans essai contrôlé trouvé qui montre un gain.",
+                Desc = "Demande des tours de processeur courts, avec priorité au programme au premier plan. Sur un Windows de bureau, la valeur d'origine (2) donne déjà le même partage : utile seulement si un autre outil l'a changée.",
                 BackupKeys = new[] { @"HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl" },
                 Apply = () => Sys.SetMachine(@"SYSTEM\CurrentControlSet\Control\PriorityControl", "Win32PrioritySeparation", 38, RegistryValueKind.DWord),
                 Revert = () => Sys.SetMachine(@"SYSTEM\CurrentControlSet\Control\PriorityControl", "Win32PrioritySeparation", 2, RegistryValueKind.DWord),
@@ -710,7 +710,7 @@ namespace BTOptimizer
 
             list.Add(new Tweak
             {
-                Id = "games_task", Category = Cat.Systeme, Esport = true,
+                Id = "games_task", Category = Cat.Systeme,
                 Name = "Profil MMCSS 'Games' : priorité CPU/GPU haute pour les jeux",
                 Desc = "Monte la priorité du profil multimédia « Games » de Windows. Ne change rien pour un jeu qui ne s'inscrit pas à ce profil, et aucun n'a été vu le faire.",
                 BackupKeys = new[] { @"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile" },
@@ -771,7 +771,7 @@ namespace BTOptimizer
 
             list.Add(new Tweak
             {
-                Id = "timer_global", Category = Cat.Systeme, Esport = true, Reboot = true,
+                Id = "timer_global", Category = Cat.Systeme, Reboot = true,
                 Preuve = NiveauPreuve.NonMesure,
                 Name = "Timer haute résolution GLOBAL (Windows 11)",
                 Desc = "Depuis Windows 10 2004, une demande de minuteur fin ne s'applique QU'AU PROCESSUS qui la fait. Ce réglage restaure l'ancien comportement : la demande la plus fine s'impose à toute la machine. LE COÛT, MESURÉ : un seul logiciel demandant 0,5 ms fait ticker tous les cœurs actifs à 2 000 Hz. Sur une machine 16 threads, cela représentait 18 000 interruptions par seconde, soit 53 % de TOUTES les interruptions de la machine — plus que la carte graphique, le réseau et le stockage réunis. En échange, l'ordonnanceur est plus réactif partout, pas seulement dans le jeu. C'est un arbitrage, pas une évidence : mesure les deux avant de trancher. Complète la case « Timer 1 ms » de cette app.",
@@ -783,9 +783,9 @@ namespace BTOptimizer
 
             list.Add(new Tweak
             {
-                Id = "paging_executive", Category = Cat.Systeme, Esport = true, Reboot = true,
+                Id = "paging_executive", Category = Cat.Systeme, Reboot = true,
                 Name = "Garder le noyau en RAM (DisablePagingExecutive)",
-                Desc = "Empêche Windows de paginer le code noyau/pilotes vers le disque. Conseillé avec 16 Go de RAM ou plus.",
+                Desc = "Empêche Windows de paginer le code noyau/pilotes vers le disque. Avec assez de mémoire, Windows ne le fait déjà pas : aucun gain attendu. À éviter sous 16 Go de RAM.",
                 BackupKeys = new[] { @"HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management" },
                 Apply = () => Sys.SetMachine(@"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management", "DisablePagingExecutive", 1, RegistryValueKind.DWord),
                 Revert = () => Sys.SetMachine(@"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management", "DisablePagingExecutive", 0, RegistryValueKind.DWord),
@@ -794,7 +794,7 @@ namespace BTOptimizer
 
             list.Add(new Tweak
             {
-                Id = "hpet_cleanup", Category = Cat.Systeme, Esport = true, Reboot = true,
+                Id = "hpet_cleanup", Category = Cat.Systeme, Recommended = true, Esport = true, Reboot = true,
                 Risque = Risque.AnnulationNonGarantie,
                 Name = "Nettoyage : retirer useplatformclock / useplatformtick (HPET forcé)",
                 Desc = "D'anciens guides forçaient l'HPET, ce qui DÉGRADE la latence sur les PC modernes. Ce nettoyage supprime ces réglages s'ils existent. « Rétablir » n'a rien à faire : leur absence EST le défaut Windows.",
@@ -1119,7 +1119,7 @@ namespace BTOptimizer
             // ================= RÉSEAU =================
             list.Add(new Tweak
             {
-                Id = "nagle", Category = Cat.Reseau, Esport = true,
+                Id = "nagle", Category = Cat.Reseau,
                 Preuve = NiveauPreuve.NonMesure,
                 Name = "Désactiver l'algorithme de Nagle (TcpAckFrequency / TCPNoDelay)",
                 Desc = "Envoi TCP immédiat sans regroupement de paquets : utile pour les jeux en ligne TCP. Sans effet sur les jeux en UDP. Sur Windows 11 26H2, seule TcpAckFrequency est lue : les accusés de réception partent tout de suite, mais le regroupement des envois (Nagle) reste décidé par chaque jeu.",
@@ -1134,7 +1134,7 @@ namespace BTOptimizer
                 Id = "rsc_off", Category = Cat.Reseau, Esport = true,
                 Risque = Risque.AnnulationNonGarantie,
                 Name = "Désactiver la coalescence de segments réseau (RSC)",
-                Desc = "Les paquets reçus sont traités immédiatement au lieu d'être regroupés : latence réseau réduite de quelques ms, léger surcoût CPU.",
+                Desc = "Les paquets reçus sont traités immédiatement au lieu d'être regroupés : moins d'attente pour les jeux en TCP, un peu plus de travail pour le processeur. Les jeux en UDP ne sont pas concernés.",
                 Apply = () => Sys.RunThrow(Sys.Sys32("netsh.exe"), "interface tcp set global rsc=disabled", "Désactivation du RSC"),
                 Revert = () => Sys.RunThrow(Sys.Sys32("netsh.exe"), "interface tcp set global rsc=enabled", "Réactivation du RSC"),
                 Check = () => Sys.RscDisabled()
@@ -2334,9 +2334,9 @@ namespace BTOptimizer
 
             list.Add(new Tweak
             {
-                Id = "audio_proaudio_mmcss", Category = Cat.Audio, Esport = true,
+                Id = "audio_proaudio_mmcss", Category = Cat.Audio,
                 Name = "Priorité MMCSS « Pro Audio » → Haute (Voicemeeter, DAW, ASIO)",
-                Desc = "Donne aux applis audio faible latence (Voicemeeter, stations audio, moteurs ASIO) une priorité de planification et d'E/S Haute. Complète la tâche « Audio ». « Rétablir » remet les valeurs Windows.",
+                Desc = "Vise les applis audio à faible latence (Voicemeeter, stations audio). Windows leur donne déjà la priorité de planification Haute ; seule la priorité d'E/S change, et Microsoft indique qu'elle n'est pas utilisée. « Rétablir » remet les valeurs Windows.",
                 BackupKeys = new[] { @"HKLM\" + ProAudioKey },
                 Apply = () =>
                 {
@@ -2796,9 +2796,9 @@ namespace BTOptimizer
 
             list.Add(new Tweak
             {
-                Id = "dns_priority", Category = Cat.Reseau, Esport = true, Reboot = true,
-                Name = "Prioriser la résolution locale des noms (DNS plus réactif)",
-                Desc = "Réordonne les fournisseurs de résolution pour privilégier le cache/hosts/DNS local avant NetBIOS : résolution de noms plus rapide. « Rétablir » remet les priorités Windows.",
+                Id = "dns_priority", Category = Cat.Reseau, Reboot = true,
+                Name = "Prioriser la résolution locale des noms (même ordre que Windows)",
+                Desc = "Baisse les quatre priorités de résolution des noms en gardant leur ordre d'origine (cache, hosts, DNS, NetBIOS) : aucun gain attendu. « Rétablir » remet les priorités Windows.",
                 BackupKeys = new[] { @"HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\ServiceProvider" },
                 Apply = () =>
                 {
@@ -2819,7 +2819,7 @@ namespace BTOptimizer
 
             list.Add(new Tweak
             {
-                Id = "edge_startup_boost_off", Category = Cat.Rapidite, Recommended = true,
+                Id = "edge_startup_boost_off", Category = Cat.Rapidite, Recommended = true, Esport = true,
                 Name = "Désactiver le « démarrage rapide » d'Edge (Startup Boost)",
                 Desc = "Edge ne se pré-lance plus en arrière-plan à l'ouverture de session : RAM et CPU libérés au démarrage. « Rétablir » réactive.",
                 BackupKeys = new[] { @"HKLM\SOFTWARE\Policies\Microsoft\Edge" },
@@ -2855,7 +2855,7 @@ namespace BTOptimizer
 
             list.Add(new Tweak
             {
-                Id = "mmcss_no_lazy", Category = Cat.Systeme, Esport = true,
+                Id = "mmcss_no_lazy", Category = Cat.Systeme,
                 Name = "MMCSS : désactiver le mode paresseux (NoLazyMode)",
                 Desc = "Empêche le planificateur multimédia de regrouper ses réveils pour économiser l'énergie : il reste réactif en continu pendant le jeu. Aucun gain mesuré n'a été publié. Expérimental, réversible.",
                 BackupKeys = new[] { @"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile" },
@@ -2904,7 +2904,7 @@ namespace BTOptimizer
 
             list.Add(new Tweak
             {
-                Id = "restart_apps_off", Category = Cat.Rapidite, Recommended = true,
+                Id = "restart_apps_off", Category = Cat.Rapidite, Recommended = true, Esport = true,
                 Name = "Ne pas relancer les applications à l'ouverture de session",
                 Desc = "Windows ne rouvre plus automatiquement les applis de la session précédente : ouverture de session plus rapide et plus propre avant de jouer. « Rétablir » remet le comportement Windows.",
                 BackupKeys = new[] { @"HKCU\Software\Microsoft\Windows NT\CurrentVersion\Winlogon" },
@@ -2998,7 +2998,7 @@ namespace BTOptimizer
             // filtre Freestyle Sharpen via nvlddmkm\FTS\EnableGR535=0. NVIDIA uniquement.
             list.Add(new Tweak
             {
-                Id = "nvidia_sharpen_old", Category = Cat.Gpu, Esport = true, Reboot = true,
+                Id = "nvidia_sharpen_old", Category = Cat.Gpu, Reboot = true,
                 Name = "Filtre de netteté NVIDIA « ancien » (Freestyle Sharpen, préféré en compétitif)",
                 Desc = "Force l'ANCIEN filtre de netteté NVIDIA (Freestyle « Netteté ») : image plus nette et "
                      + "moins floue que le nouveau filtre, apprécié sur les jeux compétitifs (Valorant, CS…). "
@@ -3304,7 +3304,7 @@ namespace BTOptimizer
 
             list.Add(new Tweak
             {
-                Id = "do_bg_bandwidth", Category = Cat.Reseau, Recommended = true,
+                Id = "do_bg_bandwidth", Category = Cat.Reseau, Recommended = true, Esport = true,
                 Risque = Risque.Securite,
                 Name = "Brider les téléchargements Windows en arrière-plan (10 % du débit)",
                 Desc = "Windows Update et le Store téléchargent en arrière-plan à pleine vitesse : sur une box 4G/5G — dont la file d'attente sature très vite — cela suffit à faire exploser le ping de toute la maison en pleine partie. Cette stratégie officielle (Delivery Optimization) leur laisse 10 % du débit en arrière-plan : les mises à jour se font quand même, sans écraser le jeu. Utile aussi en ADSL et sur toute connexion partagée à plusieurs. « Rétablir » retire la limite.",
@@ -3532,6 +3532,9 @@ namespace BTOptimizer
             foreach (Tweak t in list)
                 if (t.Preuve == NiveauPreuve.NonMesure && (t.Category == Cat.Privacy || t.Category == Cat.Souris))
                     t.Preuve = NiveauPreuve.SansObjet;
+
+            // Batterie et carte graphique de ce PC : Recommandé et eSport s'y adaptent partout.
+            GardeMateriel.Marque(list, Hardware.Portable.Value, Hardware.PiloteNvidia.Value);
 
             // Portée Windows, en dernier : ce que cette version ou cette édition ignore sort des préréglages.
             PorteeWindows.Marque(list, Sys.Cible, ValeursLuesMachine.Raison);

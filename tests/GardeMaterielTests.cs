@@ -10,6 +10,13 @@ namespace BTOptimizer.Tests
             return string.Join(" ", GardeMateriel.AEcarter(bluetooth, imprimante, tactile));
         }
 
+        private static string Hors(bool portable, bool nvidia)
+        {
+            var ids = new System.Collections.Generic.List<string>(GardeMateriel.HorsPrereglages(portable, nvidia));
+            ids.Sort(StringComparer.Ordinal);
+            return string.Join(" ", ids);
+        }
+
         public static void Tout()
         {
             Banc.Titre("Préréglages : ne pas couper ce dont le PC se sert");
@@ -22,7 +29,30 @@ namespace BTOptimizer.Tests
             foreach (string id in Ecarte(false, true, true).Split(' '))
                 Banc.Verifie(id + " : existe au catalogue", true, CatalogueTests.BlocDe(cat, id) != "");
 
+            // Recommandé et eSport étaient cochés tels quels : un portable recevait le plan le plus gourmand,
+            // et un PC sans carte NVIDIA un profil NVIDIA compté comme appliqué.
+            Banc.Egal("PC fixe avec NVIDIA : les préréglages restent entiers", "", Hors(false, true));
+            Banc.Egal("PC fixe sans NVIDIA : pas de profil NVIDIA", "nv_latency_profile", Hors(false, false));
+            Banc.Egal("portable : rien qui vide la batterie",
+                "cpu_unpark_cores disk_timeout_off pcie_aspm_off power_throttling power_ultimate usb_suspend", Hors(true, true));
+            foreach (string id in Hors(true, false).Split(' '))
+                Banc.Verifie(id + " : existe au catalogue", true, CatalogueTests.BlocDe(cat, id) != "");
+            Banc.Verifie("portable : fréquence minimale à 100 % gardée (décision du 24/11/2026)", false, Hors(true, true).Contains("proc_min_100"));
+
+            var plan = new Tweak { Id = "power_ultimate", Recommended = true, Esport = true, Desc = "Plan." };
+            var souris = new Tweak { Id = "mouse_accel", Recommended = true, Esport = true, Desc = "Souris." };
+            var liste = new System.Collections.Generic.List<Tweak> { plan, souris };
+            GardeMateriel.Marque(liste, false, true);
+            Banc.Verifie("PC fixe : rien ne change", true, plan.Recommended && plan.Esport && plan.Desc == "Plan.");
+            GardeMateriel.Marque(liste, true, true);
+            Banc.Verifie("portable : hors des deux préréglages", false, plan.Recommended || plan.Esport);
+            Banc.Verifie("portable : la fiche dit pourquoi", true, plan.Desc.StartsWith("Plan.") && plan.Desc.Contains("portable"));
+            Banc.Verifie("portable : le réglage reste activable à la main", true, plan.HorsPortee == null);
+            Banc.Verifie("portable : les autres réglages ne bougent pas", true, souris.Recommended && souris.Esport && souris.Desc == "Souris.");
+            Banc.Verifie("la règle est posée au catalogue, donc pour tous les écrans", true, cat.Contains("GardeMateriel.Marque(list, "));
+
             string mat = CatalogueTests.Source("Hardware.cs") ?? "";
+            Banc.Verifie("Auto suit la même règle", true, mat.Contains("GardeMateriel.HorsPrereglages(hw.IsLaptop, nvidia)"));
             string bench = mat.Substring(Math.Max(0, mat.IndexOf("HashSet<string> BenchmarkIds(", StringComparison.Ordinal)));
             Banc.Verifie("Benchmark : tient compte du matériel", true, bench.Contains("GardeMateriel.AEcarter("));
             string auChoix = System.Text.RegularExpressions.Regex.Match(mat, @"AuChoix =\s*\{[^}]*\}").Value;

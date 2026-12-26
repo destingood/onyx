@@ -177,19 +177,19 @@ namespace BTOptimizer
             }
             catch { }
 
-            string[] keyIds = { "power_ultimate", "sysresp", "gamedvr_off", "game_mode" };
-            // Ryzen X3D à deux CCD : Performances ultimes y est volontairement écarté (voir Catalog).
-            try { if (ConstatsMateriel.X3DDeuxCcd(Sys.QueryCpu().Name)) keyIds = keyIds.Except(ConstatsMateriel.ConflitsX3D).ToArray(); } catch { }
-            int applied = 0;
+            string[] keyIds = { "power_ultimate", "x3d_plan_equilibre", "gamedvr_off", "game_mode" };
+            // Seulement ce que les préréglages de CE PC posent : ni Performances ultimes sur un portable ou un
+            // Ryzen X3D à deux CCD, ni un réglage que ce Windows ignore.
+            int applied = 0, attendus = 0;
             try
             {
                 foreach (Tweak t in Catalog.All())
-                    if (keyIds.Contains(t.Id))
-                        try { if (t.Check != null && t.Check() == true) applied++; } catch { }
+                    if (keyIds.Contains(t.Id) && (t.Recommended || t.Esport))
+                        try { attendus++; if (t.Check != null && t.Check() == true) applied++; } catch { }
             }
             catch { }
-            res.Add(new CheckResult("Optimisations clés (alim, réactivité, DVR, Mode Jeu)", applied == keyIds.Length,
-                applied + "/" + keyIds.Length + " appliquées" + (applied == keyIds.Length ? "" : " — bouton ⚡ TOUT OPTIMISER")));
+            res.Add(new CheckResult("Optimisations clés (alimentation, DVR, Mode Jeu)", applied == attendus,
+                applied + "/" + attendus + " appliquées" + (applied == attendus ? "" : " — bouton ⚡ TOUT OPTIMISER")));
 
             return res;
         }

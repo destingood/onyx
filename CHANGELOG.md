@@ -5,6 +5,22 @@ celles qui ne le garantissent pas sont signalées (voir plus bas). Aucune n'util
 d'injection (compatible anticheat), et rien n'est modifié sans ton action. Les versions suivent
 l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche automatiquement.
 
+## v16.27 — Recommandé et eSport revus réglage par réglage
+
+- **Neuf réglages sans effet montré sortent des deux préréglages** : Nagle, minuteur global, SystemResponsiveness, profil « Games »,
+  NoLazyMode, Win32PrioritySeparation, ordre des noms DNS, noyau gardé en mémoire et priorité « Pro Audio ». Certains réécrivaient la
+  valeur d'origine de Windows. Ils restent au catalogue, avec un avis et sa source.
+- **Le filtre de netteté NVIDIA sort aussi** : c'est un goût, pas une performance.
+- **Recommandé gagne trois réglages** : l'affichage rapide des jeux en fenêtre (gain mesuré), le retrait du minuteur HPET forcé par
+  d'anciens guides, et la fin de la fenêtre « touches rémanentes » en pleine partie.
+- **eSport gagne trois réglages** : téléchargements de Windows ralentis en arrière-plan (utile au ping), Edge qui ne se précharge plus,
+  et applis qui ne se rouvrent plus toutes seules.
+- **Les deux s'adaptent au PC, partout dans ONYX.** Sur un portable, ils ne cochent plus Performances ultimes, que Microsoft ne
+  propose pas aux PC sur batterie, ni cinq autres réglages qui vident la batterie. Sans carte NVIDIA, le profil NVIDIA n'est plus
+  coché. La fiche du réglage dit pourquoi, et tu peux toujours l'activer à la main.
+- **Corrigé : le contrôle avant tournoi** réclamait des réglages que ton PC ne doit pas avoir.
+- Si tu avais déjà appliqué un préréglage, rien ne change tout seul : « Rétablir » retire un réglage dont tu ne veux plus.
+
 ## v16.26 — Une vue pour débuter, une vue pour les experts
 
 - **« Optimiser Windows » a deux vues.** Le bouton Simple / Expert est en haut à droite et ton choix est gardé. Au premier lancement,

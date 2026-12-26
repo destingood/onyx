@@ -14,7 +14,7 @@ namespace BTOptimizer
             new[] { "processeur", "power_ultimate", "plan Performances ultimes", "x3d_plan_equilibre", "plan Équilibré (X3D)",
                     "proc_min_100", "fréquence minimale à 100 %", "power_throttling", "bridage d'énergie coupé",
                     "games_cpu_priority_high", "jeux compétitifs en priorité haute" },
-            new[] { "réseau", "nagle", "Nagle coupé", "rsc_off", "regroupement RSC coupé", "nic_latency", "carte réseau réactive" },
+            new[] { "réseau", "do_bg_bandwidth", "téléchargements de Windows ralentis", "rsc_off", "regroupement RSC coupé", "nic_latency", "carte réseau réactive" },
         };
 
         public static IEnumerable<string> Ids

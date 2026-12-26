@@ -1224,7 +1224,7 @@ Légende : ✅ = coché par défaut (recommandé) · 🔁 = redémarrage requis
 | Tweak | Effet sur l'input lag | |
 |-------|-----------------------|---|
 | `SystemResponsiveness = 10` | Moins de CPU réservé au multimédia de fond (20 %→10 %). | ✅ |
-| `Win32PrioritySeparation = 38` | Le planificateur réagit plus vite pour l'appli au premier plan. | |
+| `Win32PrioritySeparation = 38` | Même partage que la valeur d'origine sur un Windows de bureau : hors des préréglages. | |
 | Profil MMCSS **Games** (priorité haute) | Les jeux via le profil multimédia Games passent en priorité d'ordonnancement élevée. | |
 | Désactiver `NetworkThrottlingIndex` | Lève la limite de paquets réseau/ms pendant le multimédia. | |
 | Désactiver le **tick dynamique** (bcdedit) | Timer noyau à cadence fixe : peut lisser la latence. Expérimental, consomme plus. | 🔁 |
