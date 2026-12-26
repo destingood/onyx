@@ -25,8 +25,12 @@ namespace BTOptimizer
     {
         public const string IdTweak = "vbs_off";
 
+        /// <summary>Dit partout où ONYX parle de couper cette protection. Sources lues le 26/12/2026 : Riot (VAN 9005)
+        /// et FACEIT (VBS demandée au-dessus de 3000 Elo, puis étendue par étapes).</summary>
+        public const string Anticheats = "Riot Vanguard (VALORANT, League of Legends) et FACEIT peuvent exiger cette protection pour lancer le jeu.";
+
         private const string Choix = " Elle protège le noyau contre les pilotes malveillants et peut coûter des "
-                                   + "performances en jeu : à toi de choisir, ONYX ne la coupe pas d'office.";
+                                   + "performances en jeu : à toi de choisir, ONYX ne la coupe pas d'office. " + Anticheats;
 
         /// <summary>Réglage traité par son propre constat : exclu du lot « Ré-appliquer » de la dérive.</summary>
         public static bool AvisSepare(string tweakId)

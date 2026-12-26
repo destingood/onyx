@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Management;
+using System.Net;
+using System.Net.NetworkInformation;
+using System.Net.Sockets;
 
 namespace BTOptimizer
 {
@@ -36,19 +39,22 @@ namespace BTOptimizer
             public bool FilaireDesactive;   // …elle existe mais est désactivée (≠ câble débranché)
             public string NomFilaire = "";
             public string NomSansFil = "";
+            public bool TraficSansFil;       // Windows envoie le trafic Internet par la carte sans fil
+            public bool FilaireVersInternet; // le câble mène à une box (passerelle), pas à un simple NAS
+            public long MbpsFilaire, MbpsSansFil; // vitesses négociées ; 0 = inconnue
         }
 
         /// <summary>
         /// Verdict PUR. null = rien à dire. Sinon le texte du constat.
         ///
-        /// Aucun reproche quand le filaire est déjà actif, ni quand il n'existe pas. Le seul cas
-        /// signalé est celui où la solution est à portée de main.
+        /// Aucun reproche quand le filaire sert vraiment, ni quand il n'existe pas : on ne signale que
+        /// ce dont la solution est à portée de main.
         /// </summary>
         public static string Verdict(Etat e)
         {
             if (e == null) return null;
             if (!e.SansFilActif) return null;      // pas en Wi-Fi : rien à dire
-            if (e.FilaireActif) return null;       // le câble est déjà là
+            if (e.FilaireActif) return CableIgnore(e);
             if (!e.FilairePresent) return null;    // pas de port : le reproche serait absurde
 
             string quoi = string.IsNullOrEmpty(e.NomFilaire) ? "Une carte Ethernet" : "« " + e.NomFilaire + " »";
@@ -60,6 +66,22 @@ namespace BTOptimizer
                 + "Le filaire supprime la gigue du sans-fil et allège la latence DPC — c'est le gain "
                 + "de latence le plus net, et il ne coûte rien.";
         }
+
+        /// <summary>
+        /// Câble branché, mais trafic par le Wi-Fi. Windows prend la carte dont la métrique est la plus basse, et la
+        /// calcule sur la vitesse du lien : un câble à 100 Mbit/s (35) passe derrière un Wi-Fi à 500 Mbit/s ou plus (30).
+        /// https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/automatic-metric-for-ipv4-routes
+        /// </summary>
+        private static string CableIgnore(Etat e)
+        {
+            if (!e.TraficSansFil || !e.FilaireVersInternet) return null;
+            return "Ton câble est branché (« " + e.NomFilaire + " »" + Vitesse(e.MbpsFilaire) + "), mais Windows passe par le Wi-Fi (« "
+                + e.NomSansFil + " »" + Vitesse(e.MbpsSansFil) + ") : tu joues avec la gigue du sans-fil. "
+                + (e.MbpsFilaire > 0 && e.MbpsFilaire <= 100 ? "100 Mbit/s ou moins sur un câble, c'est souvent un câble abîmé ou un vieux port : essaie un autre câble. " : "")
+                + "Le plus simple : coupe le Wi-Fi pour jouer.";
+        }
+
+        private static string Vitesse(long mbps) { return mbps > 0 ? ", " + mbps + " Mbit/s" : ""; }
 
         /// <summary>Niveau du constat : 1 (à améliorer) s'il y a quelque chose à dire, sinon 0.</summary>
         public static int Niveau(Etat e) { return Verdict(e) == null ? 0 : 1; }
@@ -85,12 +107,18 @@ namespace BTOptimizer
                 || n.Contains("802.11") || n.Contains("wlan");
         }
 
+        /// <summary>PUR : code 22 = appareil désactivé dans le Gestionnaire de périphériques.
+        /// https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-networkadapter</summary>
+        public static bool EstDesactivee(object codeErreur)
+        {
+            return codeErreur != null && Convert.ToInt64(codeErreur) == 22;
+        }
+
         /// <summary>
         /// Lit les cartes physiques de la machine.
         ///
-        /// NetConnectionStatus vaut 2 quand la carte porte une connexion. « Présente mais éteinte »
-        /// se lit sur NetEnabled : c'est ce qui distingue une carte désactivée dans le Gestionnaire
-        /// de périphériques d'un simple câble non branché — deux situations, deux gestes.
+        /// NetConnectionStatus vaut 2 quand la carte porte une connexion. Une carte désactivée se reconnaît au code 22 du
+        /// Gestionnaire de périphériques, pas à NetEnabled, qui est faux aussi quand il manque seulement le câble.
         /// </summary>
         public static Etat Lire()
         {
@@ -98,7 +126,7 @@ namespace BTOptimizer
             try
             {
                 using (var s = new ManagementObjectSearcher(
-                    "SELECT Name, NetConnectionStatus, NetEnabled, PhysicalAdapter FROM Win32_NetworkAdapter WHERE PhysicalAdapter = TRUE"))
+                    "SELECT Name, NetConnectionStatus, ConfigManagerErrorCode FROM Win32_NetworkAdapter WHERE PhysicalAdapter = TRUE"))
                     foreach (ManagementObject mo in s.Get())
                     {
                         string nom = Convert.ToString(mo["Name"]) ?? "";
@@ -107,8 +135,6 @@ namespace BTOptimizer
                         int etat = 0;
                         try { etat = Convert.ToInt32(mo["NetConnectionStatus"]); } catch { }
                         bool active = etat == 2;
-                        bool allumee = true;
-                        try { object v = mo["NetEnabled"]; if (v != null) allumee = Convert.ToBoolean(v); } catch { }
 
                         if (EstSansFil(nom))
                         {
@@ -119,12 +145,51 @@ namespace BTOptimizer
                             e.FilairePresent = true;
                             if (e.NomFilaire.Length == 0) e.NomFilaire = nom;
                             if (active) { e.FilaireActif = true; e.NomFilaire = nom; }
-                            else if (!allumee) e.FilaireDesactive = true;
+                            else if (EstDesactivee(mo["ConfigManagerErrorCode"])) e.FilaireDesactive = true;
                         }
                     }
             }
             catch { }
+            if (e.SansFilActif && e.FilaireActif) LireRoute(e);
             return e;
+        }
+
+        /// <summary>Quelle carte porte le trafic Internet ? « Connecter » un socket UDP demande seulement à Windows de
+        /// choisir la route : aucun paquet ne part, et 192.0.2.1 est une adresse réservée à la documentation.</summary>
+        private static void LireRoute(Etat e)
+        {
+            try
+            {
+                IPAddress locale;
+                using (var s = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp))
+                {
+                    s.Connect(new IPEndPoint(IPAddress.Parse("192.0.2.1"), 9));
+                    locale = ((IPEndPoint)s.LocalEndPoint).Address;
+                }
+                foreach (NetworkInterface n in NetworkInterface.GetAllNetworkInterfaces())
+                {
+                    if (n.OperationalStatus != OperationalStatus.Up || EstVirtuelle(n.Description)) continue;
+                    IPInterfaceProperties ip = n.GetIPProperties();
+                    bool route = false, passerelle = false;
+                    foreach (UnicastIPAddressInformation a in ip.UnicastAddresses) route |= a.Address.Equals(locale);
+                    foreach (GatewayIPAddressInformation g in ip.GatewayAddresses)
+                        passerelle |= g.Address.AddressFamily == AddressFamily.InterNetwork && !g.Address.Equals(IPAddress.Any);
+                    if (n.NetworkInterfaceType == NetworkInterfaceType.Wireless80211)
+                    {
+                        if (!route) continue;
+                        e.TraficSansFil = true;
+                        e.NomSansFil = n.Description;
+                        e.MbpsSansFil = n.Speed / 1000000;
+                    }
+                    else if (n.NetworkInterfaceType == NetworkInterfaceType.Ethernet && passerelle)
+                    {
+                        e.FilaireVersInternet = true;
+                        e.NomFilaire = n.Description;
+                        e.MbpsFilaire = n.Speed / 1000000;
+                    }
+                }
+            }
+            catch { }   // hors ligne ou pile réseau muette : TraficSansFil reste faux, on ne reproche rien
         }
     }
 }

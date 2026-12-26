@@ -6,7 +6,8 @@ using System.Management;
 namespace BTOptimizer
 {
     /// <summary>Action corrective proposée à côté d'un constat.</summary>
-    public enum FixKind { None, CleanDisk, Timer1ms, DisableVbs, OpenRestore, WindowsUpdate, DisableCoreSync, DisableSdm, DisplaySettings, BiosGuide, CleanJunk, ReapplyTweaks, DeviceManager, NvLatencySafe, AudioPanel, CleanPowerPlans, CbsReport, SettingsCrash, HyperviseurInfo }
+    public enum FixKind { None, CleanDisk, Timer1ms, DisableVbs, OpenRestore, WindowsUpdate, DisableCoreSync, DisableSdm, DisplaySettings, BiosGuide, CleanJunk, ReapplyTweaks, DeviceManager, NvLatencySafe, AudioPanel, CleanPowerPlans, CbsReport, SettingsCrash, HyperviseurInfo,
+        ServicesDeJeux, SecuriteWindows, CarteParAppli }
 
     /// <summary>Analyse l'état du système et produit des constats actionnables (niveau : 0 OK, 1 attention, 2 problème).</summary>
     internal static class Diagnostics
@@ -211,6 +212,92 @@ namespace BTOptimizer
                 if (bios != null) f.Add(new Finding(0, bios));
             }
             catch { }
+            // Touches filtres actives : seule option d'accessibilité qui retarde le clavier. Signalée, jamais coupée.
+            try
+            {
+                string filtres = ClavierJeu.ConstatFiltresSession();
+                if (filtres != null) f.Add(new Finding(1, filtres));
+            }
+            catch (Exception ex) { JournalTechnique.Echec("Diagnostics.TouchesFiltres", ex); }
+            // Microcode Intel de 13e et 14e génération : lecture du registre, sans effet sur les autres.
+            try
+            {
+                using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0"))
+                {
+                    string microcode = k == null ? null : ConstatsMateriel.MicrocodeIntel(k.GetValue("ProcessorNameString") as string,
+                        k.GetValue("Identifier") as string, k.GetValue("Update Revision") as byte[]);
+                    if (microcode != null) f.Add(new Finding(2, microcode, FixKind.BiosGuide, "Guide BIOS"));
+                }
+            }
+            catch { } // constat facultatif : le reste du diagnostic continue
+            // Certificats Secure Boot de 2023.
+            try
+            {
+                const string sb = @"SYSTEM\CurrentControlSet\Control\SecureBoot\";
+                using (Microsoft.Win32.RegistryKey etat = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(sb + "State"))
+                using (Microsoft.Win32.RegistryKey maj = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(sb + "Servicing"))
+                {
+                    object actif = etat == null ? null : etat.GetValue("UEFISecureBootEnabled");
+                    object err = maj == null ? null : maj.GetValue("UEFICA2023Error");
+                    string certificats = maj == null ? null : ConstatsMateriel.CertificatsDemarrage(actif is int && (int)actif == 1,
+                        maj.GetValue("UEFICA2023Status") as string, err is int ? (long)(uint)(int)err : (long?)null);
+                    if (certificats != null) f.Add(new Finding(1, certificats, FixKind.WindowsUpdate, "Windows Update"));
+                }
+            }
+            catch { } // constat facultatif : le reste du diagnostic continue
+            // Disque qui cesse de répondre (événement 129) : cause de blocages que le SMART ne montre pas.
+            try
+            {
+                string blocages = BlocagesDisqueMachine.Constat();
+                if (blocages != null) f.Add(new Finding(2, blocages));
+            }
+            catch (Exception ex) { JournalTechnique.Echec("Diagnostics.BlocagesDisque", ex); }
+            // Traces de guides « optimisation » : cache d'écriture coupé, version de Windows retenue.
+            try
+            {
+                string cache = TracesGuidesMachine.CacheCoupe();
+                if (cache != null) f.Add(new Finding(1, cache, FixKind.DeviceManager, "Gestionnaire de périphériques"));
+            }
+            catch (Exception ex) { JournalTechnique.Echec("Diagnostics.CacheEcriture", ex); }
+            try
+            {
+                string figee = TracesGuidesMachine.VersionFigee();
+                if (figee != null) f.Add(new Finding(1, figee));
+            }
+            catch (Exception ex) { JournalTechnique.Echec("Diagnostics.VersionFigee", ex); }
+            // Réglages de Windows qui gênent un jeu : démarrage, sauvegardes, Game Pass, carte utilisée, micro.
+            try
+            {
+                string gene = ConstatsJeuxMachine.ModeTest();
+                if (gene != null) f.Add(new Finding(2, gene));
+            }
+            catch (Exception ex) { JournalTechnique.Echec("Diagnostics.ModeTest", ex); }
+            try
+            {
+                string gene = ConstatsJeuxMachine.DossiersProteges();
+                if (gene != null) f.Add(new Finding(1, gene, FixKind.SecuriteWindows, "Sécurité Windows"));
+            }
+            catch (Exception ex) { JournalTechnique.Echec("Diagnostics.DossiersProteges", ex); }
+            try
+            {
+                string gene = ConstatsJeuxMachine.ServicesDeJeux();
+                if (gene != null) f.Add(new Finding(1, gene, FixKind.ServicesDeJeux, "Microsoft Store"));
+            }
+            catch (Exception ex) { JournalTechnique.Echec("Diagnostics.ServicesDeJeux", ex); }
+            try
+            {
+                string compat, carte;
+                ConstatsJeuxMachine.ReglagesParJeu(out compat, out carte);
+                if (compat != null) f.Add(new Finding(1, compat));
+                if (carte != null) f.Add(new Finding(1, carte, FixKind.CarteParAppli, "Régler la carte"));
+            }
+            catch (Exception ex) { JournalTechnique.Echec("Diagnostics.ReglagesParJeu", ex); }
+            try
+            {
+                string gene = ConstatsJeuxMachine.MicroBluetooth();
+                if (gene != null) f.Add(new Finding(1, gene, FixKind.AudioPanel, "Panneau Son"));
+            }
+            catch (Exception ex) { JournalTechnique.Echec("Diagnostics.MicroBluetooth", ex); }
             // Carte NVIDIA : Resizable BAR (taille BAR1 lue par nvidia-smi) et Reflex dans Fortnite.
             try
             {
@@ -619,9 +706,7 @@ namespace BTOptimizer
             {
                 get
                 {
-                    if (MediaType == 3) return "disque MÉCANIQUE (HDD)";
-                    if (MediaType == 4) return BusType == 17 ? "SSD NVMe (le plus rapide)" : "SSD SATA";
-                    return BusType == 7 ? "disque externe/USB" : "type inconnu";
+                    return TracesGuides.TypeDisque(MediaType, BusType);
                 }
             }
         }

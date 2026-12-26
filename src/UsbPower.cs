@@ -15,9 +15,8 @@ namespace BTOptimizer
     /// inactif — et le réveil coûte quelques millisecondes au premier mouvement de souris, exactement
     /// au moment où l'on tenait une visée immobile.
     ///
-    /// HONNÊTETÉ REQUISE : ces valeurs vivent sous HKLM\SYSTEM\CurrentControlSet\Enum, dont les
-    /// permissions appartiennent souvent à SYSTEM. Même en administrateur, certaines clés REFUSENT
-    /// l'écriture. On tente, on COMPTE, et on rapporte le vrai résultat — jamais un succès supposé.
+    /// HONNÊTETÉ REQUISE : tous les concentrateurs n'ont pas cette case. On tente, on COMPTE, et on rapporte
+    /// le vrai résultat — jamais un succès supposé.
     /// </summary>
     internal static class UsbPower
     {
@@ -66,35 +65,63 @@ namespace BTOptimizer
             return list;
         }
 
-        // 0 = Windows n'a plus le droit de couper l'alimentation de ce concentrateur.
-        // Les trois valeurs correspondent aux mécanismes successifs de Windows ; on écrit celles
-        // qui existent déjà ET on pose les deux principales, sans quoi la case reste cochée.
-        private static readonly string[] Valeurs = { "EnhancedPowerManagementEnabled", "SelectiveSuspendEnabled", "AllowIdleIrpInD3" };
+        // USBHUB3 est un pilote KMDF : la case du Gestionnaire de périphériques est IdleInWorkingState, tenue par
+        // Wdf01000. Microsoft interdit de l'écrire à la main ; MSPower_DeviceEnable est la commande de cette case,
+        // et elle agit tout de suite. EnhancedPowerManagementEnabled, écrite avant la 16.25, n'est lue que par
+        // hidclass : sur un concentrateur, elle ne changeait rien.
+        // https://learn.microsoft.com/en-us/windows-hardware/drivers/wdf/user-control-of-device-idle-and-wake-behavior
+        private const string ParamWdf = @"\Device Parameters\WDF";
+        private const string Case = "IdleInWorkingState";
 
-        /// <summary>Écrit sur un concentrateur. false si la clé refuse l'écriture.</summary>
-        private static bool Ecrit(string instanceId, int value)
+        /// <summary>Coche ou décoche la case d'un appareil. false s'il n'en a pas, ou si Windows refuse.</summary>
+        private static bool Ecrit(string instanceId, bool autorise)
         {
             try
             {
-                using (RegistryKey k = Registry.LocalMachine.OpenSubKey(
-                           EnumBase + instanceId + @"\Device Parameters", true))
+                using (ManagementObject mo = Ouvre(instanceId))
                 {
-                    if (k == null) return false;
-                    EtatOrigineMachine.AvantValeur(k, "EnhancedPowerManagementEnabled");
-                    k.SetValue("EnhancedPowerManagementEnabled", value, RegistryValueKind.DWord);
-                    EtatOrigineMachine.AvantValeur(k, "SelectiveSuspendEnabled");
-                    k.SetValue("SelectiveSuspendEnabled", value, RegistryValueKind.DWord);
-                    // AllowIdleIrpInD3 n'existe que sur certains pilotes : on ne le CRÉE pas,
-                    // on le corrige seulement s'il est déjà là (sinon on invente un réglage).
-                    if (k.GetValue("AllowIdleIrpInD3") != null)
-                    {
-                        EtatOrigineMachine.AvantValeur(k, "AllowIdleIrpInD3");
-                        k.SetValue("AllowIdleIrpInD3", value, RegistryValueKind.DWord);
-                    }
-                    return true;
+                    mo["Enable"] = autorise;
+                    mo.Put();
                 }
+                return LitCase(instanceId) == autorise;
             }
-            catch { return false; }   // accès refusé : compté comme un refus, pas comme un succès
+            catch { return false; }   // refus : compté comme tel par l'appelant, jamais comme un succès
+        }
+
+        private static ManagementObject Ouvre(string instanceId)
+        {
+            var mo = new ManagementObject(new ManagementScope(@"root\wmi"), new ManagementPath(VeilleUsb.CheminWmi(instanceId)), null);
+            mo.Get();   // lève si l'appareil n'a pas cette case
+            return mo;
+        }
+
+        private static bool? LitCase(string instanceId)
+        {
+            try
+            {
+                using (ManagementObject mo = Ouvre(instanceId)) return Convert.ToBoolean(mo["Enable"]);
+            }
+            catch { return null; }   // illisible = inconnu : VeilleUsb.TousCoupes l'ignore
+        }
+
+        private static void NoteOrigine(Hub h)
+        {
+            using (RegistryKey k = Registry.LocalMachine.OpenSubKey(EnumBase + h.InstanceId + ParamWdf, false))
+            {
+                if (k == null) EtatOrigineMachine.NonCouvert("veille de " + h.Name);
+                else EtatOrigineMachine.AvantValeur(k, Case);
+            }
+        }
+
+        /// <summary>« Rétablir » : remet la case par la commande de Windows. false si la cible n'est pas cette case, ou si
+        /// l'appareil n'est plus branché : l'appelant remet alors la valeur du registre.</summary>
+        public static bool Remet(string cible, string nom, bool existait, string valeur)
+        {
+            int debut = (cible ?? "").IndexOf(EnumBase, StringComparison.OrdinalIgnoreCase);
+            if (debut < 0 || nom != Case || !cible.EndsWith(ParamWdf, StringComparison.OrdinalIgnoreCase)) return false;
+            debut += EnumBase.Length;
+            // Valeur absente : la veille est autorisée, c'est le défaut des pilotes KMDF.
+            return Ecrit(cible.Substring(debut, cible.Length - ParamWdf.Length - debut), !existait || valeur != "0");
         }
 
         /// <summary>Interdit (value 0) ou réautorise (value 1) la mise en veille de tous les hubs.</summary>
@@ -104,7 +131,8 @@ namespace BTOptimizer
             foreach (Hub h in Hubs())
             {
                 r.Total++;
-                if (Ecrit(h.InstanceId, value)) r.Ok++;
+                NoteOrigine(h);
+                if (Ecrit(h.InstanceId, value != 0)) r.Ok++;
                 else { r.Refuse++; if (r.Refuses.Count < 8) r.Refuses.Add(h.Name); }
             }
             if (log != null)
@@ -112,7 +140,7 @@ namespace BTOptimizer
                 if (r.Total == 0) log("Veille USB par périphérique : aucun concentrateur détecté.", 2);
                 else if (r.Refuse == 0) log("Veille USB coupée sur " + r.Ok + " concentrateur(s).", 1);
                 else log("Veille USB : " + r.Ok + "/" + r.Total + " concentrateur(s) traités — "
-                       + r.Refuse + " ont refusé l'écriture (clés protégées par le système).", 2);
+                       + r.Refuse + " n'ont pas cette option ou l'ont refusée.", 2);
             }
             return r;
         }
@@ -124,24 +152,7 @@ namespace BTOptimizer
         /// </summary>
         public static bool? Etat()
         {
-            int lus = 0, coupes = 0;
-            foreach (Hub h in Hubs())
-            {
-                try
-                {
-                    using (RegistryKey k = Registry.LocalMachine.OpenSubKey(EnumBase + h.InstanceId + @"\Device Parameters", false))
-                    {
-                        if (k == null) continue;
-                        object v = k.GetValue("EnhancedPowerManagementEnabled");
-                        if (v == null) continue;      // valeur absente : ce hub ne se prononce pas
-                        lus++;
-                        if (Convert.ToInt32(v) == 0) coupes++;
-                    }
-                }
-                catch { }
-            }
-            if (lus == 0) return null;
-            return coupes == lus;
+            return VeilleUsb.TousCoupes(Hubs().ConvertAll(h => LitCase(h.InstanceId)));
         }
     }
 }

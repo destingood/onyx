@@ -115,6 +115,45 @@ namespace BTOptimizer
             }
         }
 
+        // ------------------------------------------------------------------ Réglages durables
+
+        /// <summary>
+        /// Valeur « Flags » du profil sans le raccourci. Le reste est gardé, surtout le bit 1 (fonction active) :
+        /// Microsoft demande de ne pas couper ces fonctions, des joueurs en ont besoin. Absente ou illisible :
+        /// défaut de Windows sans le raccourci.
+        /// </summary>
+        public static string ProfilSansRaccourci(string flags, uint defaut)
+        {
+            return SansRaccourci(LitFlags(flags) ?? defaut).ToString(CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>Raccourci coupé dans le profil ? Absent ou illisible = non : Windows l'active par défaut.</summary>
+        public static bool ProfilRaccourciCoupe(string flags)
+        {
+            uint? v = LitFlags(flags);
+            return v.HasValue && (v.Value & Raccourci) == 0;
+        }
+
+        private static uint? LitFlags(string flags)
+        {
+            uint v;
+            return uint.TryParse((flags ?? "").Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out v) ? v : (uint?)null;
+        }
+
+        /// <summary>
+        /// « Touches filtres » actives : Windows ignore les appuis trop courts ou trop rapprochés. C'est le seul cas
+        /// où ces options retardent le clavier ; inactives, elles ne filtrent rien. null = rien à signaler.
+        /// </summary>
+        public static string ConstatFiltres(uint? drapeaux, uint attenteMs, uint rebondMs)
+        {
+            if (!drapeaux.HasValue || (drapeaux.Value & 1) == 0 || (attenteMs == 0 && rebondMs == 0)) return null;
+            string effet = attenteMs > 0
+                ? "Windows ignore toute touche tenue moins de " + attenteMs.ToString(CultureInfo.InvariantCulture) + " ms"
+                : "Windows ignore un second appui sur la même touche avant " + rebondMs.ToString(CultureInfo.InvariantCulture) + " ms";
+            return "Touches filtres activées : " + effet + ", ce qui se sent en jeu. Si tu n'en as pas besoin : "
+                 + "Paramètres > Accessibilité > Clavier > Touches filtres.";
+        }
+
         // ------------------------------------------------------------------ Options
 
         public sealed class Options

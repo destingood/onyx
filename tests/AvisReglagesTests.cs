@@ -40,8 +40,8 @@ namespace BTOptimizer.Tests
             var hors = new List<string>(AvisReglages.HorsAuto);
             hors.Sort(StringComparer.Ordinal);
             Banc.Egal("réglages écartés des sélections automatiques",
-                "background_apps_policy bg_apps cpu_idle_disable dynamic_tick fso_disable hags input_queues ipv6_tunnels_off "
-                + "mpo_off netthrottle prefetch_off sysmain_off tablet_service_off tcp_bbr2 tcp_ctcp vbs_off", string.Join(" ", hors));
+                "background_apps_policy bg_apps cpu_idle_disable dynamic_tick foreground_lock fso_disable hags input_queues ipv6_tunnels_off "
+                + "mpo_off netthrottle prefetch_off raw_mouse_fond sysmain_off tablet_service_off tcp_bbr2 tcp_ctcp tcp_wsd_off vbs_off", string.Join(" ", hors));
 
             Banc.Verifie("réglage sans avis : rien d'inventé", true, AvisReglages.De("numlock_boot") == null
                 && AvisReglages.Texte("numlock_boot") == "" && AvisReglages.Etiquette("numlock_boot", true) == "");

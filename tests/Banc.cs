@@ -89,6 +89,7 @@ namespace BTOptimizer.Tests
             CatalogueTests.Tout();
             CatalogueTests.Prereglages();
             PorteeWindowsTests.Tout();
+            ValeursLuesTests.Tout();
             OutilsLibresTests.Tout();
             RangementApplisTests.Tout();
             RangementOutilsTests.Tout();
@@ -98,6 +99,11 @@ namespace BTOptimizer.Tests
             DoublonsTests.Tout();
             SuiviParalleleTests.Tout();
             ConstatsMaterielTests.Tout();
+            BlocagesDisqueTests.Tout();
+            TracesGuidesTests.Tout();
+            LatenceWindowsTests.Tout();
+            ConstatsJeuxTests.Tout();
+            CodesErreurTests.Tout();
             ProblemesConnusTests.Tout();
             ShadersPrecompilesTests.Tout();
             ModeXboxTests.Tout();

@@ -51,6 +51,16 @@ namespace BTOptimizer
                 ClearPageFile(),
                 LargeSystemCache(),
                 UpdateBlocked(),
+                MajAutoPolitique(),
+                MajSansFilet(),
+                UacCoupe(),
+                PremierPlanOuvert(),
+                SourisFondSansFrein(),
+                DpcThreadesCoupes(),
+                DepCoupee(),
+                PuceTpmCoupee(),
+                JournalCoupe(),
+                FileEntreeTropPetite(),
                 AutoMaintenanceOff(),
             };
         }
@@ -72,6 +82,206 @@ namespace BTOptimizer
                 {
                     Sys.ConfigureService("wuauserv", "demand", false, false);
                     log("Windows Update réactivé (démarrage à la demande — la valeur normale de Windows).", 1);
+                }
+            };
+        }
+
+        // Le service peut tourner et les mises à jour rester coupées : c'est la politique que posent les guides.
+        private static Item MajAutoPolitique()
+        {
+            bool off = TracesGuides.MajAutoCoupees(Sys.GetMachine(TracesGuidesMachine.MajAu, "NoAutoUpdate"), TracesGuidesMachine.Gere());
+            return new Item
+            {
+                Name = "Mises à jour automatiques coupées par une politique",
+                Problem = off,
+                Security = true,
+                Status = off ? "COUPÉES (NoAutoUpdate) — les correctifs de sécurité ne s'installent plus tout seuls"
+                             : "non coupées par politique (bon)",
+                Fix = delegate (Action<string, int> log)
+                {
+                    Sys.DelMachine(TracesGuidesMachine.MajAu, "NoAutoUpdate");
+                    log("Politique NoAutoUpdate retirée : Windows Update reprend son fonctionnement normal.", 1);
+                }
+            };
+        }
+
+        private static Item MajSansFilet()
+        {
+            bool off = TracesGuides.MajSansFilet(Sys.GetMachine(TracesGuidesMachine.Maj, "DisableWUfBSafeguards"), TracesGuidesMachine.Gere());
+            return new Item
+            {
+                Name = "Blocage des mises à niveau incompatibles désactivé",
+                Problem = off,
+                Status = off ? "DÉSACTIVÉ — Windows peut installer une version qui a un défaut connu sur ce PC"
+                             : "actif (bon)",
+                Fix = delegate (Action<string, int> log)
+                {
+                    Sys.DelMachine(TracesGuidesMachine.Maj, "DisableWUfBSafeguards");
+                    log("Windows retient à nouveau les versions qui ont un défaut connu sur ce PC.", 1);
+                }
+            };
+        }
+
+        // Posé par beaucoup de guides, et par ONYX jusqu'à la 16.24 (préréglage eSport).
+        private static Item PremierPlanOuvert()
+        {
+            bool off = Sys.IntEquals(Sys.GetUser(@"Control Panel\Desktop", "ForegroundLockTimeout"), 0);
+            return new Item
+            {
+                Name = "Protection du premier plan coupée (ForegroundLockTimeout)",
+                Problem = off,
+                Status = off ? "COUPÉE — une application peut passer devant ton jeu en pleine partie et lui prendre le clavier et la souris"
+                             : "active (bon)",
+                Fix = delegate (Action<string, int> log)
+                {
+                    Sys.SetUser(@"Control Panel\Desktop", "ForegroundLockTimeout", 200000, RegistryValueKind.DWord);
+                    log("Protection du premier plan remise (valeur de Windows). Effet à la prochaine ouverture de session.", 1);
+                }
+            };
+        }
+
+        private static Item SourisFondSansFrein()
+        {
+            const string cle = @"Control Panel\Mouse";
+            bool off = TracesGuides.SourisFondSansFrein(Sys.GetUser(cle, "RawMouseThrottleEnabled"),
+                Sys.GetUser(cle, "RawMouseThrottleDuration"), Environment.OSVersion.Version.Build);
+            return new Item
+            {
+                Name = "Limite des lectures de souris en arrière-plan retirée",
+                Problem = off,
+                Status = off ? "RETIRÉE — avec une souris rapide, les applications en arrière-plan peuvent faire saccader le jeu (défaut que Microsoft avait corrigé)"
+                             : "active (bon)",
+                Fix = delegate (Action<string, int> log)
+                {
+                    Sys.DelUser(cle, "RawMouseThrottleEnabled");
+                    Sys.DelUser(cle, "RawMouseThrottleDuration");
+                    log("Limite de Windows remise pour la souris en arrière-plan. Effet à la prochaine ouverture de session.", 1);
+                }
+            };
+        }
+
+        private static Item DpcThreadesCoupes()
+        {
+            const string cle = @"SYSTEM\CurrentControlSet\Control\Session Manager\kernel";
+            bool off = TracesGuides.DpcThreadesCoupes(Sys.GetMachine(cle, "ThreadDpcEnable"));
+            return new Item
+            {
+                Name = "DPC threadés coupés (ThreadDpcEnable=0)",
+                Problem = off, NeedReboot = true,
+                Status = off ? "COUPÉS — le travail des pilotes concernés ne peut plus céder sa place, ce qui augmente la latence de Windows"
+                             : "actifs (bon)",
+                Fix = delegate (Action<string, int> log)
+                {
+                    Sys.DelMachine(cle, "ThreadDpcEnable");
+                    log("DPC threadés remis comme Windows les prévoit. Redémarrage nécessaire.", 2);
+                }
+            };
+        }
+
+        /// <summary>Configuration de démarrage, ou null si bcdedit ne l'a pas rendue (sans élévation, il refuse).</summary>
+        private static string ConfigDemarrage()
+        {
+            try
+            {
+                NativeResult r = Sys.Run(Sys.Sys32("bcdedit.exe"), "/enum {current}");
+                return r.ExitCode == 0 && !string.IsNullOrEmpty(r.Output) ? r.Output : null;
+            }
+            catch { return null; }   // bcdedit absent ou refusé : le contrôle s'affiche « impossible à vérifier »
+        }
+
+        private static Item DepCoupee()
+        {
+            string sortie = ConfigDemarrage();
+            bool off = TracesGuides.DepCoupee(sortie);
+            return new Item
+            {
+                Name = "Protection de la mémoire (DEP) coupée au démarrage",
+                Problem = off, Indetermine = sortie == null, Security = true, NeedReboot = true,
+                Status = sortie == null ? "impossible à vérifier — bcdedit n'a pas rendu la configuration de démarrage"
+                       : off ? "COUPÉE (nx AlwaysOff) — un programme piégé s'exécute plus facilement, et l'anticheat Vanguard peut refuser de démarrer"
+                             : "active (bon)",
+                Fix = delegate (Action<string, int> log)
+                {
+                    NativeResult r = Sys.Run(Sys.Sys32("bcdedit.exe"), "/set {current} nx OptIn");
+                    log(r.ExitCode == 0 ? "DEP remise comme Windows la prévoit (OptIn). Redémarrage nécessaire."
+                                        : "bcdedit a refusé de remettre DEP.", r.ExitCode == 0 ? 2 : 3);
+                }
+            };
+        }
+
+        private static Item PuceTpmCoupee()
+        {
+            const string cle = @"SYSTEM\CurrentControlSet\Services\TPM";
+            bool off = TracesGuides.ServiceCoupe(Sys.GetMachine(cle, "Start"));
+            return new Item
+            {
+                Name = "Puce de sécurité (TPM) désactivée dans Windows",
+                Problem = off, Security = true, NeedReboot = true,
+                Status = off ? "DÉSACTIVÉE — les jeux et anticheats qui exigent TPM 2.0 (Valorant sur Windows 11, FACEIT) la croient absente"
+                             : "non désactivée (bon)",
+                Fix = delegate (Action<string, int> log)
+                {
+                    Sys.SetMachine(cle, "Start", 3, RegistryValueKind.DWord);
+                    log("Pilote TPM remis à la demande, comme Windows le prévoit. Redémarrage nécessaire.", 2);
+                }
+            };
+        }
+
+        /// <summary>Microsoft déconseille d'arrêter ce service. Sans lui, le diagnostic d'ONYX ne voit plus aucune panne.
+        /// https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/optimize/services</summary>
+        private static Item JournalCoupe()
+        {
+            const string cle = @"SYSTEM\CurrentControlSet\Services\EventLog";
+            bool off = TracesGuides.ServiceCoupe(Sys.GetMachine(cle, "Start"));
+            return new Item
+            {
+                Name = "Journal d'événements de Windows désactivé",
+                Problem = off, NeedReboot = true,
+                Status = off ? "DÉSACTIVÉ — plus aucune panne n'est notée : plantage du pilote, disque qui se bloque, arrêt brutal"
+                             : "actif (bon)",
+                Fix = delegate (Action<string, int> log)
+                {
+                    Sys.SetMachine(cle, "Start", 2, RegistryValueKind.DWord);
+                    log("Journal d'événements remis en démarrage automatique. Redémarrage nécessaire.", 2);
+                }
+            };
+        }
+
+        private static Item FileEntreeTropPetite()
+        {
+            const string souris = @"SYSTEM\CurrentControlSet\Services\mouclass\Parameters";
+            const string clavier = @"SYSTEM\CurrentControlSet\Services\kbdclass\Parameters";
+            bool s = TracesGuides.FileEntreeTropPetite(Sys.GetMachine(souris, "MouseDataQueueSize"));
+            bool k = TracesGuides.FileEntreeTropPetite(Sys.GetMachine(clavier, "KeyboardDataQueueSize"));
+            return new Item
+            {
+                Name = "File d'attente de la souris ou du clavier trop petite",
+                Problem = s || k, NeedReboot = true,
+                Status = s || k ? "TROP PETITE (" + (s && k ? "souris et clavier" : s ? "souris" : "clavier")
+                                  + ") — des mouvements ou des clics peuvent se perdre dès que le PC prend du retard"
+                                : "taille suffisante (bon)",
+                Fix = delegate (Action<string, int> log)
+                {
+                    if (s) Sys.SetMachine(souris, "MouseDataQueueSize", 100, RegistryValueKind.DWord);
+                    if (k) Sys.SetMachine(clavier, "KeyboardDataQueueSize", 100, RegistryValueKind.DWord);
+                    log("File d'attente remise à 100, la valeur de Windows. Redémarrage nécessaire.", 2);
+                }
+            };
+        }
+
+        private static Item UacCoupe()
+        {
+            bool off = TracesGuides.UacCoupe(Sys.GetMachine(TracesGuidesMachine.Uac, "EnableLUA"));
+            return new Item
+            {
+                Name = "Contrôle de compte d'utilisateur (UAC) désactivé",
+                Problem = off, Security = true, NeedReboot = true,
+                Status = off ? "DÉSACTIVÉ — n'importe quel programme obtient les droits administrateur sans te demander"
+                             : "actif (bon)",
+                Fix = delegate (Action<string, int> log)
+                {
+                    Sys.SetMachine(TracesGuidesMachine.Uac, "EnableLUA", 1, RegistryValueKind.DWord);
+                    log("UAC réactivé. Il reprend après le redémarrage.", 1);
                 }
             };
         }
@@ -188,42 +398,33 @@ namespace BTOptimizer
             };
         }
 
-        // 1. bcdedit useplatformclock=Yes : force le HPET → LATENCE en plus (mythe des guides).
+        // 1. Horloge forcée par bcdedit (useplatformclock, useplatformtick, tscsyncpolicy) : options de débogage.
         private static Item UsePlatformClock()
         {
-            // Même piège que pour le TRIM : l'ABSENCE de « useplatformclock » dans la sortie ne
+            // Même piège que pour le TRIM : l'ABSENCE de l'option dans la sortie ne
             // prouve rien si bcdedit n'a pas répondu du tout — sans élévation il rend « Accès
             // refusé », ce que l'ancien code lisait comme « non forcé (bon) ».
             //
             // On se fie au CODE DE RETOUR, pas au texte : bcdedit traduit ses messages, et chercher
             // un mot anglais dans la sortie aurait marqué toutes les machines françaises comme
             // non vérifiables. Ses échecs rendent 1, ses succès 0 — dans toutes les langues.
-            bool on = false, lu = false;
-            try
-            {
-                NativeResult r = Sys.Run(Sys.Sys32("bcdedit.exe"), "/enum {current}");
-                string o = (r.Output ?? "").ToLowerInvariant();
-                lu = r.ExitCode == 0 && o.Length > 0;
-                int idx = o.IndexOf("useplatformclock");
-                if (idx >= 0)
-                {
-                    lu = true;
-                    string rest = o.Substring(idx, Math.Min(40, o.Length - idx));
-                    on = rest.Contains("yes") || rest.Contains("true");
-                }
-            }
-            catch { }
+            string sortie = ConfigDemarrage();
+            bool lu = sortie != null;
+            List<string> forcees = TracesGuides.HorlogeForcee(sortie);
             return new Item
             {
-                Name = "Timer HPET forcé (bcdedit useplatformclock)",
-                Problem = on, Indetermine = !lu, NeedReboot = true,
+                Name = "Horloge de Windows forcée au démarrage (bcdedit)",
+                Problem = forcees.Count > 0, Indetermine = !lu, NeedReboot = true,
                 Status = !lu ? "impossible à vérifier — bcdedit n'a pas rendu la configuration de démarrage"
-                            : on ? "ACTIVÉ — force le HPET, ajoute de la latence (à retirer)"
-                            : "non forcé (bon)",
+                            : forcees.Count > 0 ? "FORCÉE (" + string.Join(", ", forcees) + ") — options que Microsoft réserve au débogage ; elles peuvent ajouter de la latence"
+                            : "non forcée (bon)",
                 Fix = delegate(Action<string, int> log)
                 {
-                    Sys.Run(Sys.Sys32("bcdedit.exe"), "/deletevalue useplatformclock");
-                    log("Timer HPET forcé retiré (bcdedit). Redémarrage nécessaire.", 2);
+                    foreach (string option in forcees)
+                    {
+                        NativeResult r = Sys.Run(Sys.Sys32("bcdedit.exe"), "/deletevalue {current} " + option);
+                        log(r.ExitCode == 0 ? option + " retiré. Redémarrage nécessaire." : option + " : bcdedit a refusé de le retirer.", 2);
+                    }
                 }
             };
         }
@@ -249,7 +450,8 @@ namespace BTOptimizer
         // 3. Defender coupé par politique (scripts « debloat ») : PC sans protection.
         private static Item DefenderDisabled()
         {
-            bool bad = Sys.IntEquals(Sys.GetMachine(DefPol, "DisableAntiSpyware"), 1);
+            bool bad = TracesGuides.DefenderCoupe(Sys.GetMachine(DefPol, "DisableAntiSpyware"),
+                Sys.GetMachine(TracesGuidesMachine.DefenderTempsReel, "DisableRealtimeMonitoring"));
             return new Item
             {
                 Name = "Windows Defender désactivé par politique",
@@ -259,6 +461,7 @@ namespace BTOptimizer
                 Fix = delegate(Action<string, int> log)
                 {
                     Sys.DelMachine(DefPol, "DisableAntiSpyware");
+                    Sys.DelMachine(TracesGuidesMachine.DefenderTempsReel, "DisableRealtimeMonitoring");
                     log("Blocage de Windows Defender retiré. Rouvre la Sécurité Windows pour le réactiver.", 1);
                 }
             };

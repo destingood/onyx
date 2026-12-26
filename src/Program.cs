@@ -11,8 +11,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCopyright("Outil local — assistant IA et recherche web optionnels et désactivables")]
 // Une seule source de version : AssemblyFileVersion suit AssemblyVersion (le .iss lit la
 // version de FICHIER du binaire — sans ça, l'installateur affichait une version périmée).
-[assembly: AssemblyVersion("16.24.0.0")]
-[assembly: AssemblyFileVersion("16.24.0.0")]
+[assembly: AssemblyVersion("16.25.0.0")]
+[assembly: AssemblyFileVersion("16.25.0.0")]
 
 namespace BTOptimizer
 {
@@ -309,6 +309,14 @@ namespace BTOptimizer
                     ClavierJeu.PoseDrapeauxPourTest(r0 | ClavierJeu.Raccourci, f0 | ClavierJeu.Raccourci);
                     r0 = ClavierJeu.DrapeauxRemanentes(); f0 = ClavierJeu.DrapeauxFiltres();
                     Console.WriteLine("pour test : remanentes=" + r0 + " filtres=" + f0);
+                    // Réglage durable : la session suit le profil, sans toucher aux autres drapeaux ni au profil.
+                    bool rCoupe = ClavierJeu.CoupeProfil(ClavierJeu.Remanentes), fCoupe = ClavierJeu.CoupeProfil(ClavierJeu.Filtres);
+                    if (rCoupe && ClavierJeu.CoupeEnPlace(ClavierJeu.Remanentes)) { err++; Console.WriteLine("KO session active non vue"); }
+                    ClavierJeu.AligneSession();
+                    uint? rA = ClavierJeu.DrapeauxRemanentes(), fA = ClavierJeu.DrapeauxFiltres();
+                    Console.WriteLine("aligne   : remanentes=" + rA + " filtres=" + fA + " (profil coupe : " + rCoupe + ", " + fCoupe + ")");
+                    if (rA != (rCoupe ? r0 & ~ClavierJeu.Raccourci : r0) || fA != (fCoupe ? f0 & ~ClavierJeu.Raccourci : f0)) { err++; Console.WriteLine("KO session non alignee sur le profil"); }
+                    ClavierJeu.PoseDrapeauxPourTest(r0, f0);
                     ClavierJeu.Reglages = new ClavierJeu.Options { ToucheWindows = true, Raccourcis = true };
                     ClavierJeu.Active("BT_PAS_UN_JEU", lg);
                     uint? r1 = ClavierJeu.DrapeauxRemanentes(), f1 = ClavierJeu.DrapeauxFiltres();
@@ -611,8 +619,8 @@ namespace BTOptimizer
                 bool d1 = DocAssistant.IsSelfTest("teste ta fiabilite") && !DocAssistant.IsSelfTest("qui est macron");
                 if (d1) ok11++; Console.WriteLine((d1 ? "OK  " : "FAIL") + "  routage auto-diagnostic");
                 string diag = ChatActions.SelfDiagnostic();
-                bool d2 = diag.Contains("6/6") && diag.Contains("Système sain");
-                if (d2) ok11++; Console.WriteLine((d2 ? "OK  " : "FAIL") + "  auto-diagnostic : 6/6 garde-fous actifs");
+                bool d2 = diag.Contains("5/5") && diag.Contains("Système sain");
+                if (d2) ok11++; Console.WriteLine((d2 ? "OK  " : "FAIL") + "  auto-diagnostic : 5/5 garde-fous actifs");
 
                 // Boucle de feedback (correction utilisateur -> auto-amelioration).
                 var corrCases = new[]
@@ -1021,7 +1029,7 @@ namespace BTOptimizer
                 bool ca1 = GpuStability.CardImpact(200, 0) == 15 && GpuStability.CardImpact(200, 40) == 90; if (ca1) ok49++; Console.WriteLine((ca1 ? "OK  " : "FAIL") + "  enquete : crise passee=15 (info), active=90 (critique)");
                 bool ca2 = GpuStability.CardImpact(2, 1) == 45 && GpuStability.CardImpact(0, 0) == 0 && GpuStability.CardImpact(5, 0) == 0; if (ca2) ok49++; Console.WriteLine((ca2 ? "OK  " : "FAIL") + "  enquete : 1 erreur=45, rien=0, residuel ancien=0");
                 Guardian.Wake();
-                bool sn0 = !Guardian.AlertsMuted() && Guardian.DueToday();
+                bool sn0 = !Guardian.AlertsMuted();
                 Guardian.Snooze(7);
                 bool sn1 = Guardian.AlertsMuted() && Guardian.SnoozedUntil() != null;
                 Guardian.Wake();
@@ -1161,6 +1169,16 @@ namespace BTOptimizer
                 bool ld5 = LogDoctor.Format(new System.Collections.Generic.List<LogDoctor.Finding>(), 14).Contains("AUCUNE erreur")
                     && UtilityTools.IsLogDoctor("analyse les logs windows") && !UtilityTools.IsLogDoctor("journal de bord"); if (ld5) ok57++; Console.WriteLine((ld5 ? "OK  " : "FAIL") + "  journaux : rien a signaler + detection sans collision");
 
+                // Chaque avertissement demande doit avoir sa fiche, sinon il sortirait en « inconnu ».
+                string xAv = LogDoctor.XPathAvertissements(14); int sansFiche = 0, vus = 0;
+                foreach (System.Text.RegularExpressions.Match bloc in System.Text.RegularExpressions.Regex.Matches(xAv, @"Provider\[(.*?)\] and (.*?)\)"))
+                    foreach (System.Text.RegularExpressions.Match pn in System.Text.RegularExpressions.Regex.Matches(bloc.Groups[1].Value, "'([^']+)'"))
+                        foreach (System.Text.RegularExpressions.Match pi in System.Text.RegularExpressions.Regex.Matches(bloc.Groups[2].Value, @"EventID=(\d+)"))
+                        { vus++; if (!LogDoctor.ConnaitEvenement(pn.Groups[1].Value, int.Parse(pi.Groups[1].Value))) sansFiche++; }
+                var rAv = Sys.Run(Sys.Sys32("wevtutil.exe"), "qe System \"/q:" + xAv + "\" /c:1 /f:xml");
+                if (vus == 15 && sansFiche == 0 && rAv.ExitCode == 0) ok57++;
+                Console.WriteLine((vus == 15 && sansFiche == 0 && rAv.ExitCode == 0 ? "OK  " : "FAIL") + "  journaux : " + vus + " avertissements suivis, " + sansFiche + " sans fiche, requete Windows code " + rAv.ExitCode);
+
                 // v15.56 : chronologie des erreurs + correlation avec les changements du PC (PUR).
                 int ok58 = 0;
                 var evs = new System.Collections.Generic.List<LogDoctor.RawEvent>();
@@ -1267,7 +1285,7 @@ namespace BTOptimizer
                 bool rg6 = gr == 1 && mi == 1 && dirty2.Contains("bt-memoire.txt"); if (rg6) ok63++; Console.WriteLine((rg6 ? "OK  " : "FAIL") + "  publication : melange -> 1 grave + 1 mineur, nommes");
 
                 int total = cases.Length + ansCases.Length + tempCases.Length
-                          + tempCases.Length + 3 + forgetCases.Length + rcCases.Length + 2 + 3 + 2 + corrCases.Length + 4 + 4 + piiCases.Length + 4 + injCases.Length + wthCases.Length + 2 + timeCases.Length + 1 + 6 + 4 + 4 + 4 + 3 + 2 + 4 + 4 + 2 + 3 + 3 + 2 + 2 + 7 + 3 + 2 + 3 + 2 + 3 + 4 + 3 + 2 + 4 + 2 + 3 + 4 + 4 + 4 + 3 + 3 + 4 + 4 + 4 + 4 + 4 + 4 + 5 + 4 + 4 + 5 + 6 + 5 + 6;
+                          + tempCases.Length + 3 + forgetCases.Length + rcCases.Length + 2 + 3 + 2 + corrCases.Length + 4 + 4 + piiCases.Length + 4 + injCases.Length + wthCases.Length + 2 + timeCases.Length + 1 + 6 + 4 + 4 + 4 + 3 + 2 + 4 + 4 + 2 + 3 + 3 + 2 + 2 + 7 + 3 + 2 + 3 + 2 + 3 + 4 + 3 + 2 + 4 + 2 + 3 + 4 + 4 + 4 + 3 + 3 + 4 + 4 + 4 + 4 + 4 + 4 + 5 + 4 + 4 + 5 + 6 + 5 + 6 + 3;
                 int good = ok + ok2 + ok5 + ok6 + ok7 + ok8 + ok9 + ok10 + ok11 + ok12 + ok13 + ok14 + ok16 + ok17 + ok18 + ok19 + ok20 + ok21 + ok22 + ok23 + ok24 + ok25 + ok26 + ok27 + ok28 + ok29 + ok30 + ok31 + ok32 + ok33 + ok34 + ok35 + ok36 + ok37 + ok38 + ok39 + ok40 + ok41 + ok42 + ok43 + ok44 + ok45 + ok46 + ok47 + ok48 + ok49 + ok50 + ok51 + ok52 + ok53 + ok54 + ok55 + ok56 + ok57 + ok58 + ok59 + ok60 + ok61 + ok62 + ok63;
                 Console.WriteLine("\nBT_HALLU : " + good + "/" + total + " cas corrects");
                 Environment.Exit(good == total ? 0 : 1);

@@ -6,8 +6,51 @@ namespace BTOptimizer.Tests
     /// </summary>
     internal static class ClavierJeuTests
     {
+        /// <summary>
+        /// Réglages « touches rémanentes » et « touches filtres » : le raccourci seulement, tout de suite, et jamais
+        /// la fonction. Microsoft : « disabling-shortcut-keys-in-games », ces fonctions servent à des joueurs.
+        /// </summary>
+        private static void RaccourcisDuProfil()
+        {
+            Banc.Titre("Raccourcis Maj : réglages durables");
+            Banc.Egal("rémanentes par défaut : raccourci coupé", "506", ClavierJeu.ProfilSansRaccourci("510", 510));
+            Banc.Egal("filtres par défaut : raccourci coupé", "122", ClavierJeu.ProfilSansRaccourci("126", 126));
+            Banc.Egal("bascules par défaut : raccourci coupé", "58", ClavierJeu.ProfilSansRaccourci("62", 62));
+            Banc.Egal("déjà coupé : rien ne change", "506", ClavierJeu.ProfilSansRaccourci("506", 510));
+            Banc.Egal("fonction utilisée (bit 1) : elle reste active", "507", ClavierJeu.ProfilSansRaccourci("511", 510));
+            Banc.Egal("valeur absente : défaut de Windows sans le raccourci", "506", ClavierJeu.ProfilSansRaccourci("", 510));
+            Banc.Egal("valeur illisible : idem", "122", ClavierJeu.ProfilSansRaccourci("abc", 126));
+            Banc.Verifie("relecture : 510 a son raccourci", false, ClavierJeu.ProfilRaccourciCoupe("510"));
+            Banc.Verifie("relecture : 506 ne l'a plus", true, ClavierJeu.ProfilRaccourciCoupe("506"));
+            Banc.Verifie("relecture : absent = raccourci actif, comme Windows", false, ClavierJeu.ProfilRaccourciCoupe(null));
+
+            // Touches filtres activées : le seul cas où ces options retardent vraiment le clavier.
+            string lent = ClavierJeu.ConstatFiltres(127, 1000, 0) ?? "";
+            Banc.Verifie("filtres actives, 1000 ms : signalé avec la durée", true, lent.Contains("1000 ms") && lent.Contains("Touches filtres"));
+            Banc.Verifie("filtres actives, rebond 500 ms : signalé", true, (ClavierJeu.ConstatFiltres(127, 0, 500) ?? "").Contains("500 ms"));
+            Banc.Verifie("filtres inactives : rien à dire", true, ClavierJeu.ConstatFiltres(126, 1000, 0) == null);
+            Banc.Verifie("filtres actives sans délai : rien à dire", true, ClavierJeu.ConstatFiltres(127, 0, 0) == null);
+            Banc.Verifie("illisible : rien à dire", true, ClavierJeu.ConstatFiltres(null, 1000, 0) == null);
+
+            string src = CatalogueTests.Source("Tweaks.cs") ?? "";
+            foreach (string id in new[] { "sticky_keys_off", "filter_toggle_keys_off" })
+            {
+                string bloc = CatalogueTests.BlocDe(src, id);
+                Banc.Verifie(id + " : agit sur la session, pas seulement sur le registre", true, bloc.Contains("ClavierJeu.CoupeDurablement("));
+                Banc.Verifie(id + " : relu dans la session", true, bloc.Contains("ClavierJeu.CoupeEnPlace("));
+            }
+            Banc.Verifie("« Rétablir » remet aussi la session", true,
+                (CatalogueTests.Source("EtatOrigineMachine.cs") ?? "").Contains("ClavierJeu.AligneSession()"));
+            Banc.Verifie("diagnostic branché", true, (CatalogueTests.Source("Diagnostics.cs") ?? "").Contains("ClavierJeu.ConstatFiltresSession("));
+
+            // Microsoft, « USB Selective Suspend » : un concentrateur ne dort que si tous ses appareils dorment.
+            Banc.Verifie("veille USB : la limite est dite", true, CatalogueTests.BlocDe(src, "usb_device_power").Contains("tous ses appareils"));
+        }
+
         public static void Tout()
         {
+            RaccourcisDuProfil();
+
             Banc.Titre("Clavier pendant la partie");
             const int G = ClavierJeu.VkWinGauche, D = ClavierJeu.VkWinDroite;
 

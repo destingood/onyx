@@ -40,8 +40,17 @@ namespace BTOptimizer
         // ---- BASE DE CONNAISSANCES : (fournisseur, id) → sens en français ----
         private sealed class Known { public int Sev; public string Title; public string Cause; public string Fix; }
 
+        // Pilotes de stockage qui écrivent l'événement 129 : NVMe et SATA de Windows, puis Intel RST.
+        // Déclaré avant Kb : les champs statiques s'initialisent dans l'ordre du texte.
+        private static readonly string[] PilotesStockage = { "stornvme", "storahci", "iaStorA", "iaStorAC", "iaStorAVC", "iaStorVD" };
         private static readonly Dictionary<string, Known> Kb = Build();
         private static string Key(string provider, int id) { return (provider ?? "").ToLowerInvariant() + "/" + id; }
+
+        private const string BlocageTitre = "Le disque a cessé de répondre (réinitialisé par Windows)";
+        private const string BlocageCause = "Une lecture ou une écriture n'a jamais abouti : Windows a attendu puis réinitialisé le disque. "
+            + "Le PC peut se figer pendant l'attente, même avec un SMART bon.";
+        private const string BlocageRemede = "SAUVEGARDE ce qui compte, mets à jour le firmware du disque et le BIOS. "
+            + "Si ça continue : autre emplacement, autre câble ou autre disque.";
 
         private static Dictionary<string, Known> Build()
         {
@@ -81,6 +90,17 @@ namespace BTOptimizer
             K("disk", 153, 2, "Commande disque abandonnée (réessai)",
               "Le contrôleur a dû réessayer une commande : souvent un câble SATA ou un disque externe mal alimenté.",
               "Change le câble, évite les rallonges USB pour les disques externes.");
+            foreach (string pilote in PilotesStockage)
+                K(pilote, 129, 3, BlocageTitre, BlocageCause, BlocageRemede);
+            K("disk", 11, 3, "Erreur du contrôleur de disque",
+              "Le disque ou son contrôleur a renvoyé une erreur : câble, branchement, alimentation ou disque.",
+              "Sauvegarde ce qui compte, change le câble ou le port, puis regarde « état de mes disques » (SMART).");
+            K("disk", 154, 3, "Lecture ou écriture refusée : erreur matérielle du disque",
+              "Le disque a répondu par une erreur matérielle.",
+              "SAUVEGARDE ce qui compte, puis regarde « état de mes disques » (SMART).");
+            K("disk", 157, 2, "Un disque a disparu sans prévenir",
+              "Windows a perdu le disque : débranché à chaud, mal alimenté, ou coupure du contrôleur.",
+              "Normal si tu as débranché un disque USB. Sur un disque interne : vérifie le branchement et sauvegarde.");
             K("Ntfs", 55, 3, "Corruption du système de fichiers NTFS",
               "La structure du disque est abîmée (coupure pendant une écriture, disque plein, matériel).",
               "Lance « répare Windows » puis un CHKDSK sur le disque concerné.");
@@ -95,6 +115,12 @@ namespace BTOptimizer
             K("nvlddmkm", 13, 3, "Erreur du pilote NVIDIA",
               "Le pilote NVIDIA a signalé une erreur interne.",
               "Réinstallation propre (DDU) et retour à une version antérieure si le problème est apparu après une mise à jour.");
+            K("nvlddmkm", 153, 3, "Erreur signalée par la carte NVIDIA",
+              "Le pilote a relevé une erreur de la carte, parfois suivie d'une réinitialisation de l'affichage. NVIDIA ne documente pas la cause.",
+              "Isolé, sans plantage : rien à faire. Répété : coupe l'overclock, vérifie le câble d'alimentation, puis change de version de pilote.");
+            K("Microsoft-Windows-Kernel-Processor-Power", 37, 1, "Processeur bridé par le BIOS",
+              "Le firmware limite la fréquence du processeur : température, limite de puissance ou réglage du BIOS. Souvent normal, surtout sur un portable.",
+              "À regarder seulement si les FPS chutent en même temps : températures, alimentation branchée, limites de puissance du BIOS.");
             K("Microsoft-Windows-Kernel-PnP", 219, 2, "Un pilote n'a pas pu être chargé",
               "Un périphérique a échoué à démarrer : pilote manquant, abîmé, ou matériel mal branché.",
               "Ouvre « Périphériques (erreurs) » : le matériel fautif y est listé avec son code d'erreur.");
@@ -165,7 +191,32 @@ namespace BTOptimizer
         private static string Query(string logName, int days, int max)
         {
             long ms = (long)days * 24L * 3600L * 1000L;
-            string xpath = "*[System[(Level=1 or Level=2) and TimeCreated[timediff(@SystemTime) <= " + ms + "]]]";
+            return Interroge(logName, "*[System[(Level=1 or Level=2) and TimeCreated[timediff(@SystemTime) <= " + ms + "]]]", max);
+        }
+
+        /// <summary>Avertissements (niveau 3) qui comptent. Windows classe à ce niveau un disque bloqué, une
+        /// erreur matérielle corrigée ou un pilote graphique relancé ; tout demander noierait l'utile.
+        /// Lus à part, pour qu'ils ne prennent pas la place des erreurs dans la limite. PUR → testable.</summary>
+        public static string XPathAvertissements(int days)
+        {
+            long ms = (long)days * 24L * 3600L * 1000L;
+            var noms = new List<string>();
+            foreach (string p in PilotesStockage) noms.Add("@Name='" + p + "'");
+            return "*[System[Level=3 and ((Provider[" + string.Join(" or ", noms) + "] and EventID=129)"
+                 + " or (Provider[@Name='disk'] and (EventID=11 or EventID=51 or EventID=153 or EventID=154 or EventID=157))"
+                 + " or (Provider[@Name='Microsoft-Windows-WHEA-Logger'] and (EventID=17 or EventID=19))"
+                 + " or (Provider[@Name='Display'] and EventID=4101)"
+                 + " or (Provider[@Name='Microsoft-Windows-Kernel-Processor-Power'] and EventID=37))"
+                 + " and TimeCreated[timediff(@SystemTime) <= " + ms + "]]]";
+        }
+
+        private static string Avertissements(string logName, int days, int max)
+        {
+            return Interroge(logName, XPathAvertissements(days), max);
+        }
+
+        private static string Interroge(string logName, string xpath, int max)
+        {
             try
             {
                 var r = Sys.Run(Sys.Sys32("wevtutil.exe"), "qe " + logName + " \"/q:" + xpath + "\" /c:" + max + " /rd:true /f:xml");
@@ -205,6 +256,8 @@ namespace BTOptimizer
             Known k;
             return Kb.TryGetValue(Key(provider, id), out k) ? k.Sev : 1;
         }
+
+        public static bool ConnaitEvenement(string provider, int id) { return Kb.ContainsKey(Key(provider, id)); }
 
         /// <summary>Nombre d'erreurs SÉRIEUSES (gravité ≥ 2) par jour. PUR → testable.</summary>
         public static SortedDictionary<DateTime, int> Timeline(List<RawEvent> events)
@@ -378,7 +431,7 @@ namespace BTOptimizer
         public static string Run(int days, Action<string, int> log)
         {
             if (log != null) log("Lecture du journal Système…", 0);
-            string sysXml = Query("System", days, 300);
+            string sysXml = Query("System", days, 300) + Avertissements("System", days, 1000);
             if (log != null) log("Lecture du journal Application…", 0);
             string appXml = Query("Application", days, 300);
 

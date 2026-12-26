@@ -5,6 +5,74 @@ celles qui ne le garantissent pas sont signalées (voir plus bas). Aucune n'util
 d'injection (compatible anticheat), et rien n'est modifié sans ton action. Les versions suivent
 l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche automatiquement.
 
+## v16.25 — ONYX voit les pannes que Windows classe en simple avertissement
+
+- **Corrigé : une fenêtre ne peut plus passer devant ton jeu à cause d'ONYX.** Le préréglage eSport coupait une protection de
+  Windows (ForegroundLockTimeout) en promettant un alt-tab plus franc. C'est l'inverse : sans elle, une application peut
+  prendre le clavier et la souris en pleine partie. Le réglage sort des préréglages, et « Réglages néfastes » remet la
+  protection si elle est coupée.
+- **Corrigé : la mise en veille des concentrateurs USB est vraiment interdite.** ONYX écrivait une valeur que le pilote des
+  concentrateurs ne lit pas : la case de Windows restait cochée alors que le réglage s'affichait comme appliqué. Il passe
+  maintenant par cette case et la relit. Si tu l'avais déjà appliqué, applique-le de nouveau.
+- **ONYX vérifie que ton Windows lit bien le réglage.** Écrire une valeur que Windows ignore ne change rien, même si elle
+  s'affiche « appliquée ». Pour neuf réglages, ONYX cherche maintenant son nom dans les fichiers de ton Windows. S'il n'y est pas,
+  le réglage sort des préréglages et la raison est affichée. Sur Windows 11 26H2, quatre sont dans ce cas : répartition des
+  minuteurs, heuristiques TCP, fermeture forcée des applis et survol de la barre des tâches. « Rétablir » reste possible.
+- **Corrigé : la combinaison de pages mémoire est vraiment arrêtée.** ONYX écrivait un nom que Windows ne lit pas. Si tu
+  l'avais déjà appliqué, applique-le de nouveau.
+- **Textes plus honnêtes** pour l'envoi TCP immédiat et la fermeture rapide : ils disent quelles valeurs agissent vraiment.
+- **Câble branché, mais jeu par le Wi-Fi : signalé.** Windows choisit la carte au lien le plus rapide. Un Wi-Fi à 500 Mbit/s
+  peut donc passer devant un câble à 100 Mbit/s. Le diagnostic nomme les deux cartes, donne leur vitesse et dit quoi faire.
+- **Corrigé : une prise Ethernet sans câble n'est plus annoncée « désactivée ».** Le diagnostic distingue maintenant les deux :
+  il suffit souvent de brancher un câble.
+- **« Réglages néfastes » : trois autres causes de latence.** L'horloge de Windows forcée au démarrage par un guide
+  (useplatformtick et tscsyncpolicy, en plus de useplatformclock), les DPC threadés coupés, et une file d'attente de souris ou
+  de clavier si petite que des clics peuvent se perdre. Le bouton « Réparer » remet les valeurs de Windows.
+- **« Réglages néfastes » : trois dégâts de guides « boost » en plus.** Protection de la mémoire (DEP) coupée, puce TPM désactivée
+  dans Windows, journal d'événements arrêté. Aucun ne rend le PC plus rapide. Les deux premiers peuvent empêcher un jeu protégé
+  par un anticheat de démarrer ; le troisième cache les pannes. « Réparer » remet les valeurs de Windows.
+- **Souris rapide (2000 à 8000 Hz) : limite de Windows 11 vérifiée.** Windows freine les mouvements envoyés aux applications en
+  arrière-plan, ce qui a corrigé des saccades en jeu. « Réglages néfastes » prévient si un guide a retiré ce frein. Un nouveau
+  réglage au choix peut le resserrer ; son effet en jeu n'est pas mesuré, il n'est donc dans aucun préréglage.
+- **Disque qui se bloque : signalé et nommé.** Quand un disque cesse de répondre, Windows attend, le réinitialise et écrit un
+  simple avertissement (événement 129). Le PC se fige, alors que l'état SMART reste bon. Le diagnostic compte ces blocages
+  sur 30 jours, donne le nom du disque et dit quoi faire, sauvegarde en premier.
+- **« Analyse des journaux » corrigée.** Elle ne lisait que les erreurs. Elle passait donc à côté du pilote graphique relancé
+  (4101), des erreurs matérielles corrigées (WHEA 17 et 19) et de plusieurs erreurs de disque, que Windows range dans les
+  avertissements. Elle explique aussi l'erreur 153 des cartes NVIDIA et le processeur bridé par le BIOS.
+- **ONYX ne se ferme plus pendant l'installation d'un pilote AMD sur un PC à carte NVIDIA.** Il interrogeait aussi la puce
+  graphique intégrée au processeur, sans en avoir besoin. Il ne lit plus que la carte NVIDIA. Avec une carte AMD seule, ferme
+  ONYX le temps d'installer le pilote.
+- **Intel Core de 13e et 14e génération : microcode vérifié.** Si le PC n'a pas la version 0x12F demandée par Intel contre les
+  plantages, le diagnostic conseille la mise à jour du BIOS.
+- **Secure Boot : certificats 2023 vérifiés.** Ceux de 2011 ont expiré en 2026. Le diagnostic prévient si Windows n'a pas
+  installé les nouveaux. Le PC démarre quand même, et les FPS ne changent pas.
+- **Touches rémanentes et touches filtres : effet immédiat.** ONYX n'écrivait que dans le registre. Le raccourci (Maj cinq fois)
+  pouvait donc rester actif jusqu'à la prochaine ouverture de session, alors que le réglage s'affichait comme appliqué. Il est
+  maintenant coupé tout de suite, relu, et « Rétablir » le remet aussitôt.
+- **Accessibilité respectée.** Seul le raccourci est coupé. Si tu te sers de ces fonctions, ONYX ne les éteint plus.
+- **Touches filtres activées par erreur : signalées.** Dans ce cas, Windows ignore les appuis courts, et ça se sent en jeu. Le
+  diagnostic donne la durée et l'endroit où les désactiver.
+- **Jeu qui ne démarre pas ou ne sauvegarde plus : six causes Windows vérifiées.** Le diagnostic signale le mode test, qui
+  peut bloquer l'anti-triche de VALORANT ; la protection anti-ransomware qui empêche un programme d'écrire, en le nommant ;
+  les « Services de jeux » du Game Pass absents ou désactivés ; un jeu resté en mode de compatibilité ; un jeu réglé sur la
+  carte graphique économe ; et le micro d'un casque Bluetooth, qui fait passer le son en mono. ONYX explique et ouvre le bon
+  écran. Il ne coupe aucune protection.
+- **Copilote : les codes d'erreur des jeux.** Tape le code affiché, par exemple « 0xc000007b », « VAN 9003 » ou
+  « DXGI_ERROR_DEVICE_REMOVED ». Le Copilote donne la cause publiée par l'éditeur et quoi faire. Si besoin, il vérifie les
+  bibliothèques ou analyse les plantages. S'il ne connaît pas un code, il le dit.
+- **Intégrité de la mémoire : FACEIT ajouté à l'avertissement.** Comme Vanguard, il peut refuser de lancer le jeu si tu coupes
+  cette protection. ONYX le dit maintenant partout où il propose de la couper.
+- **Veille des concentrateurs USB : description plus honnête.** Windows n'en endort un que si tous ses appareils dorment. Une
+  souris en cours d'usage n'y gagne rien.
+- **Traces de mauvais guides : six de plus repérées.** « Réglages néfastes » voit maintenant les mises à jour automatiques
+  coupées par une politique, le blocage des versions incompatibles désactivé, l'UAC désactivé et la protection en temps réel
+  de Defender coupée ; il peut les remettre. Le diagnostic signale aussi un cache d'écriture coupé sur un disque interne et
+  un Windows retenu sur une ancienne version. Sur un PC d'entreprise, ONYX laisse les choix de mise à jour à l'administrateur.
+- **SSD externe USB : bien nommé.** ONYX l'affichait comme un SSD SATA dans « Où sont installés tes jeux ».
+
+Les contrôles du diagnostic ne modifient pas le PC, et aucun gain de FPS n'est annoncé.
+
 ## v16.24 — Des conseils d'input lag qui ne se contredisent plus
 
 - **Les guides ne réclament plus de réglages inutiles.** « Guide latence » et « Objectif 500 FPS » marquaient en orange des

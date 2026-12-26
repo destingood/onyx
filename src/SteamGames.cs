@@ -243,7 +243,7 @@ namespace BTOptimizer
                 foreach (var kv in byDrive)
                 {
                     Diagnostics.DriveKind k;
-                    if (kinds.TryGetValue(kv.Key, out k) && k != null && k.IsSsd && !k.IsNvme) anySata = true;
+                    if (kinds.TryGetValue(kv.Key, out k) && k != null && k.IsSsd && k.BusType == 11) anySata = true;
                 }
                 if (anySata) sb.Append("\n(Nuance : les jeux sur SSD SATA chargent ~2× moins vite que sur NVMe — utile à savoir "
                                      + "si tu veux placer TON jeu principal sur le disque le plus rapide.)");

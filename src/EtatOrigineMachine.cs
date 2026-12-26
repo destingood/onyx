@@ -295,6 +295,8 @@ namespace BTOptimizer
                 case "reg":
                     racine = Racine(origine.Cible, out sous);
                     string nom = origine.Nom ?? "";
+                    // Case de veille d'un concentrateur USB : Windows la tient, elle se remet par sa commande.
+                    if (UsbPower.Remet(origine.Cible, nom, origine.Existe, origine.Valeur)) return;
                     if (origine.Existe)
                     {
                         var kind = Enum.Parse<RegistryValueKind>(origine.Kind);
@@ -539,6 +541,9 @@ namespace BTOptimizer
                     try { Restaure(item); }
                     catch (Exception ex) { echecs.Add(EtatOrigine.Identite(item) + " (" + ex.Message + ")"); }
                 }
+                // Ces options ne sont relues qu'à l'ouverture de session : sans cela, « Rétablir » n'aurait d'effet que demain.
+                if (aRestaurer.Exists(i => (i.Cible ?? "").IndexOf(@"Control Panel\Accessibility", StringComparison.OrdinalIgnoreCase) >= 0))
+                    ClavierJeu.AligneSession();
                 // Échec partiel : journal intact, un second « Rétablir » pourra finir le travail.
                 if (echecs.Count > 0)
                     throw new InvalidOperationException("Rétablissement incomplet, élément(s) en échec : " + string.Join(" ; ", echecs));

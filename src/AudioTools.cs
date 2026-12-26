@@ -51,7 +51,8 @@ namespace BTOptimizer
         [StructLayout(LayoutKind.Sequential)]
         private struct PropertyKey { public Guid FmtId; public int Pid; }
 
-        [StructLayout(LayoutKind.Explicit)]
+        // 24 octets en 64 bits (l'exe est x64) : plus court, Windows écrirait par-dessus les variables voisines.
+        [StructLayout(LayoutKind.Explicit, Size = 24)]
         private struct PropVariant
         {
             [FieldOffset(0)] public ushort vt;
@@ -89,6 +90,35 @@ namespace BTOptimizer
             }
             catch { return null; }
             finally { if (store != null) Marshal.ReleaseComObject(store); }
+        }
+
+        /// <summary>Bus (BTHHFENUM = mains libres Bluetooth) et nom du micro par défaut, celui des jeux et du chat vocal.</summary>
+        public static bool MicroParDefaut(out string enumerateur, out string nom)
+        {
+            enumerateur = nom = null;
+            IMMDeviceEnumerator enu = null;
+            IMMDevice dev = null;
+            IPropertyStore store = null;
+            try
+            {
+                enu = (IMMDeviceEnumerator)(object)new MMDeviceEnumeratorCom();
+                if (enu.GetDefaultAudioEndpoint(1, 2, out dev) != 0 || dev == null) return false; // 1 = capture, 2 = communications
+                nom = ReadFriendlyName(dev);
+                if (dev.OpenPropertyStore(STGM_READ, out store) != 0 || store == null) return false;
+                var key = new PropertyKey { FmtId = PkeyDeviceFriendly, Pid = 24 }; // PKEY_Device_EnumeratorName
+                PropVariant val;
+                if (store.GetValue(ref key, out val) != 0) return false;
+                if (val.vt == VT_LPWSTR && val.p != IntPtr.Zero) enumerateur = Marshal.PtrToStringUni(val.p);
+                PropVariantClear(ref val);
+                return enumerateur != null;
+            }
+            catch { return false; } // pas de micro ou service audio arrêté : aucun constat
+            finally
+            {
+                if (store != null) Marshal.ReleaseComObject(store);
+                if (dev != null) Marshal.ReleaseComObject(dev);
+                if (enu != null) Marshal.ReleaseComObject(enu);
+            }
         }
 
         public static string DefaultRenderId()

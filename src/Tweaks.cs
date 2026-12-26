@@ -310,15 +310,16 @@ namespace BTOptimizer
             {
                 Id = "usb_device_power", Category = Cat.Souris, Recommended = true, Esport = true,
                 Name = "Interdire la mise en veille des concentrateurs USB (par périphérique)",
-                Desc = "Décoche « Autoriser l'ordinateur à éteindre ce périphérique » sur CHAQUE concentrateur USB — "
+                Desc = "Refuse la mise en veille de CHAQUE concentrateur USB — "
                      + "ce que le réglage du plan d'alimentation ne fait pas, et qui survit au changement de plan. "
-                     + "Certaines clés appartiennent au système et peuvent refuser l'écriture : le journal indique alors "
-                     + "combien de concentrateurs ont réellement été traités. « Rétablir » réautorise la veille.",
+                     + "Windows n'endort un concentrateur que si tous ses appareils dorment déjà : une souris en cours d'usage n'y gagne rien. "
+                     + "C'est la case « Autoriser l'ordinateur à éteindre ce périphérique » du Gestionnaire de périphériques. "
+                     + "« Rétablir » la remet comme avant.",
                 Apply = () =>
                 {
                     UsbPower.Result r = UsbPower.Applique(0, null);
                     if (r.Total > 0 && r.Ok == 0)
-                        throw new InvalidOperationException("aucun concentrateur n'a accepté l'écriture (clés protégées par le système).");
+                        throw new InvalidOperationException("aucun concentrateur n'a accepté le changement.");
                 },
                 Revert = () => UsbPower.Applique(1, null),
                 Check = () => UsbPower.Etat()
@@ -349,23 +350,33 @@ namespace BTOptimizer
 
             list.Add(new Tweak
             {
+                Id = "raw_mouse_fond", Category = Cat.Souris, Reboot = true,
+                Name = "Souris rapide : moins de messages aux applications en arrière-plan (20 ms)",
+                Desc = "Windows 11 limite déjà à 125 fois par seconde les mouvements envoyés aux applications en arrière-plan (chat vocal, logiciels RGB, enregistreurs) ; ici, 50 fois. "
+                     + "Cela ne change pas la souris dans le jeu : cela peut libérer un peu de processeur avec une souris de 2000 à 8000 Hz et beaucoup d'applications ouvertes. "
+                     + "N'aide que dans de rares cas. Contrepartie : un outil en arrière-plan qui suit la souris la voit moins souvent. Aucune mesure en jeu publiée ; Microsoft ne documente pas cette valeur.",
+                BackupKeys = new[] { @"HKCU\Control Panel\Mouse" },
+                Apply  = () => Sys.SetUser(@"Control Panel\Mouse", "RawMouseThrottleDuration", 20, RegistryValueKind.DWord),
+                Revert = () => Sys.DelUser(@"Control Panel\Mouse", "RawMouseThrottleDuration"),
+                Check  = () => Sys.IntEquals(Sys.GetUser(@"Control Panel\Mouse", "RawMouseThrottleDuration"), 20)
+            });
+
+            list.Add(new Tweak
+            {
                 Id = "sticky_keys_off", Category = Cat.Souris, Esport = true,
                 Name = "Désactiver les popups touches rémanentes / filtres (Shift x5)",
-                Desc = "Plus de fenêtre « touches rémanentes » qui vole le focus en pleine partie quand on spamme Shift ou qu'on maintient une touche.",
+                Desc = "Plus de fenêtre « touches rémanentes » qui vole le focus en pleine partie quand on spamme Shift ou qu'on maintient une touche. "
+                     + "Seul le raccourci est coupé : si tu te sers de ces fonctions, elles restent actives. Effet immédiat, aucun gain de latence.",
                 BackupKeys = new[] { @"HKCU\Control Panel\Accessibility" },
                 Apply = () =>
                 {
-                    Sys.SetUser(@"Control Panel\Accessibility\StickyKeys", "Flags", "506", RegistryValueKind.String);
-                    Sys.SetUser(@"Control Panel\Accessibility\Keyboard Response", "Flags", "122", RegistryValueKind.String);
-                    Sys.SetUser(@"Control Panel\Accessibility\ToggleKeys", "Flags", "58", RegistryValueKind.String);
+                    ClavierJeu.CoupeDurablement(ClavierJeu.Remanentes, ClavierJeu.Filtres, ClavierJeu.Bascules);
                 },
                 Revert = () =>
                 {
-                    Sys.SetUser(@"Control Panel\Accessibility\StickyKeys", "Flags", "510", RegistryValueKind.String);
-                    Sys.SetUser(@"Control Panel\Accessibility\Keyboard Response", "Flags", "126", RegistryValueKind.String);
-                    Sys.SetUser(@"Control Panel\Accessibility\ToggleKeys", "Flags", "62", RegistryValueKind.String);
+                    ClavierJeu.RemetDefaut(ClavierJeu.Remanentes, ClavierJeu.Filtres, ClavierJeu.Bascules);
                 },
-                Check = () => Sys.StrEquals(Sys.GetUser(@"Control Panel\Accessibility\StickyKeys", "Flags"), "506")
+                Check = () => ClavierJeu.CoupeEnPlace(ClavierJeu.Remanentes, ClavierJeu.Filtres, ClavierJeu.Bascules)
             });
 
             list.Add(new Tweak
@@ -959,7 +970,7 @@ namespace BTOptimizer
                 Id = "fast_shutdown", Category = Cat.Rapidite,
                 Risque = Risque.Fonction,
                 Name = "Arrêt / redémarrage du PC plus rapide",
-                Desc = "Réduit le délai d'attente des services à l'arrêt (5 s -> 2 s) et ferme automatiquement les applications qui bloquent. (Valeur d'origine : 5000, rétablie par le bouton Rétablir.)",
+                Desc = "Réduit le délai d'attente des services à l'arrêt (5 s -> 2 s) et ferme automatiquement les applications qui bloquent. (Valeur d'origine : 5000, rétablie par le bouton Rétablir.) Windows 11 26H2 ne lit pas AutoEndTasks : seul le délai des services y agit.",
                 BackupKeys = new[] { @"HKCU\Control Panel\Desktop" },
                 Apply = () =>
                 {
@@ -1111,7 +1122,7 @@ namespace BTOptimizer
                 Id = "nagle", Category = Cat.Reseau, Esport = true,
                 Preuve = NiveauPreuve.NonMesure,
                 Name = "Désactiver l'algorithme de Nagle (TcpAckFrequency / TCPNoDelay)",
-                Desc = "Envoi TCP immédiat sans regroupement de paquets : utile pour les jeux en ligne TCP. Sans effet sur les jeux en UDP.",
+                Desc = "Envoi TCP immédiat sans regroupement de paquets : utile pour les jeux en ligne TCP. Sans effet sur les jeux en UDP. Sur Windows 11 26H2, seule TcpAckFrequency est lue : les accusés de réception partent tout de suite, mais le regroupement des envois (Nagle) reste décidé par chaque jeu.",
                 BackupKeys = new[] { @"HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces" },
                 Apply = () => Sys.SetNagle(true),
                 Revert = () => Sys.SetNagle(false),
@@ -1259,7 +1270,7 @@ namespace BTOptimizer
                 Id = "hung_timeout", Category = Cat.Rapidite,
                 Risque = Risque.Fonction,
                 Name = "Fermer plus vite les applications qui ne répondent pas",
-                Desc = "Réduit les délais avant que Windows considère une appli figée (HungAppTimeout, WaitToKillAppTimeout). Récupération plus rapide en cas de blocage.",
+                Desc = "Réduit les délais avant que Windows considère une appli figée (HungAppTimeout, WaitToKillAppTimeout). Récupération plus rapide en cas de blocage. Windows 11 26H2 ne lit pas WaitToKillAppTimeout : seul HungAppTimeout y agit.",
                 BackupKeys = new[] { @"HKCU\Control Panel\Desktop" },
                 Apply = () =>
                 {
@@ -1422,9 +1433,10 @@ namespace BTOptimizer
 
             list.Add(new Tweak
             {
-                Id = "foreground_lock", Category = Cat.Systeme, Esport = true,
-                Name = "Focus immédiat de l'application au premier plan (ForegroundLockTimeout = 0)",
-                Desc = "Supprime le délai avant qu'une appli puisse prendre le premier plan : alt-tab et retour au jeu plus francs.",
+                Id = "foreground_lock", Category = Cat.Systeme, Reboot = true,
+                Name = "Laisser une application prendre le premier plan sans délai (ForegroundLockTimeout = 0)",
+                Desc = "Déconseillé en jeu : ce délai est la protection de Windows contre les fenêtres qui s'imposent. À 0, une application peut passer devant ton jeu en pleine partie et lui prendre le clavier et la souris. "
+                     + "Ne réduit pas l'input lag. « Rétablir » remet la protection.",
                 BackupKeys = new[] { @"HKCU\Control Panel\Desktop" },
                 Apply  = () => Sys.SetUser(@"Control Panel\Desktop", "ForegroundLockTimeout", 0, RegistryValueKind.DWord),
                 Revert = () => Sys.SetUser(@"Control Panel\Desktop", "ForegroundLockTimeout", 200000, RegistryValueKind.DWord),
@@ -1735,7 +1747,7 @@ namespace BTOptimizer
                 Id = "vbs_off", Category = Cat.Systeme, Reboot = true,
                 Risque = Risque.Securite,
                 Name = "Désactiver VBS / Intégrité de la mémoire (HVCI) — SÉCURITÉ",
-                Desc = "La sécurité basée sur la virtualisation coûte des performances en jeu (elle génère des DPC hyperviseur, visibles dans l'analyse de latence). La désactiver les récupère, au prix d'une protection noyau réduite. Gain mesuré par Tom's Hardware (2023, RTX 4090, 15 jeux) : 2 à 5 % selon la résolution, 10 % dans Flight Simulator. Riot Vanguard (Valorant, LoL) peut exiger cette protection pour lancer le jeu. Réversible.",
+                Desc = "La sécurité basée sur la virtualisation coûte des performances en jeu (elle génère des DPC hyperviseur, visibles dans l'analyse de latence). La désactiver les récupère, au prix d'une protection noyau réduite. Gain mesuré par Tom's Hardware (2023, RTX 4090, 15 jeux) : 2 à 5 % selon la résolution, 10 % dans Flight Simulator. " + IntegriteMemoire.Anticheats + " Réversible.",
                 BackupKeys = new[] { @"HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard" },
                 Apply = () =>
                 {
@@ -1925,21 +1937,17 @@ namespace BTOptimizer
             {
                 Id = "filter_toggle_keys_off", Category = Cat.Souris, Recommended = true, Esport = true,
                 Name = "Empêcher les touches Filtres/Bascules (pop-ups accidentels en jeu)",
-                Desc = "Désactive « Touches filtres » et « Touches bascules » : plus de fenêtre parasite ni de bip quand tu maintiens Maj ou appuies vite en jeu. « Rétablir » remet les valeurs Windows.",
+                Desc = "Coupe le raccourci de « Touches filtres » et de « Touches bascules », pas les fonctions elles-mêmes si tu t'en sers : plus de fenêtre parasite ni de bip quand tu maintiens Maj ou appuies vite en jeu. « Rétablir » remet les valeurs Windows.",
                 BackupKeys = new[] { @"HKCU\Control Panel\Accessibility\Keyboard Response", @"HKCU\Control Panel\Accessibility\ToggleKeys" },
                 Apply = () =>
                 {
-                    Sys.SetUser(@"Control Panel\Accessibility\Keyboard Response", "Flags", "122", RegistryValueKind.String);
-                    // "58" (hotkey ToggleKeys COUPÉ) et non "38" : "38" garde le raccourci actif
-                    // (bit 0x04) — il aurait écrasé le "58" de sticky_keys_off et réactivé le pop-up.
-                    Sys.SetUser(@"Control Panel\Accessibility\ToggleKeys", "Flags", "58", RegistryValueKind.String);
+                    ClavierJeu.CoupeDurablement(ClavierJeu.Filtres, ClavierJeu.Bascules);
                 },
                 Revert = () =>
                 {
-                    Sys.SetUser(@"Control Panel\Accessibility\Keyboard Response", "Flags", "126", RegistryValueKind.String);
-                    Sys.SetUser(@"Control Panel\Accessibility\ToggleKeys", "Flags", "62", RegistryValueKind.String);
+                    ClavierJeu.RemetDefaut(ClavierJeu.Filtres, ClavierJeu.Bascules);
                 },
-                Check = () => Sys.StrEquals(Sys.GetUser(@"Control Panel\Accessibility\Keyboard Response", "Flags"), "122")
+                Check = () => ClavierJeu.CoupeEnPlace(ClavierJeu.Filtres, ClavierJeu.Bascules)
             });
 
             list.Add(new Tweak
@@ -2388,11 +2396,17 @@ namespace BTOptimizer
             {
                 Id = "disable_paging_combining", Category = Cat.Systeme, Reboot = true,
                 Name = "Désactiver la combinaison de pages mémoire (PC avec beaucoup de RAM)",
-                Desc = "Windows scanne la RAM pour fusionner les pages identiques — utile si la RAM manque, coûteux en CPU si tu en as beaucoup (16 Go+). Ce réglage l'arrête. « Rétablir » le réactive.",
-                BackupKeys = new[] { @"HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management" },
-                Apply  = () => Sys.SetMachine(@"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management", "DisablePagingCombining", 1, RegistryValueKind.DWord),
-                Revert = () => Sys.DelMachine(@"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management", "DisablePagingCombining"),
-                Check  = () => Sys.IntEquals(Sys.GetMachine(@"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management", "DisablePagingCombining"), 1)
+                Desc = "Windows cherche en arrière-plan les pages de mémoire identiques pour les fusionner : utile si la RAM manque, "
+                     + "inutile si tu en as beaucoup (16 Go et plus). Ce réglage arrête cette recherche. Aucun gain en jeu n'a été mesuré. « Rétablir » la réactive.",
+                BackupKeys = new[] { @"HKLM\" + MemMgmt },
+                // Le noyau lit DisablePageCombining. Avant la 16.25, ONYX écrivait DisablePagingCombining, que rien ne lit.
+                Apply  = () => Sys.SetMachine(MemMgmt, "DisablePageCombining", 1, RegistryValueKind.DWord),
+                Revert = () =>
+                {
+                    Sys.DelMachine(MemMgmt, "DisablePageCombining");
+                    Sys.DelMachine(MemMgmt, "DisablePagingCombining");
+                },
+                Check  = () => Sys.IntEquals(Sys.GetMachine(MemMgmt, "DisablePageCombining"), 1)
             });
 
             list.Add(new Tweak
@@ -3056,7 +3070,7 @@ namespace BTOptimizer
                 Name = "Fermetures et menus plus rapides (délais Windows raccourcis)",
                 Desc = "Menus sans délai (0 ms au lieu de 400) et arrêt du PC plus rapide : les applis qui ne répondent "
                      + "pas sont fermées après 1-2 s au lieu de 5-20. ATTENTION : à l'arrêt, Windows peut fermer d'office "
-                     + "une appli avec du travail non enregistré (AutoEndTasks). « Rétablir » remet les valeurs par défaut.",
+                     + "une appli avec du travail non enregistré (AutoEndTasks). « Rétablir » remet les valeurs par défaut. Windows 11 26H2 ne lit ni AutoEndTasks ni WaitToKillAppTimeout : les autres valeurs y agissent.",
                 BackupKeys = new[] { @"HKCU\Control Panel\Desktop", @"HKLM\SYSTEM\CurrentControlSet\Control" },
                 Apply = () =>
                 {
@@ -3194,9 +3208,9 @@ namespace BTOptimizer
             // ---- v15.29 : réglages qui manquaient encore (tous réversibles, hors presets sauf mention) ----
             list.Add(new Tweak
             {
-                Id = "tcp_wsd_off", Category = Cat.Reseau, Esport = true, Recommended = true,
+                Id = "tcp_wsd_off", Category = Cat.Reseau,
                 Name = "Fenêtre TCP : arrêter les « heuristiques » qui brident le débit",
-                Desc = "Windows peut réduire tout seul la fenêtre de réception TCP quand il croit détecter un équipement capricieux — résultat : des téléchargements qui plafonnent sans raison. Ce réglage (EnableWsd) coupe cette devinette et laisse le réglage automatique normal faire son travail. Équivalent registre de « netsh int tcp set heuristics disabled », donc indépendant de la langue de Windows. « Rétablir » remet le comportement d'origine.",
+                Desc = "Windows peut réduire tout seul la fenêtre de réception TCP quand il croit détecter un équipement capricieux — résultat : des téléchargements qui plafonnent sans raison. Ce réglage (EnableWsd) coupe cette devinette et laisse le réglage automatique normal faire son travail. Microsoft précise que cette option n'est plus utilisée par les versions récentes de Windows. « Rétablir » remet le comportement d'origine.",
                 BackupKeys = new[] { @"HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters" },
                 Apply  = () => Sys.SetMachine(TcpipKey, "EnableWsd", 0, RegistryValueKind.DWord),
                 Revert = () => Sys.SetMachine(TcpipKey, "EnableWsd", 1, RegistryValueKind.DWord),
@@ -3520,7 +3534,7 @@ namespace BTOptimizer
                     t.Preuve = NiveauPreuve.SansObjet;
 
             // Portée Windows, en dernier : ce que cette version ou cette édition ignore sort des préréglages.
-            PorteeWindows.Marque(list, Sys.Cible);
+            PorteeWindows.Marque(list, Sys.Cible, ValeursLuesMachine.Raison);
 
             return list;
         }

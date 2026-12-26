@@ -101,6 +101,8 @@ Message de fin : `r.Bilan(apply) + r.Details()`, jamais `list.Count` (c'est la d
 - N'écarter un réglage que si le composant n'existe pas dans ce build, ou si Microsoft documente que la
   valeur y est ignorée. Dans le doute, le laisser : la relecture tranchera. Build ou édition illisible = rien d'écarté.
 - La règle vit **là et nulle part ailleurs**. Pas de `if (IsWin11)` dans une page, un préréglage ou la CLI.
+- Valeur de registre sans documentation Microsoft : ajouter son nom et ses fichiers lecteurs dans `ValeursLues.cs` (pur). ONYX
+  cherche ce nom dans les fichiers du PC ; absent de tous, le réglage sort de la portée. Présent ne prouve pas un gain.
 - Même but, valeur différente selon Windows : un seul réglage qui gère les deux (modèle : `widgets_off`).
 - Un `Check` vrai prouve que la valeur est écrite, pas que Windows en tient compte. C'est la raison d'être des règles.
 

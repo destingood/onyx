@@ -113,6 +113,9 @@ namespace BTOptimizer
         public static uint? DrapeauxFiltres() { uint[] s = Lit(SPI_GETFILTERKEYS, 6); return s != null ? s[1] : (uint?)null; }
 
 #if BTTEST
+        /// <summary>Test réel : raccourci coupé dans le profil ? (lecture seule)</summary>
+        public static bool CoupeProfil(string fonction) { return ProfilRaccourciCoupe(Profil(fonction)); }
+
         /// <summary>Test réel : pose des drapeaux pour la session seulement (profil intact).</summary>
         public static void PoseDrapeauxPourTest(uint? remanentes, uint? filtres)
         {
@@ -121,6 +124,95 @@ namespace BTOptimizer
             if (filtres != null && fk != null) { fk[1] = filtres.Value; Ecrit(SPI_SETFILTERKEYS, fk); }
         }
 #endif
+
+        // ------------------------------------------------------------------ Réglages durables
+
+        public const string Remanentes = "StickyKeys", Filtres = "Keyboard Response", Bascules = "ToggleKeys";
+        private const string Accessibilite = @"Control Panel\Accessibility\";
+        private const uint SPI_GETTOGGLEKEYS = 0x0034, SPI_SETTOGGLEKEYS = 0x0035;
+
+        /// <summary>Valeur « Flags » de Windows par défaut, raccourci actif.</summary>
+        private static uint Defaut(string fonction) { return fonction == Remanentes ? 510u : fonction == Filtres ? 126u : 62u; }
+
+        private static uint[] LitSession(string fonction)
+        {
+            return fonction == Remanentes ? Lit(SPI_GETSTICKYKEYS, 2)
+                 : fonction == Filtres ? Lit(SPI_GETFILTERKEYS, 6) : Lit(SPI_GETTOGGLEKEYS, 2);
+        }
+
+        private static bool EcritSession(string fonction, uint[] s)
+        {
+            return Ecrit(fonction == Remanentes ? SPI_SETSTICKYKEYS : fonction == Filtres ? SPI_SETFILTERKEYS : SPI_SETTOGGLEKEYS, s);
+        }
+
+        private static string Profil(string fonction) { return Convert.ToString(Sys.GetUser(Accessibilite + fonction, "Flags")); }
+
+        /// <summary>
+        /// Coupe le raccourci dans le profil ET dans la session. Le registre seul ne suffit pas : Windows ne le
+        /// relit qu'à l'ouverture de session, et le réglage passait pour appliqué sans rien changer d'ici là.
+        /// </summary>
+        public static void CoupeDurablement(params string[] fonctions)
+        {
+            foreach (string f in fonctions)
+                Sys.SetUser(Accessibilite + f, "Flags", ProfilSansRaccourci(Profil(f), Defaut(f)), Microsoft.Win32.RegistryValueKind.String);
+            // Mode Jeu en cours : il rendra l'origine notée à la sortie, elle ne doit plus avoir le raccourci.
+            if (File.Exists(CheminEtat))
+            {
+                uint? r, f;
+                LitEtat(File.ReadAllText(CheminEtat), out r, out f);
+                if (r.HasValue && Array.IndexOf(fonctions, Remanentes) >= 0) r = SansRaccourci(r.Value);
+                if (f.HasValue && Array.IndexOf(fonctions, Filtres) >= 0) f = SansRaccourci(f.Value);
+                File.WriteAllText(CheminEtat, EcritEtat(r, f));
+            }
+            AligneSession();
+        }
+
+        /// <summary>Valeurs par défaut de Windows (ancien « Rétablir », quand aucune origine n'est notée).</summary>
+        public static void RemetDefaut(params string[] fonctions)
+        {
+            foreach (string f in fonctions)
+                Sys.SetUser(Accessibilite + f, "Flags", Defaut(f).ToString(System.Globalization.CultureInfo.InvariantCulture), Microsoft.Win32.RegistryValueKind.String);
+            AligneSession();
+        }
+
+        /// <summary>Coupé dans le profil et dans la session. Session illisible ou d'un autre compte : le profil seul.</summary>
+        public static bool CoupeEnPlace(params string[] fonctions)
+        {
+            foreach (string f in fonctions)
+            {
+                if (!ProfilRaccourciCoupe(Profil(f))) return false;
+                uint[] s = Sys.SameUser ? LitSession(f) : null;
+                if (s != null && (s[1] & Raccourci) != 0) return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Met le bit du raccourci de la session en accord avec le profil ; le reste de la session est gardé.
+        /// Pendant le Mode Jeu, un raccourci coupé n'est pas rallumé : il le sera à la sortie.
+        /// </summary>
+        public static void AligneSession()
+        {
+            if (!Sys.SameUser) return;   // le profil visé n'est pas celui de cette session
+            bool enJeu = File.Exists(CheminEtat);
+            foreach (string f in new[] { Remanentes, Filtres, Bascules })
+            {
+                uint[] s = LitSession(f);
+                if (s == null) continue;
+                bool coupe = ProfilRaccourciCoupe(Profil(f));
+                uint voulu = Rendu(s[1], coupe ? 0 : Raccourci);
+                if (voulu == s[1] || (enJeu && !coupe)) continue;
+                s[1] = voulu;
+                EcritSession(f, s);
+            }
+        }
+
+        /// <summary>« Touches filtres » actives dans cette session et leur délai ; null si rien à signaler.</summary>
+        public static string ConstatFiltresSession()
+        {
+            uint[] s = Lit(SPI_GETFILTERKEYS, 6);
+            return s == null ? null : ConstatFiltres(s[1], s[2], s[5]);
+        }
 
         private static bool CoupeRaccourcis()
         {

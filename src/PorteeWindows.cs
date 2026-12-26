@@ -49,6 +49,9 @@ namespace BTOptimizer
             { "timer_global", new Regle { Min = 20348 } },
             // « Fin de tâche » de la barre des tâches. Source secondaire : 22H2/23H2 selon les guides, borne basse prudente.
             { "taskbar_end_task", new Regle { Min = 22621 } },
+            // Limite de cadence des lectures de souris en arrière-plan : Windows 11 22H2 (22621.1928, KB5027303),
+            // blogs.windows.com/windowsdeveloper, 26/05/2023. Valeurs relues dans win32kbase.sys (26300).
+            { "raw_mouse_fond", new Regle { Min = 22621 } },
             // Modèle de congestion bbr2 de netsh : Windows 11 22H2.
             { "tcp_bbr2", new Regle { Min = 22621 } },
             // learn.microsoft.com policy-csp-windowsai, DisableAIDataAnalysis
@@ -99,12 +102,13 @@ namespace BTOptimizer
         /// <summary>
         /// Note la portée sur chaque réglage et sort des préréglages ceux que ce Windows ignore. Fait une
         /// fois, dans Catalog.All() : tous les sélecteurs (interface, CLI, Copilote) en héritent.
+        /// nonLue : raison tirée des fichiers de ce Windows (ValeursLuesMachine.Raison) quand aucune règle ne s'applique.
         /// </summary>
-        public static void Marque(IEnumerable<Tweak> tous, CibleWindows w)
+        public static void Marque(IEnumerable<Tweak> tous, CibleWindows w, Func<string, string> nonLue = null)
         {
             foreach (Tweak t in tous)
             {
-                t.HorsPortee = Raison(t.Id, w);
+                t.HorsPortee = Raison(t.Id, w) ?? (nonLue == null ? null : nonLue(t.Id));
                 if (t.HorsPortee == null) continue;
                 t.Recommended = false;
                 t.Esport = false;

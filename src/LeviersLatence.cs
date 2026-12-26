@@ -207,17 +207,6 @@ namespace BTOptimizer
                     });
                     break;
 
-                case "noyau":
-                    l.Add(new Levier
-                    {
-                        Ordre = 0, Titre = "Répartir l'expiration des minuteurs",
-                        TweakId = "distribuer_minuteurs",
-                        Esperance = "Les minuteurs expirent tous sur le même cœur par défaut. Les répartir "
-                                  + "étale la charge — sans preuve mesurée à charge égale sur cette machine.",
-                        Cout = "", Reversible = true
-                    });
-                    break;
-
                 case "mesure":
                     l.Add(new Levier
                     {

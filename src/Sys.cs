@@ -150,6 +150,9 @@ namespace BTOptimizer
             catch { }
         }
 
+        /// <summary>Clé du profil du joueur en lecture seule, null si absente (à fermer par l'appelant).</summary>
+        public static RegistryKey OuvreUtilisateur(string sub) { return UserBase().OpenSubKey(UserPrefix() + sub); }
+
         public static object GetUser(string sub, string name)
         {
             using (RegistryKey k = UserBase().OpenSubKey(UserPrefix() + sub))

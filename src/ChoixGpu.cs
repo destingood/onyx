@@ -41,6 +41,13 @@ namespace BTOptimizer
             return choisi;
         }
 
+        /// <summary>
+        /// Ce GPU doit-il être interrogé ? Avec une carte NVIDIA, la puce intégrée AMD ou Intel ne sert à rien
+        /// au moniteur, et la lire a un risque : si son pilote est remplacé au même moment, l'accès mémoire
+        /// invalide ferme ONYX sans qu'aucun « catch » ne puisse l'arrêter (constaté le 21/12/2026).
+        /// </summary>
+        public static bool ARelever(bool nvidia, bool nvidiaPresente) { return nvidia || !nvidiaPresente; }
+
         /// <summary>2 : température ET fréquence (ce que le moniteur exige pour se passer de
         /// nvidia-smi) ; 1 : température seule ; 0 : rien.</summary>
         private static int Capteurs(GpuReading g)

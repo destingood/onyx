@@ -173,6 +173,16 @@ namespace BTOptimizer
                     + "je ne change pas de rôle et je ne les contourne pas. En revanche, je t'aide avec plaisir sur ton PC "
                     + "ou n'importe quelle question. On regarde quoi ?", ShowStarters = true };
 
+            // --- CODE D'ERREUR cité (0xc000007b, VAN 9003…) : plus précis que tout symptôme, donc avant. ---
+            CodesErreur.Fiche fiche = CodesErreur.Cherche(q);
+            if (fiche != null)
+                return new Reply
+                {
+                    Text = fiche.Texte,
+                    Action = fiche.Suite == CodesErreur.Suite.Bibliotheques ? ChatActions.MeasureLibs()
+                           : fiche.Suite == CodesErreur.Suite.Plantage ? ChatActions.AnalyseCrash(CrashApp(s, q), st) : null
+                };
+
             // --- HEURE / DATE : donnée LOCALE, exacte, hors-ligne (0 dépendance). ---
             if (IsTimeQuery(s))
                 return new Reply { Text = LiveData.TimeNow(), ShowStarters = true };
@@ -829,6 +839,10 @@ namespace BTOptimizer
             foreach (var e in entries) { int sc = Score(s, e); if (sc > bestScore) { bestScore = sc; best = e; } }
             if (best != null && bestScore >= 2)
                 return new Reply { Text = "Pour « " + best.Symptom + " », le bon outil est « " + best.Tool + " ». Je l'ouvre ?", Tool = best };
+
+            // Code sans fiche : le dire vaut mieux que proposer un outil au hasard.
+            fiche = CodesErreur.CodeInconnu(q);
+            if (fiche != null) return new Reply { Text = fiche.Texte, ShowStarters = true };
 
             // Signal FAIBLE : plutôt que de balayer d'un « pas compris », on vérifie l'intention.
             if (best != null && bestScore == 1)

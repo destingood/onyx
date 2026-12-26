@@ -1,3 +1,4 @@
+using System;
 using System.Text.RegularExpressions;
 
 namespace BTOptimizer
@@ -207,6 +208,49 @@ namespace BTOptimizer
             if (string.IsNullOrEmpty(version) || version == versionVue || perdus == null || perdus.Count == 0) return null;
             return "Contrôle après installation du pilote graphique : " + perdus.Count + " réglage(s) ONYX ne sont plus en place (« " + perdus[0] + " »"
                  + (perdus.Count > 1 ? "…" : "") + "). Diagnostic → « Ré-appliquer » les remet.";
+        }
+
+        /// <summary>
+        /// Certificats Secure Boot de 2011 expirés (juin et octobre 2026) et remplaçants de 2023 absents, ou null.
+        /// Le PC démarre quand même et reçoit les mises à jour normales, mais plus les nouvelles protections du
+        /// démarrage : support.microsoft.com/kb/5062710. Valeurs UEFICA2023Status et UEFICA2023Error :
+        /// support.microsoft.com/kb/5068202. Statut absent = Windows ne le dit pas, donc rien d'affirmé.
+        /// </summary>
+        public static string CertificatsDemarrage(bool secureBoot, string statut, long? erreur)
+        {
+            if (!secureBoot || string.IsNullOrEmpty(statut) || statut.Equals("Updated", StringComparison.OrdinalIgnoreCase)) return null;
+            bool echec = erreur.HasValue && erreur.Value != 0;
+            if (!echec && !statut.Equals("NotStarted", StringComparison.OrdinalIgnoreCase)) return null;
+            return "Les certificats Secure Boot de 2023 ne sont pas installés"
+                 + (echec ? " (Windows a échoué, erreur 0x" + erreur.Value.ToString("X8") + ")" : "")
+                 + ". Ceux de 2011 ont expiré en 2026 : le PC démarre normalement, mais il ne reçoit plus les nouvelles protections "
+                 + "du démarrage. Installe les mises à jour Windows, puis celle du BIOS si le fabricant en propose une. "
+                 + "Ne désactive pas Secure Boot : certains anti-triche l'exigent. Aucun effet sur les FPS.";
+        }
+
+        /// <summary>Révision du microcode, 0 si illisible. « Update Revision » fait 8 octets sur Intel (révision
+        /// dans le mot haut) et 4 sur AMD.</summary>
+        public static long RevisionMicrocode(byte[] brut)
+        {
+            if (brut == null || brut.Length < 4) return 0;
+            long haut = brut.Length >= 8 ? BitConverter.ToUInt32(brut, 4) : 0;
+            return haut != 0 ? haut : BitConverter.ToUInt32(brut, 0);
+        }
+
+        /// <summary>
+        /// Core de bureau de 13e ou 14e génération (B0671) sans le microcode 0x12F, ou null. Intel demande ce
+        /// microcode ou plus récent et ses réglages par défaut : intel.com, article 000102331 (21/07/2026).
+        /// Les portables HX et les modèles T (35 W) en sont exclus.
+        /// </summary>
+        public static string MicrocodeIntel(string cpu, string identifiant, byte[] revision)
+        {
+            if (cpu == null || identifiant == null || identifiant.IndexOf("Family 6 Model 183 Stepping 1", StringComparison.OrdinalIgnoreCase) < 0) return null;
+            var m = System.Text.RegularExpressions.Regex.Match(cpu, @"\bi[579]-1[34]\d{3}(?!HX|T)[A-Z]{0,2}\b");
+            long rev = RevisionMicrocode(revision);
+            if (!m.Success || rev == 0 || rev >= 0x12F) return null;
+            return "Ton " + m.Value + " tourne avec le microcode 0x" + rev.ToString("X") + ". Intel demande 0x12F ou plus récent, contre un défaut "
+                 + "qui rend instables certains Core de 13e et 14e génération (plantages de jeux, écrans bleus). Mets à jour le BIOS de ta carte "
+                 + "mère et garde les réglages Intel par défaut. En cas de plantages, Intel a prolongé la garantie de deux ans.";
         }
 
         /// <summary>Ce qui empêche le pilote AMD de garer le CCD sans V-Cache pendant un jeu.

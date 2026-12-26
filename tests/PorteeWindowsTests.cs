@@ -20,6 +20,7 @@ namespace BTOptimizer.Tests
             Bornes("start_recommendations_off", "Core", new[] { 22000, 26100 }, new[] { 19045 });
             Bornes("chat_taskbar_off", "Core", new[] { 22000 }, new[] { 19045 });
             Bornes("timer_global", "Professional", new[] { 20348, 22000, 26300 }, new[] { 19045 });
+            Bornes("raw_mouse_fond", "Core", new[] { 22621, 26200 }, new[] { 19045, 22000 });
             Bornes("taskbar_end_task", "Core", new[] { 22621, 26100 }, new[] { 19045, 22000 });
             Bornes("tcp_bbr2", "Core", new[] { 22621, 26100 }, new[] { 19045, 22000 });
             Bornes("recall_off", "Core", new[] { 26100, 26300 }, new[] { 19045, 22631 });
@@ -69,7 +70,7 @@ namespace BTOptimizer.Tests
             if (src == null) return;
             foreach (string id in PorteeWindows.Ids)
                 Banc.Verifie(id + " : la règle vise un réglage du catalogue", true, src.Contains("Id = \"" + id + "\""));
-            Banc.Verifie("le catalogue marque la portée avant d'être rendu", true, src.Contains("PorteeWindows.Marque(list, Sys.Cible)"));
+            Banc.Verifie("le catalogue marque la portée avant d'être rendu", true, src.Contains("PorteeWindows.Marque(list, Sys.Cible"));
             string widgets = CatalogueTests.BlocDe(src, "widgets_off");
             Banc.Verifie("widgets_off : Windows 10 a sa propre stratégie (EnableFeeds)", true, widgets.Contains("EnableFeeds"));
 

@@ -50,12 +50,16 @@ namespace BTOptimizer
                 try
                 {
                     EnsureOpen();
-                    // TOUS les GPU sont relevés, puis ChoixGpu tranche : le premier listé peut être
+                    // Les GPU utiles sont relevés, puis ChoixGpu tranche : le premier listé peut être
                     // la puce intégrée au processeur, sans capteur (voir ChoixGpu).
                     var gpus = new List<GpuReading>();
+                    bool nvidia = false;
+                    foreach (IHardware hw in _computer.Hardware)
+                        if (hw.HardwareType == HardwareType.GpuNvidia) nvidia = true;
                     foreach (IHardware hw in _computer.Hardware)
                     {
                         if (!IsGpu(hw.HardwareType)) continue;
+                        if (!ChoixGpu.ARelever(hw.HardwareType == HardwareType.GpuNvidia, nvidia)) continue;
                         hw.Update();
                         var r = new GpuReading();
                         gpus.Add(r);

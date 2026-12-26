@@ -65,6 +65,13 @@
     <Compile Include="..\src\Doublons.cs" />
     <Compile Include="..\src\SuiviParallele.cs" />
     <Compile Include="..\src\ConstatsMateriel.cs" />
+    <Compile Include="..\src\BlocagesDisque.cs" />
+    <Compile Include="..\src\TracesGuides.cs" />
+    <Compile Include="..\src\LienReseau.cs" />
+    <Compile Include="..\src\VeilleUsb.cs" />
+    <Compile Include="..\src\ConstatsJeux.cs" />
+    <Compile Include="..\src\CodesErreur.cs" />
+    <Compile Include="..\src\CrashAnalyzer.cs" />
     <Compile Include="..\src\ApplisWindows.cs" />
     <Compile Include="..\src\ProblemesConnus.cs" />
     <Compile Include="..\src\ShadersPrecompiles.cs" />
@@ -124,6 +131,7 @@
     <!-- Modèle du catalogue (Tweak, Cat, Risque, NiveauPreuve) : la règle « Sûr » se teste sur le vrai type. -->
     <Compile Include="..\src\Model.cs" />
     <Compile Include="..\src\PorteeWindows.cs" />
+    <Compile Include="..\src\ValeursLues.cs" />
     <!-- Bons plans et Actus : modèle, sources, suivi, flux (purs). Le réseau vit dans OffresReseau.cs. -->
     <Compile Include="..\src\Offres.cs" />
     <Compile Include="..\src\DealArtwork.cs" />

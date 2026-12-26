@@ -271,6 +271,21 @@ namespace BTOptimizer
                             StartShell("ms-settings:display", null);
                         break;
 
+                    case FixKind.ServicesDeJeux:
+                        // Fiche « Services de jeux » du Microsoft Store : c'est Windows qui installe, pas ONYX.
+                        StartShell("ms-windows-store://pdp/?ProductId=9MWPM2CQNLHN", null);
+                        break;
+
+                    case FixKind.SecuriteWindows:
+                        if (!StartShell("windowsdefender:", null))
+                            StartShell("ms-settings:windowsdefender", null);
+                        break;
+
+                    case FixKind.CarteParAppli:
+                        if (!StartShell("ms-settings:display-advancedgraphics", null))
+                            StartShell("ms-settings:display", null);
+                        break;
+
                     case FixKind.BiosGuide:
                         // XMP/EXPO se règle dans le firmware : rien à corriger depuis Windows,
                         // mais on ne laisse pas l'utilisateur devant un constat sans issue.
@@ -782,7 +797,7 @@ namespace BTOptimizer
             if (MessageBox.Show(this,
                     "Désactiver l'intégrité de la mémoire (VBS / HVCI) ?\n\n"
                     + "• Gain mesuré par Tom's Hardware (2023, i9-13900K + RTX 4090, 15 jeux) : jusqu'à 5 % en 1080p, 2 % en 4K, 10 % dans Flight Simulator. Rien n'est mesuré sur ton PC : lance « Mesure en jeu » avant et après.\n"
-                    + "• Valorant et League of Legends : Riot Vanguard peut exiger cette protection pour lancer le jeu.\n"
+                    + "• " + IntegriteMemoire.Anticheats + "\n"
                     + "• Contrepartie : c'est une protection de sécurité de Windows. La désactiver réduit la protection contre certains pilotes malveillants.\n"
                     + "• Réversible : une sauvegarde .reg est créée ; tu peux réactiver via « Rétablir » dans l'app.\n"
                     + "• Un redémarrage est nécessaire pour appliquer.",

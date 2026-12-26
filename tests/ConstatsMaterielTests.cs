@@ -198,6 +198,42 @@ namespace BTOptimizer.Tests
                 ConstatsMateriel.IndexCartePilote(new[] { "Parsec Virtual Display Adapter", "AMD Radeon RX 7800 XT" }) == 1);
             Banc.Verifie("pilote : liste vide ou null", true,
                 ConstatsMateriel.IndexCartePilote(new string[0]) == -1 && ConstatsMateriel.IndexCartePilote(null) == -1);
+
+            // ---- Certificats de démarrage sécurisé 2023
+            Banc.Titre("Certificats Secure Boot 2023 et microcode Intel");
+            string cs = ConstatsMateriel.CertificatsDemarrage(true, "NotStarted", 0);
+            Banc.Verifie("Secure Boot actif, mise à jour pas commencée : signalé", true, cs != null && cs.Contains("2023"));
+            Banc.Verifie("ne jamais conseiller de couper Secure Boot", true, cs != null && cs.Contains("Ne désactive pas Secure Boot"));
+            string ce = ConstatsMateriel.CertificatsDemarrage(true, "InProgress", 0x80070005L);
+            Banc.Verifie("échec : code d'erreur donné", true, ce != null && ce.Contains("0x80070005"));
+            Banc.Verifie("en cours sans erreur : rien", true, ConstatsMateriel.CertificatsDemarrage(true, "InProgress", 0) == null);
+            Banc.Verifie("à jour : rien, même avec un vieux code d'erreur", true,
+                ConstatsMateriel.CertificatsDemarrage(true, "Updated", 0) == null && ConstatsMateriel.CertificatsDemarrage(true, "updated", 5) == null);
+            Banc.Verifie("statut absent (Windows trop ancien pour le dire) : rien", true, ConstatsMateriel.CertificatsDemarrage(true, null, null) == null);
+            Banc.Verifie("Secure Boot coupé : sans objet", true, ConstatsMateriel.CertificatsDemarrage(false, "NotStarted", 0) == null);
+
+            // ---- Microcode Intel 13e et 14e génération (instabilité Vmin Shift)
+            const string I9 = "Intel(R) Core(TM) i9-14900K", B0 = "Intel64 Family 6 Model 183 Stepping 1";
+            byte[] x129 = { 0, 0, 0, 0, 0x29, 1, 0, 0 }, x12f = { 0, 0, 0, 0, 0x2F, 1, 0, 0 };
+            Banc.Verifie("révision Intel sur 8 octets (mot haut)", true, ConstatsMateriel.RevisionMicrocode(x129) == 0x129);
+            Banc.Verifie("révision sur 4 octets", true, ConstatsMateriel.RevisionMicrocode(new byte[] { 0x3B, 0x40, 0x40, 0x0B }) == 0x0B40403B);
+            Banc.Verifie("révision illisible : 0", true, ConstatsMateriel.RevisionMicrocode(null) == 0
+                && ConstatsMateriel.RevisionMicrocode(new byte[3]) == 0 && ConstatsMateriel.RevisionMicrocode(new byte[8]) == 0);
+            string mi = ConstatsMateriel.MicrocodeIntel(I9, B0, x129);
+            Banc.Verifie("14900K en 0x129 : BIOS à mettre à jour", true, mi != null && mi.Contains("0x129") && mi.Contains("0x12F") && mi.Contains("BIOS"));
+            Banc.Verifie("13700K sans « 13th Gen » ou avec", true, ConstatsMateriel.MicrocodeIntel("13th Gen Intel(R) Core(TM) i7-13700K", B0, x129) != null);
+            Banc.Verifie("0x12F : rien", true, ConstatsMateriel.MicrocodeIntel(I9, B0, x12f) == null);
+            Banc.Verifie("révision illisible : rien", true, ConstatsMateriel.MicrocodeIntel(I9, B0, null) == null);
+            Banc.Verifie("portable HX : non visé par Intel", true, ConstatsMateriel.MicrocodeIntel("13th Gen Intel(R) Core(TM) i9-13980HX", B0, x129) == null);
+            Banc.Verifie("modèle T de 35 W : non visé", true, ConstatsMateriel.MicrocodeIntel("Intel(R) Core(TM) i9-14900T", B0, x129) == null);
+            Banc.Verifie("12e génération (Model 151) : rien", true,
+                ConstatsMateriel.MicrocodeIntel("12th Gen Intel(R) Core(TM) i9-12900K", "Intel64 Family 6 Model 151 Stepping 2", x129) == null);
+            Banc.Verifie("Ryzen : rien", true,
+                ConstatsMateriel.MicrocodeIntel(R9950, "AMD64 Family 26 Model 68 Stepping 0", new byte[] { 0x3B, 0x40, 0x40, 0x0B }) == null);
+
+            string dg = CatalogueTests.Source("Diagnostics.cs") ?? "";
+            Banc.Verifie("le diagnostic appelle les deux constats", true,
+                dg.Contains("ConstatsMateriel.CertificatsDemarrage(") && dg.Contains("ConstatsMateriel.MicrocodeIntel("));
         }
     }
 }

@@ -71,6 +71,16 @@ namespace BTOptimizer.Tests
                 "Carte A",
                 Nom(ChoixGpu.Meilleur(new List<GpuReading> { jumelleA, jumelleB })));
 
+            // 21/12/2026 : pendant l'installation d'un pilote AMD, interroger la puce intégrée a fermé ONYX
+            // (AccessViolationException dans AmdGpu.Update, impossible à rattraper). La RTX suffisait.
+            Banc.Verifie("NVIDIA présente : la puce AMD ou Intel n'est pas interrogée", false, ChoixGpu.ARelever(false, true));
+            Banc.Verifie("NVIDIA présente : elle l'est", true, ChoixGpu.ARelever(true, true));
+            Banc.Verifie("pas de NVIDIA : la carte AMD ou Intel est interrogée", true, ChoixGpu.ARelever(false, false));
+            string capteurs = CatalogueTests.Source("GpuSensors.cs") ?? "";
+            int garde = capteurs.IndexOf("ChoixGpu.ARelever(", System.StringComparison.Ordinal);
+            Banc.Verifie("le tri se fait avant la lecture du pilote", true,
+                garde >= 0 && garde < capteurs.IndexOf("hw.Update()", System.StringComparison.Ordinal));
+
             Banc.Egal("une entrée vide dans la liste est ignorée",
                 "NVIDIA GeForce RTX 4080 SUPER",
                 Nom(ChoixGpu.Meilleur(new List<GpuReading> { null, Rtx() })));
