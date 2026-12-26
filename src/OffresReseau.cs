@@ -236,35 +236,33 @@ namespace BTOptimizer
             return res;
         }
 
-        /// <summary>Titres des sites d'actus et des flux Steam des 10 premiers jeux suivis (Source = nom du jeu).</summary>
-        public static async Task<List<Actu>> Actualites(IEnumerable<JeuSuivi> suivis)
+        /// <summary>Titres des sites d'actus et des flux Steam des 10 premiers jeux suivis (Source = nom du jeu).
+        /// <paramref name="partiel"/> reçoit les titres déjà connus tout de suite (voir ChargementActus), depuis un fil de fond.</summary>
+        public static async Task<List<Actu>> Actualites(IEnumerable<JeuSuivi> suivis, Action<List<Actu>> partiel)
         {
             // Copie AVANT le premier await : la liste des suivis appartient au thread d'interface.
-            var jeux = suivis == null ? new List<JeuSuivi>() : suivis.Where(j => j != null && j.AppId > 0).Take(10)
-                .Select(j => new JeuSuivi { AppId = j.AppId, Nom = string.IsNullOrWhiteSpace(j.Nom) ? "Steam" : j.Nom }).ToList();
+            var flux = Actus.Sources.Select(s => new ChargementActus.Flux { Nom = s.Nom, Url = s.Url }).ToList();
+            if (suivis != null)
+                flux.AddRange(suivis.Where(j => j != null && j.AppId > 0).Take(10).Select(j => new ChargementActus.Flux
+                { Nom = string.IsNullOrWhiteSpace(j.Nom) ? "Steam" : j.Nom, Url = Actus.UrlFluxSteam(j.AppId), AppId = j.AppId }));
             try
             {
-                var appels = new List<Tuple<string, Task<Lu>>>();
-                foreach (var s in Actus.Sources) appels.Add(Tuple.Create(s.Nom, Lit(s.Url, 15)));
-                foreach (var j in jeux) appels.Add(Tuple.Create(j.Nom, Lit(Actus.UrlFluxSteam(j.AppId), 15)));
-                await Task.WhenAll(appels.Select(a => a.Item2)).ConfigureAwait(false);
-                var sites = new List<List<Actu>>();
-                var fluxJeux = new List<List<Actu>>();
-                int nbSites = Actus.Sources.Length;
-                bool toutEchoue = true;
-                for (int i = 0; i < appels.Count; i++)
+                var r = await ChargementActus.Charge(flux, Garde, async u =>
                 {
-                    var a = appels[i];
-                    if (!a.Item2.Result.Echec) toutEchoue = false;
-                    var lus = Actus.LitRss(a.Item2.Result.Texte, a.Item1);
-                    if (i >= nbSites) foreach (var x in lus) x.AppId = jeux[i - nbSites].AppId;   // repli d'image : la jaquette du jeu
-                    (i < nbSites ? sites : fluxJeux).Add(lus);
-                }
-                Erreurs["actus"] = toutEchoue;
-                // Les flux des jeux suivis ont leur propre quota : les sites, plus récents, ne les évincent pas.
-                return Actus.FusionneAvecJeux(sites, fluxJeux, Actus.MaxAffiche, 10);
+                    Lu lu = await Lit(u, 15).ConfigureAwait(false);
+                    return new ChargementActus.Reponse { Texte = lu.Texte, Echec = lu.Echec };
+                }, partiel).ConfigureAwait(false);
+                Erreurs["actus"] = r.Echec;
+                return r.Titres;
             }
             catch { Erreurs["actus"] = true; return new List<Actu>(); }
+        }
+
+        /// <summary>Dernière réponse gardée pour cette adresse, quel que soit son âge ; null si aucune.</summary>
+        private static string Garde(string url)
+        {
+            try { string f = FichierCache(url); return File.Exists(f) ? File.ReadAllText(f, Encoding.UTF8) : null; }
+            catch { return null; }
         }
 
         // ---------------------------------------------------------------- machine

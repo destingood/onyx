@@ -30,7 +30,15 @@ namespace BTOptimizer
             public List<Outil> Outils;
         }
 
-        public const string Tout = "Tous les outils";
+        public const string Tout = "Tous les outils", Essentiel = "L'essentiel";
+
+        /// <summary>Vue « L'essentiel », ouverte d'abord à qui débute : ce qui sert à tout le monde, sans rien qui
+        /// pousse le matériel, touche à la sécurité ou demande de connaître Windows.</summary>
+        public static readonly string[] Essentiels =
+        {
+            "auto", "restauration", "compteur", "applis", "ecran", "aide", "sante", "ralentit",
+            "nettoyage", "reseau-jeu", "demarrage", "maj",
+        };
 
         private static Outil O(string id, string nom, string aide, string mots = "")
         {
@@ -47,7 +55,7 @@ namespace BTOptimizer
         {
             new Categorie { Nom = "Optimiser", Icone = 1, Aide = "Régler Windows et le matériel, et revenir en arrière.", Outils = new[] {
                 O("optimiseur", "Optimiseur complet", "Tous les réglages, les préréglages, le gardien et la sauvegarde.", "preset tweaks"),
-                O("simple", "Mode simple", "Des interrupteurs qui s'appliquent tout de suite."),
+                O("simple", "Interrupteurs immédiats", "Chaque réglage s'applique dès que tu le bascules.", "mode simple"),
                 O("auto", "Configuration automatique", "Les réglages choisis pour ton PC, avec la mesure avant et après.", "preuve"),
                 O("gpu", "Réglages de la carte graphique", "Puissance, température et fréquences, dans les limites lues sur ta carte.", "overclock afterburner nvidia undervolt"),
                 O("overclock", "Overclock et turbo", "Limite de puissance de la carte graphique et turbo du processeur.", "gpu cpu boost"),
@@ -165,10 +173,11 @@ namespace BTOptimizer
             var r = new List<Section>();
             foreach (Categorie c in Categories)
             {
-                if (mots.Length == 0 && vue != Tout && vue != c.Nom) continue;
+                if (mots.Length == 0 && vue != Tout && vue != Essentiel && vue != c.Nom) continue;
                 var gardes = new List<Outil>();
                 foreach (Outil o in c.Outils)
                 {
+                    if (mots.Length == 0 && vue == Essentiel && Array.IndexOf(Essentiels, o.Id) < 0) continue;
                     string texte = RangementApplis.Plat(o.Nom + " " + o.Aide + " " + o.Mots + " " + c.Nom);
                     if (Array.TrueForAll(mots, m => texte.Contains(m))) gardes.Add(o);
                 }

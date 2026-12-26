@@ -49,7 +49,7 @@ namespace BTOptimizer.Tests
             int gratImage = grat.FindAll(o => o.Image != null).Count;
             Banc.Verifie("gratuits : image pour 90 % des offres (" + gratImage + "/" + grat.Count + ")", true, grat.Count > 0 && gratImage * 10 >= grat.Count * 9);
             Banc.Verifie("gratuits : au moins une source répond", true, grat.Count >= 1 && grat.TrueForAll(o => o.PrixCts == 0 && Offres.LienSur(o.Url)));
-            var actus = OffresReseau.Actualites(new[] { new JeuSuivi { AppId = 730, Nom = "Counter-Strike 2" } }).GetAwaiter().GetResult();
+            var actus = OffresReseau.Actualites(new[] { new JeuSuivi { AppId = 730, Nom = "Counter-Strike 2" } }, p => { }).GetAwaiter().GetResult();
             Banc.Verifie("actus : au moins 20 titres, 2 sources", true, actus.Count >= 20 && actus.Exists(a => a.Source != actus[0].Source));
             Banc.Verifie("actus : flux du jeu suivi, source = nom du jeu", true, actus.Exists(a => a.Source == "Counter-Strike 2"));
             var desSites = actus.FindAll(a => a.Source != "Counter-Strike 2");

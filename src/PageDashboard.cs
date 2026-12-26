@@ -200,7 +200,7 @@ namespace BTOptimizer
             int filled = _stats == null || _stats.OptiTotal == 0 ? 0 : (r.Width - 40) * _stats.OptiActive / _stats.OptiTotal;
             using (var b = new SolidBrush(FpsUi.Border)) g.FillRectangle(b, 20, 134, r.Width - 40, 4);
             if (filled > 0) using (var b = new SolidBrush(FpsUi.Gold)) g.FillRectangle(b, 20, 134, filled, 4);
-            Draw(g, "Choisis les réglages adaptés à tes usages.", FpsUi.Small, FpsUi.Dim, new Rectangle(20, 151, r.Width - 40, 36), true);
+            Draw(g, "Tous ne sont pas faits pour ton PC : inutile de viser le maximum.", FpsUi.Small, FpsUi.Dim, new Rectangle(20, 151, r.Width - 40, 36), true);
         }
         /// <summary>Relit les jeux suivis (thread d'interface) : à l'affichage et après chaque contrôle de la veille.</summary>
         internal void RafraichitSuivis()

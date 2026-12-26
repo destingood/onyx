@@ -16,15 +16,43 @@ namespace BTOptimizer
     ///   2. cache disque de l'app (bt-gamecache\&lt;appid&gt;.jpg) — déjà téléchargé une fois ;
     ///   3. CDN public Steam — téléchargé puis mis en cache disque (désactivé sous les harnais de test).
     /// Chargement ASYNCHRONE et non bloquant (aucun thread bloqué sur le sémaphore), plusieurs cartes
-    /// peuvent attendre la même image, et un échec est mémorisé pour ne pas réessayer en boucle.
+    /// peuvent attendre la même image, et un échec est réessayé après deux minutes, pas en boucle.
     /// </summary>
     internal static class GameArt
     {
-        private static readonly Dictionary<int, Image> _cache = new Dictionary<int, Image>();
+        private static readonly CacheBorne<int, Image> _cache = new CacheBorne<int, Image>(PlafondMemoire);
         private static readonly Dictionary<int, List<Action>> _waiters = new Dictionary<int, List<Action>>();
         private static readonly HashSet<int> _loading = new HashSet<int>();
-        private static readonly HashSet<int> _failed = new HashSet<int>();
+        private static readonly EchecsRecents<int> _failed = new EchecsRecents<int>(NouvelEssai);
         private static readonly object _lock = new object();
+
+        /// <summary>Jaquettes, icônes et vignettes gardées sur le disque.</summary>
+        internal static string Dossier { get { return AppPaths.File("bt-gamecache"); } }
+
+        // Par cache : ~70 jaquettes entières ou ~200 vignettes, bien plus que ce qu'un écran montre.
+        private const long PlafondMemoire = 128L * 1024 * 1024;
+        private static readonly TimeSpan NouvelEssai = TimeSpan.FromMinutes(2);
+        private static long Poids(Image i) { return 4L * i.Width * i.Height; }
+
+        private const long PlafondDisque = 150L * 1024 * 1024, CibleDisque = 100L * 1024 * 1024;
+        private static int _purgeFaite;
+
+        /// <summary>Une fois par session, hors du fil d'interface : les vieilles vignettes laissent la place.</summary>
+        private static void PurgeDisque()
+        {
+            if (Interlocked.Exchange(ref _purgeFaite, 1) == 1) return;
+            try
+            {
+                string d = Dossier;
+                if (!Directory.Exists(d)) return;
+                var fichiers = new List<PurgeImages.Fichier>();
+                foreach (FileInfo f in new DirectoryInfo(d).EnumerateFiles("u-*.img"))
+                    fichiers.Add(new PurgeImages.Fichier { Nom = f.Name, Octets = f.Length, Date = f.LastWriteTimeUtc });
+                foreach (string nom in PurgeImages.ASupprimer(fichiers, PlafondDisque, CibleDisque))
+                    try { File.Delete(Path.Combine(d, nom)); } catch { }   // en cours de lecture : ce sera pour la prochaine fois
+            }
+            catch { }   // dossier illisible : rien à purger, l'affichage continue
+        }
         private static readonly SemaphoreSlim _gate = new SemaphoreSlim(8);  // limite les TÉLÉCHARGEMENTS concurrents
         private static HttpClient _http;
 
@@ -49,8 +77,8 @@ namespace BTOptimizer
             lock (_lock)
             {
                 Image img;
-                if (_cache.TryGetValue(appId, out img)) return img;
-                if (_failed.Contains(appId)) return null;
+                if (_cache.Lit(appId, out img)) return img;
+                if (_failed.Contient(appId, DateTime.UtcNow)) return null;
                 if (onReady != null)
                 {
                     List<Action> list;
@@ -82,7 +110,7 @@ namespace BTOptimizer
             Action[] cbs;
             lock (_lock)
             {
-                if (loaded != null) _cache[appId] = loaded; else _failed.Add(appId);
+                if (loaded != null) { _cache.Ajoute(appId, loaded, Poids(loaded)); _failed.Oublie(appId); } else _failed.Note(appId, DateTime.UtcNow);
                 _loading.Remove(appId);
                 List<Action> list;
                 cbs = _waiters.TryGetValue(appId, out list) ? list.ToArray() : new Action[0];
@@ -110,17 +138,17 @@ namespace BTOptimizer
                 // aussi des vignettes d'attente de 1 Ko pour les jeux sans jaquette publiée.
                 foreach (var c in cands)
                     if (File.Exists(c) && new FileInfo(c).Length >= MinArtBytes)
-                    { Image im = FromFile(c); if (im != null) return im; }
+                    { Image im = FromFile(c, true); if (im != null) return im; }
             }
             catch { }
             return null;
         }
 
-        private static string DiskPath(int appId) { return Path.Combine(AppContext.BaseDirectory, "bt-gamecache", appId + ".jpg"); }
+        private static string DiskPath(int appId) { return Path.Combine(Dossier, appId + ".jpg"); }
 
         private static Image LoadDiskCache(int appId)
         {
-            try { string p = DiskPath(appId); if (File.Exists(p) && new FileInfo(p).Length >= MinArtBytes) return FromFile(p); }
+            try { string p = DiskPath(appId); if (File.Exists(p) && new FileInfo(p).Length >= MinArtBytes) return FromFile(p, true); }
             catch { }
             return null;
         }
@@ -156,7 +184,7 @@ namespace BTOptimizer
                     byte[] data = await _http.GetByteArrayAsync(url).ConfigureAwait(false);
                     if (data == null || data.Length < MinArtBytes) continue;   // placeholder gris → format suivant
                     try { string p = DiskPath(appId); Directory.CreateDirectory(Path.GetDirectoryName(p)); File.WriteAllBytes(p, data); } catch { }
-                    Image img = FromBytes(data);
+                    Image img = FromBytes(data, true);
                     if (img != null) return img;
                 }
                 catch { }   // 404 sur ce format : on tente le suivant
@@ -172,7 +200,7 @@ namespace BTOptimizer
                 if (data != null)
                 {
                     try { string p = DiskPath(appId); Directory.CreateDirectory(Path.GetDirectoryName(p)); File.WriteAllBytes(p, data); } catch { }
-                    return FromBytes(data);
+                    return FromBytes(data, true);
                 }
             }
             catch { }
@@ -181,10 +209,10 @@ namespace BTOptimizer
 
         // ------------------------------------------------ images par URL (Bons plans : Steam, Epic, GamerPower)
 
-        private static readonly Dictionary<string, Image> _urlCache = new Dictionary<string, Image>();
+        private static readonly CacheBorne<string, Image> _urlCache = new CacheBorne<string, Image>(PlafondMemoire);
         private static readonly Dictionary<string, List<Action>> _urlWaiters = new Dictionary<string, List<Action>>();
         private static readonly HashSet<string> _urlLoading = new HashSet<string>();
-        private static readonly HashSet<string> _urlFailed = new HashSet<string>();
+        private static readonly EchecsRecents<string> _urlFailed = new EchecsRecents<string>(NouvelEssai);
         private const int MaxImageBytes = 4 * 1024 * 1024;
         private const int HauteurMax = 360;   // réduit à l'affichage : une carte n'en montre que 112 px
         private static HttpClient _httpOnyx;
@@ -199,8 +227,8 @@ namespace BTOptimizer
             lock (_lock)
             {
                 Image img;
-                if (_urlCache.TryGetValue(key, out img)) return img;
-                if (_urlFailed.Contains(key)) return null;
+                if (_urlCache.Lit(key, out img)) return img;
+                if (_urlFailed.Contient(key, DateTime.UtcNow)) return null;
                 if (onReady != null)
                 {
                     List<Action> list;
@@ -231,7 +259,7 @@ namespace BTOptimizer
         public static bool EchecUrl(string url, bool highResolution = false)
         {
             if (url == null) return false;
-            lock (_lock) return _urlFailed.Contains(highResolution ? "hd:" + url : url);
+            lock (_lock) return _urlFailed.Contient(highResolution ? "hd:" + url : url, DateTime.UtcNow);
         }
 
         private static bool UrlImageSure(string url)
@@ -245,7 +273,8 @@ namespace BTOptimizer
             try
             {
                 string p = UrlDiskPath(url);
-                loaded = await Task.Run(() => File.Exists(p) && new FileInfo(p).Length >= MinArtBytes ? Reduit(FromFile(p), highResolution) : null).ConfigureAwait(false);
+                var _purge = Task.Run((Action)PurgeDisque);
+                loaded = await Task.Run(() => File.Exists(p) && new FileInfo(p).Length >= MinArtBytes ? FromFile(p, highResolution) : null).ConfigureAwait(false);
                 if (loaded == null && !UnderTestHarness())
                 {
                     await _gate.WaitAsync().ConfigureAwait(false);
@@ -254,7 +283,7 @@ namespace BTOptimizer
                         byte[] data = await TelechargeImage(url).ConfigureAwait(false);
                         if (data != null)
                         {
-                            loaded = Reduit(FromBytes(data), highResolution);
+                            loaded = FromBytes(data, highResolution);
                             if (loaded != null) { try { Directory.CreateDirectory(Path.GetDirectoryName(p)); File.WriteAllBytes(p, data); } catch { } }
                         }
                     }
@@ -266,7 +295,7 @@ namespace BTOptimizer
             Action[] cbs;
             lock (_lock)
             {
-                if (loaded != null) _urlCache[key] = loaded; else _urlFailed.Add(key);
+                if (loaded != null) { _urlCache.Ajoute(key, loaded, Poids(loaded)); _urlFailed.Oublie(key); } else _urlFailed.Note(key, DateTime.UtcNow);
                 _urlLoading.Remove(key);
                 List<Action> list;
                 cbs = _urlWaiters.TryGetValue(key, out list) ? list.ToArray() : new Action[0];
@@ -304,41 +333,23 @@ namespace BTOptimizer
             using (var sha = SHA256.Create()) h = sha.ComputeHash(Encoding.UTF8.GetBytes(url));
             var sb = new StringBuilder("u-");
             for (int i = 0; i < 12; i++) sb.Append(h[i].ToString("x2"));
-            return Path.Combine(AppContext.BaseDirectory, "bt-gamecache", sb.Append(".img").ToString());
+            return Path.Combine(Dossier, sb.Append(".img").ToString());
         }
 
-        /// <summary>Copie réduite à HauteurMax (une jaquette Epic d'origine dépasse 2 000 px) ; libère l'original.</summary>
-        private static Image Reduit(Image img, bool highResolution = false)
+        /// <summary>Taille gardée en mémoire : HauteurMax pour une vignette (une jaquette Epic d'origine dépasse 2 000 px).</summary>
+        private static Size Taille(Size s, bool highResolution)
         {
-            if (img == null) return null;
-            Size size = highResolution ? DealArtwork.CacheSize(img.Size) : new Size(Math.Max(1, img.Width * Math.Min(img.Height, HauteurMax) / img.Height), Math.Min(img.Height, HauteurMax));
-            if (size == img.Size) return img;
-            try
-            {
-                var b = new Bitmap(size.Width, size.Height);
-                using (var g = Graphics.FromImage(b))
-                {
-                    g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-                    g.DrawImage(img, 0, 0, size.Width, size.Height);
-                }
-                img.Dispose();
-                return b;
-            }
-            catch { return img; }
+            if (highResolution) return DealArtwork.CacheSize(s);
+            int h = Math.Min(s.Height, HauteurMax);
+            return new Size(Math.Max(1, s.Width * h / s.Height), h);
         }
 
-        // Décode entièrement dans un Bitmap indépendant (le flux peut se fermer sans casser le dessin GDI+).
-        private static Image FromFile(string p)
+        private static Image FromFile(string p, bool highResolution)
         {
-            try { using (var fs = new FileStream(p, FileMode.Open, FileAccess.Read)) using (var tmp = Image.FromStream(fs)) return new Bitmap(tmp); }
-            catch { return null; }
+            try { return FromBytes(File.ReadAllBytes(p), highResolution); } catch { return null; }   // fichier disparu ou verrouillé : on retélécharge
         }
 
-        private static Image FromBytes(byte[] b)
-        {
-            try { using (var ms = new MemoryStream(b)) using (var tmp = Image.FromStream(ms)) return new Bitmap(tmp); }
-            catch { return null; }
-        }
+        private static Image FromBytes(byte[] b, bool highResolution) { return ImagesRapides.Charge(b, s => Taille(s, highResolution)); }
 
         private static bool UnderTestHarness()
         {

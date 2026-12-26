@@ -1,0 +1,34 @@
+<Project>
+  <!--
+    Compile onyx_images.dll (Rust) et la joint à l'exécutable. En publication mono-fichier,
+    IncludeNativeLibrariesForSelfExtract l'embarque dans l'exe : aucune DLL séparée à côté.
+
+    · crt-static : sans lui, la DLL réclame VCRUNTIME140.dll, absent d'un Windows sans Visual C++ ;
+    · remap-path-prefix : sans lui, le nom du compte Windows de la machine de compilation est écrit dans la DLL ;
+    · sans Rust sur la machine : avertissement, et ONYX décode les images par Windows, plus lentement.
+  -->
+  <PropertyGroup>
+    <OnyxImagesDossier>$(MSBuildThisFileDirectory)</OnyxImagesDossier>
+    <OnyxImagesDll>$(OnyxImagesDossier)target\x86_64-pc-windows-msvc\release\onyx_images.dll</OnyxImagesDll>
+    <OnyxCargo Condition="'$(CARGO_HOME)' != ''">$(CARGO_HOME)</OnyxCargo>
+    <OnyxCargo Condition="'$(OnyxCargo)' == ''">$(USERPROFILE)\.cargo</OnyxCargo>
+  </PropertyGroup>
+  <ItemGroup>
+    <OnyxImagesSource Include="$(OnyxImagesDossier)src\*.rs;$(OnyxImagesDossier)Cargo.toml;$(OnyxImagesDossier)Cargo.lock;$(MSBuildThisFileFullPath)" />
+  </ItemGroup>
+
+  <Target Name="OnyxImagesCompile" Inputs="@(OnyxImagesSource)" Outputs="$(OnyxImagesDll)">
+    <Exec Command="cargo build --release --locked --target x86_64-pc-windows-msvc" WorkingDirectory="$(OnyxImagesDossier)"
+          EnvironmentVariables="CARGO_ENCODED_RUSTFLAGS=-Ctarget-feature=+crt-static%1f--remap-path-prefix=$(OnyxCargo)=cargo%1f--remap-path-prefix=$(OnyxImagesDossier)=onyx_images"
+          StandardOutputImportance="low" StandardErrorImportance="low" ContinueOnError="true" />
+    <!-- Cargo ne réécrit pas une DLL identique : la dater évite de le relancer à chaque compilation. -->
+    <Touch Files="$(OnyxImagesDll)" Condition="Exists('$(OnyxImagesDll)')" />
+  </Target>
+
+  <Target Name="OnyxImagesJoint" DependsOnTargets="OnyxImagesCompile" BeforeTargets="AssignTargetPaths;GetCopyToOutputDirectoryItems">
+    <Warning Condition="!Exists('$(OnyxImagesDll)')" Text="onyx_images.dll absente (Rust non installé ?) : ONYX décodera les images par Windows, plus lentement." />
+    <ItemGroup Condition="Exists('$(OnyxImagesDll)')">
+      <None Include="$(OnyxImagesDll)" Link="onyx_images.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+</Project>

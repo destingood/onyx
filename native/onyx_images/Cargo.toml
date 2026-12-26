@@ -1,0 +1,21 @@
+[package]
+name = "onyx_images"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "ONYX : décodage et réduction des jaquettes et vignettes (Jeux, Actus, Bons plans)."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+png = "0.18"
+zune-core = "0.5"
+zune-jpeg = "0.5"
+
+# « panic = abort » interdit ici : une image abîmée doit rendre un code d'erreur, pas fermer ONYX.
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

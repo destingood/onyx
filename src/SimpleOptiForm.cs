@@ -39,7 +39,7 @@ namespace BTOptimizer
 
         private void BuildUi()
         {
-            Text = "ONYX — Mode SIMPLE (interrupteurs immédiats)";
+            Text = "ONYX — Interrupteurs immédiats";
             ClientSize = new Size(760, 700);
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;

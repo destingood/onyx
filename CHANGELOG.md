@@ -5,6 +5,36 @@ celles qui ne le garantissent pas sont signalées (voir plus bas). Aucune n'util
 d'injection (compatible anticheat), et rien n'est modifié sans ton action. Les versions suivent
 l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche automatiquement.
 
+## v16.26 — Une vue pour débuter, une vue pour les experts
+
+- **« Optimiser Windows » a deux vues.** Le bouton Simple / Expert est en haut à droite et ton choix est gardé. Au premier lancement,
+  ONYX ouvre la vue Simple ; si tu l'utilisais déjà, tu retrouves la vue Expert.
+- **Vue Simple : six objectifs en mots courants.** Souris et clavier, priorité au jeu, Windows plus léger, connexion, son, vie
+  privée. Chaque carte dit combien de réglages sont en place. « Optimiser mon PC » fait tout d'un coup, avec les réglages choisis
+  pour ton matériel, sans toucher aux protections de Windows. Le retour en arrière reste affiché en bas.
+- **Avant d'appliquer, ONYX annonce ce qui va changer** : ce qui est déjà en place, ce qui demande un redémarrage, ce que ton
+  Windows ignore. Valable dans les deux vues.
+- **Les mots techniques sont expliqués** dans le détail de chaque réglage : interruption, DPC, MSI, pilote…
+- **Vue Expert : la fiche technique de chaque réglage.** Identifiant, clés de registre, niveau de preuve, contrepartie et ligne de
+  commande. Clic droit sur une carte pour les copier.
+- **Vue Expert : filtres « Actifs », « Inactifs » et « Sans effet ici »**, à combiner avec une catégorie. La recherche accepte
+  plusieurs mots, sans accents, un identifiant ou une clé de registre.
+- **Outils avancés : « L'essentiel »** réunit les douze outils les plus utiles. Les autres restent à un clic.
+- **Corrigé : le compteur d'optimisations** ne compte plus celles que ton Windows ignore. L'accueil et la page donnent le même total.
+- **« Mes jeux », « Actus » et « Stockage » allégés.** Les outils sont réunis derrière un seul bouton « Outils », et le tri de tes
+  jeux tient dans un menu. Sur la fiche d'un jeu, « Lancer le jeu » est tout en haut.
+- **Images des jeux bien plus rapides.** Le décodage est réécrit en Rust : 300 images prêtes en 0,2 seconde au lieu de 0,8 sur le
+  PC de développement. Si Windows bloque ce module, ONYX reprend l'ancienne méthode.
+- **« Outils avancés » s'ouvre sans se figer.** La première ouverture bloquait la fenêtre une demi-seconde ; elle prend maintenant
+  moins d'un dixième de seconde sur le PC de développement. Au clavier : flèches pour choisir un outil, Entrée pour l'ouvrir.
+- **Actus : les titres déjà connus s'affichent tout de suite**, puis la liste se met à jour. Un site lent ne bloque plus les autres.
+- **Corrigé : la mauvaise jaquette.** « Minecraft » affichait Minecraft Dungeons et « Grand Theft Auto VI » affichait Vice City. ONYX
+  compare maintenant des mots entiers. L'import d'une liste de souhaits GOG faisait la même erreur : vérifie tes jeux suivis.
+- **Corrigé : les jeux Xbox sans image** affichent leur propre logo au lieu d'une page blanche.
+- **Corrigé : une jaquette ratée hors ligne ne l'est plus pour toujours.** ONYX réessaie quand la connexion revient.
+- **Corrigé : une coupure de courant ne peut plus vider tes données** (jeux masqués, journal, badges, sauvegarde des réglages réseau).
+- **Corrigé : les barres de défilement blanches** au milieu du thème sombre.
+
 ## v16.25 — ONYX voit les pannes que Windows classe en simple avertissement
 
 - **Corrigé : une fenêtre ne peut plus passer devant ton jeu à cause d'ONYX.** Le préréglage eSport coupait une protection de

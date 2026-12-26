@@ -46,7 +46,7 @@ namespace BTOptimizer
         // ==================================================================
         public static string LocalPath
         {
-            get { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "winapp2.ini"); }
+            get { return AppPaths.File("winapp2.ini"); }
         }
 
         public static bool HasLocal()

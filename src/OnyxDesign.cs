@@ -30,7 +30,8 @@ namespace BTOptimizer
 
         public static void Heading(Graphics g, string title, string subtitle, int width)
         {
-            string text = title.Length > 0 ? title.Substring(0, 1) + title.Substring(1).ToLowerInvariant() : title;
+            // Un titre en capitales est remis en minuscules ; un titre déjà écrit garde ses noms propres (« Windows »).
+            string text = title.Length > 0 && title == title.ToUpperInvariant() ? title.Substring(0, 1) + title.Substring(1).ToLowerInvariant() : title;
             using (var brush = new SolidBrush(FpsUi.Gold)) g.FillRectangle(brush, 34, 26, 3, 22);
             Text(g, text, Title, FpsUi.Ink, new Rectangle(48, 20, Math.Max(1, width - 82), 34));
             if (!string.IsNullOrEmpty(subtitle)) Text(g, subtitle, FpsUi.Body, FpsUi.Dim, new Rectangle(34, 60, Math.Max(1, width - 68), 22));

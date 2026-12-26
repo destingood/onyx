@@ -11,6 +11,18 @@ namespace BTOptimizer
     {
         public struct Entree { public bool Favori; public DateTime? Derniere; public string Nom; }
 
+        /// <summary>Ordres proposés par le bouton « Trier » de Mes jeux.</summary>
+        public enum Ordre { Alphabet, Recents, Espace }
+
+        public static readonly string[] Libelles = { "A à Z", "Joués récemment", "Place occupée" };
+
+        /// <summary>Texte du bouton : l'ordre en cours se lit sans ouvrir le menu.</summary>
+        public static string Bouton(Ordre o)
+        {
+            string l = Libelles[(int)o];
+            return "Trier : " + (o == Ordre.Alphabet ? l : char.ToLowerInvariant(l[0]) + l.Substring(1));
+        }
+
         public static int Compare(Entree a, Entree b, bool recents)
         {
             if (a.Favori != b.Favori) return a.Favori ? -1 : 1;

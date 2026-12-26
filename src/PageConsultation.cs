@@ -454,7 +454,9 @@ namespace BTOptimizer
             var t = new Timer { Interval = 650 };
             t.Tick += (s, e) =>
             {
-                t.Stop(); t.Dispose(); HideTyping();
+                t.Stop(); t.Dispose();
+                if (IsDisposed) return;   // fenêtre fermée pendant la « frappe »
+                HideTyping();
                 AddBubble(true, reply.Text, reply);
                 // Mesure (lecture seule) : elle part d'elle-même. Un CHANGEMENT, lui, attend le clic.
                 if (reply.Action != null && reply.Action.AutoRun) RunAction(reply.Action);

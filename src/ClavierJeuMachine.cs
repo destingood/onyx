@@ -162,7 +162,7 @@ namespace BTOptimizer
                 LitEtat(File.ReadAllText(CheminEtat), out r, out f);
                 if (r.HasValue && Array.IndexOf(fonctions, Remanentes) >= 0) r = SansRaccourci(r.Value);
                 if (f.HasValue && Array.IndexOf(fonctions, Filtres) >= 0) f = SansRaccourci(f.Value);
-                File.WriteAllText(CheminEtat, EcritEtat(r, f));
+                EcritureSure.Texte(CheminEtat, EcritEtat(r, f));
             }
             AligneSession();
         }
@@ -223,7 +223,7 @@ namespace BTOptimizer
                 uint? r = st != null && (st[1] & Raccourci) != 0 ? st[1] : (uint?)null;
                 uint? f = fk != null && (fk[1] & Raccourci) != 0 ? fk[1] : (uint?)null;
                 if (r == null && f == null) return false;    // rien à couper : déjà réglé par l'utilisateur
-                File.WriteAllText(CheminEtat, EcritEtat(r, f));   // l'origine d'abord, le changement ensuite
+                EcritureSure.Texte(CheminEtat, EcritEtat(r, f));   // l'origine d'abord, le changement ensuite
                 bool ok = false;
                 if (r != null) { st[1] = SansRaccourci(st[1]); ok |= Ecrit(SPI_SETSTICKYKEYS, st); }
                 if (f != null) { fk[1] = SansRaccourci(fk[1]); ok |= Ecrit(SPI_SETFILTERKEYS, fk); }

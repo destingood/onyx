@@ -515,7 +515,7 @@ namespace BTOptimizer
                     else if (g.Level > 0 || g.Fav)
                         lines.Add("k|" + g.Name + "|" + g.Level + "|" + (g.Fav ? "1" : "0"));
                 }
-                File.WriteAllLines(StorePath, lines);
+                EcritureSure.Lignes(StorePath, lines);
             }
             catch { }
         }

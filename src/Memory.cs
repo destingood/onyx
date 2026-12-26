@@ -61,7 +61,7 @@ namespace BTOptimizer
         {
             var sb = new StringBuilder("# Mémoire du Copilote — faits sur l'utilisateur et sa machine (100 % local).\n");
             foreach (string f in facts) sb.Append(f).Append('\n');
-            try { File.WriteAllText(Path_, sb.ToString()); } catch { }
+            try { EcritureSure.Texte(Path_, sb.ToString()); } catch { }
         }
 
         /// <summary>Bloc prêt à injecter dans le contexte de l'IA (vide si rien de mémorisé).</summary>

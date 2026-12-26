@@ -538,7 +538,7 @@ namespace BTOptimizer
             catch { return "Je n'ai pas pu vérifier les bibliothèques."; }
             if (missing <= 0)
                 return "✅ Toutes les bibliothèques essentielles sont là (Visual C++, DirectX, .NET).\nSi un jeu refuse quand même de démarrer, le problème est ailleurs — dis-le-moi.";
-            return "⚠ " + missing + " bibliothèque(s) essentielle(s) manquante(s) (Visual C++, DirectX, .NET…).\n"
+            return "⚠ " + Lexique.Compte(missing, "bibliothèque essentielle manquante") + " (Visual C++, DirectX, .NET…).\n"
                  + "C'est LA cause classique d'un jeu qui ne se lance pas ou qui plante au démarrage.\n"
                  + "Le panneau Bibliothèques les installe en un clic, elles sont déjà pré-cochées.";
         }
@@ -749,7 +749,7 @@ namespace BTOptimizer
             int missing; try { missing = LibScan.MissingEssentialCount(); } catch { return null; }
             if (missing <= 0) return null;
             var a = new DocAssistant.ChatAction();
-            a.Label = "Installer les " + missing + " bibliothèque(s) manquante(s)";
+            a.Label = missing > 1 ? "Installer les " + Lexique.Compte(missing, "bibliothèque manquante") : "Installer la bibliothèque manquante";
             a.IsChange = true;
             a.Warning = "Installe les runtimes officiels Microsoft manquants via winget (gratuit). Peut prendre quelques minutes.";
             a.Run = delegate (Action<string, int> log)
@@ -2446,7 +2446,7 @@ namespace BTOptimizer
                 var on = new List<Sys.StartupEntry>();
                 foreach (var e in list) if (e.Enabled) on.Add(e);
                 var sb = new StringBuilder();
-                sb.Append(on.Count).Append(" programme(s) se lancent à CHAQUE allumage :\n");
+                sb.Append(Lexique.Compte(on.Count, "programme")).Append(on.Count > 1 ? " se lancent" : " se lance").Append(" à CHAQUE allumage :\n");
                 for (int i = 0; i < on.Count && i < 6; i++)
                     sb.Append("• ").Append(on[i].Name).Append(on[i].Machine ? "  (tous les utilisateurs)" : "").Append('\n');
                 if (on.Count > 6) sb.Append("• … et ").Append(on.Count - 6).Append(" autres\n");

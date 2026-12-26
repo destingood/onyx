@@ -89,7 +89,7 @@ namespace BTOptimizer
                 lines.Add(key + ";" + score);
                 lines.Sort(StringComparer.Ordinal);
                 if (lines.Count > 400) lines.RemoveRange(0, lines.Count - 400);
-                File.WriteAllLines(PathFile, lines);
+                EcritureSure.Lignes(PathFile, lines);
             }
             catch { }
         }

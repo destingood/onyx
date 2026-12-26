@@ -96,6 +96,8 @@ Message de fin : `r.Bilan(apply) + r.Details()`, jamais `list.Count` (c'est la d
 - `ARevoir` exclut « Dépend du PC » : HAGS est obligatoire pour DLSS Frame Generation.
 - Contrôle visuel : `BT_UITEST=1 BT_AVIS_UI=1 BT_UISHOT=<dossier>` avec la version BTTEST.
 
+- Vues Simple et Expert : `BT_UITEST=1 BT_VUES_UI=1 BT_UISHOT=<dossier>` ; `BT_VUE=simple` ouvre toute l'interface en Simple.
+
 ## Portée Windows (`src/PorteeWindows.cs`)
 
 - N'écarter un réglage que si le composant n'existe pas dans ce build, ou si Microsoft documente que la
@@ -135,6 +137,7 @@ Windows 7 et 8.1 sont hors de portée : .NET 10 ne s'y exécute pas.
 | Dernier lot, « Tout rétablir », bilan de fin | `Retour.cs` (pur), `RetourMachine.cs` : tout nouvel état durable posé hors `Tweak` y ajoute son étape |
 | Désinstallation | `installer/Desinstallation.iss` ; toute nouvelle tâche planifiée va aussi dans `Retour.Taches` |
 | Preuve avant/après | `Preuve.cs` (pur), `PreuveRun.cs`, `PreuveForm.cs` |
+| Vues Simple et Expert | `VueReglages.cs`, `FicheReglage.cs`, `Lexique.cs` (purs), `VueMachine.cs`, `PanneauObjectifs.cs`, `PageOptimisations.cs` |
 | Avis et mesures publiés, réglages écartés des sélections | `AvisReglages.cs` (pur) |
 | Profil par jeu (priorité, cœurs, plan) | `ProfilJeu.cs` (pur), `ProfilJeuMachine.cs`, `GameProfileForm.cs`, `Topologie.cs` |
 | FPS et latence (ETW) | `FpsEtw*.cs`, `EtwLive.cs`, `DpcIsr.cs`, `LatenceMesure.cs` |
@@ -146,14 +149,27 @@ Windows 7 et 8.1 sont hors de portée : .NET 10 ne s'y exécute pas.
 
 Avant d'écrire un nouvel outil de mesure ou de diagnostic, chercher dans `src/` : il existe souvent déjà.
 
+## Rust (`native/onyx_images`)
+
+- Décodage et réduction des images. Compilé tout seul par MSBuild (`onyx_images.targets`, `+crt-static`) puis inclus dans l'exe unique ;
+  il faut `cargo`. Tests : `cargo test --offline` dans ce dossier. Nouvelle dépendance : accord de Lucas.
+- Côté C# : `ImagesRapides.cs` (appel, repli sur GDI+ si la DLL manque ou est bloquée), `CacheImages.cs`, `DessinImages.cs`.
+- Mesurer avant de réécrire : RSS, détection et scan des jeux n'y gagnaient rien (réseau et disque), ils restent en C#.
+
 ## Conventions
 
 - Tout en français : interface, noms, commentaires, commits. Un commentaire dit **pourquoi**.
 - Style du dépôt : delegates et types explicites, `Nullable` désactivé. Pas de réécriture de style au passage.
-- Garder la fin de ligne du fichier modifié (git normalise). Le projet reste en C#.
+- Garder la fin de ligne du fichier modifié (git normalise). Interface et accès Windows en C# ; Rust seulement là où une mesure montre un gain (voir « Rust »).
 - Un `catch { }` seulement si l'échec est sans conséquence, et le commentaire le dit. Sinon : journal.
 - Interface : aucun registre, WMI ni processus sur le fil graphique (`Task.Run` puis `BeginInvoke`).
   Un seul `ToolTip` par fenêtre, chacun crée une fenêtre système.
+- Page chargée : outils derrière `FpsPage.BoutonOutils` / `SetMenuOutils`, pas une rangée de boutons. Zone à défilement :
+  `Theme.BarresSombres(c)`.
+- Plus d'une vingtaine de cartes : une grille peinte (`PageOutils.Grille`, `GrilleActus`), pas un contrôle par carte (≈ 5 ms chacun à
+  l'ouverture, mesuré). Mesurer la fluidité fenêtre affichée : `BT_PERF=1 BT_PERF_BUDGET=1 BT_PERF_VISIBLE=1`, seule et deux fois.
+- Fichier de données : `EcritureSure.Texte` / `Lignes`, pas `File.WriteAllText` (une coupure le viderait).
+- Chercher un jeu sur Steam par son nom : `TitresSteam`, jamais une comparaison de lettres collées.
 - Pas de nouvelle dépendance NuGet sans accord : l'exe est unique et sa taille compte.
 - Dossiers à exclure des recherches : `build/`, `dist*/`, `bin/`, `obj/`, `.claude/worktrees/` (copies du source).
 

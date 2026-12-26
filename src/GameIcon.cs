@@ -15,7 +15,7 @@ namespace BTOptimizer
     /// Battle.net/EA/Epic…). 100 % local : aucun réseau, aucune clé d'API.
     ///
     /// Deux pièges contournés ici :
-    ///  • Icon.ExtractAssociatedIcon plafonne à 32×32 → on passe par PrivateExtractIcons (Win32)
+    ///  • l'icône associée par Windows plafonne à 32×32 → on passe par PrivateExtractIcons (Win32)
     ///    qui rend le 256×256 réellement embarqué (vérifié sur Wow.exe, bf6.exe, Hearthstone).
     ///  • Icon.FromHandle NE possède PAS le handle : convertir puis DestroyIcon peut rendre un
     ///    bitmap corrompu (carte grise) ou nul. On clone donc l'icône avant conversion.
@@ -57,7 +57,9 @@ namespace BTOptimizer
             Task.Run(() =>
             {
                 Image made = null;
-                try { made = LoadFromDisk(path); } catch { }      // déjà extraite lors d'un lancement précédent
+                try { made = LogoDuJeu(path); } catch { }         // jeu Xbox : son propre logo
+                if (made == null)
+                    try { made = LoadFromDisk(path); } catch { }  // déjà extraite lors d'un lancement précédent
 
                 if (made == null)
                 {
@@ -102,9 +104,21 @@ namespace BTOptimizer
                 finally { try { DestroyIcon(handles[0]); } catch { } }
             }
 
-            try { using (Icon ic = Icon.ExtractAssociatedIcon(exe)) if (ic != null) return ic.ToBitmap(); }
-            catch { }
-            return null;
+            return null;   // sans icône à lui : la manette d'ONYX, pas la page blanche de Windows
+        }
+
+        /// <summary>Le logo déclaré par un jeu Xbox dans son dossier, ou null pour les autres jeux.</summary>
+        private static Image LogoDuJeu(string dossier)
+        {
+            string config = Path.Combine(dossier, "MicrosoftGame.config");
+            if (!File.Exists(config)) return null;
+            string logo = LogoXbox.Chemin(File.ReadAllText(config));
+            if (logo == null) return null;
+            string fichier = Path.Combine(dossier, logo);
+            if (!File.Exists(fichier)) return null;
+            using (var flux = new MemoryStream(File.ReadAllBytes(fichier)))   // copie : le fichier du jeu n'est pas verrouillé
+            using (Image im = Image.FromStream(flux))
+                return new Bitmap(im);
         }
 
         // ------------------------------------------------------------ cache disque (PNG)
@@ -119,7 +133,7 @@ namespace BTOptimizer
 
             uint h = 2166136261;                                   // FNV-1a : évite les collisions de noms
             foreach (char c in installPath.ToLowerInvariant()) { h ^= c; h *= 16777619; }
-            return Path.Combine(AppContext.BaseDirectory, "bt-gamecache",
+            return Path.Combine(GameArt.Dossier,
                                 "ico-" + sb + "-" + h.ToString("x8") + ".png");
         }
 

@@ -218,8 +218,8 @@ namespace BTOptimizer
                     root["MINIMIZE_TO_TRAY"] = _cTray.Checked;
                     root["START_MINIMIZED"] = _cMinimized.Checked;
                     root["OPEN_ON_STARTUP"] = _cStartup.Checked;
-                    File.WriteAllText(_settingsPath, root.ToJsonString(
-                        new System.Text.Json.JsonSerializerOptions { WriteIndented = true }), new UTF8Encoding(false));
+                    EcritureSure.Texte(_settingsPath, root.ToJsonString(
+                        new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
                     done++;
                 }
                 catch (Exception ex) { problems.Add("écriture de la configuration : " + ex.Message); }

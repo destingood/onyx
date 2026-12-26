@@ -8,8 +8,8 @@ namespace BTOptimizer
     /// <summary>Ce que fait une carte de la page « Outils avancés » : ouvrir, ou basculer un réglage d'ONYX.</summary>
     internal sealed class ActionOutil
     {
-        /// <summary>Lance l'outil ; le contrôle est la carte, pour y accrocher un menu.</summary>
-        public Action<Control> Lance;
+        /// <summary>Lance l'outil ; la grille et le cadre de la carte servent à y accrocher un menu.</summary>
+        public Action<Control, Rectangle> Lance;
         /// <summary>Interrupteur : état réel. Appelé hors du fil graphique (tâche planifiée, fichiers).</summary>
         public Func<bool> Lit;
         /// <summary>Interrupteur : écrit la valeur, hors du fil graphique lui aussi.</summary>
@@ -150,12 +150,12 @@ namespace BTOptimizer
 
         private ActionOutil Ouvre(Func<Form> cree)
         {
-            return new ActionOutil { Lance = c => OpenDialog(cree()) };
+            return new ActionOutil { Lance = (g, cadre) => OpenDialog(cree()) };
         }
 
-        private static ActionOutil Fait(Action a) { return new ActionOutil { Lance = c => a() }; }
+        private static ActionOutil Fait(Action a) { return new ActionOutil { Lance = (g, cadre) => a() }; }
 
-        private static ActionOutil Deroule(Action<Control> a) { return new ActionOutil { Lance = a }; }
+        private static ActionOutil Deroule(Action<Control, Rectangle> a) { return new ActionOutil { Lance = a }; }
 
         private static ActionOutil Regle(Func<bool> lit, Action<bool> ecrit, Func<bool, bool> confirme = null)
         {
@@ -177,7 +177,7 @@ namespace BTOptimizer
         }
 
         /// <summary>Une seule page cochée ; prise en compte au prochain lancement.</summary>
-        private void ChoisitPageOuverture(Control carte)
+        private void ChoisitPageOuverture(Control grille, Rectangle cadre)
         {
             var menu = new ContextMenuStrip();
             int actuelle = PageOuverture;
@@ -194,7 +194,7 @@ namespace BTOptimizer
             }
             // Pas de Dispose direct dans Closed : le clic sur un choix arrive après la fermeture.
             menu.Closed += (s, e) => { try { BeginInvoke((Action)menu.Dispose); } catch { } };
-            menu.Show(carte, new Point(0, carte.Height));
+            menu.Show(grille, new Point(cadre.Left, cadre.Bottom));
         }
 
         private bool ConfirmeGelWifi(bool active)

@@ -93,6 +93,7 @@ namespace BTOptimizer.Tests
             OutilsLibresTests.Tout();
             RangementApplisTests.Tout();
             RangementOutilsTests.Tout();
+            VueReglagesTests.Tout();
             ConfigOutilsTests.Tout();
             DiskWalkTests.Tout();
             TypesFichiersTests.Tout();
@@ -120,6 +121,9 @@ namespace BTOptimizer.Tests
             ModePresentationTests.Tout();
             OffresTests.Tout();
             DealArtworkTests.Tout();
+            ImagesTests.Tout();
+            EcransSimplesTests.Tout();
+            ChargementActusTests.Tout();
             MonetisationTests.Tout();
             OffresSourcesTests.Tout();
             BoutiquesTests.Tout();
@@ -146,6 +150,9 @@ namespace BTOptimizer.Tests
             CaptureFondTests.Tout();
             RappelNettoyageTests.Tout();
             TriJeuxTests.Tout();
+            TitresSteamTests.Tout();
+            LogoXboxTests.Tout();
+            EcritureSureTests.Tout();
             OffresMasqueesTests.Tout();
             LancementTests.Tout();
             EtiquettesJeuxTests.Tout();

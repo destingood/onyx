@@ -47,7 +47,7 @@ namespace BTOptimizer
         {
             try
             {
-                File.WriteAllLines(StorePath, new List<string>
+                EcritureSure.Lignes(StorePath, new List<string>
                 {
                     "checkups=" + Checkups,
                     "boost=" + (BoostUsed ? "1" : "0"),

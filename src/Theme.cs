@@ -313,6 +313,37 @@ namespace BTOptimizer
             foreach (Control ch in c.Controls) Classify(ch);
         }
 
+        /// <summary>
+        /// Barres de défilement sombres : sans ce thème, Windows les dessine en blanc au milieu du noir.
+        /// Sans effet si ce Windows ne connaît pas le thème : la barre garde son aspect d'origine.
+        /// </summary>
+        public static void BarresSombres(Control c)
+        {
+            if (!Dark || c == null) return;
+            if (c.IsHandleCreated) PoseBarres(c, EventArgs.Empty);
+            c.HandleCreated -= PoseBarres;
+            c.HandleCreated += PoseBarres;   // la fenêtre peut être recréée par WinForms
+        }
+
+        private static void PoseBarres(object sender, EventArgs e)
+        {
+            try { if (Dark) SetWindowTheme(((Control)sender).Handle, "DarkMode_Explorer", null); }
+            catch { }   // décor seulement
+        }
+
+        [System.Runtime.InteropServices.DllImport("uxtheme.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+        private static extern int SetWindowTheme(IntPtr fenetre, string appli, string ids);
+
+        /// <summary>Ce qui peut afficher une barre de défilement dans les fenêtres d'outils.</summary>
+        private static bool Defile(Control c)
+        {
+            var p = c as ScrollableControl;
+            if (p != null) return p.AutoScroll;
+            var t = c as TextBox;
+            if (t != null) return t.Multiline;
+            return c is ListBox || c is ListView || c is TreeView || c is RichTextBox;
+        }
+
         private static void Walk(Control c, bool inHeader)
         {
             RoleInfo role = RoleOf(c);
@@ -321,6 +352,7 @@ namespace BTOptimizer
             if (!role.Wired)
             {
                 role.Wired = true;
+                if (Defile(c)) BarresSombres(c);
                 var form = c as Form;
                 if (form != null)
                 {

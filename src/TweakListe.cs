@@ -54,14 +54,29 @@ namespace BTOptimizer
         // ------------------------------------------------------------------ données
 
         internal int Nombre { get { return _items.Count; } }
+
+        private bool _technique;
+        /// <summary>Vue Expert : la carte dépliée ajoute l'identifiant, les clés écrites et la commande.</summary>
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public bool Technique
+        {
+            get { return _technique; }
+            set
+            {
+                if (_technique == value) return;
+                _technique = value;
+                _mesures.Clear();   // le texte déplié n'a plus la même hauteur
+                Recalcule(); Invalidate();
+            }
+        }
         internal Tweak At(int index) { return _items[index]; }
         internal bool EtatsSontCharges { get { return _etatsCharges; } }
 
-        /// <summary>Nombre de cartes affichées dont l'optimisation est active.</summary>
+        /// <summary>Nombre de cartes affichées dont l'optimisation est active, hors celles que ce Windows ignore.</summary>
         internal int Actives()
         {
             int n = 0;
-            foreach (Tweak t in _items) if (EtatDe(t)) n++;
+            foreach (Tweak t in _items) if (t.HorsPortee == null && EtatDe(t)) n++;
             return n;
         }
 
@@ -168,11 +183,13 @@ namespace BTOptimizer
             return m[1];
         }
 
-        /// <summary>Texte de la carte dépliée : la description, puis le pour et le contre publiés.</summary>
-        private static string TexteDeplie(Tweak t)
+        /// <summary>Texte de la carte dépliée : la description, le pour et le contre publiés, les mots techniques
+        /// expliqués, et la fiche technique en vue Expert.</summary>
+        private string TexteDeplie(Tweak t)
         {
-            string points = AvisReglages.Points(t.Id);
-            return (t.Desc ?? "") + (points == "" ? "" : "\n\n" + points);
+            string points = AvisReglages.Points(t.Id), mots = Lexique.Explique(t.Name + " " + t.Desc);
+            return (t.Desc ?? "") + (points == "" ? "" : "\n\n" + points) + (mots == "" ? "" : "\n\n" + mots)
+                + (_technique ? "\n\n" + FicheReglage.Technique(t) : "");
         }
 
         /// <summary>Lignes ajoutées sous la description : verdict, et source quand la carte est dépliée.</summary>
@@ -213,7 +230,7 @@ namespace BTOptimizer
             if (avis > 0) g.Avis = new Rectangle(r.X + 16, g.Desc.Bottom + 10 + avis - LigneAvis, w - 32, LigneAvis);
             int bas = g.Desc.Bottom + avis + 16;
             g.Statut = new Rectangle(r.X + 16, bas, Math.Max(1, w - 158), 36);
-            g.ADetails = avis > 0 || Pleine(t, m, w) > DescCompacte;
+            g.ADetails = avis > 0 || _technique || Pleine(t, m, w) > DescCompacte;
             g.Details = new Rectangle(r.X + w - 126, bas - 2, 110, 32);
             return g;
         }
@@ -343,6 +360,37 @@ namespace BTOptimizer
             if (a != null) ExtensionsNavigateurForm.Ouvre(a.Url);
         }
 
+        private ContextMenuStrip _menu;
+
+        /// <summary>Clic droit ou touche Menu : ce qu'un expert veut coller ailleurs (script, regedit, forum).</summary>
+        private void MontreMenu(int index, Point ou)
+        {
+            if (index < 0 || index >= _items.Count) return;
+            Tweak t = _items[index];
+            if (_menu != null) _menu.Dispose();
+            _menu = new ContextMenuStrip { Font = FpsUi.Body, ShowImageMargin = false, BackColor = FpsUi.CardHi, ForeColor = FpsUi.Ink };
+            Copie("Copier l'identifiant", t.Id);
+            if (t.BackupKeys != null && t.BackupKeys.Length > 0) Copie(t.BackupKeys.Length > 1 ? "Copier les clés de registre" : "Copier la clé de registre", string.Join(Environment.NewLine, t.BackupKeys));
+            Copie("Copier la commande", FicheReglage.Commande(t.Id));
+            Copie("Copier la fiche", (t.Name + "\n\n" + TexteDeplie(t)).Replace("\n", Environment.NewLine));
+            _menu.Show(this, ou);
+        }
+
+        private void Copie(string libelle, string texte)
+        {
+            _menu.Items.Add(libelle, null, (s, e) =>
+            {
+                try { Clipboard.SetText(texte); }
+                catch (System.Runtime.InteropServices.ExternalException) { }   // presse-papiers tenu par une autre application : rien n'est perdu, on recommence
+            }).ForeColor = FpsUi.Ink;
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && _menu != null) { _menu.Dispose(); _menu = null; }
+            base.Dispose(disposing);
+        }
+
         private void ChoisitFocus(int index)
         {
             if (_items.Count == 0) return;
@@ -403,11 +451,12 @@ namespace BTOptimizer
         protected override void OnMouseClick(MouseEventArgs e)
         {
             base.OnMouseClick(e);
-            if (e.Button != MouseButtons.Left) return;
+            if (e.Button != MouseButtons.Left && e.Button != MouseButtons.Right) return;
             int i, zone;
             Touche(e.Location, out i, out zone);
             if (i < 0) return;
             ChoisitFocus(i);
+            if (e.Button == MouseButtons.Right) { MontreMenu(i, e.Location); return; }
             if (zone == 1) Basculer(i);
             else if (zone == 2) BasculeDetails(i);
             else if (zone == 3) OuvreSource(i);
@@ -450,6 +499,7 @@ namespace BTOptimizer
                 case Keys.PageUp: ChoisitFocus(f - page); break;
                 case Keys.PageDown: ChoisitFocus(f + page); break;
                 case Keys.Enter: if (e.Control) OuvreSource(f); else BasculeDetails(f); break;
+                case Keys.Apps: { Rectangle r = RectCarte(f); MontreMenu(f, new Point(r.X + 60, r.Y + 40)); break; }
                 case Keys.Space: break;   // au relâchement, comme ToggleSwitch : pas de répétition
                 default: return;
             }

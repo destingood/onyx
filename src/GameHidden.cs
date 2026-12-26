@@ -71,7 +71,7 @@ namespace BTOptimizer
             {
                 var sb = new System.Text.StringBuilder();
                 foreach (string k in _set) sb.Append(k).Append('\n');
-                File.WriteAllText(StorePath, sb.ToString());
+                EcritureSure.Texte(StorePath, sb.ToString());
             }
             catch { }
         }

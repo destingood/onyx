@@ -14,7 +14,7 @@ namespace BTOptimizer
     {
         private static string FilePath()
         {
-            try { return Path.Combine(AppContext.BaseDirectory, "bt-window.txt"); } catch { return "bt-window.txt"; }
+            try { return AppPaths.File("bt-window.txt"); } catch { return "bt-window.txt"; }
         }
 
         // Les harnais de test/capture imposent des tailles précises : ne pas restaurer/sauver alors.

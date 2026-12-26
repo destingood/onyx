@@ -15,7 +15,8 @@ namespace BTOptimizer
     {
         public const int Dashboard = 0, Optimisations = 1, Jeux = 2, CheckUp = 3,
                          Laboratoire = 4, Collection = 5, Consultation = 6, Systeme = 7,
-                         Stockage = 8, Outils = 9, BonsPlans = 10, Actus = 11, Reseau = 12, Reglages = 13;
+                         Stockage = 8, Outils = 9, BonsPlans = 10, Actus = 11, Reseau = 12, Reglages = 13,
+                         Souris = 14, Son = 15, Bouclier = 16;
 
         /// <summary>Dessine l'icône <paramref name="id"/> centrée dans <paramref name="box"/>.</summary>
         public static void Draw(Graphics g, int id, RectangleF box, Color color)
@@ -48,6 +49,22 @@ namespace BTOptimizer
                     g.DrawLines(p, Pts(4, 11.5f, 12, 4.5f, 20, 11.5f));
                     g.DrawLines(p, Pts(6.2f, 10, 6.2f, 19.5f, 17.8f, 19.5f, 17.8f, 10));
                     g.DrawLines(p, Pts(10, 19.5f, 10, 14, 14, 14, 14, 19.5f));
+                    break;
+
+                case Souris:
+                    using (var corps = Round(new RectangleF(6.5f, 3f, 11f, 18f), 5.5f)) g.DrawPath(p, corps);
+                    g.DrawLine(p, 12, 6.8f, 12, 10.2f);
+                    break;
+
+                case Son:            // haut-parleur
+                    g.DrawLines(p, Pts(4, 9.5f, 7.5f, 9.5f, 12, 5.5f, 12, 18.5f, 7.5f, 14.5f, 4, 14.5f, 4, 9.5f));
+                    g.DrawArc(p, 11.5f, 8.5f, 5, 7, -60, 120);
+                    g.DrawArc(p, 11.5f, 5.5f, 9, 13, -60, 120);
+                    break;
+
+                case Bouclier:
+                    g.DrawLines(p, Pts(12, 3.5f, 19, 6.2f, 19, 12, 16.8f, 16.8f, 12, 20.5f, 7.2f, 16.8f, 5, 12, 5, 6.2f, 12, 3.5f));
+                    g.DrawLines(p, Pts(9, 12, 11.3f, 14.3f, 15.2f, 9.8f));
                     break;
 
                 case Optimisations:  // fusée

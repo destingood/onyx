@@ -240,7 +240,7 @@ namespace BTOptimizer
             try
             {
                 var lines = d.Select(kv => kv.Key.Replace("|", "\t") + "\t" + kv.Value).ToArray();
-                File.WriteAllLines(BackupPath(), lines);
+                EcritureSure.Lignes(BackupPath(), lines);
             }
             catch { }
         }

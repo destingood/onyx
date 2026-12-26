@@ -21,50 +21,50 @@ namespace BTOptimizer
 
         private readonly TextBox _search;
         private readonly Button[] _onglets = new Button[NomsOnglets.Length];
-        private readonly Label _lSource, _etat;
-        private readonly ComboBox _source;
+        private readonly BufferedPanel _searchBox;
+        private readonly Label _etat;
+        private readonly Button _source;
+        private readonly ContextMenuStrip _sourceMenu = new ContextMenuStrip();
+        private string _sourceChoisie;   // null : toutes les sources
         private readonly Button _actualiser, _reessayer;
         private readonly GrilleActus _flow;
         private ScrollWheelFilter _wheel;
 
         private int _onglet, _generation;
-        private bool _charge, _occupe, _erreur, _majCombo;
+        private bool _charge, _occupe, _erreur;
         private string _suivisCharges = "";
         private List<Actu> _toutes = new List<Actu>();
 
         public PageActus(DashboardForm host) : base(host)
         {
-            _search = new TextBox();
-            try { _search.PlaceholderText = "Filtrer les titres…"; } catch { }
-            _search.BackColor = FpsUi.Card; _search.ForeColor = FpsUi.Ink;
-            _search.BorderStyle = BorderStyle.FixedSingle; _search.Font = FpsUi.Small;
+            _searchBox = new BufferedPanel { BackColor = Color.Transparent };
+            _searchBox.Paint += (s, e) => OnyxDesign.PaintCard(e.Graphics, _searchBox.ClientRectangle, FpsUi.Card,
+                _search.Focused ? FpsUi.GoldDim : FpsUi.Border, 8);
+            _search = new TextBox { PlaceholderText = "Rechercher un titre…", AccessibleName = "Rechercher dans les actus",
+                BackColor = FpsUi.Card, ForeColor = FpsUi.Ink, BorderStyle = BorderStyle.None, Font = FpsUi.Body };
             _search.TextChanged += (s, e) => Affiche();   // filtre local : pas d'appel réseau
-            Controls.Add(_search);
+            _search.GotFocus += (s, e) => _searchBox.Invalidate();
+            _search.LostFocus += (s, e) => _searchBox.Invalidate();
+            _searchBox.Controls.Add(_search); Controls.Add(_searchBox);
 
             for (int i = 0; i < _onglets.Length; i++)
             {
                 int k = i;
-                _onglets[i] = FpsUi.GhostButton(NomsOnglets[i]);
-                _onglets[i].Height = 30;
+                _onglets[i] = OnyxDesign.Button(NomsOnglets[i]);
+                _onglets[i].Height = 36;
                 _onglets[i].Click += (s, e) => { _onglet = k; MajOnglets(); Affiche(); };
                 Controls.Add(_onglets[i]);
             }
 
-            _lSource = new Label { Text = "Source", AutoSize = true, Font = FpsUi.Small, ForeColor = FpsUi.Dim, BackColor = Color.Transparent };
-            Controls.Add(_lSource);
-            _source = new ComboBox
-            {
-                DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat,
-                BackColor = FpsUi.Card, ForeColor = FpsUi.Ink, Font = FpsUi.Small, Width = 170,
-            };
-            _source.Items.Add("Toutes");
-            foreach (Actus.SourceActu s in Actus.Sources) _source.Items.Add(s.Nom);
-            _source.SelectedIndex = 0;
-            _source.SelectedIndexChanged += (s, e) => { if (!_majCombo) Affiche(); };
+            _source = OnyxDesign.Button(TexteToutes);
+            _source.AccessibleName = "Filtrer par site";
+            _sourceMenu.BackColor = FpsUi.Card; _sourceMenu.ForeColor = FpsUi.Ink;
+            _sourceMenu.Font = FpsUi.Body; _sourceMenu.ShowImageMargin = false; _sourceMenu.ShowCheckMargin = true;
+            _source.Click += (s, e) => { RemplitSources(); _sourceMenu.Show(_source, new Point(0, _source.Height + 4)); };
             Controls.Add(_source);
 
-            _actualiser = FpsUi.GhostButton("Actualiser");
-            _actualiser.Size = new Size(110, 28);
+            _actualiser = OnyxDesign.Button("Actualiser");
+            _actualiser.Size = new Size(120, 36);
             _actualiser.Click += (s, e) => Recharge();
             Controls.Add(_actualiser);
 
@@ -88,6 +88,7 @@ namespace BTOptimizer
         protected override void Dispose(bool disposing)
         {
             if (disposing && _wheel != null) { try { Application.RemoveMessageFilter(_wheel); } catch { } _wheel = null; }
+            if (disposing) _sourceMenu.Dispose();
             base.Dispose(disposing);
         }
 
@@ -102,7 +103,7 @@ namespace BTOptimizer
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
-            PaintTitle(e.Graphics, "ACTUS", "Les derniers titres des sites de jeu vidéo et de tes jeux suivis");
+            PaintPremiumTitle(e.Graphics, "ACTUS", "Les derniers titres des sites de jeu vidéo et de tes jeux suivis");
         }
 
         // ------------------------------------------------------------------ disposition
@@ -110,22 +111,20 @@ namespace BTOptimizer
         private void DoLayout()
         {
             int w = ClientSize.Width, h = ClientSize.Height, x0 = 34, droite = Math.Max(x0 + 300, w - 34);
-            _search.SetBounds(Math.Max(x0 + 260, droite - 280), 24, Math.Min(280, droite - x0 - 260), 26);
+            _actualiser.Location = new Point(droite - _actualiser.Width, 20);
+            _searchBox.SetBounds(_actualiser.Left - 242, 20, 230, 36);
+            _search.SetBounds(12, 9, 206, 20);
 
-            int x = x0, y = 90;
+            int x = x0, y = 96;
             foreach (Button b in _onglets)
             {
-                b.Width = TextRenderer.MeasureText(b.Text, b.Font).Width + 28;
+                b.Width = TextRenderer.MeasureText(b.Text, b.Font).Width + 40;
                 b.Location = new Point(x, y);
-                x += b.Width + 6;
+                x += b.Width + 8;
             }
-            x += 18;
-            if (x + _lSource.Width + _source.Width + _actualiser.Width + 30 > droite) { x = x0; y += 38; }
-            _lSource.Location = new Point(x, y + (30 - _lSource.Height) / 2);
-            _source.Location = new Point(_lSource.Right + 6, y + (30 - _source.Height) / 2);
-            _actualiser.Location = new Point(_source.Right + 18, y + 1);
+            _source.SetBounds(x + 12, y, 200, 36);
 
-            int haut = y + 42;
+            int haut = y + 50;
             _flow.SetBounds(x0, haut, Math.Max(200, w - x0 - 16), Math.Max(80, h - haut - 16));
             _etat.SetBounds(_flow.Left, _flow.Top + 30, Math.Max(200, droite - x0), 48);
             _reessayer.Location = new Point(_flow.Left + (_etat.Width - _reessayer.Width) / 2, _etat.Bottom + 6);
@@ -147,6 +146,7 @@ namespace BTOptimizer
                 b.FlatAppearance.BorderSize = actif ? 1 : 0;
             }
             _actualiser.Enabled = _onglet != OngletFavoris && !_occupe;
+            _actualiser.Text = _occupe ? "Mise à jour…" : "Actualiser";
         }
 
         // ------------------------------------------------------------------ chargement
@@ -168,44 +168,60 @@ namespace BTOptimizer
             _suivisCharges = SignatureSuivis();
             _occupe = true;
             MajOnglets();
-            if (_onglet != OngletFavoris) Etat("Chargement…", false);
+            Affiche();   // les titres déjà là restent pendant la mise à jour
             Task.Run(async () =>
             {
                 List<Actu> l;
-                try { l = await OffresReseau.Actualites(suivis).ConfigureAwait(false); } catch { l = new List<Actu>(); }
-                bool erreur = OffresReseau.DerniereErreur("actus");
-                try
-                {
-                    if (IsDisposed || !IsHandleCreated) return;
-                    BeginInvoke((Action)(() =>
-                    {
-                        if (IsDisposed || gen != _generation) return;
-                        _occupe = false;
-                        _toutes = l ?? new List<Actu>();
-                        _erreur = erreur;
-                        MajSources();
-                        MajOnglets();
-                        Affiche();
-                    }));
-                }
-                catch { }
+                try { l = await OffresReseau.Actualites(suivis, p => Recoit(gen, p, false, false)).ConfigureAwait(false); } catch { l = new List<Actu>(); }
+                Recoit(gen, l ?? new List<Actu>(), OffresReseau.DerniereErreur("actus"), true);
             });
         }
 
-        // Liste des sources : les sites, puis les jeux suivis présents dans les titres chargés.
-        private void MajSources()
+        /// <summary>Titres reçus (depuis n'importe quel fil) : ceux déjà connus d'abord, puis la liste à jour.</summary>
+        private void Recoit(int gen, List<Actu> titres, bool erreur, bool fini)
         {
-            string choisi = _source.SelectedItem as string;
-            var noms = new List<string> { "Toutes" };
-            noms.AddRange(Actus.Sources.Select(s => s.Nom));
+            try
+            {
+                if (IsDisposed || !IsHandleCreated) return;
+                BeginInvoke((Action)(() =>
+                {
+                    if (IsDisposed || gen != _generation) return;
+                    if (fini) _occupe = false;
+                    _erreur = erreur;
+                    if (!ChargementActus.MemesTitres(_toutes, titres)) _toutes = titres;
+                    // Jeu qui n'est plus suivi : son filtre ne montrerait plus rien.
+                    if (fini && !erreur && _sourceChoisie != null && !EstSite(_sourceChoisie) && !_toutes.Any(a => a.Source == _sourceChoisie))
+                    { _sourceChoisie = null; _source.Text = TexteToutes; }
+                    MajOnglets();
+                    Affiche();
+                }));
+            }
+            catch { }   // page fermée entre-temps
+        }
+
+        private const string TexteToutes = "Tous les sites  ⌄";
+
+        // Liste des sources : les sites, puis les jeux suivis présents dans les titres chargés.
+        private void RemplitSources()
+        {
+            var noms = Actus.Sources.Select(s => s.Nom).ToList();
             foreach (string s in _toutes.Select(a => a.Source).Where(s => !string.IsNullOrEmpty(s)).Distinct())
                 if (!noms.Contains(s)) noms.Add(s);
-            _majCombo = true;
-            _source.Items.Clear();
-            foreach (string n in noms) _source.Items.Add(n);
-            int i = choisi == null ? 0 : noms.IndexOf(choisi);
-            _source.SelectedIndex = i < 0 ? 0 : i;
-            _majCombo = false;
+            _sourceMenu.Items.Clear();
+            AjouteSource("Tous les sites", null);
+            foreach (string n in noms) AjouteSource(n, n);
+        }
+
+        private void AjouteSource(string texte, string source)
+        {
+            var it = new ToolStripMenuItem(texte.Replace("&", "&&")) { Checked = _sourceChoisie == source };
+            it.Click += (s, e) =>
+            {
+                _sourceChoisie = source;
+                _source.Text = source == null ? TexteToutes : source + "  ⌄";
+                Affiche();
+            };
+            _sourceMenu.Items.Add(it);
         }
 
         private static bool EstSite(string source)
@@ -245,7 +261,7 @@ namespace BTOptimizer
 
         private void Affiche()
         {
-            if (_onglet != OngletFavoris && _occupe) { Etat("Chargement…", false); return; }
+            if (_onglet != OngletFavoris && _occupe && _toutes.Count == 0) { Etat("Chargement…", false); return; }
 
             List<Actu> baseActus;
             if (_onglet == OngletFavoris) baseActus = ListeFavoris();
@@ -256,24 +272,28 @@ namespace BTOptimizer
             }
             else baseActus = _toutes;
 
-            string source = _source.SelectedIndex > 0 ? _source.SelectedItem as string : null;
-            List<Actu> liste = Actus.Filtre(baseActus, _search.Text, source);
+            List<Actu> liste = Actus.Filtre(baseActus, _search.Text, _sourceChoisie);
 
             if (liste.Count == 0)
             {
+                if (_occupe && _onglet == OngletSuivis) { Etat("Chargement…", false); return; }   // leurs flux arrivent en dernier
                 bool erreur = _onglet != OngletFavoris && _erreur && _toutes.Count == 0;
                 Etat(erreur ? TexteErreur : "Aucun titre ne correspond à ces filtres.", erreur);
                 return;
             }
             // Mêmes titres dans le même ordre : rien à reconstruire (l'âge se calcule à la peinture).
-            if (!_etat.Visible && _listeRendue != null && _listeRendue.Count == liste.Count && _flow.Nombre > 0
-                && !liste.Where((a, i) => !ReferenceEquals(a, _listeRendue[i])).Any())
-                return;
+            if (!_etat.Visible && _flow.Nombre > 0 && ChargementActus.MemesTitres(_listeRendue, liste)) return;
+            // Mise à jour en fond pendant la lecture : la page ne remonte pas toute seule.
+            bool memeVue = _flow.Nombre > 0 && _vueRendue == VueCourante();
+            _vueRendue = VueCourante();
             _listeRendue = liste;
             _etat.Visible = false; _reessayer.Visible = false;
             AffichagesPourTest++;
-            _flow.Definir(liste);
+            _flow.Definir(liste, memeVue);
         }
+
+        private string _vueRendue;
+        private string VueCourante() { return _onglet + "|" + _sourceChoisie + "|" + _search.Text; }
 
         internal bool EstFavori(Actu a)
         {
@@ -320,19 +340,22 @@ namespace BTOptimizer
                     | ControlStyles.ResizeRedraw | ControlStyles.Selectable, true);
                 AutoScroll = true; TabStop = true;
                 BackColor = FpsUi.BgMain;
+                Theme.BarresSombres(this);
                 Name = "actus-grille"; AccessibleName = "Actualités"; AccessibleRole = AccessibleRole.List;
             }
 
             public int Nombre { get { return _v.Count; } }
 
-            public void Definir(List<Actu> liste)
+            public void Definir(List<Actu> liste, bool gardePosition)
             {
+                int y = gardePosition ? -AutoScrollPosition.Y : 0;
                 _v.Clear(); _sous = null; Cursor = Cursors.Default;
                 int debut = 0;
                 if (liste.Count >= 4 && (liste[0].Image != null || liste[0].AppId > 0)) { _v.Add(new Une(this, liste[0])); debut = 1; }
                 for (int i = debut; i < liste.Count; i++) _v.Add(new Carte(this, liste[i]));
-                AutoScrollPosition = Point.Empty;
+                if (!gardePosition) AutoScrollPosition = Point.Empty;
                 Place();
+                if (gardePosition) AutoScrollPosition = new Point(0, y);
                 Invalidate();
             }
 
@@ -538,13 +561,7 @@ namespace BTOptimizer
             /// <summary>Remplit r sans déformer (recadrage au centre) ; zoom > 1 au survol.</summary>
             protected static void Couverture(Graphics g, Image img, Rectangle r, float zoom)
             {
-                float cible = r.Width / (float)r.Height, source = img.Width / (float)img.Height;
-                float sw = source > cible ? img.Height * cible : img.Width;
-                float sh = source > cible ? img.Height : img.Width / cible;
-                sw /= zoom; sh /= zoom;
-                var src = new RectangleF((img.Width - sw) / 2f, (img.Height - sh) / 2f, sw, sh);
-                g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-                g.DrawImage(img, r, src, GraphicsUnit.Pixel);
+                DessinImages.Couvre(g, img, r, zoom);
             }
 
             /// <summary>Sans image : dégradé à la couleur de la source et son nom en filigrane.</summary>

@@ -257,7 +257,7 @@ namespace BTOptimizer
                     found.Add(new Finding
                     {
                         Impact = 75, Key = "biblio",
-                        Text = "" + missing + " bibliothèque(s) essentielle(s) manquante(s) (Visual C++, DirectX, .NET). "
+                        Text = Lexique.Compte(missing, "bibliothèque essentielle manquante") + " (Visual C++, DirectX, .NET). "
                              + "C'est la cause classique d'un jeu qui refuse de démarrer. Installation gratuite "
                              + "(runtimes Microsoft officiels), pré-cochée dans le panneau Bibliothèques.",
                         Why = "Bibliothèques — constaté : " + missing + " runtime(s) essentiel(s) absent(s) de la base de "

@@ -262,7 +262,7 @@ namespace BTOptimizer
             // 4. Bibliothèques de jeu essentielles manquantes
             int libMissing = 0;
             try { foreach (LibScan.LibItem it in LibScan.Items()) { if (!it.Essential) continue; bool ok; try { ok = it.Installed(); } catch { ok = false; } if (!ok) libMissing++; } } catch { }
-            if (libMissing > 0) { s -= Math.Min(12, libMissing * 4); f.Add(New(1, libMissing + " bibliothèque(s) de jeu manquante(s) (vcruntime, DirectX...) — jeux qui refusent de démarrer", () => new LibsForm(_log))); }
+            if (libMissing > 0) { s -= Math.Min(12, libMissing * 4); f.Add(New(1, Lexique.Compte(libMissing, "bibliothèque manquante") + " (vcruntime, DirectX...) — jeux qui refusent de démarrer", () => new LibsForm(_log))); }
             else f.Add(New(0, "Bibliothèques de jeu essentielles : toutes présentes", () => new LibsForm(_log)));
 
             // 5. Espace disque système

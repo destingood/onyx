@@ -21,6 +21,11 @@ namespace BTOptimizer.Tests
         {
             Banc.Titre("Bibliothèque : favoris et joués récemment");
 
+            // Un seul bouton « Trier » dit l'ordre en cours, au lieu de deux boutons à bascule.
+            Banc.Egal("tri : alphabétique", "Trier : A à Z", TriJeux.Bouton(TriJeux.Ordre.Alphabet));
+            Banc.Egal("tri : récents", "Trier : joués récemment", TriJeux.Bouton(TriJeux.Ordre.Recents));
+            Banc.Egal("tri : place", "Trier : place occupée", TriJeux.Bouton(TriJeux.Ordre.Espace));
+
             var t = new DateTime(2026, 11, 26, 20, 0, 0);
             Func<List<TriJeux.Entree>> jeux = () => new List<TriJeux.Entree>
             {

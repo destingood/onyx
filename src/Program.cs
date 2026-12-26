@@ -11,8 +11,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCopyright("Outil local — assistant IA et recherche web optionnels et désactivables")]
 // Une seule source de version : AssemblyFileVersion suit AssemblyVersion (le .iss lit la
 // version de FICHIER du binaire — sans ça, l'installateur affichait une version périmée).
-[assembly: AssemblyVersion("16.25.0.0")]
-[assembly: AssemblyFileVersion("16.25.0.0")]
+[assembly: AssemblyVersion("16.26.0.0")]
+[assembly: AssemblyFileVersion("16.26.0.0")]
 
 namespace BTOptimizer
 {
@@ -1493,6 +1493,13 @@ namespace BTOptimizer
                     Console.WriteLine("UITEST PERFORMANCES — " + uiErr + " erreur(s).");
                     Environment.Exit(uiErr == 0 ? 0 : 1);
                 }
+                if (Environment.GetEnvironmentVariable("BT_VUES_UI") == "1")
+                {
+                    try { CaptureVuesUi(Environment.GetEnvironmentVariable("BT_UISHOT")); }
+                    catch (Exception ex) { uiErr++; Console.WriteLine("  Vues ERREUR : " + ex); }
+                    Console.WriteLine("UITEST VUES — " + uiErr + " erreur(s).");
+                    Environment.Exit(uiErr == 0 ? 0 : 1);
+                }
                 if (Environment.GetEnvironmentVariable("BT_AVIS_UI") == "1")
                 {
                     try { CaptureAvisUi(Environment.GetEnvironmentVariable("BT_UISHOT")); }
@@ -2166,6 +2173,7 @@ namespace BTOptimizer
             foreach (LibScan.LibItem o in LibScan.Items())
                 if (o.Libre && o.Installed())
                     Console.WriteLine("  outil libre : " + LibScan.ShortName(o) + " — " + ConfigOutilsMachine.Lire(o.WingetId) + " — " + (LibScan.ResolveExe(o) ?? "INTROUVABLE"));
+            Console.WriteLine("Images : décodage " + (ImagesRapides.Disponible ? "Rust" : "Windows (onyx_images absente)"));
             Console.WriteLine("TEST TERMINÉ — " + i + " optimisations chargées, " + errors + " erreur(s).");
             Environment.Exit(errors == 0 ? 0 : 1);
         }
@@ -2782,6 +2790,62 @@ namespace BTOptimizer
             Console.WriteLine("  Dernier lot : " + (vu == voulu ? "OK" : "ERREUR, attendu " + voulu + ", obtenu " + vu));
         }
 
+        /// <summary>Vues Simple et Expert, fenêtre réelle, trois tailles : objectifs lus et complets, détail et retour,
+        /// carte technique dépliée, filtres par état, essentiel des outils. N'applique aucun réglage.</summary>
+        private static void CaptureVuesUi(string dir)
+        {
+            System.IO.Directory.CreateDirectory(dir);
+            using (var dash = new DashboardForm())
+            {
+                dash.StartPosition = FormStartPosition.Manual;
+                dash.Location = new System.Drawing.Point(-5000, -5000);
+                dash.Show(); Pump(450);
+                foreach (var sz in new[] { new System.Drawing.Size(1280, 800), new System.Drawing.Size(1040, 680), new System.Drawing.Size(1680, 960) })
+                {
+                    string t = "-" + sz.Width;
+                    dash.ClientSize = sz; dash.Goto(1); Pump(300);
+                    Control page = dash.PageAt(1);
+                    Func<string, Control> trouve = n => page.Controls.Find(n, true)[0];
+                    ((Button)trouve("vue-simple")).PerformClick();
+                    var panneau = (PanneauObjectifs)trouve("objectifs");
+                    var tout = (Button)trouve("objectifs-tout");
+                    for (int i = 0; i < 100 && !tout.Enabled && tout.Text != "En place"; i++) Pump(200);
+                    if (!tout.Enabled && tout.Text != "En place") throw new InvalidOperationException("Vue Simple : sélection jamais lue.");
+                    if (trouve("tweak-liste").Visible || !panneau.Visible) throw new InvalidOperationException("Vue Simple : la liste technique est affichée.");
+                    panneau.Valide(); Pump(200);
+                    SaveGamesShot(dash, dir, "simple" + t);
+
+                    ((Button)trouve("detail-jeu")).PerformClick(); Pump(600);
+                    var liste = (TweakListe)trouve("tweak-liste");
+                    if (!liste.Visible || liste.Nombre == 0) throw new InvalidOperationException("Détail d'un objectif vide.");
+                    for (int i = 0; i < liste.Nombre; i++)
+                        if (liste.At(i).Risque == Risque.Securite) throw new InvalidOperationException("Vue Simple : protection réduite proposée, " + liste.At(i).Id);
+                    liste.TestClicDetails(0); Pump(200);
+                    SaveGamesShot(dash, dir, "detail" + t);
+                    liste.TestClicDetails(0);
+                    ((Button)trouve("objectifs-retour")).PerformClick(); Pump(200);
+                    if (!panneau.Visible || liste.Visible) throw new InvalidOperationException("Le retour aux objectifs ne ramène pas aux objectifs.");
+                    dash.Goto(11); Pump(300); SaveGamesShot(dash, dir, "essentiel" + t); dash.Goto(1); Pump(200);
+
+                    ((Button)trouve("vue-expert")).PerformClick(); Pump(2500);
+                    if (liste.Nombre != Catalog.All().Count) throw new InvalidOperationException("Vue Expert : " + liste.Nombre + " cartes.");
+                    liste.TestClicDetails(0); Pump(200);
+                    SaveGamesShot(dash, dir, "expert" + t);
+                    liste.TestClicDetails(0);
+                    int somme = 0;
+                    foreach (string etat in new[] { "Actifs", "Inactifs", "SansEffet" })
+                    {
+                        ((Button)trouve("etat-" + etat)).PerformClick(); Pump(2500);
+                        Console.WriteLine("  " + etat + " : " + liste.Nombre);
+                        somme += liste.Nombre;
+                        ((Button)trouve("etat-" + etat)).PerformClick(); Pump(200);
+                    }
+                    if (somme == 0 || liste.Nombre != Catalog.All().Count) throw new InvalidOperationException("Filtres par état : " + somme + " cartes, puis " + liste.Nombre + ".");
+                    Console.WriteLine("  Vues Simple et Expert OK à " + sz.Width + "x" + sz.Height);
+                }
+            }
+        }
+
         private static void CaptureAvisUi(string dir)
         {
             System.IO.Directory.CreateDirectory(dir);
@@ -2995,14 +3059,14 @@ namespace BTOptimizer
                     if (c.Bounds.IntersectsWith(succes.Bounds)) throw new InvalidOperationException("Fiche : « Succès » chevauche « " + c.Text + " ».");
                 }
                 if (succes.Right > f.ClientSize.Width - 300) throw new InvalidOperationException("Fiche : « Succès » empiète sur la jaquette.");
-                // Rangée du bas (Fermer, Masquer, Désinstaller, Options, Notes) : ni chevauchement ni débord sous la jaquette.
+                // Rangée du bas (Masquer, Désinstaller, Options, Notes) : ni chevauchement ni débord sous la jaquette.
                 var boutons = new System.Collections.Generic.List<Button>();
                 bool notes = false;
                 foreach (Control c in f.Controls) if (c is Button b && b.Visible) { boutons.Add(b); if (b.Text.StartsWith("Notes", StringComparison.Ordinal)) notes = true; }
                 if (!notes) throw new InvalidOperationException("Fiche : bouton « Notes » absent.");
                 for (int i = 0; i < boutons.Count; i++)
                 {
-                    if (boutons[i].Right > f.ClientSize.Width - 300) throw new InvalidOperationException("Fiche : « " + boutons[i].Text + " » empiète sur la jaquette.");
+                    if (boutons[i].Bottom > 84 && boutons[i].Right > f.ClientSize.Width - 300) throw new InvalidOperationException("Fiche : « " + boutons[i].Text + " » empiète sur la jaquette.");   // 84 : haut de la jaquette ; « Lancer » est au-dessus
                     for (int j = i + 1; j < boutons.Count; j++)
                         if (boutons[i].Bounds.IntersectsWith(boutons[j].Bounds))
                             throw new InvalidOperationException("Fiche : « " + boutons[i].Text + " » chevauche « " + boutons[j].Text + " ».");

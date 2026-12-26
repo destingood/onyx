@@ -18,8 +18,8 @@ namespace BTOptimizer
     /// L'API api.steampowered.com est indisponible/filtrée sur certaines machines (404) alors que
     /// steamcommunity.com répond — c'est donc celle-ci qu'on utilise.
     ///
-    /// Chaque réponse est mémorisée sur disque (bt-gamecache\steam-names.txt), y compris les
-    /// ÉCHECS (appid 0), pour ne jamais réinterroger deux fois le même titre.
+    /// Chaque réponse est mémorisée sur disque (bt-gamecache\steam-titres.txt), y compris les
+    /// jeux absents de Steam (appid 0), pour ne jamais réinterroger deux fois le même titre.
     /// </summary>
     internal static class SteamAppIndex
     {
@@ -27,12 +27,14 @@ namespace BTOptimizer
 
         private static readonly Dictionary<string, int> _cache = new Dictionary<string, int>(StringComparer.Ordinal);
         private static readonly HashSet<string> _pending = new HashSet<string>(StringComparer.Ordinal);
+        private static readonly EchecsRecents<string> _sansReponse = new EchecsRecents<string>(TimeSpan.FromMinutes(2));
         private static readonly object _lock = new object();
         private static bool _loaded;
 
         private static string CachePath
         {
-            get { return Path.Combine(AppContext.BaseDirectory, "bt-gamecache", "steam-names.txt"); }
+            // Nouveau nom en 16.26 : l'ancien fichier (steam-names.txt) gardait des associations fausses.
+            get { return Path.Combine(GameArt.Dossier, "steam-titres.txt"); }
         }
 
         /// <summary>
@@ -49,7 +51,7 @@ namespace BTOptimizer
                 if (!_loaded) { _loaded = true; LoadCache(); }
                 int id;
                 if (_cache.TryGetValue(key, out id)) return id;   // 0 = échec déjà mémorisé
-                if (_pending.Contains(key)) return 0;
+                if (_pending.Contains(key) || _sansReponse.Contient(key, DateTime.UtcNow)) return 0;
                 _pending.Add(key);
             }
 
@@ -82,38 +84,44 @@ namespace BTOptimizer
                 }
             }
             catch { return -1; }
-            int found = PickBest(json, key);
+            int found = PickBest(json, name);
             lock (_lock) { _cache[key] = found; SaveCache(); }
             return found;
         }
 
         private static async Task SearchAsync(string key, string name, Action onReady)
         {
-            int found = 0;
+            int found = -1;   // pas de réponse
             try
             {
                 using (var h = new HttpClient())
                 {
                     h.Timeout = TimeSpan.FromSeconds(12);
                     string json = await h.GetStringAsync(SearchUrl + Uri.EscapeDataString(name)).ConfigureAwait(false);
-                    found = PickBest(json, key);
+                    found = PickBest(json, name);
                 }
             }
             catch { }   // hors ligne / filtré : on retombe sur l'icône du jeu
 
-            lock (_lock) { _cache[key] = found; SaveCache(); }
+            lock (_lock)
+            {
+                // Sans réponse, rien n'est gardé : « 0 » veut dire « absent de Steam », pour toujours.
+                if (found >= 0) { _cache[key] = found; SaveCache(); }
+                else _sansReponse.Note(key, DateTime.UtcNow);
+                _pending.Remove(key);
+            }
             if (found > 0 && onReady != null) { try { onReady(); } catch { } }
         }
 
-        /// <summary>Meilleur candidat : correspondance exacte prioritaire, sinon préfixe commun.</summary>
-        private static int PickBest(string json, string key)
+        /// <summary>L'AppID du jeu demandé parmi les réponses de Steam ; 0 si aucune ne désigne ce jeu.</summary>
+        private static int PickBest(string json, string name)
         {
             try
             {
                 using (JsonDocument doc = JsonDocument.Parse(json))
                 {
                     if (doc.RootElement.ValueKind != JsonValueKind.Array) return 0;
-                    int near = 0;
+                    var trouves = new List<KeyValuePair<int, string>>();
                     foreach (JsonElement e in doc.RootElement.EnumerateArray())
                     {
                         JsonElement idEl, nEl;
@@ -122,20 +130,9 @@ namespace BTOptimizer
                         // « appid » arrive en chaîne dans cette API.
                         string raw = idEl.ValueKind == JsonValueKind.String ? idEl.GetString() : idEl.ToString();
                         int id;
-                        if (!int.TryParse(raw, out id) || id <= 0) continue;
-
-                        string cand = Norm(nEl.GetString());
-                        if (cand == key) return id;                                   // exact → on prend
-
-                        // Sinon on accepte l'INCLUSION dans un sens ou l'autre : Steam préfixe ou
-                        // suffixe souvent ses titres (« NTE: Neverness to Everness », « Solo Leveling:
-                        // ARISE OVERDRIVE »). Garde anti-faux-positif : au moins 5 caractères communs,
-                        // et on ne regarde que les résultats d'une recherche SUR CE NOM.
-                        if (near == 0 && Math.Min(cand.Length, key.Length) >= 5
-                            && (cand.Contains(key) || key.Contains(cand)))
-                            near = id;                                                // proche → en réserve
+                        if (int.TryParse(raw, out id) && id > 0) trouves.Add(new KeyValuePair<int, string>(id, nEl.GetString()));
                     }
-                    return near;
+                    return TitresSteam.Choisit(name, trouves);
                 }
             }
             catch { return 0; }
@@ -168,7 +165,7 @@ namespace BTOptimizer
                 Directory.CreateDirectory(Path.GetDirectoryName(p));
                 var sb = new StringBuilder();
                 foreach (KeyValuePair<string, int> kv in _cache) sb.Append(kv.Key).Append('=').Append(kv.Value).Append('\n');
-                File.WriteAllText(p, sb.ToString());
+                EcritureSure.Texte(p, sb.ToString());
             }
             catch { }
         }

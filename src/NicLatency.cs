@@ -112,7 +112,7 @@ namespace BTOptimizer
 
         public static void EcritSauvegarde(Dictionary<string, string> d)
         {
-            try { File.WriteAllLines(CheminSauvegarde(), Serialise(d)); }
+            try { EcritureSure.Lignes(CheminSauvegarde(), Serialise(d)); }
             catch { }
         }
 

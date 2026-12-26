@@ -1051,7 +1051,7 @@ namespace BTOptimizer
             }
             _summary.Text = (missing == 0
                 ? "Toutes les bibliothèques de jeu essentielles sont présentes. ✔"
-                : missing + " bibliothèque(s) essentielle(s) manquante(s), cause classique des jeux qui ne se lancent pas.")
+                : Lexique.Compte(missing, "bibliothèque essentielle manquante") + ", cause classique des jeux qui ne se lancent pas.")
                 + (regler.Count > 0 ? "   À configurer : " + string.Join(", ", regler.ToArray()) + "." : "")
                 + (winget == null ? "   winget absent : installe « App Installer » depuis le Microsoft Store." : "");
 

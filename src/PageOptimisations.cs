@@ -6,9 +6,9 @@ using System.Windows.Forms;
 
 namespace BTOptimizer
 {
-    // Page Optimisations : cartes a interrupteurs (par categorie), cablees au
-    // moteur reel (Engine.Run applique/retablit chaque optimisation). Les cartes sont
-    // peintes par un seul controle virtualise (TweakListe) : ouverture < 150 ms.
+    // Page Optimisations, deux vues du même moteur (Engine.Run applique/retablit chaque optimisation) :
+    // Simple = six objectifs en mots courants (PanneauObjectifs) ; Expert = toutes les cartes, peintes
+    // par un seul controle virtualise (TweakListe) : ouverture < 150 ms.
     internal class PageOptimisations : FpsPage
     {
         private readonly List<Tweak> _tweaks;
@@ -20,6 +20,17 @@ namespace BTOptimizer
         private bool _statesLoaded;
         private TextBox _search;
         private string _query = "";
+        private readonly BufferedPanel _boiteRecherche = new BufferedPanel();
+
+        // Vue Simple : panneau créé à la première demande, sélection calculée une fois (elle interroge le matériel).
+        private PanneauObjectifs _objectifs;
+        private VueReglages.Objectif _detail;      // objectif ouvert en détail ; null = les six objectifs
+        private HashSet<string> _choisis;
+        private Button _bSimple, _bExpert, _bRetour;
+        private bool _simple;
+
+        private EtatVoulu _etatVoulu = EtatVoulu.Tous;
+        private readonly Dictionary<string, bool?> _connus = new Dictionary<string, bool?>();   // dernier état relu ; fil graphique seulement
 
         public PageOptimisations(DashboardForm host) : base(host)
         {
@@ -29,10 +40,54 @@ namespace BTOptimizer
 
         public override void OnShown()
         {
+            _simple = VueMachine.Actuelle == Vue.Simple;
+            PoseVue();
+        }
+
+        private void Choisit(Vue v)
+        {
+            if ((v == Vue.Simple) == _simple) return;
+            VueMachine.Choisit(v);
+            _simple = v == Vue.Simple;
+            _detail = null;
+            PoseVue();
+        }
+
+        private void PoseVue()
+        {
+            if (_simple && _objectifs == null)
+            {
+                _objectifs = new PanneauObjectifs();
+                _objectifs.Applique += AppliqueObjectif;
+                _objectifs.Detaille += o => { _detail = o; PoseVue(); };
+                Controls.Add(_objectifs);
+            }
+            bool objectifs = _simple && _detail == null;
+            StyleChip(_bSimple, _simple); StyleChip(_bExpert, !_simple);
+            _bSimple.AccessibleDescription = _simple ? "Vue actuelle" : ""; _bExpert.AccessibleDescription = _simple ? "" : "Vue actuelle";
+            _liste.Technique = !_simple;
+            _liste.Visible = !objectifs;
+            if (_objectifs != null) _objectifs.Visible = objectifs;
+            foreach (Control c in new Control[] { _chips, _boiteRecherche, _bProve, _bAuto, _bSur, _bReco, _bEsport, _bCompet }) c.Visible = !_simple;
+            _bRevoir.Visible = !_simple && _filter == FiltreAvis;
+            _bRetour.Visible = _simple && _detail != null;
+            if (Host != null) Host.SetPageToolsVisible(!_simple);
             DoLayout();
-            if (!_built) { Populate(); _built = true; }
+            if (!objectifs) { Populate(); _built = true; }
+            Invalidate();
             RefreshStatesAsync();
         }
+
+        /// <summary>Un objectif, ou tous : seulement ce qui n'est pas déjà en place.</summary>
+        private void AppliqueObjectif(VueReglages.Objectif o)
+        {
+            if (_choisis == null) return;
+            var ids = new HashSet<string>();
+            foreach (Tweak t in VueReglages.AAppliquer(VueReglages.De(o, _tweaks, _choisis), Connu)) ids.Add(t.Id);
+            Batch(t => ids.Contains(t.Id), true, o == null ? "Optimiser mon PC" : o.Nom);
+        }
+
+        private bool? Connu(Tweak t) { bool? v; return _connus.TryGetValue(t.Id, out v) ? v : null; }
 
         private void Build()
         {
@@ -46,25 +101,29 @@ namespace BTOptimizer
             Controls.Add(_liste);
 
             _search = new TextBox();
-            try { _search.PlaceholderText = "Rechercher une optimisation…"; } catch { }
+            _search.PlaceholderText = "Rechercher une optimisation…"; _search.AccessibleName = "Rechercher une optimisation : nom, mot courant, identifiant ou clé de registre";
             _search.BackColor = FpsUi.Card; _search.ForeColor = FpsUi.Ink;
-            _search.BorderStyle = BorderStyle.FixedSingle; _search.Font = FpsUi.Small;
-            _search.SetBounds(400, 24, 220, 26);
-            _search.TextChanged += (s, e) => { _query = _search.Text.Trim().ToLowerInvariant(); if (_built) { Populate(); RefreshStatesAsync(); } };
-            Controls.Add(_search);
+            _search.BorderStyle = BorderStyle.None; _search.Font = FpsUi.Body;
+            _search.TextChanged += (s, e) => { _query = _search.Text.Trim(); if (_built) { Populate(); RefreshStatesAsync(); } };
+            _search.GotFocus += (s, e) => _boiteRecherche.Invalidate(); _search.LostFocus += (s, e) => _boiteRecherche.Invalidate();
+            _boiteRecherche.BackColor = Color.Transparent;
+            _boiteRecherche.Paint += (s, e) => OnyxDesign.PaintCard(e.Graphics, _boiteRecherche.ClientRectangle, FpsUi.Card, _search.Focused ? FpsUi.GoldDim : FpsUi.Border, 8);
+            _boiteRecherche.Controls.Add(_search); Controls.Add(_boiteRecherche);
+
+            _bSimple = OnyxDesign.Button("Simple"); _bExpert = OnyxDesign.Button("Expert"); _bRetour = OnyxDesign.Button("← Tous les objectifs");
+            foreach (Button b in new[] { _bSimple, _bExpert }) { b.Size = new Size(74, 32); b.FlatAppearance.BorderSize = 1; Controls.Add(b); }
+            _bSimple.Name = "vue-simple"; _bExpert.Name = "vue-expert";
+            _bSimple.Click += (s, e) => Choisit(Vue.Simple); _bExpert.Click += (s, e) => Choisit(Vue.Expert);
+            _tip.SetToolTip(_bSimple, "Des objectifs en mots courants : ONYX choisit les réglages.");
+            _tip.SetToolTip(_bExpert, "Chaque réglage, avec ses clés de registre, son niveau de preuve et sa commande.");
+            _bRetour.Size = new Size(160, 32); _bRetour.Visible = false; _bRetour.Name = "objectifs-retour";
+            _bRetour.Click += (s, e) => { _detail = null; PoseVue(); };
+            Controls.Add(_bRetour);
 
             BuildPresets();
             BuildChips();
             Resize += (s, e) => DoLayout();
             DoLayout();
-        }
-
-        private bool Match(Tweak t)
-        {
-            if (_query.Length == 0) return true;
-            return (t.Name != null && t.Name.ToLowerInvariant().Contains(_query))
-                || (t.Desc != null && t.Desc.ToLowerInvariant().Contains(_query))
-                || (t.Category != null && t.Category.ToLowerInvariant().Contains(_query));
         }
 
         // Puce qui ne montre que les réglages discutés ; ce n'est pas une catégorie du catalogue.
@@ -158,13 +217,39 @@ namespace BTOptimizer
             var list = new List<Tweak>();
             foreach (Tweak t in _tweaks) if (selector(t)) list.Add(t);
             if (list.Count == 0) return;
-            if (MessageBox.Show(FindForm(), (apply ? "Appliquer" : "Rétablir") + " " + list.Count + " optimisation(s) — " + label + " ?",
-                "ONYX", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
-            EnFond(() =>
+            // L'aperçu annonce ce qui est déjà en place : relu maintenant, hors du fil graphique, pas repris de l'écran.
+            LotsActifs(false); Cursor = Cursors.WaitCursor;
+            Task.Run(() =>
             {
-                EngineResult r = Engine.Run(list, apply, apply, false, Host.Log);  // backup .reg oui, point de restauration non (trop lent)
-                return r.Bilan(apply) + r.Details();
+                var etats = Relit(list);
+                try
+                {
+                    BeginInvoke((Action)(() =>
+                    {
+                        Cursor = Cursors.Default; LotsActifs(true);
+                        string apercu = VueReglages.Apercu(apply, label, list, t => etats[t.Id]);
+                        if (MessageBox.Show(FindForm(), apercu, "ONYX", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
+                        EnFond(() =>
+                        {
+                            EngineResult r = Engine.Run(list, apply, apply, false, Host.Log);  // backup .reg oui, point de restauration non (trop lent)
+                            return r.Bilan(apply) + r.Details();
+                        });
+                    }));
+                }
+                catch (InvalidOperationException) { }   // page fermée entre-temps
             });
+        }
+
+        private static Dictionary<string, bool?> Relit(IEnumerable<Tweak> l)
+        {
+            var r = new Dictionary<string, bool?>();
+            foreach (Tweak t in l)
+            {
+                bool? v = null;
+                try { if (t.Check != null) v = t.Check(); } catch (Exception) { }   // état illisible : « je ne sais pas »
+                r[t.Id] = v;
+            }
+            return r;
         }
 
         private void ToutRetablir()
@@ -202,6 +287,7 @@ namespace BTOptimizer
         private void LotsActifs(bool oui)
         {
             _bAuto.Enabled = _bReco.Enabled = _bSur.Enabled = _bEsport.Enabled = _bReset.Enabled = _bLot.Enabled = oui;
+            if (_objectifs != null) _objectifs.Actifs(oui);
         }
 
         private void BuildChips()
@@ -210,7 +296,27 @@ namespace BTOptimizer
             AddChip("Tout", null, ref x);
             AddChip("Avis", FiltreAvis, ref x);
             foreach (string c in Cat.Order) AddChip(Short(c), c, ref x);
+            x += 12;   // l'état n'est pas une catégorie : il s'ajoute au filtre choisi
+            AjouteEtat("Actifs", EtatVoulu.Actifs, "Seulement ce qui est en place", ref x);
+            AjouteEtat("Inactifs", EtatVoulu.Inactifs, "Seulement ce qui peut encore être activé sur ce PC", ref x);
+            AjouteEtat("Sans effet ici", EtatVoulu.SansEffet, "Ce que ce Windows ignore : ni compté, ni appliqué", ref x);
             _chips.Width = x;
+        }
+
+        private readonly List<Button> _etatBtns = new List<Button>();
+
+        private void AjouteEtat(string texte, EtatVoulu etat, string aide, ref int x)
+        {
+            Button b = Puce(texte, ref x);
+            b.Tag = etat; b.Name = "etat-" + etat; _tip.SetToolTip(b, aide);
+            b.Click += (s, e) =>
+            {
+                _etatVoulu = _etatVoulu == etat ? EtatVoulu.Tous : etat;   // un second clic retire le filtre
+                foreach (Button c in _etatBtns) StyleChip(c, (EtatVoulu)c.Tag == _etatVoulu);
+                Populate(); RefreshStatesAsync();
+            };
+            _etatBtns.Add(b);
+            StyleChip(b, false);
         }
 
         private static string Short(string cat)
@@ -220,7 +326,7 @@ namespace BTOptimizer
             return sp > 0 && sp <= 3 ? cat.Substring(sp + 1) : cat;
         }
 
-        private void AddChip(string text, string cat, ref int x)
+        private Button Puce(string text, ref int x)
         {
             var b = OnyxDesign.Button(text);
             b.Text = text;
@@ -232,15 +338,21 @@ namespace BTOptimizer
             b.FlatAppearance.BorderSize = 1;
             b.Font = FpsUi.Small;
             b.Cursor = Cursors.Hand;
-            b.Tag = cat;
-            b.Click += (s, e) => { _filter = (string)((Button)s).Tag; StyleChips(); _bRevoir.Visible = _filter == FiltreAvis; DoLayout(); Populate(); RefreshStatesAsync(); };
             _chips.Controls.Add(b);
             _chipBtns.Add(b);
             x += b.Width + 8;
+            return b;
+        }
+
+        private void AddChip(string text, string cat, ref int x)
+        {
+            Button b = Puce(text, ref x);
+            b.Tag = cat;
+            b.Click += (s, e) => { _filter = (string)((Button)s).Tag; StyleChips(); _bRevoir.Visible = _filter == FiltreAvis; DoLayout(); Populate(); RefreshStatesAsync(); };
             StyleChip(b, cat == _filter);
         }
 
-        private void StyleChips() { foreach (var b in _chipBtns) StyleChip(b, (string)b.Tag == _filter); }
+        private void StyleChips() { foreach (var b in _chipBtns) if (!_etatBtns.Contains(b)) StyleChip(b, (string)b.Tag == _filter); }
 
         private void StyleChip(Button b, bool on)
         {
@@ -251,11 +363,18 @@ namespace BTOptimizer
 
         private void Populate()
         {
+            _liste.Definir(Visibles());
+            Invalidate(new Rectangle(0, 0, ClientSize.Width, 90));   // sous-titre (compteur)
+        }
+
+        private List<Tweak> Visibles()
+        {
+            if (_simple) return _detail == null || _choisis == null ? new List<Tweak>() : VueReglages.De(_detail, _tweaks, _choisis);
             var visibles = new List<Tweak>();
             foreach (Tweak t in _tweaks)
             {
                 if (_filter == FiltreAvis ? AvisReglages.De(t.Id) == null : _filter != null && t.Category != _filter) continue;
-                if (!Match(t)) continue;
+                if (!FicheReglage.Correspond(t, _query) || !VueReglages.Garde(_etatVoulu, t.HorsPortee != null, Connu(t))) continue;
                 visibles.Add(t);
             }
             // Les déconseillés d'abord : c'est eux que l'on vient vérifier. Le tri de List n'étant pas stable, deux passes.
@@ -265,8 +384,7 @@ namespace BTOptimizer
                 tries.AddRange(visibles.FindAll(t => !AvisReglages.EstHorsAuto(t.Id)));
                 visibles = tries;
             }
-            _liste.Definir(visibles);
-            Invalidate(new Rectangle(0, 0, ClientSize.Width, 90));   // sous-titre (compteur)
+            return visibles;
         }
 
         private void OnToggle(Tweak t, bool apply)
@@ -279,7 +397,7 @@ namespace BTOptimizer
                 try { AppStats.Invalidate(); } catch { }  // une opti a changé : invalide le cache partagé
                 bool? st = null; try { st = t.Check != null ? t.Check() : (bool?)apply; } catch { }
                 bool final = st ?? apply;
-                try { BeginInvoke((Action)(() => { _liste.Etat(t.Id, final); _liste.Occupe(t.Id, false); Invalidate(new Rectangle(0, 0, ClientSize.Width, 90)); })); } catch { }
+                try { BeginInvoke((Action)(() => { _connus[t.Id] = st; _liste.Etat(t.Id, final); _liste.Occupe(t.Id, false); Invalidate(new Rectangle(0, 0, ClientSize.Width, 90)); })); } catch { }
             });
         }
 
@@ -295,25 +413,54 @@ namespace BTOptimizer
 
         private void RefreshStatesAsync()
         {
-            var snapshot = new List<Tweak>(_liste.Nombre);
-            for (int i = 0; i < _liste.Nombre; i++) snapshot.Add(_liste.At(i));
+            // Vue Simple ou filtre par état : il faut tout connaître. Sinon, relire ce qui est affiché suffit.
+            bool simple = _simple, tout = simple || _etatVoulu != EtatVoulu.Tous;
+            var snapshot = new List<Tweak>();
+            if (tout) snapshot.AddRange(_tweaks); else for (int i = 0; i < _liste.Nombre; i++) snapshot.Add(_liste.At(i));
+            HashSet<string> choisis = _choisis;
             Task.Run(() =>
             {
                 bool lot = RetourMachine.Lot().Count > 0;
                 try { BeginInvoke((Action)(() => MontreLot(lot))); } catch { }   // page fermée entre-temps
-                var res = new Dictionary<string, bool>();
-                foreach (Tweak t in snapshot) { bool? st = null; try { st = t.Check != null ? t.Check() : null; } catch { } if (st.HasValue) res[t.Id] = st.Value; }
-                try { BeginInvoke((Action)(() => { foreach (var kv in res) _liste.Etat(kv.Key, kv.Value); _statesLoaded = true; _liste.EtatsCharges(); Invalidate(new Rectangle(0, 0, ClientSize.Width, 90)); })); }
+                if (simple)
+                {
+                    // Sélection prudente : celle du bouton « Tout optimiser », sans ce qui a déjà cassé des jeux ou des boutiques.
+                    if (choisis == null)
+                        try { choisis = Hardware.OneClickIds(_tweaks, Hardware.Detect(), Hardware.LevelBalanced); }
+                        catch (Exception ex) { Host.Log("Sélection pour ce PC impossible : " + ex.Message, 3); }
+                    if (choisis != null) snapshot = VueReglages.De(null, _tweaks, choisis);
+                }
+                Dictionary<string, bool?> res = Relit(snapshot);
+                try { BeginInvoke((Action)(() => MontreEtats(res, choisis))); }
                 catch { }
             });
+        }
+
+        private void MontreEtats(Dictionary<string, bool?> res, HashSet<string> choisis)
+        {
+            bool premiere = _choisis == null && choisis != null;
+            if (choisis != null) _choisis = choisis;
+            foreach (KeyValuePair<string, bool?> kv in res)
+            {
+                _connus[kv.Key] = kv.Value;
+                if (kv.Value.HasValue) _liste.Etat(kv.Key, kv.Value.Value);
+            }
+            _statesLoaded = true; _liste.EtatsCharges();
+            if (_objectifs != null && _choisis != null) _objectifs.Montre(_tweaks, _choisis, Connu);
+            if (_etatVoulu != EtatVoulu.Tous || premiere) Populate();   // Definir ne bouge rien si la liste est la même
+            Invalidate(new Rectangle(0, 0, ClientSize.Width, 90));
         }
 
         private void DoLayout()
         {
             if (_liste == null) return;
             int right = ClientSize.Width - 34;
-            int y = Host != null ? Host.ContentTop(96) : 96;
-            _search.SetBounds(right - 260, 24, 260, 26);
+            int y = Host != null && !_simple ? Host.ContentTop(96) : 96;   // vue Simple : pas de rangée d'outils
+            _boiteRecherche.SetBounds(right - 250, 22, 250, 36);
+            _search.SetBounds(12, 9, 226, 20);
+            int vx = (_simple ? right : right - 262) - _bExpert.Width;
+            _bExpert.Location = new Point(vx, 24); _bSimple.Location = new Point(vx - _bSimple.Width - 6, 24);
+            if (_simple) { PlaceSimple(y, right); return; }
             if (_bReset != null)
             {
                 int x = 34;
@@ -345,22 +492,42 @@ namespace BTOptimizer
             if (_liste.Bounds != cible) _liste.Bounds = cible;
         }
 
+        // Le retour en arrière reste au même endroit, toujours visible : c'est ce qui rassure avant de cliquer.
+        private void PlaceSimple(int y, int right)
+        {
+            int bas = ClientSize.Height - 48, x = right;
+            foreach (Button b in new[] { _bReset, _bLot })
+            {
+                if (b == _bLot && !_aUnLot) continue;
+                x -= b.Width; b.Location = new Point(x, bas); b.Height = 32; x -= 8;
+            }
+            if (_detail != null) { _bRetour.Location = new Point(34, y); y += 46; }
+            var cible = new Rectangle(34, y, ClientSize.Width - 50, Math.Max(80, bas - y - 10));
+            if (_detail != null) { if (_liste.Bounds != cible) _liste.Bounds = cible; }
+            else if (_objectifs != null && _objectifs.Bounds != cible) _objectifs.Bounds = cible;
+        }
+
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
-            PaintPremiumTitle(e.Graphics, "OPTIMISER WINDOWS", Subtitle());
+            PaintPremiumTitle(e.Graphics, "Optimiser Windows", Subtitle());
+            if (_simple)
+                OnyxDesign.Text(e.Graphics, "Quelque chose ne va pas ? Tout se défait ici.", FpsUi.Body, FpsUi.Dim,
+                    new Rectangle(34, ClientSize.Height - 42, Math.Max(1, (_aUnLot ? _bLot.Left : _bReset.Left) - 50), 22));
         }
 
         // Sous-titre vivant : nombre d'optimisations actives (vue complète) ou nombre affiché (vue filtrée).
         private string Subtitle()
         {
+            if (_simple) return _detail == null ? "Choisis un objectif, ou laisse ONYX tout régler." : _detail.Nom + ". " + _detail.Phrase;
             if (!_built || _liste == null) return null;
             int shown = _liste.Nombre;
-            if (_filter == null && _query.Length == 0)
+            if (_filter == null && _query.Length == 0 && _etatVoulu == EtatVoulu.Tous)
             {
                 if (!_statesLoaded) return shown + " optimisations";
-                int active = _liste.Actives();
-                return active + " / " + shown + " optimisations actives";
+                // Même compte que l'accueil : ce que ce Windows ignore n'est pas « à faire ».
+                int ignores = _tweaks.FindAll(t => t.HorsPortee != null).Count;
+                return _liste.Actives() + " / " + (shown - ignores) + " optimisations actives" + (ignores > 0 ? "  ·  " + ignores + " sans effet sur ce Windows" : "");
             }
             string s = shown + (shown > 1 ? " optimisations affichées" : " optimisation affichée");
             if (_query.Length > 0 && _search != null) s += "  ·  « " + _search.Text.Trim() + " »";

@@ -90,7 +90,7 @@ namespace BTOptimizer
 
         private int LeftW { get { return ClientSize.Width - Pad * 2 - CoverW - 32; } }
 
-        private Button _back, _launch, _folder, _close, _hide, _uninstall, _presets, _clips, _succes;
+        private Button _back, _launch, _folder, _hide, _uninstall, _presets, _clips, _succes;
         private CheckBox _fermeSteam;
 
         private void BuildActions()
@@ -197,10 +197,6 @@ namespace BTOptimizer
             };
             Controls.Add(_notes);
 
-            _close =OnyxDesign.Button("Fermer");
-            _close.Click += (s, e) => Close();
-            Controls.Add(_close);
-
             LayoutControls();
             Resize += (s, e) => { LayoutControls(); Invalidate(); };
         }
@@ -219,25 +215,26 @@ namespace BTOptimizer
             if (_cardFull != null) _cardFull.SetBounds(Pad + cardW + 16, cardY, cardW, 166);
 
             int ay = 448;
-            if (_prio != null) _prio.SetBounds(Pad, ay, lw, 34);
+            int half = (lw - 12) / 2;
+            // L'action principale d'abord : lancer, en haut, à la largeur de la jaquette.
+            if (_launch != null) _launch.SetBounds(W - Pad - CoverW, 18, CoverW, 38);
+            if (_prio != null) _prio.SetBounds(Pad, ay, half, 34);
+            if (_folder != null) _folder.SetBounds(_prio != null ? Pad + half + 12 : Pad, ay, _prio != null ? half : lw, 34);
             if (_presets != null) _presets.SetBounds(Pad, 402, Math.Min(lw, 240), 32);
             int cx = _presets != null ? Pad + Math.Min(lw, 240) + 12 : Pad;
             int clipsW = _succes != null ? 150 : 180;
             if (_clips != null) _clips.SetBounds(cx, 402, Math.Max(120, Math.Min(clipsW, Pad + lw - cx)), 32);
             if (_succes != null && _clips != null) { int sx = _clips.Right + 12; _succes.SetBounds(sx, 402, Math.Max(100, Pad + lw - sx), 32); }
-            int half = (lw - 12) / 2;
-            if (_launch != null) _launch.SetBounds(Pad, ay + 42, half, 34);
-            if (_folder != null) _folder.SetBounds(Pad + half + 12, ay + 42, half, 34);
             if (_fermeSteam != null)
             {
-                int fy = ay + 42 + 34 + 6;
+                int fy = ay + 34 + 8;
                 _fermeSteam.SetBounds(Pad, fy, lw, 24);
                 _fermeSteam.Visible = fy + 24 <= H - 66;   // jamais sur la rangée du bas
             }
 
-            // Rangée du bas : cinq boutons qui se partagent la colonne gauche (jamais sous la jaquette).
-            int[] parts = { 90, 106, 126, 96, 105 };   // Fermer, Masquer, Désinstaller, Options, Notes
-            Button[] bas = { _close, _hide, _uninstall, _options, _notes };
+            // Rangée du bas : quatre boutons qui se partagent la colonne gauche (jamais sous la jaquette).
+            int[] parts = { 106, 126, 96, 105 };   // Masquer, Désinstaller, Options, Notes
+            Button[] bas = { _hide, _uninstall, _options, _notes };
             const int ecart = 8;
             int somme = 0; foreach (int p in parts) somme += p;
             double k = Math.Min(1.25, (lw - ecart * (parts.Length - 1)) / (double)somme);
@@ -480,7 +477,7 @@ namespace BTOptimizer
             PeintFond(g);
 
             // En-tête de la fiche, indépendant de la barre d’outils de la bibliothèque.
-            OnyxDesign.Text(g, OptionsJeu.Nom(_g.Name), OnyxDesign.Title, FpsUi.Ink, new Rectangle(Pad + 180, 20, W - Pad * 2 - 180, 34));
+            OnyxDesign.Text(g, OptionsJeu.Nom(_g.Name), OnyxDesign.Title, FpsUi.Ink, new Rectangle(Pad + 180, 20, W - Pad * 2 - 196 - CoverW, 34));
             using (var pen = new Pen(FpsUi.Border)) g.DrawLine(pen, Pad, 64, W - Pad, 64);
 
             // --- Colonne droite : grande jaquette ; plus courte quand le temps de jeu s'affiche dessous ---
@@ -523,11 +520,11 @@ namespace BTOptimizer
             TextRenderer.DrawText(g, tip, FpsUi.Body, new Rectangle(Pad, 364, LeftW, 34), FpsUi.Ink,
                 TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
 
-            // Fiche Steam (genre, éditeur, sortie, avis) dans l'espace libre sous « Lancer le jeu ».
+            // Fiche Steam (genre, éditeur, sortie, avis) dans l'espace libre sous les boutons.
             List<string> fiche = FicheSteam.Lignes(FichesSteam.De(_g.SteamId));
-            if (fiche.Count > 0 && _launch != null)
+            if (fiche.Count > 0 && _folder != null)
             {
-                int fy = _launch.Bottom + 26, bas = ClientSize.Height - 92;
+                int fy = (_fermeSteam != null ? _fermeSteam.Bottom : _folder.Bottom) + 20, bas = ClientSize.Height - 92;
                 if (fy + 48 <= bas)
                 {
                     Section(g, "FICHE STEAM", fy, Pad, LeftW);
@@ -659,12 +656,7 @@ namespace BTOptimizer
         {
             try
             {
-                float sc = Math.Max((float)dst.Width / img.Width, (float)dst.Height / img.Height);
-                int w = (int)Math.Ceiling(img.Width * sc), h = (int)Math.Ceiling(img.Height * sc);
-                int x = dst.X + (dst.Width - w) / 2, y = dst.Y + (dst.Height - h) / 2;
-                var old = g.InterpolationMode; g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                g.DrawImage(img, new Rectangle(x, y, w, h));
-                g.InterpolationMode = old;
+                DessinImages.Couvre(g, img, dst);
             }
             catch { }
         }

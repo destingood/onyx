@@ -35,7 +35,7 @@ namespace BTOptimizer
 
         private static void Enregistre(Etat e)
         {
-            File.WriteAllText(Chemin, Ecrit(e), new UTF8Encoding(false));
+            EcritureSure.Texte(Chemin, Ecrit(e));
         }
 
         /// <summary>

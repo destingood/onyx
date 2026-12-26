@@ -1152,7 +1152,7 @@ namespace BTOptimizer
         private void OfferPostOptimize(int missingLibs)
         {
             if (missingLibs > 0 && MessageBox.Show(this,
-                    "Optimisations appliquées ✔\n\n" + missingLibs + " bibliothèque(s) de jeu ESSENTIELLE(S) manquent "
+                    "Optimisations appliquées ✔\n\n" + Lexique.Compte(missingLibs, "bibliothèque essentielle manquante") + " "
                     + "(Visual C++, DirectX, .NET…) — c'est la cause n°1 d'un jeu qui refuse de démarrer.\n\n"
                     + "Les installer maintenant pour finir de rendre le PC prêt à jouer ?",
                     "PC prêt à jouer", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)

@@ -95,6 +95,9 @@
     <Compile Include="..\src\CaptureFond.cs" />
     <Compile Include="..\src\RappelNettoyage.cs" />
     <Compile Include="..\src\TriJeux.cs" />
+    <Compile Include="..\src\TitresSteam.cs" />
+    <Compile Include="..\src\LogoXbox.cs" />
+    <Compile Include="..\src\EcritureSure.cs" />
     <Compile Include="..\src\OffresMasquees.cs" />
     <Compile Include="..\src\OptionsJeu.cs" />
     <Compile Include="..\src\EtiquettesJeux.cs" />
@@ -135,6 +138,10 @@
     <!-- Bons plans et Actus : modèle, sources, suivi, flux (purs). Le réseau vit dans OffresReseau.cs. -->
     <Compile Include="..\src\Offres.cs" />
     <Compile Include="..\src\DealArtwork.cs" />
+    <Compile Include="..\src\CacheImages.cs" />
+    <Compile Include="..\src\DessinImages.cs" />
+    <Compile Include="..\src\ImagesRapides.cs" />
+    <Compile Include="..\src\ChargementActus.cs" />
     <Compile Include="..\src\OffresSources.cs" />
     <!-- Page Jeux : tri jeu / application, jaquettes Epic, fusion multi-plateforme (pur). -->
     <Compile Include="..\src\BibliothequeJeux.cs" />
@@ -162,6 +169,9 @@
     <Compile Include="..\src\OutilsLibres.cs" />
     <Compile Include="..\src\RangementApplis.cs" />
     <Compile Include="..\src\RangementOutils.cs" />
+    <Compile Include="..\src\VueReglages.cs" />
+    <Compile Include="..\src\FicheReglage.cs" />
+    <Compile Include="..\src\Lexique.cs" />
     <Compile Include="..\src\ConfigOutils.cs" />
     <Compile Include="..\src\ToolAdvisor.cs" />
     <Compile Include="..\src\ChoixGpu.cs" />
@@ -175,4 +185,5 @@
     <PackageReference Include="System.Management" Version="10.0.2" />
   </ItemGroup>
 
+  <Import Project="..\native\onyx_images\onyx_images.targets" />
 </Project>

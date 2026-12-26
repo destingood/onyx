@@ -99,7 +99,7 @@ namespace BTOptimizer
             rows.Append(DiagRow("Crashs pilote GPU (14 jours)", nvl == 0 ? "aucun" : (nvl >= 200 ? "200+" : nvl.ToString()) + " erreur(s)", nvl == 0));
             rows.Append(DiagRow("Écrans bleus (14 jours)", bsod == 0 ? "aucun" : bsod.ToString(), bsod == 0));
             rows.Append(DiagRow("Réglages néfastes d'un ancien optimiseur", badTweaks == 0 ? "aucun" : badTweaks + " à corriger", badTweaks == 0));
-            rows.Append(DiagRow("Bibliothèques de jeu essentielles", libMissing == 0 ? "toutes présentes" : libMissing + " manquante(s)", libMissing == 0));
+            rows.Append(DiagRow("Bibliothèques de jeu essentielles", libMissing == 0 ? "toutes présentes" : Lexique.Compte(libMissing, "manquante"), libMissing == 0));
             rows.Append(DiagRow("Points de restauration système", restorePts == 0 ? "aucun (protection à activer)" : restorePts.ToString(), restorePts > 0));
             if (freeGB >= 0)
                 rows.Append(DiagRow("Espace disque système libre", freeGB.ToString("0") + " Go (" + pct.ToString("0") + " %)", pct >= 8 && freeGB >= 15));

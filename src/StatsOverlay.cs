@@ -51,18 +51,21 @@ namespace BTOptimizer
 
         public static void Hide() { if (_win != null && !_win.IsDisposed) _win.Hide(); }
 
+        private static Timer _finApercu;
+
         /// <summary>Aperçu de 5 secondes avec des valeurs de démonstration, sans mesure ni session
         /// ETW ; ensuite le compteur reprend son état (affiché et mesuré s'il est activé, sinon masqué).</summary>
         public static void Apercu(StatsOverlaySettings s)
         {
+            if (_finApercu != null) { _finApercu.Stop(); _finApercu.Dispose(); }   // second clic : les 5 secondes repartent
             if (_win == null || _win.IsDisposed) _win = new StatsOverlayWindow();
             _win.Applique(s.O);
             if (!_win.Visible) _win.Show();
             _win.SeedDemo();
-            var t = new Timer { Interval = 5000 };
+            var t = _finApercu = new Timer { Interval = 5000 };
             t.Tick += (o, e) =>
             {
-                t.Stop(); t.Dispose();
+                t.Stop(); t.Dispose(); _finApercu = null;
                 try { if (s.Enabled) Show(s); else Hide(); } catch { }
             };
             t.Start();

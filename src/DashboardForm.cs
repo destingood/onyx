@@ -1793,7 +1793,13 @@ namespace BTOptimizer
             {
                 _host.SuspendLayout();
                 if (prev >= 0 && _pages[prev] != null) _pages[prev].Visible = false;
-                if (!_host.Controls.Contains(page)) _host.Controls.Add(page);
+                if (!_host.Controls.Contains(page))
+                {
+                    // Masquée et déjà à sa taille : sinon Windows crée tous ses contrôles au mauvais endroit,
+                    // puis les déplace un par un (jusqu'à 180 ms sur une page chargée).
+                    page.Visible = false; page.Bounds = _host.DisplayRectangle;
+                    _host.Controls.Add(page);
+                }
                 page.Visible = true;
                 page.BringToFront();
                 RenderPageTools(page.Tools);                              // barre d'outils du bas selon la page
@@ -1917,29 +1923,30 @@ namespace BTOptimizer
                 case 1: // Optimisations
                     p.SetTools(
                         Tool("🛠 Optimiseur complet", () => OpenDialog(new MainForm())),
-                        Tool("🎚 Mode SIMPLE", () => OpenDialog(new SimpleOptiForm(Catalog.All(), Log))),
-                        Tool("⚡ Config auto", () => OpenDialog(new AutoConfigForm(Log))),
+                        Tool("⚡ Configuration automatique", () => OpenDialog(new AutoConfigForm(Log))),
                         Tool("🔁 Restauration", () => OpenDialog(new RestoreForm(Log))));
                     break;
-                case 2: // Jeux
-                    p.SetTools(
-                        Tool("🕹 Mes jeux", () => OpenDialog(new GamesForm(Log))),
-                        Tool("Mode Jeu", () => OpenDialog(new GameModeForm(Log))),
-                        Tool("Priorité CPU", () => OpenDialog(new GameProfileForm(Log))),
-                        Tool("🛠 Réparer launchers", () => OpenDialog(new LauncherFixForm(Log))),
-                        Tool("Bibliothèques", () => OpenDialog(new LibsForm(Log))),
-                        Tool("Prérequis auto", () => OpenDialog(new AutoInstallForm(Log))),
-                        Tool("Boutiques en jeu", () => OpenDialog(new ShopFixForm(Log))));
+                case 2: // Jeux : un seul bouton « Outils », mêmes noms que dans la page Outils avancés
+                    p.SetMenuOutils(
+                        Tool("Boost par jeu", () => OpenDialog(new GamesForm(Log))),
+                        Tool("Réglages du Mode Jeu", () => OpenDialog(new GameModeForm(Log))),
+                        Tool("Priorité par jeu", () => OpenDialog(new GameProfileForm(Log))),
+                        null,
+                        Tool("Réparer un lanceur de jeux", () => OpenDialog(new LauncherFixForm(Log))),
+                        Tool("Boutique du jeu vide", () => OpenDialog(new ShopFixForm(Log))),
+                        Tool("Prérequis automatiques", () => OpenDialog(new AutoInstallForm(Log))),
+                        Tool("Bibliothèques et applis de jeu", () => OpenDialog(new LibsForm(Log))));
                     break;
                 // Bilan & santé : diagnostics et entretien intégrés à PageCheckup.
                 case 8: // Stockage
-                    p.SetTools(
-                        Tool("🎬 Gros fichiers", () => OpenDialog(new StorageFilesForm(Log, null))),
-                        Tool("🧹 Nettoyage classique", () => OpenDialog(new CleanupForm(Log))),
-                        Tool("Par application", () => OpenDialog(new Winapp2Form(Log))),
-                        Tool("🕹 Jeux dormants", () => OpenDialog(new DormantGamesForm(Log))),
+                    p.SetMenuOutils(
+                        Tool("Gros fichiers", () => OpenDialog(new StorageFilesForm(Log, null))),
+                        Tool("Nettoyage du disque", () => OpenDialog(new CleanupForm(Log))),
+                        Tool("Nettoyage par application", () => OpenDialog(new Winapp2Form(Log))),
+                        Tool("Jeux dormants", () => OpenDialog(new DormantGamesForm(Log))),
+                        null,
                         Tool("Santé des disques", () => OpenDialog(new DiskForm(Log))),
-                        Tool("🧰 Entretien du PC", () => OpenDialog(new MaintenanceForm(Log))));
+                        Tool("Entretien du PC", () => OpenDialog(new MaintenanceForm(Log))));
                     break;
                 // Laboratoire : ses outils sont désormais INTÉGRÉS EN CARTES dans la page
                 // (PageLab.Build) — donc pas de barre en bas ici (sinon doublon).
@@ -2144,6 +2151,40 @@ namespace BTOptimizer
         public ToolItem[] Tools { get; private set; }
         public void SetTools(params ToolItem[] tools) { Tools = tools; }
 
+        /// <summary>Outils rangés derrière le bouton « Outils » de la page (null = trait de séparation).</summary>
+        private ToolItem[] _menuOutils = new ToolItem[0];
+        public void SetMenuOutils(params ToolItem[] outils) { _menuOutils = outils ?? new ToolItem[0]; }
+
+        /// <summary>Le bouton « Outils » : les entrées propres à la page, puis celles posées par la fenêtre.</summary>
+        protected Button BoutonOutils(params ToolItem[] propres)
+        {
+            Button b = OnyxDesign.Button("Outils  ⌄");
+            b.Name = "page-outils"; b.AccessibleName = "Outils de cette page";
+            var menu = new ContextMenuStrip { BackColor = FpsUi.Card, ForeColor = FpsUi.Ink, Font = FpsUi.Body, ShowImageMargin = false };
+            b.Click += (s, e) =>
+            {
+                if (menu.Items.Count == 0)
+                {
+                    AjouteOutils(menu, propres);
+                    if (menu.Items.Count > 0 && _menuOutils.Length > 0) menu.Items.Add(new ToolStripSeparator());
+                    AjouteOutils(menu, _menuOutils);
+                }
+                menu.Show(b, new Point(0, b.Height + 4));
+            };
+            b.Disposed += (s, e) => menu.Dispose();
+            return b;
+        }
+
+        private static void AjouteOutils(ContextMenuStrip menu, ToolItem[] outils)
+        {
+            foreach (ToolItem o in outils)
+            {
+                if (o == null) { menu.Items.Add(new ToolStripSeparator()); continue; }
+                Action act = o.Act;
+                menu.Items.Add(o.Label, null, (s, e) => act());
+            }
+        }
+
         public virtual void OnShown() { }
 
         /// <summary>La fenêtre est cachée (zone de notification) ou réaffichée. Windows ne le
@@ -2186,18 +2227,8 @@ namespace BTOptimizer
         {
             DoubleBuffered = true;
             ResizeRedraw = true;   // sans ça, l'ancien contenu reste affiché après un resize
+            Theme.BarresSombres(this);
         }
-
-        // Barre de défilement sombre : sinon Windows la dessine en blanc au milieu du thème noir.
-        protected override void OnHandleCreated(EventArgs e)
-        {
-            base.OnHandleCreated(e);
-            try { if (Theme.Dark) SetWindowTheme(Handle, "DarkMode_Explorer", null); }
-            catch { }   // thème absent de ce Windows : la barre garde son aspect d'origine
-        }
-
-        [System.Runtime.InteropServices.DllImport("uxtheme.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
-        private static extern int SetWindowTheme(IntPtr fenetre, string appli, string ids);
     }
 
     /// <summary>

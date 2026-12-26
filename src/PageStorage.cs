@@ -31,7 +31,7 @@ namespace BTOptimizer
         private Label _empty;
         private ScrollWheelFilter _wheel;
         private int _view;
-        private Button _btnFree, _btnConfig, _btnRescan;
+        private Button _btnFree, _btnConfig, _btnRescan, _btnOutils;
         // Le sous-titre de la page EST la ligne d'état : une seule zone de texte, jamais deux
         // messages concurrents sous le titre.
         private string _statusText;
@@ -107,6 +107,9 @@ namespace BTOptimizer
             _btnConfig.Click += (s, e) => OpenConfig();
             Controls.Add(_btnConfig);
 
+            _btnOutils = BoutonOutils();
+            Controls.Add(_btnOutils);
+
             _btnRescan = OnyxDesign.Button("Analyser à nouveau");
             _btnRescan.Height = 36; _btnRescan.Width = 160;
             _btnRescan.Click += (s, e) => Scan();
@@ -126,6 +129,7 @@ namespace BTOptimizer
             _scroll.SetBounds(PadX, top + 52, ClientSize.Width - PadX - 18, Math.Max(120, _selectionBar.Top - top - 68));
             _btnRescan.SetBounds(ClientSize.Width - PadX - 160, 20, 160, 36);
             _btnConfig.SetBounds(_btnRescan.Left - 142, 20, 130, 36);
+            _btnOutils.SetBounds(_btnConfig.Left - 122, 20, 110, 36);
             LayoutCards();
         }
 

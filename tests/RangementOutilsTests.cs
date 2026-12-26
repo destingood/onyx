@@ -52,6 +52,13 @@ namespace BTOptimizer.Tests
             Banc.Verifie("l'ancien menu a disparu", false, shell.Contains("_toolsMenu"));
             Banc.Verifie("la page s'ouvre", true, shell.Contains("case PageOutilsIdx: p = new PageOutils(this)"));
 
+            // Quatre-vingt-dix contrôles Windows figeaient la première ouverture 0,5 à 0,8 s (mesuré, 26/12/2026).
+            string page = CatalogueTests.Source("PageOutils.cs");
+            Banc.Verifie("les cartes sont peintes, pas posées en contrôles", false, page.Contains("Controls.Add(carte)"));
+            Banc.Verifie("les cartes restent lisibles par un lecteur d'écran", true, page.Contains("GetChildCount()"));
+            Banc.Verifie("les cartes se parcourent au clavier", true, page.Contains("Keys.Down") && page.Contains("Keys.Space"));
+            Banc.Verifie("une page a sa taille avant d'être affichée", true, shell.Contains("page.Bounds = _host.DisplayRectangle"));
+
             // Recherche et vues.
             Func<string, string, string> r = (vue, mots) => string.Join(",", RangementOutils.Range(vue, mots).SelectMany(s => s.Outils).Select(o => o.Id));
             Banc.Egal("tout : toutes les catégories, dans l'ordre", string.Join(",", tous.Select(o => o.Id)), r(RangementOutils.Tout, ""));

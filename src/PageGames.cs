@@ -12,9 +12,9 @@ namespace BTOptimizer
     {
         private FlowLayoutPanel _flow;
         private Button _mode;
-        private Button _prio;
-        private Button _clips, _bilan, _consoleBtn;
-        private Button _space;
+        private Button _outils, _consoleBtn;
+        private Button _tri;
+        private readonly ContextMenuStrip _triMenu = new ContextMenuStrip();
         private TextBox _search;
         private BufferedPanel _searchBox;
         private Button _installed, _catalogue;
@@ -24,7 +24,7 @@ namespace BTOptimizer
         private Button _vue;
         private readonly ContextMenuStrip _vueMenu = new ContextMenuStrip();
         private VueJeux.Choix _choixVue = ChargeVue();
-        private const int LargeurVue = 200;
+        private const int LargeurVue = 190;
         private Label _results;
         private bool _catalogueMode;
         private string _storeFilter = "Toutes les plateformes";
@@ -35,7 +35,6 @@ namespace BTOptimizer
         // et affiche taille + dernière partie sur chaque tuile, au lieu du simple « DÉTECTÉ ».
         private bool _spaceMode, _spaceLoading;
         // Mode « Joués récemment » : dernière partie du journal en tête (favoris ★ toujours avant).
-        private Button _recents;
         private bool _recentMode;
         private readonly ContextMenuStrip _cardMenu = new ContextMenuStrip();
         private Dictionary<string, DormantGames.Entry> _spaceData;
@@ -122,40 +121,38 @@ namespace BTOptimizer
             _mode.Click += (s, e) => ToggleBoost();
             Controls.Add(_mode);
 
-            _prio = OnyxDesign.Button("Priorité par jeu");
-            _prio.Width = 160; _prio.Height = 34;
-            _prio.Click += (s, e) => Host.OpenDialog(new GameProfileForm(Host.Log));
-            Controls.Add(_prio);
+            // Tout ce qui ne sert pas à choisir un jeu tient dans un seul bouton : la page montre des jeux.
+            _outils = BoutonOutils(
+                new ToolItem("Mode console (F11)", () => Host.BasculeConsole()),
+                new ToolItem("Bilan de jeu", () => Host.OpenDialog(new BilanJeuForm(JournalJeu.Parties, DateTime.Now, Favoris()))),
+                new ToolItem("Clips", () => Host.OpenDialog(new ClipsForm())));
+            Controls.Add(_outils);
 
-            _clips = OnyxDesign.Button("Clips");
-            _clips.Name = "games-clips";
-            _clips.AccessibleName = "Bibliothèque des clips";
-            _clips.Click += (s, e) => Host.OpenDialog(new ClipsForm());
-            Controls.Add(_clips);
-
-            _bilan = OnyxDesign.Button("Bilan");
-            _bilan.Name = "games-bilan";
-            _bilan.AccessibleName = "Bilan de jeu : temps joué et jeux les plus joués";
-            _bilan.Click += (s, e) => Host.OpenDialog(new BilanJeuForm(JournalJeu.Parties, DateTime.Now, Favoris()));
-            Controls.Add(_bilan);
-
-            _consoleBtn = OnyxDesign.Button("Mode console");
+            // Visible seulement en mode console : c'est la sortie pour qui n'a pas de clavier.
+            _consoleBtn = OnyxDesign.Button("Quitter (Échap)");
             _consoleBtn.Name = "games-console";
-            _consoleBtn.AccessibleName = "Mode console : Mes jeux en plein écran, à la manette (F11)";
+            _consoleBtn.AccessibleName = "Quitter le mode console";
+            _consoleBtn.Visible = false;
             _consoleBtn.Click += (s, e) => Host.BasculeConsole();
             Controls.Add(_consoleBtn);
-            Host.ConsoleChange += () => { _consoleBtn.Text = Host.ModeConsole ? "Quitter (Échap)" : "Mode console"; };
+            Host.ConsoleChange += () => { _consoleBtn.Visible = Host.ModeConsole && _detail == null; };
 
-            _space = OnyxDesign.Button("Trier par espace");
-            _space.Width = 128; _space.Height = 34;
-            _space.Click += (s, e) => ToggleSpace();
-            Controls.Add(_space);
-
-            _recents = OnyxDesign.Button("Joués récemment");
-            _recents.Name = "games-recents";
-            _recents.AccessibleName = "Trier par dernière partie";
-            _recents.Click += (s, e) => { _recentMode = !_recentMode; if (_recentMode) { _spaceMode = false; _space.Text = "Trier par espace"; } Render(); };
-            Controls.Add(_recents);
+            _tri = OnyxDesign.Button(TriJeux.Bouton(TriJeux.Ordre.Alphabet) + "  ⌄");
+            _tri.Name = "games-tri";
+            _tri.AccessibleName = "Ordre de la bibliothèque";
+            _triMenu.BackColor = FpsUi.Card; _triMenu.ForeColor = FpsUi.Ink;
+            _triMenu.Font = FpsUi.Body; _triMenu.ShowImageMargin = false; _triMenu.ShowCheckMargin = true;
+            foreach (TriJeux.Ordre o in Enum.GetValues(typeof(TriJeux.Ordre)))
+            {
+                TriJeux.Ordre ordre = o;
+                _triMenu.Items.Add(TriJeux.Libelles[(int)o], null, (s, e) => ChoisitTri(ordre));
+            }
+            _tri.Click += (s, e) =>
+            {
+                for (int i = 0; i < _triMenu.Items.Count; i++) ((ToolStripMenuItem)_triMenu.Items[i]).Checked = i == (int)OrdreCourant;
+                _triMenu.Show(_tri, new Point(0, _tri.Height + 4));
+            };
+            Controls.Add(_tri);
             _cardMenu.BackColor = FpsUi.Card; _cardMenu.ForeColor = FpsUi.Ink;
             _cardMenu.Font = FpsUi.Body; _cardMenu.ShowImageMargin = false;
 
@@ -327,9 +324,9 @@ namespace BTOptimizer
                 var installes = new HashSet<int>();
                 foreach (GameScan.GameInfo g in games) if (g.Detected && g.SteamId > 0) installes.Add(g.SteamId);
                 try { BeginInvoke((Action)(() => { _all = games; UpdatePlatforms(); Render(); PrefetchArt(); })); } catch { }
-                DropSteamSoftware(games);
+                AddOwnedGog(JeuxGogLus());   // lu sur le disque : n'attend pas Steam
                 AddOwnedSteam(installes);
-                AddOwnedGog(JeuxGogLus());
+                DropSteamSoftware(games);
             });
         }
 
@@ -383,10 +380,6 @@ namespace BTOptimizer
             List<GameScan.GameInfo> owned;
             try { owned = JeuxCompteSteam.Charge(installes); } catch { return; }
             if (owned.Count == 0) return;
-            // Fiches Steam des jeux du compte non installés (genre, éditeur) : même appel, même cache.
-            var sansFiche = new List<int>();
-            foreach (GameScan.GameInfo o in owned) if (o.SteamId > 0 && !FichesSteam.Connue(o.SteamId)) sansFiche.Add(o.SteamId);
-            if (sansFiche.Count > 0) { try { LogicielsSteam(sansFiche); } catch { } }
             try
             {
                 BeginInvoke((Action)(() =>
@@ -406,6 +399,11 @@ namespace BTOptimizer
                 }));
             }
             catch { }
+            // Fiches Steam des jeux du compte non installés (genre, éditeur), APRÈS l'affichage : sans réseau,
+            // les jeux du compte attendaient sinon la fin des délais de Steam.
+            var sansFiche = new List<int>();
+            foreach (GameScan.GameInfo o in owned) if (o.SteamId > 0 && !FichesSteam.Connue(o.SteamId)) sansFiche.Add(o.SteamId);
+            if (sansFiche.Count > 0) { try { LogicielsSteam(sansFiche); } catch { } RendSiFiches(); }
         }
 
         private const string FichierJeuxGog = "bt-gog-jeux.json";
@@ -614,6 +612,19 @@ namespace BTOptimizer
             }
         }
 
+        private TriJeux.Ordre OrdreCourant
+        {
+            get { return _spaceMode ? TriJeux.Ordre.Espace : _recentMode ? TriJeux.Ordre.Recents : TriJeux.Ordre.Alphabet; }
+        }
+
+        private void ChoisitTri(TriJeux.Ordre o)
+        {
+            if (o == OrdreCourant) return;
+            _recentMode = o == TriJeux.Ordre.Recents;
+            if ((o == TriJeux.Ordre.Espace) != _spaceMode) ToggleSpace();
+            else Render();
+        }
+
         /// <summary>
         /// Bascule le mode « Espace ». Le calcul des tailles est lourd (des milliers de fichiers)
         /// : il tourne en tâche de fond, une seule fois, et DormantGames le met en cache disque.
@@ -622,7 +633,6 @@ namespace BTOptimizer
         {
             _spaceMode = !_spaceMode;
             if (_spaceMode) _recentMode = false;
-            if (_space != null) _space.Text = _spaceMode ? "Tri : espace ↓" : "Trier par espace";
 
             if (_spaceMode && _spaceData == null && !_spaceLoading)
             {
@@ -775,11 +785,9 @@ namespace BTOptimizer
             });
             _installed.Text = "Sur mon PC · " + installed; _catalogue.Text = "Catalogue · " + catalogue;
             StyleFilter(_installed, !_catalogueMode); StyleFilter(_catalogue, _catalogueMode);
-            StyleFilter(_space, _spaceMode && !_catalogueMode);
-            _space.Enabled = !_catalogueMode;
-            StyleFilter(_recents, recents);
-            _recents.Enabled = !_catalogueMode;
-            _subtitle = installed + (installed == 1 ? " jeu détecté" : " jeux détectés") + " · Tes jeux, leurs réglages et leurs performances.";
+            _tri.Text = TriJeux.Bouton(_catalogueMode ? TriJeux.Ordre.Alphabet : OrdreCourant) + "  ⌄";
+            _tri.Enabled = !_catalogueMode;
+            _subtitle = "Clique sur un jeu pour le lancer ou le régler.";
             int surCompte = _catalogueMode ? visible.FindAll(g => g.SurCompte || g.SurGog).Count : 0;
             bool gogLu = _catalogueMode && visible.Exists(g => g.SurGog);
             _results.Text = visible.Count + (visible.Count == 1 ? " jeu" : " jeux")
@@ -1140,7 +1148,7 @@ namespace BTOptimizer
             var game = _all.Find(g => g.Detected && g.SteamId == 730) ?? _all.Find(g => g.Detected);
             if (game == null) throw new InvalidOperationException("Aucun jeu détecté pour vérifier la fiche.");
             OpenDetail(game);
-            if (_detail == null || _flow.Visible || _searchBox.Visible || _space.Visible)
+            if (_detail == null || _flow.Visible || _searchBox.Visible || _tri.Visible)
                 throw new InvalidOperationException("La fiche ne remplace pas correctement la bibliothèque.");
         }
         /// <summary>Mode manette sans manette : gestes injectés. « Valider » dans la fiche n'est JAMAIS
@@ -1287,11 +1295,11 @@ namespace BTOptimizer
         {
             if (_flow != null) _flow.Visible = on;
             if (_searchBox != null) _searchBox.Visible = on;
-            _installed.Visible = _catalogue.Visible = _platform.Visible = _results.Visible = _space.Visible = on;
-            if (_recents != null) _recents.Visible = on;
+            _installed.Visible = _catalogue.Visible = _platform.Visible = _results.Visible = _tri.Visible = _vue.Visible = on;
             Host.SetPageToolsVisible(on);
             if (_mode != null) _mode.Visible = on;
-            if (_prio != null) _prio.Visible = on;
+            _outils.Visible = on;
+            _consoleBtn.Visible = on && Host.ModeConsole;
             Invalidate();
         }
 
@@ -1335,12 +1343,7 @@ namespace BTOptimizer
         {
             try
             {
-                float sc = Math.Max((float)dst.Width / img.Width, (float)dst.Height / img.Height);
-                int w = (int)Math.Ceiling(img.Width * sc), h = (int)Math.Ceiling(img.Height * sc);
-                int x = dst.X + (dst.Width - w) / 2, y = dst.Y + (dst.Height - h) / 2;
-                var old = g.InterpolationMode; g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                g.DrawImage(img, new Rectangle(x, y, w, h));
-                g.InterpolationMode = old;
+                DessinImages.Couvre(g, img, dst);
             }
             catch { }
         }
@@ -1380,22 +1383,17 @@ namespace BTOptimizer
             int row = Host != null ? Host.ContentTop(96) : 96;
             int right = ClientSize.Width - 34;
             _mode.SetBounds(right - 190, 20, 190, 36);
-            _prio.SetBounds(_mode.Left - 172, 20, 160, 36);
-            _clips.SetBounds(_prio.Left - 112, 20, 100, 36);
-            _bilan.SetBounds(_clips.Left - 112, 20, 100, 36);
-            _consoleBtn.SetBounds(_bilan.Left - 152, 20, 140, 36);
-            _installed.SetBounds(34, row, 142, 36); _catalogue.SetBounds(184, row, 136, 36);
-            _space.SetBounds(332, row, 132, 36);
-            _recents.SetBounds(472, row, 150, 36);
-            // Fenêtre étroite : plateformes et recherche ne tiennent plus sur la rangée des filtres,
-            // la recherche descend à droite de la ligne des résultats.
-            bool etroit = right - 630 < 150 + 12 + LargeurVue + 12 + 230;
-            _searchBox.SetBounds(right - 230, etroit ? row + 46 : row, 230, 36);
+            _outils.SetBounds(_mode.Left - 122, 20, 110, 36);
+            _searchBox.SetBounds(_outils.Left - 242, 20, 230, 36);
             _search.SetBounds(12, 9, 206, 20);
-            _vue.SetBounds(_searchBox.Left - 12 - LargeurVue, _searchBox.Top, LargeurVue, 36);
-            _platform.SetBounds(630, row, etroit ? Math.Max(120, right - 630) : _vue.Left - 642, 36);
-            _results.SetBounds(34, row + 52, (etroit ? _vue.Left - 12 : right) - 34, 24);
-            _flow.SetBounds(34, row + 86, ClientSize.Width - 52, Math.Max(100, ClientSize.Height - row - 102));
+            _consoleBtn.SetBounds(_searchBox.Left - 152, 20, 140, 36);
+            // Une seule rangée : quels jeux, dans quel ordre, sous quelle forme, de quelle plateforme.
+            _installed.SetBounds(34, row, 142, 36); _catalogue.SetBounds(184, row, 136, 36);
+            _tri.SetBounds(340, row, 190, 36);
+            _vue.SetBounds(538, row, LargeurVue, 36);
+            _platform.SetBounds(_vue.Right + 8, row, Math.Max(120, Math.Min(200, right - _vue.Right - 8)), 36);
+            _results.SetBounds(34, row + 44, right - 34, 24);
+            _flow.SetBounds(34, row + 76, ClientSize.Width - 52, Math.Max(100, ClientSize.Height - row - 92));
             _flow.SuspendLayout(); LayoutCards(); _flow.ResumeLayout();
         }
 
@@ -1409,7 +1407,7 @@ namespace BTOptimizer
         protected override void Dispose(bool disposing)
         {
             if (disposing && _wheel != null) { try { Application.RemoveMessageFilter(_wheel); } catch { } _wheel = null; }
-            if (disposing) { ManetteVeille.Geste -= GesteManette; ManetteVeille.Ecoute = false; _tips.Dispose(); _platformMenu.Dispose(); _cardMenu.Dispose(); _vueMenu.Dispose(); }
+            if (disposing) { ManetteVeille.Geste -= GesteManette; ManetteVeille.Ecoute = false; _tips.Dispose(); _platformMenu.Dispose(); _cardMenu.Dispose(); _vueMenu.Dispose(); _triMenu.Dispose(); }
             base.Dispose(disposing);
         }
     }
@@ -1418,6 +1416,8 @@ namespace BTOptimizer
     // un seul back-buffer → défilement fluide sans scintillement, tout en gardant la transparence.
     internal class BufferedFlow : FlowLayoutPanel
     {
+        public BufferedFlow() { Theme.BarresSombres(this); }
+
         protected override CreateParams CreateParams
         {
             get { var cp = base.CreateParams; cp.ExStyle |= 0x02000000; return cp; }  // WS_EX_COMPOSITED
