@@ -669,6 +669,28 @@ namespace BTOptimizer
             return v.HasValue ? (bool?)(v.Value == expected) : null;
         }
 
+        /// <summary>Mode d'alimentation « Meilleures performances ». Refusé, sans rien écrire, si le plan actif l'ignore.</summary>
+        public static void ActiveModePerformances()
+        {
+            if (ModeAlimentation.SansEffet(GetActiveSchemeGuid(), UltimateActive()))
+                throw new InvalidOperationException("le plan actif ignore ce mode, qui ne vaut qu'avec le plan Équilibré. Rien n'a été changé.");
+            SetModeAlim(ModeAlimentation.Performances);
+        }
+
+        /// <summary>Choisit le mode d'alimentation de Windows 11 sur secteur.</summary>
+        public static void SetModeAlim(string mode)
+        {
+            EtatOrigineMachine.AvantModeAlim();
+            Native.EcritModeAlim(mode);
+        }
+
+        /// <summary>null : ce Windows ne sait pas dire quel mode est choisi.</summary>
+        public static bool? ModeAlimEst(string mode)
+        {
+            string lu = Native.LitModeAlim();
+            return lu == null ? (bool?)null : ModeAlimentation.Meme(lu, mode);
+        }
+
         /// <summary>Remet la valeur par défaut que CE Windows donne au paramètre dans le plan actif : elle
         /// varie selon le plan et le processeur. Les valeurs passées ne servent que si elle est illisible.</summary>
         public static void RestorePowerDefault(string subGuid, string settingGuid, int acRepli, int dcRepli)

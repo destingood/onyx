@@ -26,6 +26,7 @@ namespace BTOptimizer.Tests
             Bornes("copilot_off", "Professional", new[] { 19045, 22621, 22631 }, new[] { 17763, 26100, 26300 });
             Bornes("dx_vrr", "Core", new[] { 18362, 19045, 26300 }, new[] { 17763 });
             Bornes("hags", "Core", new[] { 19041, 19045, 26300 }, new[] { 17763 });
+            Bornes("power_mode_max", "Core", new[] { 22000, 26300 }, new[] { 17763, 19045 });
             Bornes("tablet_service_off", "Core", new[] { 17763, 19045, 22000 }, new[] { 22621, 26300 });
             Bornes("notepad_ai_off", "Core", new[] { 22621, 26300 }, new[] { 19045, 22000 });
             Bornes("paint_ai_off", "Professional", new[] { 22621, 26300 }, new[] { 19045, 22000 });

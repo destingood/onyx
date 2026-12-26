@@ -5,6 +5,28 @@ celles qui ne le garantissent pas sont signalées (voir plus bas). Aucune n'util
 d'injection (compatible anticheat), et rien n'est modifié sans ton action. Les versions suivent
 l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche automatiquement.
 
+## v16.24 — Des conseils d'input lag qui ne se contredisent plus
+
+- **Les guides ne réclament plus de réglages inutiles.** « Guide latence » et « Objectif 500 FPS » marquaient en orange des
+  réglages qu'ONYX juge sans effet montré ou réservés à certains PC : HAGS, MPO, optimisations plein écran, minuteur 1 ms…
+  Ils deviennent de simples informations, avec la raison.
+- **Plein écran ou sans bordure : les deux se valent** dans un jeu récent, d'après Microsoft. ONYX ne te pousse plus vers le
+  plein écran exclusif.
+- **Reflex 2 (Frame Warp) dans THE FINALS.** Si tu as le jeu et une GeForce RTX, le guide te dit comment l'activer et ses
+  limites : il réduit le retard quand tu tournes la caméra, pas celui du clic.
+- **Le bon conseil pour ta carte** : Reflex chez NVIDIA, Anti-Lag 2 chez AMD, XeLL chez Intel.
+- **Le Copilote est plus juste** sur la souris à 125 Hz, la génération d'images et le « Low Latency Profile » de Windows 11,
+  qui accélère l'ouverture des applications, pas tes jeux.
+- **Corrigé : la bonne carte graphique.** Sur un PC avec une puce graphique dans le processeur (Ryzen 7000 et 9000 par
+  exemple), ONYX pouvait lire cette puce à la place de ta carte de jeu. Il manquait alors les alertes Reflex et les alertes
+  de pilote à problèmes.
+- **Corrigé :** ouvert depuis Laboratoire ou les Outils, le bouton « Appliquer le pack 500 FPS » ne faisait rien. Il
+  n'apparaît plus que là où il marche. Les messages des packs n'annoncent plus que ce qui est vraiment appliqué.
+- **Trois réglages d'alimentation en plus.** Le mode « Meilleures performances » de Windows 11 (compatible avec le plan
+  Équilibré), le SSD NVMe toujours éveillé et la liaison SATA toujours active. Aucun gain en jeu n'est mesuré à ce jour :
+  ils sont à ta main, dans aucun préréglage.
+- **Le conseil « mode Xbox » reconnaît Windows 11 26H2.**
+
 ## v16.23 — Les pilotes à problèmes sont repérés
 
 - **Ton SSD écrit sans arrêt ? C'est peut-être le pilote NVIDIA.** Les versions 621.14 et 621.24 réécrivent un journal en

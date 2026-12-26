@@ -30,10 +30,13 @@ namespace BTOptimizer
 
         private Font Own(Font f) { _ownedFonts.Add(f); return f; }
 
-        public Fps500Form(Action<string, int> log)
+        /// <param name="packPossible">La fenêtre appelante sait appliquer le pack. Sinon le bouton est masqué :
+        /// ouvert depuis Laboratoire ou les Outils, il fermait la fenêtre sans rien faire.</param>
+        public Fps500Form(Action<string, int> log, bool packPossible = false)
         {
             _log = log;
             Build();
+            _btnPack.Visible = packPossible;
             Load += (s, e) => Reload();
         }
 
@@ -237,43 +240,34 @@ namespace BTOptimizer
                     "Pas de plan Performances : le pilote AMD peut réserver au jeu le CCD à V-Cache.",
                     "Plan Performances — coche « Ryzen X3D à deux CCD : plan Équilibré ».");
             else AddCheck(gWin, PlanPerf(), "Plan d'alimentation performance",
-                "Actif.", "Plan équilibré — coche « Performances ultimes » ou clique Pack 500 FPS.");
+                "Actif.", "Plan équilibré — coche « Performances ultimes ».");
             AddCheck(gWin, Sys.IntEquals(Sys.GetMachine(@"SYSTEM\CurrentControlSet\Control\Power\PowerThrottling", "PowerThrottlingOff"), 1),
                 "Power Throttling désactivé", "Aucun bridage énergétique des processus.",
                 "Windows peut brider le jeu — coche « Désactiver le Power Throttling ».");
-            AddCheck(gWin, Sys.IntEquals(Sys.GetMachine(@"SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "HwSchMode"), 2),
-                "Planification GPU matérielle (HAGS)", "Active.",
-                "Inactive — coche « HAGS » (redémarrage requis).");
+            AddAvis(gWin, "hags", Sys.IntEquals(Sys.GetMachine(@"SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "HwSchMode"), 2),
+                "Planification GPU matérielle (HAGS)");
             AddCheck(gWin, Sys.IntEquals(Sys.GetUser(@"Software\Microsoft\GameBar", "AutoGameModeEnabled"), 1),
                 "Mode Jeu de Windows", "Actif : priorité CPU/GPU au jeu.",
                 "Inactif — coche « Activer le Mode Jeu de Windows ».");
             AddCheck(gWin, Sys.IntEquals(Sys.GetUser(@"System\GameConfigStore", "GameDVR_Enabled"), 0),
                 "Game DVR / captures désactivés", "Aucun enregistrement d'écran en fond (gros mangeur de FPS).",
                 "L'enregistrement de fond coûte des FPS — coche « Désactiver Game DVR ».");
-            AddCheck(gWin, Sys.IntEquals(Sys.GetUser(@"System\GameConfigStore", "GameDVR_FSEBehaviorMode"), 2),
-                "Optimisations plein écran désactivées", "Vrai plein écran exclusif possible.",
-                "Coche « Désactiver les optimisations plein écran ».");
-            AddCheck(gWin, Sys.IntEquals(Sys.GetMachine(@"SOFTWARE\Microsoft\Windows\Dwm", "OverlayTestMode"), 5),
-                "MultiPlane Overlay (MPO) désactivé", "Frame pacing plus régulier sur écrans très rapides.",
-                "Coche « Désactiver le MultiPlane Overlay » (redémarrage).");
+            AddAvis(gWin, "fso_disable", Sys.IntEquals(Sys.GetUser(@"System\GameConfigStore", "GameDVR_FSEBehaviorMode"), 2),
+                "Optimisations plein écran désactivées");
+            AddAvis(gWin, "mpo_off", Sys.IntEquals(Sys.GetMachine(@"SOFTWARE\Microsoft\Windows\Dwm", "OverlayTestMode"), 5),
+                "MultiPlane Overlay (MPO) désactivé");
             AddCheck(gWin, Sys.DxTokenEquals("SwapEffectUpgradeEnable", "1"),
                 "Flip fenêtré (Windows 11)", "Latence de présentation réduite en fenêtré/borderless.",
                 "Coche « Optimisations pour les jeux en fenêtré ».");
-            AddCheck(gWin, Sys.IntEquals(Sys.GetMachine(MMKey, "SystemResponsiveness"), 10),
-                "SystemResponsiveness = 10", "Le multimédia de fond laisse le CPU au jeu.",
-                "Coche « SystemResponsiveness = 10 ».");
-            AddCheck(gWin, Sys.IntEquals(Sys.GetMachine(MMKey, "NoLazyMode"), 1),
-                "MMCSS : mode paresseux désactivé", "Le planificateur multimédia reste réactif en continu.",
-                "Coche « MMCSS : désactiver le mode paresseux (NoLazyMode) ».");
+            AddAvis(gWin, "sysresp", Sys.IntEquals(Sys.GetMachine(MMKey, "SystemResponsiveness"), 10), "SystemResponsiveness = 10");
+            AddAvis(gWin, "mmcss_no_lazy", Sys.IntEquals(Sys.GetMachine(MMKey, "NoLazyMode"), 1), "MMCSS : mode paresseux désactivé");
             AddCheck(gWin, GamesPriorityHigh(),
                 "Priorité CPU « Haute » pour les jeux", "Les jeux compétitifs passent devant les tâches de fond quand le CPU sature.",
                 "Coche « Priorité CPU Haute pour les jeux compétitifs » — utile si des programmes de fond chargent le processeur, sans effet si la carte graphique limite.");
             try
             {
                 double ms = Native.CurrentTimerMs();
-                AddCheck(gWin, ms <= 1.2, "Timer système à 1 ms",
-                    "Actuel : " + ms.ToString("0.0") + " ms.",
-                    "Actuel : " + ms.ToString("0.0") + " ms — active MODE JEU ou la case Timer 1 ms.");
+                AddAvis(gWin, "timer_global", ms <= 1.2, "Timer système à 1 ms (actuel : " + ms.ToString("0.0") + " ms)");
             }
             catch { }
 
@@ -298,7 +292,7 @@ namespace BTOptimizer
             }
             catch { }
             Add(gGames, 2, "Règles d'or (tous les jeux)",
-                "1) V-Sync : OFF dans le jeu. 2) Limite de FPS : 500 ou illimitée (beaucoup de jeux sortent plafonnés à 60/144/237). 3) NVIDIA Reflex : Activé quand il existe.");
+                "1) V-Sync : OFF dans le jeu. 2) Limite de FPS : 500 ou illimitée (beaucoup de jeux sortent plafonnés à 60/144/237). 3) Faible latence (Reflex, Anti-Lag 2 ou XeLL) : activée quand elle existe.");
             Add(gGames, 2, "Pour TENIR 500 FPS",
                 "À 500 FPS on est surtout limité par le CPU : baisse les détails « CPU » (ombres, foule, distance d'affichage, effets), pas seulement la résolution. Presets Bas/Compétitif.");
             Add(gGames, 2, "Jeu absent de la liste ?",
@@ -353,6 +347,12 @@ namespace BTOptimizer
             try { foreach (DisplayInfo.DisplayMode m in DisplayInfo.Query()) if (m.Primary || hz == 0) hz = m.CurrentHz; }
             catch { }
             return hz;
+        }
+
+        /// <summary>Ligne d'un réglage qui a un avis publié : jamais « à régler » si les sources n'y voient pas de gain.</summary>
+        private void AddAvis(ListViewGroup g, string id, bool enPlace, string name)
+        {
+            Add(g, AvisReglages.NiveauGuide(id, enPlace), name, AvisReglages.TexteGuide(id, enPlace));
         }
 
         private void AddCheck(ListViewGroup g, bool ok, string name, string okText, string fixText)

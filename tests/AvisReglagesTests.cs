@@ -83,8 +83,50 @@ namespace BTOptimizer.Tests
                 (CatalogueTests.Source("ShopFix.cs") ?? "").Contains("LetAppsRunInBackground"));
         }
 
+        /// <summary>Les guides et le Copilote ne disent pas l'inverse des avis publiés.</summary>
+        private static void Guides()
+        {
+            foreach (string id in new[] { "hags", "mpo_off", "fso_disable", "timer_global", "sysresp", "mmcss_no_lazy", "dynamic_tick" })
+            {
+                Banc.Egal("guide, " + id + " absent : simple information", "2", AvisReglages.NiveauGuide(id, false).ToString());
+                Banc.Egal("guide, " + id + " en place : simple information", "2", AvisReglages.NiveauGuide(id, true).ToString());
+            }
+            foreach (string id in new[] { "windowed_flip", "game_mode", "gamedvr_off", "power_throttling", "mouse_accel" })
+            {
+                Banc.Egal("guide, " + id + " absent : à régler", "1", AvisReglages.NiveauGuide(id, false).ToString());
+                Banc.Egal("guide, " + id + " en place : bon", "0", AvisReglages.NiveauGuide(id, true).ToString());
+            }
+            Banc.Verifie("guide, HAGS absent : dit à quoi il sert", true, AvisReglages.TexteGuide("hags", false).Contains("génération d'images DLSS")
+                && AvisReglages.TexteGuide("hags", false).Contains("pas un défaut"));
+            Banc.Verifie("guide, minuteur : dit pourquoi c'est inutile", true, AvisReglages.TexteGuide("timer_global", false).Contains("sans gain mesuré"));
+            Banc.Egal("guide, réglage sans avis : pas de texte inventé", "", AvisReglages.TexteGuide("mouse_accel", false));
+
+            string lat = CatalogueTests.Source("LatencyGuideForm.cs") ?? "", cinq = CatalogueTests.Source("Fps500Form.cs") ?? "";
+            string savoir = CatalogueTests.Source("KnowledgeBase.cs") ?? "", princ = CatalogueTests.Source("MainForm.cs") ?? "";
+            foreach (string id in new[] { "hags", "timer_global" })
+                Banc.Verifie("guide latence : " + id + " passe par l'avis", true, lat.Contains("AddAvis(auto, \"" + id + "\""));
+            foreach (string id in new[] { "hags", "fso_disable", "mpo_off", "sysresp", "mmcss_no_lazy", "timer_global" })
+                Banc.Verifie("500 FPS : " + id + " passe par l'avis", true, cinq.Contains("AddAvis(gWin, \"" + id + "\""));
+            Banc.Verifie("guide latence : ne réclame plus le plein écran exclusif", false, lat.Contains("Joue en plein écran exclusif"));
+            Banc.Verifie("guide latence : MSI USB illisible n'est pas « non actif »", true, lat.Contains("msi == false"));
+            Banc.Verifie("Copilote : ne dit plus que l'exclusif bat toujours le sans-bordure", false,
+                savoir.Contains("EXCLUSIF donne moins de latence") || savoir.Contains("chouïa de latence"));
+            Banc.Verifie("Copilote : souris 125 Hz, moyenne exacte", true, savoir.Contains("3,5 ms") && !savoir.Contains("~7 ms d'input lag"));
+            foreach (string mot in new[] { "Frame Warp", "XeLL", "Anti-Lag 2", "Smooth Motion", "Low Latency Profile" })
+                Banc.Verifie("Copilote : connaît " + mot, true, savoir.Contains(mot));
+            Banc.Verifie("The Finals : la fiche cite Frame Warp", true, (CatalogueTests.Source("GameScan.cs") ?? "").Contains("Reflex Frame Warp"));
+
+            // Le bouton du pack ne sert que si la fenêtre appelante sait l'appliquer.
+            Banc.Verifie("500 FPS : bouton du pack masqué hors de l'Optimiseur complet", true, cinq.Contains("_btnPack.Visible = packPossible;"));
+            Banc.Verifie("Optimiseur complet : demande le bouton du pack", true, princ.Contains("new Fps500Form(Log, true)"));
+            Banc.Verifie("500 FPS : ne promet plus le plan Performances par le pack", false, cinq.Contains("ou clique Pack 500 FPS"));
+            Banc.Verifie("packs : le message vient de la sélection réelle", true,
+                Regex.Matches(princ, @"AnnoncePack\.Lignes\(").Count == 2 && !princ.Contains("MPO off"));
+        }
+
         private static void Textes(string src)
         {
+            Guides();
             Banc.Verifie("fso_disable : plus de latence promise", false, CatalogueTests.BlocDe(src, "fso_disable").Contains("moins de latence"));
             Banc.Verifie("hags : cite la Frame Generation", true, CatalogueTests.BlocDe(src, "hags").Contains("Frame Generation"));
             Banc.Verifie("hags : plus de latence promise", false, CatalogueTests.BlocDe(src, "hags").Contains("Réduit la latence"));

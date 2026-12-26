@@ -764,12 +764,8 @@ namespace BTOptimizer
             if (sel.Count == 0) return;
             int reboot = sel.Count(t => t.Reboot);
             string msg = "Appliquer le pack LATENCE MINIMALE ?\n\n"
-                + sel.Count + " optimisations orientées input lag + performances :\n"
-                + "• souris/clavier en prise directe (accélération off, file d'attente)\n"
-                + "• timer 1 ms + tick fixe, priorité planificateur aux jeux\n"
-                + "• alimentation : " + (sel.Any(t => t.Id == "power_ultimate") ? "plan « Performances ultimes » + " : sel.Any(t => t.Id == "x3d_plan_equilibre") ? "plan Équilibré (X3D) + " : "") + "bridage d'alim (throttling) coupé\n"
-                + "• GPU en mode MSI, HAGS, Game Mode, MPO off\n"
-                + "• réseau réactif (Nagle off, throttling off, RSC/QoS)\n\n"
+                + sel.Count + " optimisations orientées input lag + performances, dont :\n"
+                + AnnoncePack.Lignes(sel.Select(t => t.Id).ToList()) + "\n"
                 + "Tout est réversible (sauvegarde .reg automatique)."
                 + (reboot > 0 ? "\n" + reboot + " réglage(s) nécessitent un redémarrage." : "");
             if (MessageBox.Show(this, msg, "⚡ Latence minimale",
@@ -783,7 +779,7 @@ namespace BTOptimizer
         private void OnFps500Open(object sender, EventArgs e)
         {
             bool applyPack;
-            using (var f = new Fps500Form(Log))
+            using (var f = new Fps500Form(Log, true))
             {
                 f.ShowDialog(this);
                 applyPack = f.ApplyPackRequested;
@@ -800,10 +796,8 @@ namespace BTOptimizer
             if (sel.Count == 0) return;
             int reboot = sel.Count(t => t.Reboot);
             string msg = "Appliquer le pack 500 FPS ?\n\n"
-                + sel.Count + " optimisations qui lèvent les freins Windows aux très hauts FPS :\n"
-                + "• GPU : HAGS, vrai plein écran, MPO off, Mode Jeu, Game DVR off\n"
-                + "• CPU : " + (sel.Any(t => t.Id == "power_ultimate") ? "Performances ultimes" : "plan Équilibré (X3D)") + ", état minimal 100 %, zéro throttling\n"
-                + "• planificateur : priorité au jeu, timer 1 ms, MMCSS réactif\n\n"
+                + sel.Count + " optimisations, dont :\n"
+                + AnnoncePack.Lignes(sel.Select(t => t.Id).ToList()) + "\n"
                 + "Rappel honnête : les 500 FPS se DÉBLOQUENT ensuite dans chaque jeu\n"
                 + "(limite de FPS → 500/illimitée, V-Sync off) — le panneau te guide jeu par jeu.\n\n"
                 + "Tout est réversible (sauvegarde .reg automatique)."

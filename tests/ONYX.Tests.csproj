@@ -69,8 +69,10 @@
     <Compile Include="..\src\ProblemesConnus.cs" />
     <Compile Include="..\src\ShadersPrecompiles.cs" />
     <Compile Include="..\src\ModeXbox.cs" />
+    <Compile Include="..\src\ModeAlimentation.cs" />
     <Compile Include="..\src\IntegriteMemoire.cs" />
     <Compile Include="..\src\ReflexJeux.cs" />
+    <Compile Include="..\src\AnnoncePack.cs" />
     <Compile Include="..\src\CoherenceFps.cs" />
     <Compile Include="..\src\JournalJeu.cs" />
     <Compile Include="..\src\ListeSouhaits.cs" />

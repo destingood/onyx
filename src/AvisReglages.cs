@@ -64,6 +64,10 @@ namespace BTOptimizer
                 Pour = "Peut dépanner un ancien jeu qui saccade en plein écran.",
                 Contre = "Microsoft mesure des performances égales au plein écran exclusif pour presque tous les joueurs. Tu perds le passage rapide vers le bureau et les superpositions.",
                 Source = "Microsoft, équipe DirectX", Url = "https://devblogs.microsoft.com/directx/demystifying-full-screen-optimizations/" },
+            new AvisReglage { Id = "power_mode_max", Verdict = VerdictAvis.SelonLePc,
+                Pour = "Microsoft le décrit comme le mode qui privilégie la performance et la réactivité, compatible avec le plan Équilibré.",
+                Contre = "Sans effet hors du plan Équilibré, plus de chaleur, et aucune mesure indépendante d'un gain en jeu trouvée.",
+                Source = "Microsoft Learn, curseur de performance", Url = "https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/customize-power-slider" },
             new AvisReglage { Id = "hags", Verdict = VerdictAvis.SelonLePc, HorsAuto = true,
                 Pour = "Obligatoire pour la génération d'images DLSS (Frame Generation).",
                 Contre = "Sans elle, les essais montrent des écarts minimes, dans un sens ou dans l'autre, et des plantages ont été signalés dans certains jeux.",
@@ -207,6 +211,24 @@ namespace BTOptimizer
         {
             AvisReglage a = De(id);
             return actif && a != null && a.HorsAuto && a.Verdict != VerdictAvis.SelonLePc;
+        }
+
+        /// <summary>Niveau d'une ligne de guide : 0 bon, 1 à régler, 2 simple information. Un réglage écarté ou
+        /// sans effet montré n'est jamais réclamé : les guides disaient l'inverse des avis d'ONYX.</summary>
+        public static int NiveauGuide(string id, bool enPlace)
+        {
+            AvisReglage a = De(id);
+            if (a != null && (a.HorsAuto || a.Verdict == VerdictAvis.SansEffetMontre)) return 2;
+            return enPlace ? 0 : 1;
+        }
+
+        /// <summary>État puis raison, pour une ligne d'information d'un guide ; vide sans avis.</summary>
+        public static string TexteGuide(string id, bool enPlace)
+        {
+            AvisReglage a = De(id);
+            if (a == null) return "";
+            return (enPlace ? "En place. " : "Pas en place, et ce n'est pas un défaut. ")
+                 + (a.Verdict == VerdictAvis.SelonLePc ? a.Pour : a.Contre);
         }
 
         /// <summary>Verdict en quelques mots, pour la carte du réglage.</summary>

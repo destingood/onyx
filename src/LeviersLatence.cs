@@ -19,8 +19,8 @@ namespace BTOptimizer
     ///    et Docker ; réactiver le MPO peut ramener les scintillements qu'on avait supprimés.
     ///    Un utilisateur ne peut pas arbitrer ce qu'on lui cache.
     ///
-    /// 3. Un réglage d'ONYX qui COÛTE de la latence y figure comme les autres. « mpo_off » est
-    ///    dans le préréglage eSport, et il force le compositeur à passer par le chemin de rendu
+    /// 3. Un réglage d'ONYX qui COÛTE de la latence y figure comme les autres. « mpo_off »,
+    ///    activable à la main, force le compositeur à passer par le chemin de rendu
     ///    du GPU : sur une machine à trois écrans, c'est une charge réelle. Le taire parce que
     ///    c'est notre réglage serait le pire des biais.
     /// </summary>

@@ -19,6 +19,32 @@ namespace BTOptimizer
         private const uint SPIF_UPDATEINIFILE = 0x01;
         private const uint SPIF_SENDCHANGE    = 0x02;
 
+        // Windows 11 : absentes de Windows 10, d'où EntryPointNotFoundException à la lecture.
+        [DllImport("powrprof.dll")]
+        private static extern uint PowerGetUserConfiguredACPowerMode(out Guid mode);
+
+        [DllImport("powrprof.dll")]
+        private static extern uint PowerSetUserConfiguredACPowerMode(ref Guid mode);
+
+        /// <summary>Mode d'alimentation choisi sur secteur ; null si ce Windows ne sait pas le dire.</summary>
+        public static string LitModeAlim()
+        {
+            try
+            {
+                Guid mode;
+                return PowerGetUserConfiguredACPowerMode(out mode) == 0 ? mode.ToString() : null;
+            }
+            catch (EntryPointNotFoundException) { return null; }
+        }
+
+        /// <summary>Choisit le mode sur secteur. Passer par Sys.SetModeAlim, qui note l'état d'origine.</summary>
+        public static void EcritModeAlim(string mode)
+        {
+            Guid g = Guid.Parse(mode);
+            uint code = PowerSetUserConfiguredACPowerMode(ref g);
+            if (code != 0) throw new InvalidOperationException("Mode d'alimentation refusé par Windows (code " + code + ").");
+        }
+
         /// <summary>Applique [seuil1, seuil2, accélération] immédiatement dans la session.</summary>
         public static void SetMouseParams(int threshold1, int threshold2, int acceleration)
         {

@@ -78,6 +78,31 @@ namespace BTOptimizer
             return null;
         }
 
+        /// <summary>L'option de faible latence à chercher dans les jeux, selon la carte.</summary>
+        public static string ConseilLatence(string gpu)
+        {
+            string marque = Marque(gpu);
+            if (marque == "nvidia")
+                return "Active « NVIDIA Reflex » dans chaque jeu qui le propose. Le gain est net quand la carte graphique est saturée, presque nul sinon.";
+            if (marque == "amd")
+                return "Si le jeu propose « Anti-Lag 2 », active-le. Sinon, active « Radeon Anti-Lag » pour ce jeu dans AMD Software. "
+                     + "Le gain se voit quand la carte graphique est saturée.";
+            if (gpu != null && gpu.IndexOf("Intel", StringComparison.OrdinalIgnoreCase) >= 0)
+                return "Dans un jeu compatible XeSS 2 ou 3, active l'option de faible latence d'Intel (XeLL).";
+            return "Active l'option de faible latence du jeu : Reflex (NVIDIA), Anti-Lag 2 (AMD) ou XeLL (Intel).";
+        }
+
+        /// <summary>Reflex 2 (« Frame Warp ») dans THE FINALS, seul jeu compatible au 26/12/2026 ; null si la carte
+        /// n'est pas une GeForce RTX. Conditions et limites : annonce et guide NVIDIA du 09/12/2026
+        /// (nvidia.com/en-us/geforce/news/reflex-2-frame-warp-available-now-in-the-finals/).</summary>
+        public static string FrameWarp(string gpu)
+        {
+            if (gpu == null || gpu.IndexOf("GeForce RTX", StringComparison.OrdinalIgnoreCase) < 0) return null;
+            return "Active « NVIDIA Reflex Frame Warp » (réglages du jeu, « All Settings »). Il réduit le retard quand tu tournes la caméra, "
+                 + "pas celui du clic. NVIDIA le conseille au-dessus de 70 FPS, sans limite d'images et V-Sync coupée (jeu et pilote). "
+                 + "Il ne marche pas avec la génération d'images DLSS.";
+        }
+
         private static bool? Zero(Regex r, string texte)
         {
             if (texte == null) return null;

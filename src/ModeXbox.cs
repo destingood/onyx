@@ -15,7 +15,7 @@ namespace BTOptimizer
     /// graphique intégrée seule (elle prend sa mémoire dans la RAM). Jamais présenté comme un gain
     /// de FPS.
     ///
-    /// Disponibilité (Microsoft, ElevenForum) : Windows 11 24H2 et 25H2 à partir de la révision
+    /// Disponibilité (Microsoft, ElevenForum) : Windows 11 24H2, 25H2 et 26H2 à partir de la révision
     /// 8328 (KB5083631, 30 avril 2026), 26H1 (28000) à partir de 2179. Ailleurs on se tait.
     ///
     /// Logique pure, lecture seule. Réversible par nature : Win+F11 entre et sort du mode.
@@ -29,7 +29,7 @@ namespace BTOptimizer
         /// <summary>Le mode Xbox est-il proposé par ce Windows ? Build et révision (UBR).</summary>
         public static bool Disponible(int build, int ubr)
         {
-            if (build == 26100 || build == 26200) return ubr >= 8328;
+            if (build == 26100 || build == 26200 || build == 26300) return ubr >= 8328;   // mêmes mises à jour (KB5127648)
             if (build == 28000) return ubr >= 2179;
             return false;   // Insider ou build inconnu : on ne promet rien
         }

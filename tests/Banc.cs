@@ -101,8 +101,10 @@ namespace BTOptimizer.Tests
             ProblemesConnusTests.Tout();
             ShadersPrecompilesTests.Tout();
             ModeXboxTests.Tout();
+            ModeAlimentationTests.Tout();
             IntegriteMemoireTests.Tout();
             ReflexJeuxTests.Tout();
+            AnnoncePackTests.Tout();
             CoherenceFpsTests.Tout();
             LatenceReelleTests.Tout();
             EtatOrigineTests.Tout();

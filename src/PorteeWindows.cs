@@ -58,6 +58,8 @@ namespace BTOptimizer
                 ApresMax = "Copilot y est une application à désinstaller, cette stratégie ne l'atteint plus" } },
             // devblogs.microsoft.com/directx/os-variable-refresh-rate
             { "dx_vrr", new Regle { Min = 18362 } },
+            // learn.microsoft.com/windows/win32/api/powrprof/nf-powrprof-powersetuserconfiguredacpowermode : Windows 11.
+            { "power_mode_max", new Regle { Min = 22000 } },
             // Planification GPU à accélération matérielle : Windows 10 2004.
             { "hags", new Regle { Min = 19041 } },
             // learn.microsoft.com/windows/client-management/manage-notepad : Windows 11 22H2, Bloc-notes 11.2503.16.0.

@@ -2060,6 +2060,62 @@ namespace BTOptimizer
                 Check  = () => Sys.PowerAcEquals(SubDisk, DiskIdle, 0)
             });
 
+            // Valeurs d'usine lues dans Windows (26300) : Performances élevées met 0 sur secteur, Équilibré 15 et 100 ms.
+            // learn.microsoft.com/windows-hardware/design/component-guidelines/power-management-for-storage-hardware-devices-nvme
+            const string NvmePrimaire   = "fc95af4d-40e7-4b6d-835a-56d131dbc80e";
+            const string NvmeSecondaire = "dbc9e238-6de9-49e3-92cd-8c2b4946b472";
+
+            list.Add(new Tweak
+            {
+                Id = "nvme_veille_off", Category = Cat.Alim,
+                Risque = Risque.AnnulationNonGarantie, Preuve = NiveauPreuve.NonMesure,
+                Name = "SSD NVMe toujours éveillé (sur secteur)",
+                Desc = "Interdit à Windows d'endormir le SSD NVMe entre deux lectures, comme le fait le plan Performances élevées. "
+                     + "Utile seulement avec le plan Équilibré : Performances élevées et ultimes le font déjà. "
+                     + "Le réveil évité se compte en millièmes de seconde et aucun gain en jeu n'est mesuré. "
+                     + "Contrepartie : le SSD consomme et chauffe un peu plus au repos. Sur batterie, rien ne change.",
+                Apply  = () => { Sys.SetPowerValue(SubDisk, NvmePrimaire, 0, 50); Sys.SetPowerValue(SubDisk, NvmeSecondaire, 0, 100); },
+                Revert = () => { Sys.RestorePowerDefault(SubDisk, NvmePrimaire, 15, 50); Sys.RestorePowerDefault(SubDisk, NvmeSecondaire, 100, 100); },
+                Check  = () =>
+                {
+                    bool? un = Sys.PowerAcEquals(SubDisk, NvmePrimaire, 0), deux = Sys.PowerAcEquals(SubDisk, NvmeSecondaire, 0);
+                    if (un == false || deux == false) return false;
+                    return un == null || deux == null ? (bool?)null : true;
+                }
+            });
+
+            // 0 = « Link power management is not used » ; Performances élevées l'utilise, Équilibré met 1 (HIPM).
+            // learn.microsoft.com/windows-hardware/customize/power-settings/disk-settings-link-power-management-mode---hipm-dipm
+            const string SataLien = "0b2d69d7-a2a1-449c-9680-f91c70521c60";
+
+            list.Add(new Tweak
+            {
+                Id = "sata_veille_off", Category = Cat.Alim,
+                Risque = Risque.AnnulationNonGarantie, Preuve = NiveauPreuve.NonMesure,
+                Name = "Liaison SATA toujours active (SSD et disques SATA, sur secteur)",
+                Desc = "Garde la liaison SATA éveillée, comme le fait le plan Performances élevées. À essayer si un SSD ou un disque SATA "
+                     + "provoque de petits gels. Inutile si tous tes disques sont en NVMe. Aucun gain en jeu n'est mesuré. "
+                     + "Contrepartie : un peu plus de consommation. Sur batterie, rien ne change.",
+                Apply  = () => Sys.SetPowerValue(SubDisk, SataLien, 0, 1),
+                Revert = () => Sys.RestorePowerDefault(SubDisk, SataLien, 1, 1),
+                Check  = () => Sys.PowerAcEquals(SubDisk, SataLien, 0)
+            });
+
+            list.Add(new Tweak
+            {
+                Id = "power_mode_max", Category = Cat.Alim,
+                Preuve = NiveauPreuve.NonMesure,
+                Name = "Mode d'alimentation « Meilleures performances » (Windows 11)",
+                Desc = "Le même choix que dans Paramètres, Système, Alimentation, sur secteur. Il ne vaut qu'avec le plan Équilibré "
+                     + "ou un plan qui en dérive : avec Performances élevées ou ultimes, Windows l'ignore et ONYX ne l'applique pas. "
+                     + "Le processeur monte plus vite en fréquence. Attention sur AMD : Windows y prévoit aussi un état minimal du processeur à 0 %, "
+                     + "ce qui peut annuler le réglage ONYX qui le met à 100 %. Gain non mesuré : compare avant et après dans ton jeu. "
+                     + "Contrepartie : plus de chaleur et de consommation. Windows peut passer outre, par exemple en économie d'énergie.",
+                Apply  = () => Sys.ActiveModePerformances(),
+                Revert = () => Sys.SetModeAlim(ModeAlimentation.Equilibre),
+                Check  = () => Sys.ModeAlimEst(ModeAlimentation.Performances)
+            });
+
             list.Add(new Tweak
             {
                 Id = "llmnr_off", Category = Cat.Reseau, Recommended = true,

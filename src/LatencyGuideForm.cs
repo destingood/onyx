@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace BTOptimizer
@@ -57,7 +58,7 @@ namespace BTOptimizer
             _list = new ListView
             {
                 Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, ShowGroups = true,
-                HeaderStyle = ColumnHeaderStyle.Nonclickable, Font = Own(new Font("Segoe UI", 9.5f))
+                HeaderStyle = ColumnHeaderStyle.Nonclickable, ShowItemToolTips = true, Font = Own(new Font("Segoe UI", 9.5f))
             };
             _list.Columns.Add("Levier", 250);
             _list.Columns.Add("État / conseil", 380);
@@ -117,11 +118,50 @@ namespace BTOptimizer
             string icon = level == 0 ? "✓ " : (level == 1 ? "! " : "• ");
             Color c = level == 0 ? Color.FromArgb(0, 140, 80)
                     : (level == 1 ? Color.FromArgb(190, 120, 0) : Color.FromArgb(90, 95, 105));
-            var it = new ListViewItem(icon + name) { Group = g, UseItemStyleForSubItems = false, ForeColor = c };
+            var it = new ListViewItem(icon + name) { Group = g, UseItemStyleForSubItems = false, ForeColor = c, ToolTipText = advice };
             if (level != 2) it.Font = _bold;
             var sub = it.SubItems.Add(advice);
             sub.ForeColor = c;
             _list.Items.Add(it);
+        }
+
+        /// <summary>Ligne d'un réglage qui a un avis publié : jamais « à régler » si les sources n'y voient pas de gain.</summary>
+        private void AddAvis(ListViewGroup g, string id, bool enPlace, string name)
+        {
+            Add(g, AvisReglages.NiveauGuide(id, enPlace), name, AvisReglages.TexteGuide(id, enPlace));
+        }
+
+        /// <summary>Conseils selon la carte et les jeux installés. WMI et recherche des jeux hors du fil graphique.</summary>
+        private void AjouteConseilsCarte(ListViewGroup g)
+        {
+            Task.Run(() =>
+            {
+                string gpu = null, warp = null;
+                try
+                {
+                    Diagnostics.GpuDrv carte = Diagnostics.GpuDriver();
+                    gpu = carte == null ? null : carte.Name;
+                    warp = ReflexJeux.FrameWarp(gpu);
+                    if (warp != null)
+                    {
+                        List<GameScan.GameInfo> jeux = GameScan.Known().FindAll(j => j.Name == "The Finals");
+                        GameScan.Detect(jeux);
+                        if (!jeux.Exists(j => j.Detected)) warp = null;
+                    }
+                }
+                catch { warp = null; } // carte ou jeux illisibles : il reste le conseil général
+                try
+                {
+                    BeginInvoke((Action)(() =>
+                    {
+                        // Rafraîchi entre-temps : ce groupe n'est plus affiché.
+                        if (IsDisposed || !_list.Groups.Contains(g)) return;
+                        Add(g, 2, "Faible latence dans le jeu", ReflexJeux.ConseilLatence(gpu));
+                        if (warp != null) Add(g, 2, "THE FINALS : Reflex 2 (Frame Warp)", warp);
+                    }));
+                }
+                catch (InvalidOperationException) { } // fenêtre fermée avant la fin
+            });
         }
 
         private void Reload()
@@ -158,10 +198,7 @@ namespace BTOptimizer
             try
             {
                 double ms = Native.CurrentTimerMs();
-                if (ms > 1.2)
-                    Add(auto, 1, "Timer système à 1 ms", "Actuel " + ms.ToString("0.0") + " ms — active MODE JEU ou la case Timer.");
-                else
-                    Add(auto, 0, "Timer système à 1 ms", "Actuel " + ms.ToString("0.0") + " ms.");
+                AddAvis(auto, "timer_global", ms <= 1.2, "Timer à 1 ms (actuel : " + ms.ToString("0.0") + " ms)");
             }
             catch { }
 
@@ -180,7 +217,8 @@ namespace BTOptimizer
             {
                 bool? msi = Sys.MsiActiveForClass(Sys.MsiUsbClass);
                 if (msi == true) Add(auto, 0, "Mode MSI sur les contrôleurs USB", "Interruptions directes pour souris/clavier.");
-                else Add(auto, 1, "Mode MSI sur les contrôleurs USB", "Non actif — coche « Mode MSI sur les contrôleurs USB ».");
+                else if (msi == false) Add(auto, 2, "Mode MSI sur les contrôleurs USB",
+                    "Un contrôleur ne le déclare pas. L'effet dépend du PC : « Mode MSI sur les contrôleurs USB », à mesurer avant/après.");
             }
             catch { }
 
@@ -188,8 +226,7 @@ namespace BTOptimizer
             try
             {
                 bool hags = Sys.IntEquals(Sys.GetMachine(@"SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "HwSchMode"), 2);
-                Add(auto, hags ? 0 : 1, "Planification GPU matérielle (HAGS)",
-                    hags ? "Active." : "Inactive — coche « HAGS » (redémarrage).");
+                AddAvis(auto, "hags", hags, "Planification GPU matérielle (HAGS)");
             }
             catch { }
 
@@ -210,16 +247,15 @@ namespace BTOptimizer
             catch { }
 
             // ---- Rappels non détectables (le plus gros levier réel) ----
-            Add(todo, 2, "NVIDIA Reflex : ON en jeu",
-                "Le réducteur de latence n°1 aujourd'hui. Active « Reflex / Faible latence » dans chaque jeu (Valorant, CS2, Fortnite, OW2, COD...).");
             Add(todo, 2, "Souris à 1000 Hz+ (polling)",
                 "Règle la fréquence d'interrogation au maximum dans le logiciel de ta souris (G HUB, etc.).");
-            Add(todo, 2, "Plein écran EXCLUSIF",
-                "Joue en plein écran exclusif, pas en fenêtré sans bordure, quand tu veux la latence la plus basse.");
+            Add(todo, 2, "Plein écran ou sans bordure",
+                "Dans un jeu récent, les deux se valent d'après Microsoft. Ferme les superpositions inutiles, qui peuvent ajouter un léger retard. « Optimiser et mesurer » (page Optimisations) relève le mode réel de ton jeu.");
             Add(todo, 2, "Écran : câble DisplayPort + OSD",
                 "La fréquence max exige souvent le câble DisplayPort fourni et le bon mode dans le menu (OSD) de l'écran.");
             Add(todo, 2, "VRR / G-Sync activé",
-                "Active G-Sync/FreeSync sur l'écran de jeu (panneau NVIDIA) : moins de déchirure et de latence de présentation.");
+                "Active G-Sync/FreeSync sur l'écran de jeu et garde les FPS un peu sous sa fréquence : plus de déchirure, sans le retard de la V-Sync classique.");
+            AjouteConseilsCarte(todo);
 
             _list.EndUpdate();
             Cursor = Cursors.Default;

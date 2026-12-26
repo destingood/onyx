@@ -338,6 +338,8 @@ namespace BTOptimizer
             "store_auto_update_off", "wu_reboot_off", "driver_search_off",
             // Alerte ou fonction retirée, sans gain.
             "low_disk_warning_off", "no_lock_screen", "clipboard_history_off",
+            // Alimentation : aucune mesure en jeu publiée, et le mode peut défaire proc_min_100 sur AMD.
+            "power_mode_max", "nvme_veille_off", "sata_veille_off",
         };
 
         /// <summary>Preset Benchmark : tout SAUF les réglages au choix, ceux que les avis publiés déconseillent, ceux qui réduisent la sécurité et

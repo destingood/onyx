@@ -92,6 +92,24 @@ namespace BTOptimizer.Tests
                 Banc.Verifie(id + " : « Rétablir » remet le mode efficace (3)", true, turbo.Contains(", 3, 3)"));
             }
 
+            // 26/12/2026 : alimentation. Aucune mesure publiée en jeu, donc hors préréglages.
+            string auChoixAlim = Regex.Match(Source("Hardware.cs") ?? "", @"AuChoix =\s*\{[^}]*\}").Value;
+            foreach (string id in new[] { "power_mode_max", "nvme_veille_off", "sata_veille_off" })
+            {
+                string bloc = BlocDe(src, id);
+                Banc.Verifie(id + " : rangé dans Alimentation, gain non mesuré", true,
+                    bloc.Contains("Category = Cat.Alim") && bloc.Contains("Preuve = NiveauPreuve.NonMesure"));
+                Banc.Verifie(id + " : dans aucun préréglage", true, bloc != "" && !bloc.Contains("Recommended = true")
+                    && !bloc.Contains("Esport = true") && auChoixAlim.Contains("\"" + id + "\""));
+                Banc.Verifie(id + " : relu et réversible", true, Regex.IsMatch(bloc, @"\bCheck\s*= ") && Regex.IsMatch(bloc, @"\bRevert\s*= "));
+            }
+            string modeMax = BlocDe(src, "power_mode_max");
+            Banc.Verifie("power_mode_max : dit qu'il lui faut le plan Équilibré et ce qu'il fait à proc_min_100", true,
+                modeMax.Contains("plan Équilibré") && modeMax.Contains("état minimal du processeur"));
+            foreach (string id in new[] { "nvme_veille_off", "sata_veille_off" })
+                Banc.Verifie(id + " : « Rétablir » remet la valeur d'usine du plan actif", true,
+                    BlocDe(src, id).Contains("Sys.RestorePowerDefault("));
+
             // 25/12/2026 : préréglages « plus de FPS, moins de latence ».
             string profils = BlocDe(src, "profils_jeux_auto");
             Banc.Verifie("profils_jeux_auto : dans Recommandé et eSport", true,

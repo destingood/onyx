@@ -109,6 +109,13 @@ namespace BTOptimizer
             Capture(new EtatOrigine.Item { Genre = "service", Cible = nom, Nom = "" }, "service " + nom);
         }
 
+        /// <summary>À appeler avant de changer le mode d'alimentation sur secteur. Mode illisible : NonCouvert.</summary>
+        public static void AvantModeAlim()
+        {
+            if (_entree == null) return;
+            Capture(new EtatOrigine.Item { Genre = "mode", Cible = "secteur", Nom = "" }, "mode d'alimentation");
+        }
+
         /// <summary>À appeler avant d'activer ou désactiver une tâche planifiée. État illisible : NonCouvert.</summary>
         public static void AvantTache(string chemin)
         {
@@ -261,6 +268,11 @@ namespace BTOptimizer
                         Valeur = inactive == null ? "inconnue" : inactive.Value ? "inactive" : "active"
                     };
                 }
+                case "mode":
+                {
+                    string mode = Native.LitModeAlim();
+                    return new EtatOrigine.Item { Genre = "mode", Cible = modele.Cible, Nom = modele.Nom ?? "", Existe = mode != null, Valeur = mode };
+                }
                 default:
                     throw new NotSupportedException("Genre non pris en charge : " + modele.Genre);
             }
@@ -272,6 +284,7 @@ namespace BTOptimizer
         /// alim : index AC puis DC du plan capturé, puis /setactive s'il est le plan actif.
         /// service : type de démarrage (sc config), puis démarrage (refus = erreur) ou arrêt (refus toléré).
         /// tache : réactivée ou désactivée, puis relue.
+        /// mode : mode d'alimentation d'avant, puis relu.
         /// </summary>
         public static void Restaure(EtatOrigine.Item origine)
         {
@@ -355,6 +368,16 @@ namespace BTOptimizer
                     // schtasks /change ne lève pas : on relit pour qu'un refus garde le journal intact.
                     if (Sys.ScheduledTaskDisabled(origine.Cible) == active)
                         throw new InvalidOperationException("Tâche " + origine.Cible + " : " + (active ? "réactivation" : "désactivation") + " refusée.");
+                    return;
+                }
+                case "mode":
+                {
+                    string mode = ModeAlimentation.AEcrire(origine.Valeur);
+                    if (mode == null) throw new FormatException("Mode d'alimentation illisible : " + origine.Valeur);
+                    Native.EcritModeAlim(mode);
+                    // Windows peut garder un autre choix : on relit pour qu'un refus garde le journal intact.
+                    if (!ModeAlimentation.Meme(Native.LitModeAlim(), mode))
+                        throw new InvalidOperationException("Mode d'alimentation : rétablissement non pris en compte par Windows.");
                     return;
                 }
                 default:

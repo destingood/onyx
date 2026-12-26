@@ -180,6 +180,17 @@ namespace BTOptimizer.Tests
                 ConstatsMateriel.IndexCartePilote(new[] { "AMD Radeon(TM) Graphics", "NVIDIA GeForce RTX 4080 SUPER" }) == 1);
             Banc.Verifie("pilote : iGPU Intel puis carte dédiée", true,
                 ConstatsMateriel.IndexCartePilote(new[] { "Intel(R) UHD Graphics 770", "NVIDIA GeForce RTX 4070" }) == 1);
+            // Toute lecture « la » carte passe par cette règle : prendre la première listée donnait
+            // le conseil AMD, et taisait les constats Reflex et pilotes NVIDIA, sur un Ryzen avec une GeForce.
+            string diag = CatalogueTests.Source("Diagnostics.cs") ?? "";
+            int gd = diag.IndexOf("public static GpuDrv GpuDriver()", System.StringComparison.Ordinal);
+            int suite = gd < 0 ? -1 : diag.IndexOf("public static int GpuDriverAgeDays()", gd, System.StringComparison.Ordinal);
+            Banc.Verifie("pilote : GpuDriver choisit la carte du jeu", true,
+                suite > gd && diag.Substring(gd, suite - gd).Contains("ConstatsMateriel.IndexCartePilote("));
+            string mon = CatalogueTests.Source("HwMonitor.cs") ?? "";
+            int gn = mon.IndexOf("private static string GpuNameWmi()", System.StringComparison.Ordinal);
+            Banc.Verifie("moniteur : le nom affiché est celui de la carte du jeu", true,
+                gn >= 0 && mon.Substring(gn, 900).Contains("ConstatsMateriel.IndexCartePilote("));
             Banc.Verifie("pilote : iGPU seul → l'iGPU", true, ConstatsMateriel.IndexCartePilote(new[] { "AMD Radeon(TM) Graphics" }) == 0);
             Banc.Verifie("pilote : adaptateurs virtuels écartés", true,
                 ConstatsMateriel.IndexCartePilote(new[] { "Microsoft Basic Display Adapter", "Parsec Virtual Display Adapter" }) == -1);

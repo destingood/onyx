@@ -18,7 +18,10 @@ namespace BTOptimizer.Tests
             Banc.Verifie("25H2 révision 8327 : pas encore", false, ModeXbox.Disponible(26200, 8327));
             Banc.Verifie("26H1 révision 2179 : disponible", true, ModeXbox.Disponible(28000, 2179));
             Banc.Verifie("23H2 : non", false, ModeXbox.Disponible(22631, 9999));
-            Banc.Verifie("Insider 26300 : on se tait", false, ModeXbox.Disponible(26300, 9999));
+            // KB5127648 sert 26100, 26200 et 26300 avec la même révision (9711).
+            Banc.Verifie("26H2 (26300) révision 8328 : disponible", true, ModeXbox.Disponible(26300, 8328));
+            Banc.Verifie("26H2 (26300) révision 8327 : pas encore", false, ModeXbox.Disponible(26300, 8327));
+            Banc.Verifie("Insider 26400 : on se tait", false, ModeXbox.Disponible(26400, 9999));
 
             // ---- Puces intégrées
             Banc.Verifie("Radeon(TM) Graphics : intégrée", true, ModeXbox.EstIntegree("AMD Radeon(TM) Graphics"));

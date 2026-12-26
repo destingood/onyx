@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Management;
@@ -115,13 +116,11 @@ namespace BTOptimizer
             string best = "GPU";
             try
             {
+                var noms = new List<string>();
                 using (var s = new ManagementObjectSearcher("SELECT Name FROM Win32_VideoController"))
-                    foreach (ManagementObject mo in s.Get())
-                    {
-                        string n = Convert.ToString(mo["Name"]);
-                        if (!string.IsNullOrEmpty(n) && n.IndexOf("microsoft", StringComparison.OrdinalIgnoreCase) < 0)
-                        { best = n; break; }
-                    }
+                    foreach (ManagementObject mo in s.Get()) noms.Add(Convert.ToString(mo["Name"]));
+                int i = ConstatsMateriel.IndexCartePilote(noms);
+                if (i >= 0) best = noms[i];
             }
             catch { }
             _gpuNameWmi = best;

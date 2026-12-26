@@ -59,6 +59,24 @@ namespace BTOptimizer.Tests
             Banc.Verifie("RX + Reflex coupé : rien", true, ReflexJeux.Constat("Black Ops 6", Rx, false, true, "AMD Anti-Lag 2") == null);
             Banc.Verifie("clé inconnue : rien", true, ReflexJeux.Constat("Overwatch", Rtx, null, null, null) == null);
             Banc.Verifie("carte inconnue : rien", true, ReflexJeux.Constat("Overwatch", null, false, false, null) == null);
+
+            // ---- Conseil selon la marque
+            Banc.Verifie("conseil RTX : Reflex", true, ReflexJeux.ConseilLatence(Rtx).Contains("NVIDIA Reflex") && !ReflexJeux.ConseilLatence(Rtx).Contains("Anti-Lag"));
+            Banc.Verifie("conseil RX : Anti-Lag 2", true, ReflexJeux.ConseilLatence(Rx).Contains("Anti-Lag 2") && !ReflexJeux.ConseilLatence(Rx).Contains("Reflex"));
+            Banc.Verifie("conseil Arc : XeLL", true, ReflexJeux.ConseilLatence("Intel(R) Arc(TM) B580 Graphics").Contains("XeLL"));
+            string tous = ReflexJeux.ConseilLatence(null);
+            Banc.Verifie("conseil carte inconnue : cite les trois", true, tous.Contains("Reflex") && tous.Contains("Anti-Lag 2") && tous.Contains("XeLL"));
+
+            // ---- Reflex 2 / Frame Warp (NVIDIA, 09/12/2026) : GeForce RTX seulement
+            string fw = ReflexJeux.FrameWarp(Rtx);
+            Banc.Verifie("Frame Warp : proposé sur GeForce RTX", true, fw != null);
+            Banc.Verifie("Frame Warp : portable et RTX 20 compris", true,
+                ReflexJeux.FrameWarp("NVIDIA GeForce RTX 4070 Laptop GPU") != null && ReflexJeux.FrameWarp("NVIDIA GeForce RTX 2060") != null);
+            Banc.Verifie("Frame Warp : ni GTX, ni Radeon, ni station de travail, ni inconnue", true,
+                ReflexJeux.FrameWarp("NVIDIA GeForce GTX 1660") == null && ReflexJeux.FrameWarp(Rx) == null
+                && ReflexJeux.FrameWarp("NVIDIA RTX A4000") == null && ReflexJeux.FrameWarp(null) == null);
+            Banc.Verifie("Frame Warp : dit ses limites (clic, génération d'images, V-Sync, 70 FPS)", true, fw != null
+                && fw.Contains("pas celui du clic") && fw.Contains("génération d'images") && fw.Contains("V-Sync") && fw.Contains("70 FPS"));
         }
     }
 }

@@ -16,12 +16,13 @@ namespace BTOptimizer
     internal static class EtatOrigine
     {
         /// <summary>
-        /// Un élément capturé. Genre : "reg", "cle", "alim", "service" ou "tache".
+        /// Un élément capturé. Genre : "reg", "cle", "alim", "service", "tache" ou "mode".
         /// reg : Cible = chemin complet (RegistryKey.Name), Nom = valeur ("" = par défaut), Kind = RegistryValueKind, Valeur encodée.
         /// cle : Cible = chemin complet, Existe = la clé existait.
         /// alim : Cible = "plan\sous-groupe" (GUID du plan actif à la capture, voir CibleAlim), Nom = GUID du paramètre, Valeur = "ac;dc;plan" (décimal).
         /// service : Cible = nom du service, Valeur = "start;delayed;running" (start = -1 si absent ; delayed, running = 0/1).
         /// tache : Cible = chemin de la tâche, Valeur = "active", "inactive" ou "inconnue".
+        /// mode : Cible = "secteur", Valeur = identifiant du mode d'alimentation de Windows 11.
         /// </summary>
         public sealed class Item
         {

@@ -805,13 +805,13 @@ namespace BTOptimizer
         {
             try
             {
+                var noms = new List<string>();
+                var cartes = new List<GpuDrv>();
                 using (var s = new ManagementObjectSearcher("SELECT Name,DriverVersion,DriverDate FROM Win32_VideoController"))
                 {
                     foreach (ManagementObject mo in s.Get())
                     {
                         string name = Convert.ToString(mo["Name"]) ?? "";
-                        string low = name.ToLowerInvariant();
-                        if (low.Contains("microsoft") || low.Contains("basic") || low.Contains("parsec") || low.Contains("virtual")) continue;
                         int age = -1;
                         string dd = Convert.ToString(mo["DriverDate"]);
                         if (dd != null && dd.Length >= 8)
@@ -823,9 +823,13 @@ namespace BTOptimizer
                             }
                             catch { }
                         }
-                        return new GpuDrv { Name = name, Version = Convert.ToString(mo["DriverVersion"]) ?? "", AgeDays = age };
+                        noms.Add(name);
+                        cartes.Add(new GpuDrv { Name = name, Version = Convert.ToString(mo["DriverVersion"]) ?? "", AgeDays = age });
                     }
                 }
+                // La carte du jeu : WMI liste souvent la puce intégrée au processeur en premier.
+                int i = ConstatsMateriel.IndexCartePilote(noms);
+                if (i >= 0) return cartes[i];
             }
             catch { }
             return null;

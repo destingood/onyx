@@ -118,7 +118,7 @@ namespace BTOptimizer
                 G("PUBG: BATTLEGROUNDS", 578080, "PUBG", null, A("PUBG"),
                     "Paramètres → Graphismes : « Fréquence d'images » → Illimitée. V-Sync : Off."),
                 G("The Finals", 2073850, "The Finals", null, A("The Finals"),
-                    "Paramètres → Vidéo : « Limite de FPS » → 500. V-Sync : Off, Reflex : Activé."),
+                    "Paramètres → Vidéo : « Limite de FPS » → 500. V-Sync : Off, Reflex : Activé. GeForce RTX : essaie « NVIDIA Reflex Frame Warp », sans limite de FPS ni génération d'images."),
                 G("Marvel Rivals", 2767030, "MarvelRivals", null, A("Marvel Rivals"),
                     "Paramètres → Affichage : « Limite d'images/s » → 500 / Illimitée. V-Sync : Off, Reflex : Activé."),
                 G("Team Fortress 2", 440, "Team Fortress 2", null, A("Team Fortress"),
