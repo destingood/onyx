@@ -15,13 +15,27 @@ namespace BTOptimizer
 
         public static void Lignes(string chemin, IEnumerable<string> lignes) { Remplace(chemin, tmp => File.WriteAllLines(tmp, lignes)); }
 
+        /// <summary>Efface le fichier ; sans erreur s'il n'existe pas.</summary>
+        public static void Efface(string chemin) { Insiste(() => File.Delete(chemin)); }
+
+        /// <summary>Recommence pendant 150 ms au plus : un antivirus ou l'indexation de Windows tient souvent un fichier
+        /// juste après son écriture. Au-delà, l'erreur remonte à l'appelant.</summary>
+        public static void Insiste(Action geste)
+        {
+            for (int attente = 10; ; attente *= 2)
+            {
+                try { geste(); return; }
+                catch (Exception ex) when (attente <= 80 && (ex is IOException || ex is UnauthorizedAccessException)) { System.Threading.Thread.Sleep(attente); }
+            }
+        }
+
         private static void Remplace(string chemin, Action<string> ecrit)
         {
             string tmp = chemin + "." + Guid.NewGuid().ToString("N").Substring(0, 8) + ".tmp";   // deux enregistrements à la fois ne se mélangent pas
             try
             {
                 ecrit(tmp);
-                File.Move(tmp, chemin, true);
+                Insiste(() => File.Move(tmp, chemin, true));
             }
             catch
             {

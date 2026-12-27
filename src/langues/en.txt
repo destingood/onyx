@@ -9776,3 +9776,68 @@ Limite d'origine (100 %)	Factory limit (100%)
 Maximum permis par le pilote	Driver's maximum
 CPU débloqué : l'overclock (PBO, Curve Optimizer) se règle au BIOS, pas dans Windows.	Unlocked CPU: overclocking (PBO, Curve Optimizer) is done in the BIOS, not in Windows.
 • ONYX tient sur les petits écrans. Sur un portable en 1366×768, les fenêtres les plus hautes perdaient leurs boutons du bas : elles s'adaptent maintenant à l'écran et défilent si besoin. La « Chaîne d'entrée » montre aussi tous ses leviers.	• ONYX fits small screens. On a 1366×768 laptop, the tallest windows used to lose their bottom buttons: they now adapt to the screen and scroll when needed. The “Input chain” window also shows all its levers.
+Alimentation	Power supply
+Barrette {0}	Stick {0}
+Barrettes non lues	Sticks not read
+Batterie	Battery
+Boîtier	Case
+Capacité	Capacity
+Capacité non lue ici	Capacity not read here
+Carte mère	Motherboard
+Charge	Load
+Châssis	Chassis
+Dessin	Drawing
+Disque dur	Hard drive
+Défaillant	Failing
+Lecture du matériel impossible.	The hardware could not be read.
+Lecture du matériel…	Reading hardware…
+Maquette du PC	PC model
+Maquette du PC : lecture du matériel impossible ({0})	PC model: the hardware could not be read ({0})
+Modèle non lu	Model not read
+Mon PC en 3D	My PC in 3D
+Non détectable	Not detectable
+Non lu	Not read
+ONYX — Mon PC en 3D	ONYX — My PC in 3D
+Ouvrir l'analyse des disques	Open drive analysis
+PC fixe	Desktop PC
+PC portable	Laptop
+Partie graphique	Integrated graphics
+Pièces du PC	PC parts
+Refroidisseur	Cooler
+Remonter le PC	Reassemble the PC
+SSD NVMe	NVMe SSD
+Suivre les températures	Track temperatures
+Ton matériel pièce par pièce, avec ses températures en direct.	Your hardware part by part, with live temperatures.
+Trop chaud	Too hot
+Usure	Wear
+Utilisée	Used
+Ventilateur	Fan
+Vue de départ	Reset view
+disque{0}	disque{0}
+défaillant : sauvegarde tes fichiers maintenant	failing: back up your files now
+indicatif : Windows ne connaît ni la forme du PC ni ses ventilateurs	indicative: Windows knows neither the shape of the PC nor its fans
+indicatif : Windows ne voit pas l'alimentation	indicative: Windows cannot see the power supply
+indicatif : son usure n'est pas lue ici	indicative: its wear is not read here
+non dessiné : Windows ne le voit pas	not drawn: Windows cannot see it
+non donné par Windows	not reported by Windows
+non lue : ce PC ne la donne pas à Windows	not read: this PC does not report it to Windows
+non lue : il faudrait un pilote qu'ONYX n'installe pas	not read: it would take a driver ONYX does not install
+sain	healthy
+{0} barrettes différentes	{0} different sticks
+{0} × {1} Go à {2} MT/s	{0} × {1} GB at {2} MT/s
+{0} × {1} Go	{0} × {1} GB
+{0} Go à {1} MT/s	{0} GB at {1} MT/s
+Écarter les pièces	Spread the parts
+à surveiller : sauvegarde tes fichiers	needs watching: back up your files
+GeForce RTX 5070	GeForce RTX 5070
+HDD 4 TB	HDD 4 TB
+NVMe 2 TB	NVMe 2 TB
+Ryzen 7 9800X3D	Ryzen 7 9800X3D
+SATA 1 TB	SATA 1 TB
+v16.29 — ton PC en 3D	v16.29 — your PC in 3D
+• Des animations calées sur ton écran, jusqu'à 144 images par seconde, au lieu d'une quarantaine. Au repos, rien n'est redessiné.	• Animations timed to your display, up to 144 frames per second instead of around forty. When idle, nothing is redrawn.
+• Les ventilateurs dessinés suivent le vrai régime de ta carte graphique. La forme du boîtier est indicative : Windows ne la connaît pas.	• The drawn fans follow the real speed of your graphics card. The shape of the case is indicative: Windows does not know it.
+• ONYX respecte « Effets d'animation » de Windows. Il lisait jusqu'ici un autre réglage : les animations restaient actives chez ceux qui les avaient coupées.	• ONYX respects the Windows “Animation effects” setting. Until now it read a different one: animations stayed on for people who had turned them off.
+• « Mon PC en 3D » (Outils, Santé du PC) : ton matériel détecté, pièce par pièce. Chaque pièce prend la couleur de sa température ou de son état ; ce qui n'est pas lu reste gris. Fais tourner la vue, clique une pièce pour sa fiche en direct, écarte le tout pour voir l'intérieur.	• “My PC in 3D” (Tools, PC health): your detected hardware, part by part. Each part takes the color of its temperature or condition; anything not read stays gray. Rotate the view, click a part for its live details, spread everything apart to see inside.
+arrêté	stopped
+• « Annuler le dernier lot » retient toujours le bon lot, même si un antivirus tient le fichier d'ONYX au moment de l'enregistrement.	• “Undo the last batch” always remembers the right batch, even if an antivirus is holding ONYX's file at the moment it saves.

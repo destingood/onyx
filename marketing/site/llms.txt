@@ -53,8 +53,8 @@ Logiciel indépendant, sans lien avec Microsoft, NVIDIA, AMD ou Intel.
 
 ## Pages
 - [Accueil](https://onyx-optimiseur.pages.dev/): présentation, tarifs, téléchargement
-- [Télécharger ONYX](https://onyx-optimiseur.pages.dev/telecharger/): Télécharge ONYX 16.28 pour Windows 10 et 11, 64 bits. Gratuit, sans compte à créer. Installation pas à pas et vérification du fichier avant de l'ouvrir.
-- [Tout ce qu'ONYX sait faire](https://onyx-optimiseur.pages.dev/fonctionnalites/): Les 82 outils d'ONYX pour régler Windows, jouer, mesurer les FPS et la latence, et trouver une panne. Chacun dit ce qu'il fait et ce que la Pro ajoute.
+- [Télécharger ONYX](https://onyx-optimiseur.pages.dev/telecharger/): Télécharge ONYX 16.29 pour Windows 10 et 11, 64 bits. Gratuit, sans compte à créer. Installation pas à pas et vérification du fichier avant de l'ouvrir.
+- [Tout ce qu'ONYX sait faire](https://onyx-optimiseur.pages.dev/fonctionnalites/): Les 83 outils d'ONYX pour régler Windows, jouer, mesurer les FPS et la latence, et trouver une panne. Chacun dit ce qu'il fait et ce que la Pro ajoute.
 - [Gratuit ou Pro : le détail](https://onyx-optimiseur.pages.dev/tarifs/): Ce qui est gratuit dans ONYX, ce que la Pro ajoute, et comment choisir entre un an et à vie. Un seul paiement, sans abonnement ni renouvellement automatique.
 - [Quoi de neuf dans ONYX](https://onyx-optimiseur.pages.dev/nouveautes/): Le journal des versions d'ONYX, l'optimiseur Windows pour joueurs : nouvelles fonctions, réglages ajoutés ou retirés et corrections, avec leurs dates.
 - [Peux-tu faire confiance à ONYX ?](https://onyx-optimiseur.pages.dev/confiance/): ONYX n'est pas signé et demande les droits administrateur. Voici pourquoi, comment vérifier le fichier, ce qui sort de ton PC et comment tout annuler.
@@ -107,8 +107,8 @@ Logiciel indépendant, sans lien avec Microsoft, NVIDIA, AMD ou Intel.
 
 ## English pages
 - [Home](https://onyx-optimiseur.pages.dev/en/): Windows 10 and 11 optimizer for gamers: over 230 settings read back after writing, free diagnostics and measurements, and the option to undo changes at any time.
-- [Download ONYX](https://onyx-optimiseur.pages.dev/en/download/): Download ONYX 16.28 for Windows 10 and 11, 64-bit. Free, with no account required. Step-by-step installation and file verification before opening it.
-- [Everything ONYX can do](https://onyx-optimiseur.pages.dev/en/features/): ONYX's 82 tools for tuning Windows, gaming, measuring FPS and latency, and finding problems. Each one explains what it does and what Pro adds.
+- [Download ONYX](https://onyx-optimiseur.pages.dev/en/download/): Download ONYX 16.29 for Windows 10 and 11, 64-bit. Free, no account needed. Step-by-step installation, and how to check the file before opening it.
+- [Everything ONYX can do](https://onyx-optimiseur.pages.dev/en/features/): ONYX's 83 tools for tuning Windows, gaming, measuring FPS and latency, and finding problems. Each one explains what it does and what Pro adds.
 - [Free or Pro: the details](https://onyx-optimiseur.pages.dev/en/pricing/): What's free in ONYX, what Pro adds, and how to choose between one year and lifetime. One payment, no subscription or automatic renewal.
 - [What's new in ONYX](https://onyx-optimiseur.pages.dev/en/whats-new/): The ONYX changelog for the Windows optimizer for gamers: new features, settings added or removed, and fixes, with their dates.
 - [Can you trust ONYX?](https://onyx-optimiseur.pages.dev/en/trust/): ONYX isn't signed and requires administrator rights. Here's why, how to verify the file, what leaves your PC, and how to undo everything.

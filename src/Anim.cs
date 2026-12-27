@@ -1,16 +1,20 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Threading;
 using System.Windows.Forms;
+using Timer = System.Windows.Forms.Timer;
 
 namespace BTOptimizer
 {
     /// <summary>
-    /// Petit moteur d'animation TRANSITOIRE, partagé par toute l'UI. UN seul timer
-    /// (~60 fps) qui ne tourne QUE tant qu'une animation est en cours, puis s'arrête :
+    /// Petit moteur d'animation TRANSITOIRE, partagé par toute l'UI. UNE seule horloge,
+    /// calée sur l'écran, qui ne tourne QUE tant qu'une animation est en cours, puis s'arrête :
     /// zéro coût processeur au repos (cohérent avec un optimiseur). Chaque animation est
     /// une interpolation à durée fixe avec accélération (easing). Quand les animations
-    /// sont coupées (réglage utilisateur, jeu en cours, « Afficher les animations »
-    /// désactivé dans Windows, ou harnais de test), tout saute directement à l'état final —
+    /// sont coupées (réglage utilisateur, jeu en cours, « Effets d'animation »
+    /// désactivés dans Windows, ou harnais de test), tout saute directement à l'état final —
     /// aucune logique ne dépend de la FIN d'une animation.
     /// </summary>
     internal static class Anim
@@ -34,7 +38,8 @@ namespace BTOptimizer
 
         private sealed class Item
         {
-            public int Dur, Elapsed;
+            public int Dur;
+            public double Elapsed;
             public Func<float, float> Ease;
             public Action<float> Step;
             public Action Done;
@@ -43,12 +48,22 @@ namespace BTOptimizer
 
         private static readonly Timer _timer;
         private static readonly List<Item> _items = new List<Item>();
-        private static int _last;
+        private static readonly Stopwatch _horloge = Stopwatch.StartNew();
+        private static double _last;
+
+        // Le minuteur de WinForms réglé sur 16 ms donnait 40 images par seconde (mesuré, 27/12/2026) : il saute un battement
+        // sur deux ou presque. Un fil attend donc chaque image de Windows (DwmFlush) pendant une animation, et dort le reste
+        // du temps. Le minuteur reste en secours : écran éteint ou session distante, l'animation doit quand même finir.
+        [DllImport("dwmapi.dll")] private static extern int DwmFlush();
+        private static readonly ManualResetEventSlim _marche = new ManualResetEventSlim(false);
+        private static SynchronizationContext _fil;
+        private static Thread _cadence;
+        private static int _posee;
 
         static Anim()
         {
             _timer = new Timer();
-            _timer.Interval = 16;   // ~60 images/s
+            _timer.Interval = 15;
             _timer.Tick += Tick;
         }
 
@@ -64,8 +79,34 @@ namespace BTOptimizer
             }
             var it = new Item { Dur = ms, Ease = ease ?? BTOptimizer.Ease.OutCubic, Step = step, Done = done, H = new Handle() };
             _items.Add(it);
-            if (!_timer.Enabled) { _last = Environment.TickCount; _timer.Start(); }
+            if (!_timer.Enabled) { _last = _horloge.Elapsed.TotalMilliseconds; _timer.Start(); SuitEcran(); }
             return it.H;
+        }
+
+        private static void SuitEcran()
+        {
+            _fil = SynchronizationContext.Current;
+            if (_fil == null) return;   // pas de boucle de messages : le minuteur suffit
+            if (_cadence == null)
+            {
+                _cadence = new Thread(Cadence) { IsBackground = true, Name = "onyx-anim" };
+                _cadence.Start();
+            }
+            _marche.Set();
+        }
+
+        private static void Cadence()
+        {
+            while (true)
+            {
+                _marche.Wait();
+                int echec; try { echec = DwmFlush(); } catch { echec = -1; }
+                if (echec != 0) { Thread.Sleep(15); continue; }   // le minuteur prend le relais
+                // Une seule image en attente : une fenêtre lente à peindre ne s'en laisse pas empiler.
+                if (Interlocked.CompareExchange(ref _posee, 1, 0) != 0) continue;
+                try { _fil.Post(delegate { _posee = 0; Tick(null, null); }, null); }
+                catch { _posee = 0; Thread.Sleep(15); }   // fenêtre en cours de fermeture
+            }
         }
 
         public static Handle Tween(int ms, Action<float> step, Action done) { return Tween(ms, BTOptimizer.Ease.OutCubic, step, done); }
@@ -73,9 +114,10 @@ namespace BTOptimizer
 
         private static void Tick(object sender, EventArgs e)
         {
-            int now = Environment.TickCount;
-            int dt = now - _last; _last = now;
-            if (dt < 1) dt = 1;
+            double now = _horloge.Elapsed.TotalMilliseconds;
+            double dt = now - _last;
+            if (_items.Count == 0 || !Mouvement.ImageDue(dt)) return;
+            _last = now;
             if (dt > 250) dt = 250;   // après un gros à-coup système, ne saute pas la fin
 
             // Copie défensive : un callback peut lancer/annuler d'autres animations.
@@ -84,7 +126,7 @@ namespace BTOptimizer
             {
                 if (it.H.Cancelled) { _items.Remove(it); continue; }
                 it.Elapsed += dt;
-                float p = it.Dur <= 0 ? 1f : (float)it.Elapsed / it.Dur;
+                float p = it.Dur <= 0 ? 1f : (float)(it.Elapsed / it.Dur);
                 if (p > 1f) p = 1f;
                 float v; try { v = it.Ease(p); } catch { v = p; }
                 try { if (it.Step != null) it.Step(v); } catch { }
@@ -94,26 +136,30 @@ namespace BTOptimizer
                     try { if (it.Done != null) it.Done(); } catch { }
                 }
             }
-            if (_items.Count == 0) _timer.Stop();
+            if (_items.Count == 0) { _timer.Stop(); _marche.Reset(); }
         }
-    }
-
-    /// <summary>Fonctions d'accélération (entrée 0..1 → sortie 0..1).</summary>
-    internal static class Ease
-    {
-        public static float Linear(float t) { return t; }
-        public static float OutCubic(float t) { float u = 1f - t; return 1f - u * u * u; }
-        public static float InOutCubic(float t) { return t < 0.5f ? 4f * t * t * t : 1f - (float)Math.Pow(-2f * t + 2f, 3) / 2f; }
     }
 
     /// <summary>
     /// État global de l'interrupteur « Animations » (Réglages système). Activé par défaut ;
     /// se coupe automatiquement quand un jeu tourne ; respecte le réglage Windows
-    /// « Afficher les animations ». Choix persisté dans bt-anim.txt.
+    /// « Effets d'animation » (Accessibilité). Choix persisté dans bt-anim.txt.
     /// </summary>
     internal static class AnimSettings
     {
+        // UIEffectsEnabled ne suit pas « Effets d'animation » : c'est ce paramètre-ci que Windows change (SPI_GETCLIENTAREAANIMATION).
+        private const uint LitAnimations = 0x1042;
+        [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW")]
+        private static extern bool SystemParametersInfo(uint action, uint param, out int valeur, uint options);
+
         private static bool _game;
+
+        // Changé dans Windows pendant qu'ONYX est ouvert : pris en compte tout de suite.
+        static AnimSettings()
+        {
+            try { Microsoft.Win32.SystemEvents.UserPreferenceChanged += (s, e) => Recompute(); }
+            catch { }   // pas de bureau : l'état lu au démarrage reste valable
+        }
 
         private static string StorePath
         {
@@ -124,18 +170,19 @@ namespace BTOptimizer
         public static bool UserEnabled
         {
             get { try { return !System.IO.File.Exists(StorePath) || System.IO.File.ReadAllText(StorePath).Trim() != "0"; } catch { return true; } }
-            set { try { System.IO.File.WriteAllText(StorePath, value ? "1" : "0"); } catch { } Recompute(); }
+            set { try { EcritureSure.Texte(StorePath, value ? "1" : "0"); } catch { } Recompute(); }
         }
 
         /// <summary>Signalé par la boucle système du QG (toutes les 2 s).</summary>
         public static void SetGameRunning(bool g) { if (_game == g) return; _game = g; Recompute(); }
 
-        /// <summary>Anim.Enabled = choix utilisateur ET effets Windows actifs ET pas en jeu.</summary>
+        /// <summary>Anim.Enabled = choix utilisateur ET animations de Windows actives ET pas en jeu.</summary>
         public static void Recompute()
         {
-            bool win = true;
-            try { win = SystemInformation.UIEffectsEnabled; } catch { }
-            Anim.Enabled = UserEnabled && win && !_game;
+            bool effets = true; int anime = 1;
+            try { effets = SystemInformation.UIEffectsEnabled; } catch { }
+            try { if (!SystemParametersInfo(LitAnimations, 0, out anime, 0)) anime = 1; } catch { anime = 1; }
+            Anim.Enabled = Mouvement.Actif(UserEnabled, effets, anime != 0, _game);
         }
     }
 }

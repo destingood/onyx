@@ -89,7 +89,7 @@ namespace BTOptimizer
             Show();
             _timer.Start();
             if (Anim.On)
-                Anim.Tween(180, Ease.OutCubic, delegate (float p) { try { Opacity = p; } catch { } },
+                Anim.Tween(Mouvement.Apparait, Ease.OutCubic, delegate (float p) { try { Opacity = p; } catch { } },
                     delegate { try { Opacity = 1.0; } catch { } });
         }
 
@@ -100,7 +100,7 @@ namespace BTOptimizer
             _closing = true;
             try { _timer.Stop(); } catch { }
             if (!Anim.On) { try { Close(); } catch { } return; }
-            Anim.Tween(160, Ease.Linear, delegate (float p) { try { Opacity = 1.0 - p; } catch { } },
+            Anim.Tween(Mouvement.Disparait, Ease.Linear, delegate (float p) { try { Opacity = 1.0 - p; } catch { } },
                 delegate { try { Close(); } catch { } });
         }
 

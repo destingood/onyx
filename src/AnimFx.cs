@@ -17,7 +17,7 @@ namespace BTOptimizer
             if (f == null) return;
             Dwm.Darken(f);   // barre de titre carbone sur TOUS les dialogues, pas seulement le shell
             if (Anim.On) { try { f.Opacity = 0.0; } catch { } }   // évite un éclair pleine opacité avant le fondu
-            f.Shown += delegate { FadeIn(f, 150); };
+            f.Shown += delegate { FadeIn(f, Mouvement.Apparait); };
         }
 
         private static void FadeIn(Form f, int ms)

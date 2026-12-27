@@ -211,7 +211,7 @@ namespace BTOptimizer
             {
                 if (_anim != null) _anim.Cancelled = true;
                 float depart = Survol;
-                _anim = Anim.Tween(140, t => { if (!IsDisposed) { Survol = depart + (cible - depart) * t; Invalidate(); } });
+                _anim = Anim.Tween(Mouvement.Survol, t => { if (!IsDisposed) { Survol = depart + (cible - depart) * t; Invalidate(); } });
             }
 
             protected bool EnAvant { get { return Survol > .4f || (Focused && ShowFocusCues); } }

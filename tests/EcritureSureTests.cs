@@ -9,6 +9,13 @@ namespace BTOptimizer.Tests
     /// </summary>
     internal static class EcritureSureTests
     {
+        /// <summary>Ouvre le fichier sans partage, et le relâche après ce délai depuis un autre fil.</summary>
+        private static void Tient(string f, int ms)
+        {
+            var tenu = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.None);
+            new System.Threading.Thread(() => { System.Threading.Thread.Sleep(ms); tenu.Dispose(); }).Start();
+        }
+
         public static void Tout()
         {
             Banc.Titre("Enregistrement sûr des données");
@@ -30,12 +37,21 @@ namespace BTOptimizer.Tests
                 }
                 Banc.Verifie("échec signalé à l'appelant", true, leve);
                 Banc.Egal("échec : l'ancien contenu reste", "a|b", string.Join("|", File.ReadAllLines(f)));
+
+                // Un antivirus ou l'indexation tient le fichier un instant : l'enregistrement doit attendre, pas abandonner.
+                EcritureSure.Texte(f, "avant");
+                Tient(f, 60); EcritureSure.Lignes(f, new[] { "apres" });
+                Banc.Egal("fichier tenu un instant : enregistré quand même", "apres", string.Join("|", File.ReadAllLines(f)));
+                Tient(f, 60); EcritureSure.Efface(f);
+                Banc.Verifie("fichier tenu un instant : effacé quand même", false, File.Exists(f));
+                EcritureSure.Efface(f);   // déjà absent : sans erreur
+                EcritureSure.Texte(f, "a");
                 Banc.Egal("aucun fichier temporaire laissé", "1", Directory.GetFiles(dossier).Length.ToString());
             }
             finally { Directory.Delete(dossier, true); }
 
             foreach (string nom in new[] { "GameHidden", "GamesForm", "Memory", "BadgeStore", "Journal", "ClavierJeuMachine",
-                                           "CompetitionMachine", "NetAdapterForm", "NicLatency", "DiscordForm" })
+                                           "CompetitionMachine", "NetAdapterForm", "NicLatency", "DiscordForm", "RetourMachine" })
                 Banc.Verifie(nom + " : enregistrement sûr", true, CatalogueTests.Source(nom + ".cs").Contains("EcritureSure."));
             foreach (string nom in new[] { "WindowBounds", "Winapp2" })
             {

@@ -108,6 +108,7 @@ namespace BTOptimizer
                 O("pilote-gpu", "Stabilité du pilote graphique", "Cherche les plantages du pilote de ta carte graphique.", "gpu crash nvidia amd"),
                 O("journaux", "Journaux de Windows", "Les erreurs récentes, traduites en clair.", "evenements logs"),
                 O("stress", "Test de stress du processeur", "Le pousse à fond pour vérifier qu'il tient.", "cpu"),
+                O("maquette", "Mon PC en 3D", "Ton matériel pièce par pièce, avec ses températures en direct.", "maquette visuel composants boitier"),
                 O("composants", "Composants du PC", "La fiche complète de ton matériel, avec son diagnostic.", "configuration info"),
                 O("peripheriques", "Périphériques en erreur", "Les appareils que Windows signale en défaut.", "pilote driver usb"),
                 O("rapport", "Rapport de santé", "Un fichier à partager avec la personne qui t'aide.", "html") } },

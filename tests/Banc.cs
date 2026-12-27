@@ -113,6 +113,8 @@ namespace BTOptimizer.Tests
             SensibiliteTests.Tout();
             TailleFenetreTests.Tout();
             DpiReelTests.Tout();
+            MouvementTests.Tout();
+            MaquettePcTests.Tout();
             ViseeTests.Tout();
             CodeProfilTests.Tout();
             CodeViseurTests.Tout();

@@ -5,6 +5,16 @@ celles qui ne le garantissent pas sont signalées (voir plus bas). Aucune n'util
 d'injection (compatible anticheat), et rien n'est modifié sans ton action. Les versions suivent
 l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche automatiquement.
 
+## v16.29 — ton PC en 3D
+
+- **« Mon PC en 3D »** (Outils, Santé du PC) : ton matériel détecté, pièce par pièce. Chaque pièce prend la couleur de sa température
+  ou de son état ; ce qui n'est pas lu reste gris. Fais tourner la vue, clique une pièce pour sa fiche en direct, écarte le tout pour voir l'intérieur.
+- Les ventilateurs dessinés suivent le vrai régime de ta carte graphique. La forme du boîtier est indicative : Windows ne la connaît pas.
+- **Des animations calées sur ton écran**, jusqu'à 144 images par seconde, au lieu d'une quarantaine. Au repos, rien n'est redessiné.
+- **ONYX respecte « Effets d'animation » de Windows.** Il lisait jusqu'ici un autre réglage : les animations restaient actives chez ceux
+  qui les avaient coupées.
+- **« Annuler le dernier lot » retient toujours le bon lot**, même si un antivirus tient le fichier d'ONYX au moment de l'enregistrement.
+
 ## v16.28 — ONYX veille sur tes réglages, et ONYX Pro en option
 
 - **ONYX reste gratuit** : préréglage Recommandé, tous les diagnostics, toutes les mesures, chaque réglage un par un, et « Rétablir ».

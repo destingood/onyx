@@ -295,7 +295,7 @@ namespace BTOptimizer
                     {
                         l.ForeColor = c;
                         int start = from;
-                        Anim.Tween(450, Ease.OutCubic,
+                        Anim.Tween(Mouvement.Valeur, Ease.OutCubic,
                             p => { try { l.Text = ((int)Math.Round(start + (to - start) * p)) + suffix; } catch { } },
                             () => { try { l.Text = txt; } catch { } });
                     }
@@ -916,7 +916,7 @@ namespace BTOptimizer
                 // Messages courts : simple glissement d'entrée (la ligne « pousse » depuis le bas).
                 int target = row.Height;
                 row.Height = Math.Max(8, target / 3);
-                Anim.Tween(160, Ease.OutCubic,
+                Anim.Tween(Mouvement.Apparait, Ease.OutCubic,
                     p => { try { row.Height = Math.Max(8, (int)(target * (0.33f + 0.67f * p))); } catch { } },
                     () => { try { sync(); _flow.ScrollControlIntoView(row); } catch { } });
             }

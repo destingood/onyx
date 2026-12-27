@@ -30,7 +30,7 @@
 <script>document.documentElement.classList.add('anime');</script>
 <script src="../site.js" defer></script>
 </head>
-<body data-page="nouveautes" data-version="16.28">
+<body data-page="nouveautes" data-version="16.29">
 <a class="saut" href="#contenu">Aller au contenu</a>
 
 <div class="barre">
@@ -128,6 +128,14 @@
   <div class="rang"><button class="bouton" id="suivre" type="button" hidden>Me le signaler à ma prochaine visite</button> <a class="bouton plein" href="../telecharger/">Télécharger la dernière version</a></div>
   <p class="doux" id="suivi-etat" aria-live="polite" style="margin-top:12px"></p>
 </div>
+<article class="version" id="v16-29"><p class="date"><time datetime="2026-12-27">27 décembre 2026</time></p><div><h2>16.29 : ton PC en 3D</h2>
+<ul>
+<li><strong>&#171; Mon PC en 3D &#187;</strong> (Outils, Sant&#233; du PC) : ton mat&#233;riel d&#233;tect&#233;, pi&#232;ce par pi&#232;ce. Chaque pi&#232;ce prend la couleur de sa temp&#233;rature ou de son &#233;tat ; ce qui n'est pas lu reste gris. Fais tourner la vue, clique une pi&#232;ce pour sa fiche en direct, &#233;carte le tout pour voir l'int&#233;rieur.</li>
+<li>Les ventilateurs dessin&#233;s suivent le vrai r&#233;gime de ta carte graphique. La forme du bo&#238;tier est indicative : Windows ne la conna&#238;t pas.</li>
+<li><strong>Des animations cal&#233;es sur ton &#233;cran</strong>, jusqu'&#224; 144 images par seconde, au lieu d'une quarantaine. Au repos, rien n'est redessin&#233;.</li>
+<li><strong>ONYX respecte &#171; Effets d'animation &#187; de Windows.</strong> Il lisait jusqu'ici un autre r&#233;glage : les animations restaient actives chez ceux qui les avaient coup&#233;es.</li>
+<li><strong>&#171; Annuler le dernier lot &#187; retient toujours le bon lot</strong>, m&#234;me si un antivirus tient le fichier d'ONYX au moment de l'enregistrement.</li>
+</ul></div></article>
 <article class="version" id="v16-28"><p class="date"><time datetime="2026-12-27">27 décembre 2026</time></p><div><h2>16.28 : ONYX veille sur tes r&#233;glages, et ONYX Pro en option</h2>
 <ul>
 <li><strong>ONYX reste gratuit</strong> : pr&#233;r&#233;glage Recommand&#233;, tous les diagnostics, toutes les mesures, chaque r&#233;glage un par un, et &#171; R&#233;tablir &#187;.</li>
@@ -164,6 +172,7 @@
 <li>Si tu avais d&#233;j&#224; appliqu&#233; un pr&#233;r&#233;glage, rien ne change tout seul : &#171; R&#233;tablir &#187; retire un r&#233;glage dont tu ne veux plus.</li>
 </ul></div></article>
 <article class="version" id="v16-26"><p class="date"><time datetime="2026-12-26">26 décembre 2026</time></p><div><h2>16.26 : Une vue pour d&#233;buter, une vue pour les experts</h2>
+<details><summary>Voir ce qui change</summary>
 <ul>
 <li><strong>&#171; Optimiser Windows &#187; a deux vues.</strong> Le bouton Simple / Expert est en haut &#224; droite et ton choix est gard&#233;. Au premier lancement, ONYX ouvre la vue Simple ; si tu l'utilisais d&#233;j&#224;, tu retrouves la vue Expert.</li>
 <li><strong>Vue Simple : six objectifs en mots courants.</strong> Souris et clavier, priorit&#233; au jeu, Windows plus l&#233;ger, connexion, son, vie priv&#233;e. Chaque carte dit combien de r&#233;glages sont en place. &#171; Optimiser mon PC &#187; fait tout d'un coup, avec les r&#233;glages choisis pour ton mat&#233;riel, sans toucher aux protections de Windows. Le retour en arri&#232;re reste affich&#233; en bas.</li>
@@ -182,7 +191,8 @@
 <li><strong>Corrig&#233; : une jaquette rat&#233;e hors ligne ne l'est plus pour toujours.</strong> ONYX r&#233;essaie quand la connexion revient.</li>
 <li><strong>Corrig&#233; : une coupure de courant ne peut plus vider tes donn&#233;es</strong> (jeux masqu&#233;s, journal, badges, sauvegarde des r&#233;glages r&#233;seau).</li>
 <li><strong>Corrig&#233; : les barres de d&#233;filement blanches</strong> au milieu du th&#232;me sombre.</li>
-</ul></div></article>
+</ul>
+</details></div></article>
 <article class="version" id="v16-25"><p class="date"><time datetime="2026-12-26">26 décembre 2026</time></p><div><h2>16.25 : ONYX voit les pannes que Windows classe en simple avertissement</h2>
 <details><summary>Voir ce qui change</summary>
 <ul>
@@ -305,29 +315,6 @@
 <li><strong>&#233;quilibrage du fond</strong> et <strong>profil NVIDIA du jeu</strong> (16.17) : actifs d'eux-m&#234;mes, ils peuvent enfin se couper. D&#233;cocher le profil NVIDIA rend les r&#233;glages d'origine du pilote ;</li>
 <li><strong>lanceur un cran au-dessus</strong> (16.12) ;</li>
 <li><strong>liste du Mode Jeu dans un fichier</strong> : l'enregistrer, la recharger (16.12).</li>
-</ul>
-</details></div></article>
-<article class="version" id="v16-17"><p class="date"><time datetime="2026-12-25">25 décembre 2026</time></p><div><h2>16.17 : Profils de jeux automatiques, r&#233;glages adapt&#233;s &#224; ta version de Windows, r&#233;sultats relus, outils libres de GitHub</h2>
-<details><summary>Voir ce qui change</summary>
-<ul>
-<li><strong>ONYX conna&#238;t ta version et ton &#233;dition de Windows.</strong> Un r&#233;glage qu'elles ignorent (Recall avant Windows 11 24H2, BBR2 sous Windows 10, une strat&#233;gie r&#233;serv&#233;e &#224; l'&#233;dition Entreprise sous Famille ou Pro…) n'est plus coch&#233;, ni compt&#233;, ni appliqu&#233;. Sa fiche dit pourquoi. &#171; R&#233;tablir &#187; marche toujours.</li>
-<li><strong>&#171; Appliqu&#233; &#187; veut dire relu.</strong> Apr&#232;s chaque &#233;criture, ONYX relit l'&#233;tat r&#233;el. Une valeur que Windows n'a pas gard&#233;e est annonc&#233;e &#171; non confirm&#233;e &#187;, plus jamais compt&#233;e comme une r&#233;ussite.</li>
-<li><strong>Service absent : plus d'&#233;chec.</strong> Si un service n'existe pas sur ton Windows, ONYX passe et traite les autres services du m&#234;me r&#233;glage au lieu de s'arr&#234;ter.</li>
-<li><strong>Actualit&#233;s de Windows 10 vraiment coup&#233;es.</strong> Le r&#233;glage n'&#233;crivait que la strat&#233;gie de Windows 11.</li>
-<li><strong>Applis sponsoris&#233;es bloqu&#233;es aussi sous Famille et Pro.</strong> Le r&#233;glage par utilisateur, celui qui agit sur ces &#233;ditions, entre dans Recommand&#233; et eSport.</li>
-<li><strong>Turbo agressif retir&#233; du pr&#233;r&#233;glage eSport.</strong> Il reste cochable &#224; la main.</li>
-<li><strong>Un profil automatique pour tous tes jeux install&#233;s.</strong> Au lancement d'un jeu, ONYX le met en priorit&#233; Haute, choisit les meilleurs cœurs et le plan d'alimentation, puis remet tout &#224; la sortie. Avant, seuls les jeux ajout&#233;s un par un en profitaient. Dans Recommand&#233; et eSport ; ONYX doit rester ouvert. Un jeu mis sur &#171; D&#233;sactiv&#233; &#187; dans &#171; Priorit&#233; CPU par jeu &#187; n'est jamais touch&#233;. Gain non mesur&#233;.</li>
-<li><strong>Ryzen X3D &#224; deux CCD (7900X3D, 7950X3D, 9900X3D, 9950X3D) : plan &#201;quilibr&#233; dans les pr&#233;r&#233;glages.</strong> C'est celui que conseillent les guides de ces processeurs pour que le pilote AMD r&#233;serve au jeu les cœurs &#224; V-Cache. Les &#233;crans 500 FPS, Latence et Overclocking n'y conseillent plus &#171; Performances ultimes &#187;, et Benchmark ne le coche plus.</li>
-<li><strong>Anticheat qui refuse le choix des cœurs : ONYX laisse faire le pilote AMD.</strong> Sur ces processeurs, il for&#231;ait quand m&#234;me le plan Performances et occupait l'autre moiti&#233; du processeur, ce qui g&#234;nait le pilote.</li>
-<li><strong>Mode Jeu : &#233;quilibrage dynamique du fond.</strong> Un programme de fond qui se met &#224; consommer du processeur pendant la partie passe un cran en dessous, puis retrouve sa priorit&#233;. Jamais le jeu, la voix ni la capture.</li>
-<li><strong>Mode Jeu : profil NVIDIA du jeu.</strong> &#171; Mode faible latence &#187; est &#233;crit dans le profil du jeu au panneau NVIDIA ; couper l'option rend les r&#233;glages d'origine. Les deux ont leur interrupteur dans le Mode Jeu.</li>
-<li><strong>R&#233;glages perdus apr&#232;s un changement de pilote graphique : signal&#233;s.</strong> L'installation d'un pilote peut effacer des r&#233;glages d'interruptions ; ONYX le dit une fois par version de pilote.</li>
-<li><strong>Cartes r&#233;seau Realtek et Killer mieux reconnues</strong> par le r&#233;glage qui r&#233;partit les interruptions.</li>
-<li><strong>&#171; R&#233;tablir &#187; du d&#233;parquage des cœurs</strong> remet la valeur propre &#224; ton processeur, plus 10 % pour tous.</li>
-<li><strong>Textes corrig&#233;s</strong> : VRR (jeux DirectX 11 en plein &#233;cran), t&#233;l&#233;m&#233;trie (limite de Famille et Pro), BBR2 (d&#233;faut connu avec Steam).</li>
-<li><strong>Nouvelle commande <code>-portee</code></strong> : liste, sans rien modifier, les r&#233;glages que ce Windows ignore.</li>
-<li><strong>15 outils libres de GitHub dans &#171; Biblioth&#232;ques &amp; applis &#187;</strong>, install&#233;s par winget et jamais pr&#233;-coch&#233;s. Fichiers : Glint et Yazi (explorateurs &#233;crits en Rust), Krokiet (doublons), LocalSend. Syst&#232;me : bottom, GlazeWM, BCUninstaller, UniGetUI, ShareX, HandBrake. Jeu : PresentMon, Sunshine, Moonlight, Heroic, Prism Launcher. Le Copilote en propose sept quand tu d&#233;cris ton besoin (&#171; fichiers en double &#187;, &#171; jouer &#224; distance &#187;…).</li>
-<li><strong>15 r&#233;glages de plus, &#224; cocher toi-m&#234;me.</strong> IA du Bloc-notes, de Paint et de Chrome (ses mod&#232;les sont effac&#233;s du disque), &#171; Cliquer pour agir &#187;, Edge et Brave all&#233;g&#233;s, plus d'applis de p&#233;riph&#233;riques install&#233;es toutes seules, Alt+Tab sans onglets, Explorateur (type de dossier, Accueil et Galerie), codes d&#233;taill&#233;s sur l'&#233;cran bleu, messages de d&#233;marrage, &#233;cran de connexion net, barre des t&#226;ches. Aucun n'est vendu comme un gain de FPS et aucun pr&#233;r&#233;glage ne les coche.</li>
 </ul>
 </details></div></article>
 <p><a href="https://github.com/destingood/onyx-releases/releases" rel="noopener">Toutes les versions sur GitHub</a></p>

@@ -122,7 +122,12 @@ namespace BTOptimizer
 
         public static List<string> Lot()
         {
-            try { return File.Exists(CheminLot) ? Retour.Poses(File.ReadAllLines(CheminLot), null) : new List<string>(); }
+            try
+            {
+                string[] lignes = null;
+                EcritureSure.Insiste(() => { if (File.Exists(CheminLot)) lignes = File.ReadAllLines(CheminLot); });
+                return lignes == null ? new List<string>() : Retour.Poses(lignes, null);
+            }
             catch (Exception) { return new List<string>(); }   // illisible : pas de lot proposé, « Tout rétablir » reste
         }
 
@@ -146,7 +151,7 @@ namespace BTOptimizer
 
         private static void Ecrit(List<string> lot)
         {
-            try { if (lot.Count == 0) File.Delete(CheminLot); else File.WriteAllLines(CheminLot, lot); }
+            try { if (lot.Count == 0) EcritureSure.Efface(CheminLot); else EcritureSure.Lignes(CheminLot, lot); }
             catch (Exception ex) { JournalTechnique.Echec("RetourMachine.Ecrit", ex); }
         }
     }

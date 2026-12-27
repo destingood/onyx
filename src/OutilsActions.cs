@@ -81,6 +81,7 @@ namespace BTOptimizer
             d["journaux"] = Fait(() => ShowLogDoctor());
             d["stress"] = Ouvre(() => new StressForm(Log));
             d["composants"] = Ouvre(() => new SystemInfoForm(Log));
+            d["maquette"] = Ouvre(() => new MaquettePcForm(Log));
             d["peripheriques"] = Ouvre(() => new DeviceManagerForm(Log));
             d["rapport"] = Fait(() => GenerateHealthReport());
 

@@ -5,6 +5,13 @@
 <atom:link href="https://onyx-optimiseur.pages.dev/en/flux.xml" rel="self" type="application/rss+xml"/>
 <description>Every new version of ONYX, and what it changes for you.</description>
 <language>en</language>
+<item><title>ONYX 16.29: your PC in 3D</title><link>https://onyx-optimiseur.pages.dev/en/whats-new/#v16-29</link><guid isPermaLink="false">onyx-16.29</guid><pubDate>Sun, 27 Dec 2026 12:00:00 GMT</pubDate><description>&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;“My PC in 3D”&lt;/strong&gt; (Tools, PC health): your detected hardware, part by part. Each part takes the color of its temperature or condition; anything not read stays gray. Rotate the view, click a part for its live details, spread everything apart to see inside.&lt;/li&gt;
+&lt;li&gt;The drawn fans follow the real speed of your graphics card. The shape of the case is indicative: Windows does not know it.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Animations timed to your display&lt;/strong&gt;, up to 144 frames per second instead of around forty. When idle, nothing is redrawn.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ONYX respects the Windows “Animation effects” setting.&lt;/strong&gt; Until now it read a different one: animations stayed on for people who had turned them off.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;“Undo the last batch” always remembers the right batch&lt;/strong&gt;, even if an antivirus is holding ONYX's file at the moment it saves.&lt;/li&gt;
+&lt;/ul&gt;</description></item>
 <item><title>ONYX 16.28: ONYX watches over your settings, plus the optional ONYX Pro</title><link>https://onyx-optimiseur.pages.dev/en/whats-new/#v16-28</link><guid isPermaLink="false">onyx-16.28</guid><pubDate>Sun, 27 Dec 2026 12:00:00 GMT</pubDate><description>&lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;ONYX stays free&lt;/strong&gt;: the Recommended preset, every diagnostic, every measurement, each setting one by one, and "Restore".&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;ONYX Pro&lt;/strong&gt; adds the Esports and Benchmark presets, optimization proven batch by batch, automatic per-game profiles and game mode, Competition mode, overclocking, and putting settings back after a Windows update. €29 for one year or €59 for life, in a single payment. &lt;strong&gt;Until sales open, everything stays available to everyone.&lt;/strong&gt;&lt;/li&gt;
@@ -156,25 +163,5 @@
 &lt;li&gt;&lt;strong&gt;background balancing&lt;/strong&gt; and &lt;strong&gt;NVIDIA game profile&lt;/strong&gt; (16.17): when enabled automatically, they can finally be turned off. Unchecking the NVIDIA profile restores the driver's default settings;&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;launcher one notch higher&lt;/strong&gt; (16.12);&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Game Mode list in a file&lt;/strong&gt;: save it, reload it (16.12).&lt;/li&gt;
-&lt;/ul&gt;</description></item>
-<item><title>ONYX 16.17: Automatic game profiles, settings adapted to your Windows version, results read back, open-source tools from GitHub</title><link>https://onyx-optimiseur.pages.dev/en/whats-new/#v16-17</link><guid isPermaLink="false">onyx-16.17</guid><pubDate>Fri, 25 Dec 2026 12:00:00 GMT</pubDate><description>&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;ONYX knows your Windows version and edition.&lt;/strong&gt; A setting they don’t support (Recall before Windows 11 24H2, BBR2 on Windows 10, a policy limited to the Enterprise edition on Home or Pro…) is no longer checked, counted, or applied. Its details explain why. “Restore” still works.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;"Applied" means read back.&lt;/strong&gt; After each write, ONYX reads back the actual state. A value Windows didn't keep is reported as "unconfirmed," and is never counted as a success again.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Missing service: no more failures.&lt;/strong&gt; If a service isn't on your version of Windows, ONYX skips it and handles the other services for that same setting instead of stopping.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Windows 10 news really disabled.&lt;/strong&gt; The setting only wrote the Windows 11 policy.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Sponsored apps now blocked on Home and Pro, too.&lt;/strong&gt; The per-user setting, which works on these editions, is now included in Recommended and Esports.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Aggressive Turbo removed from the Esports preset.&lt;/strong&gt; You can still check it manually.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;An automatic profile for all your installed games.&lt;/strong&gt; When a game launches, ONYX sets it to High priority, chooses the best cores and power plan, then restores everything when you exit. Before, only games added one by one got these benefits. Available in Recommended and Esports; ONYX must stay open. A game set to "Disabled" in "CPU Priority per Game" is never touched. Gain not measured.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Dual-CCD Ryzen X3D CPUs (7900X3D, 7950X3D, 9900X3D, 9950X3D): Balanced plan in presets.&lt;/strong&gt; Guides for these CPUs recommend it so the AMD driver can reserve the V-Cache cores for the game. The 500 FPS, Latency, and Overclocking screens no longer recommend "Ultimate Performance," and Benchmark no longer checks it.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Anticheat that rejects core selection: ONYX lets the AMD driver handle it.&lt;/strong&gt; On these CPUs, it still forced the Performance power plan and occupied the other half of the CPU, which interfered with the driver.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Game Mode: dynamic background balancing.&lt;/strong&gt; A background program that starts using CPU during a match is lowered one priority level, then gets its priority back. Never the game, voice chat, or capture.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Game Mode: NVIDIA game profile.&lt;/strong&gt; “Low Latency Mode” is written to the game’s profile in the NVIDIA Control Panel; turning the option off restores the original settings. Both have their own toggle in Game Mode.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Settings lost after a graphics driver change: now reported.&lt;/strong&gt; Installing a driver can erase interrupt settings; ONYX reports it once per driver version.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Realtek and Killer network adapters are recognized more reliably&lt;/strong&gt; by the setting that distributes interrupts.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;"Restore" for core unparking&lt;/strong&gt; restores the value specific to your CPU, plus 10% for everyone.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Text corrected&lt;/strong&gt;: VRR (DirectX 11 games in fullscreen), telemetry (Home and Pro limits), BBR2 (known issue with Steam).&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;New &lt;code&gt;-portee&lt;/code&gt; command&lt;/strong&gt;: lists the settings this version of Windows ignores, without changing anything.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;15 open-source GitHub tools in “Libraries &amp;amp; Apps”&lt;/strong&gt;, installed with winget and never preselected. Files: Glint and Yazi (file managers written in Rust), Krokiet (duplicate files), LocalSend. System: bottom, GlazeWM, BCUninstaller, UniGetUI, ShareX, HandBrake. Gaming: PresentMon, Sunshine, Moonlight, Heroic, Prism Launcher. Copilot suggests seven when you describe what you need (“duplicate files,” “remote gaming”…).&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;15 more settings, for you to select yourself.&lt;/strong&gt; AI in Notepad, Paint, and Chrome (its models are deleted from the disk), “Click to Do,” streamlined Edge and Brave, no more device apps installed automatically, Alt+Tab without tabs, File Explorer (folder type, Home, and Gallery), detailed codes on the blue screen, startup messages, a clean sign-in screen, taskbar. None are presented as FPS boosts, and no preset selects them.&lt;/li&gt;
 &lt;/ul&gt;</description></item>
 </channel></rss>

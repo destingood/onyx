@@ -11,8 +11,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCopyright("Outil local — assistant IA et recherche web optionnels et désactivables")]
 // Une seule source de version : AssemblyFileVersion suit AssemblyVersion (le .iss lit la
 // version de FICHIER du binaire — sans ça, l'installateur affichait une version périmée).
-[assembly: AssemblyVersion("16.28.0.0")]
-[assembly: AssemblyFileVersion("16.28.0.0")]
+[assembly: AssemblyVersion("16.29.0.0")]
+[assembly: AssemblyFileVersion("16.29.0.0")]
 
 namespace BTOptimizer
 {
@@ -2013,6 +2013,7 @@ namespace BTOptimizer
                 using (var f = new SensibiliteForm(delegate(string m, int l) { })) { f.CreateControl(); }
                 using (var f = new ViseeForm(delegate(string m, int l) { })) { f.CreateControl(); }
                 using (var f = new DpiReelForm(800)) { f.CreateControl(); }
+                using (var f = new MaquettePcForm(delegate(string m, int l) { })) { f.CreateControl(); f.Charge(MaquettePcMachine.Lit()); f.Montre(new MaquettePc.Releve()); }
                 using (var f = new SurcouchesForm(delegate(string m, int l) { })) { f.CreateControl(); }
                 using (var f = new RestesForm(delegate(string m, int l) { })) { f.CreateControl(); }
                 Console.WriteLine("  UI Sensibilité, Visée, Surcouches, Restes : construites OK.");
@@ -2242,6 +2243,7 @@ namespace BTOptimizer
                 case "SensibiliteForm": return new SensibiliteForm(log);
                 case "ViseeForm": return new ViseeForm(log);
                 case "DpiReelForm": return new DpiReelForm(800);
+                case "MaquettePcForm": return new MaquettePcForm(log);
                 case "SimpleOptiForm": return new SimpleOptiForm(Catalog.All(), log);
                 case "OverclockForm": return new OverclockForm(log);
                 case "LiveMonForm": return new LiveMonForm(log);
@@ -2885,7 +2887,7 @@ namespace BTOptimizer
             finally
             {
                 RetourMachine.LotSuspendu = false;
-                if (garde == null) System.IO.File.Delete(chemin); else System.IO.File.WriteAllText(chemin, garde);
+                if (garde == null) EcritureSure.Efface(chemin); else EcritureSure.Texte(chemin, garde);
             }
             const string voulu = "vide;b,c;b,c;d,f;d,f";
             if (vu != voulu) errors++;

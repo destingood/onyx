@@ -120,7 +120,7 @@ namespace BTOptimizer
         {
             if (_transition != null) _transition.Cancelled = true;
             float start = _hover;
-            _transition = Anim.Tween(140, t => { if (!IsDisposed) { _hover = start + (target - start) * t; Invalidate(); } });
+            _transition = Anim.Tween(Mouvement.Survol, t => { if (!IsDisposed) { _hover = start + (target - start) * t; Invalidate(); } });
         }
         protected override void OnMouseEnter(EventArgs e) { Hover(1); base.OnMouseEnter(e); }
         protected override void OnMouseLeave(EventArgs e) { _pressed = false; Hover(0); base.OnMouseLeave(e); }
