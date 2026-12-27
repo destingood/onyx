@@ -84,7 +84,9 @@ namespace BTOptimizer
                 }
                 else Ecrit(g, "Joue avec ONYX ouvert : chaque partie compte.", police.Petite, FpsUi.Dim, new RectangleF(700, 184, 444, 60));
 
-                Ecrit(g, "Mesuré sur mon PC par ONYX", police.Petite, FpsUi.Dim, new RectangleF(56, 570, 600, 28));
+                Ecrit(g, "Mesuré sur mon PC par ONYX", police.Petite, FpsUi.Dim, new RectangleF(56, 588, 600, 28));
+                // Sous « + N autres jeux », qui descend jusqu'à 582 avec cinq jeux.
+                Ecrit(g, CartePostale.Adresse, police.Petite, FpsUi.Gold, new RectangleF(660, 588, 484, 28), StringAlignment.Far);
             }
             return bmp;
         }
@@ -93,7 +95,7 @@ namespace BTOptimizer
         {
             using (var sf = new StringFormat(StringFormatFlags.NoWrap) { Trimming = StringTrimming.EllipsisCharacter, Alignment = h, LineAlignment = StringAlignment.Near })
             using (var b = new SolidBrush(c))
-                g.DrawString(texte ?? "", f, b, r, sf);
+                g.DrawString(Langue.T(texte ?? ""), f, b, r, sf);
         }
 
         /// <summary>Polices de la carte, en pixels (l'image ne dépend pas de l'échelle de l'écran).</summary>

@@ -272,32 +272,34 @@ namespace BTOptimizer
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            Graphics g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            int cx = ClientSize.Width / 2;
-            int cy = ClientSize.Height / 2;
-
-            int th = Math.Max(1, _s.Thickness);
-            int size = Math.Max(0, _s.Size);
-            int gap = Math.Max(0, _s.Gap);
-            int dot = Math.Max(0, _s.Dot);
-
-            // Liseré noir (dessiné d'abord, un peu plus épais) pour la lisibilité.
-            if (_s.Outline)
-                DrawShape(g, cx, cy, th + 2, size, gap, dot, Color.FromArgb(180, 0, 0, 0));
-            DrawShape(g, cx, cy, th, size, gap, dot, _s.Color);
+            Peint(e.Graphics, _s, ClientSize.Width / 2, ClientSize.Height / 2);
         }
 
-        private void DrawShape(Graphics g, int cx, int cy, int th, int size, int gap, int dot, Color col)
+        /// <summary>Dessine le viseur centré sur ce point. Partagé avec l'aperçu de la fenêtre de réglage.</summary>
+        internal static void Peint(Graphics g, CrosshairSettings s, int cx, int cy)
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            int th = Math.Max(1, s.Thickness);
+            int size = Math.Max(0, s.Size);
+            int gap = Math.Max(0, s.Gap);
+            int dot = Math.Max(0, s.Dot);
+
+            // Liseré noir (dessiné d'abord, un peu plus épais) pour la lisibilité.
+            if (s.Outline)
+                DrawShape(g, s, cx, cy, th + 2, size, gap, dot, Color.FromArgb(180, 0, 0, 0));
+            DrawShape(g, s, cx, cy, th, size, gap, dot, s.Color);
+        }
+
+        private static void DrawShape(Graphics g, CrosshairSettings s, int cx, int cy, int th, int size, int gap, int dot, Color col)
         {
             using (var pen = new Pen(col, th))
             using (var br = new SolidBrush(col))
             {
                 pen.StartCap = LineCap.Round; pen.EndCap = LineCap.Round;
 
-                bool cross = _s.Shape == 0 || _s.Shape == 1;
-                bool circle = _s.Shape == 3 || _s.Shape == 4;
-                bool center = _s.Shape == 1 || _s.Shape == 2 || _s.Shape == 4;
+                bool cross = s.Shape == 0 || s.Shape == 1;
+                bool circle = s.Shape == 3 || s.Shape == 4;
+                bool center = s.Shape == 1 || s.Shape == 2 || s.Shape == 4;
 
                 if (cross && size > 0)
                 {

@@ -1,0 +1,43 @@
+titre: Optimiser Counter-Strike 2 : Reflex, Trusted Mode, saccades
+description: Reflex, logiciels bloqués par le Trusted Mode, saccades quand tu bouges la souris : ce qui compte pour Counter-Strike 2, avec les sources de Valve et NVIDIA.
+h1: Optimiser Counter-Strike 2 sans risquer ton compte
+court: Active Reflex, retire les logiciels qui s'accrochent au jeu et règle l'écran sur sa fréquence maximale. Ne lance jamais le jeu avec un argument qui coupe sa protection.
+menu: Optimiser Counter-Strike 2
+suite: test-souris-hz, convertisseur-sensibilite, processeur-ou-carte-graphique
+maj: 2026-12-27
+type: Article
+---
+<h2 id="reflex">1. Active NVIDIA Reflex</h2>
+<p>Avec une carte NVIDIA, le réglage est dans les options vidéo avancées. NVIDIA annonce jusqu'à 35&nbsp;% de latence en moins. C'est un maximum mesuré par le fabricant : l'effet est net quand la carte graphique est saturée, et faible sinon.</p>
+<p>« Activé + Boost » garde la carte à haute fréquence. Il consomme plus et peut coûter quelques images : essaie d'abord « Activé ».</p>
+<p class="source">Source : <a href="https://www.nvidia.com/en-us/geforce/news/counter-strike-2-released-featuring-nvidia-reflex/" rel="noopener">NVIDIA, Reflex dans Counter-Strike 2</a></p>
+
+<h2 id="saccades-souris">2. Ça saccade quand tu bouges la souris ?</h2>
+<p>Deux causes à vérifier, dans cet ordre :</p>
+<ol>
+<li><strong>Un logiciel qui essaie d'entrer dans le jeu.</strong> Valve a décrit ce cas à l'arrivée du Trusted Mode : des tentatives répétées faisaient baisser les performances, même en bougeant la souris. Un correctif était annoncé, mais le contrôle prend une minute. Ferme les superpositions, les enregistreurs et les outils de la souris, puis rouvre-les un par un.</li>
+<li><strong>Une souris réglée très haut.</strong> À 4000 ou 8000&nbsp;Hz, le processeur traite bien plus d'interruptions. <a href="../test-souris-hz/">Mesure la tienne</a>, puis essaie 1000&nbsp;Hz.</li>
+</ol>
+
+<h2 id="trusted">3. Laisse le Trusted Mode actif</h2>
+<p>Il est activé par défaut et empêche les logiciels tiers d'interagir avec le jeu. Valve ne tient aucune liste d'exceptions. Un logiciel incompatible lancé pendant une partie peut te déconnecter, et Valve ne retire pas les suspensions reçues pour cela.</p>
+<p>L'option <code>-allow_third_party_software</code> coupe cette protection. Certains guides la conseillent&nbsp;: Valve prévient qu'à la longue, elle peut peser sur ton facteur de confiance.</p>
+<p class="source">Source : <a href="https://help.steampowered.com/en/faqs/view/09A0-4879-4353-EF95" rel="noopener">Valve, Trusted Mode</a></p>
+
+<h2 id="base">4. Les bases, avant le registre</h2>
+<ul>
+<li><a href="../test-hz-ecran/">Vérifie que l'écran tourne à sa fréquence maximale</a>.</li>
+<li><a href="../processeur-ou-carte-graphique/">Regarde ce qui te limite</a>. Si c'est le processeur, baisser les textures ne changera presque rien.</li>
+<li>Avec G-SYNC ou FreeSync, <a href="../reduire-input-lag/#calcul-du-plafond">calcule ton plafond d'images</a>.</li>
+<li>Des images par seconde correctes, mais des à-coups&nbsp;? <a href="../diagnostic-saccades/">Classe les causes probables</a>.</li>
+</ul>
+
+<h2 id="onyx">Ce qu'ONYX fait pour Counter-Strike 2</h2>
+<ul>
+<li>Il mesure tes images par seconde de l'extérieur, sans entrer dans le jeu.</li>
+<li>Il mesure les interruptions de Windows, pour trouver un pilote qui bloque.</li>
+<li>Il peut donner au jeu sa priorité, ses cœurs et son plan d'alimentation (profil par jeu, dans la <a href="../tarifs/">Pro</a>).</li>
+</ul>
+<h2 id="limites">Ce qu'ONYX ne fait pas</h2>
+<p>Il n'injecte rien et n'ajoute aucune option de lancement qui coupe le Trusted Mode. Il ne modifie pas les réglages graphiques de Counter-Strike 2. Valve ne l'a ni certifié ni approuvé.</p>
+<p><a class="bouton plein" href="../telecharger/">Télécharger gratuitement</a></p>

@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Promised FPS gains: why to be skeptical of the numbers</title>
+<meta name="description" content="An optimizer promises a specific FPS gain before it knows your PC? What those promises are worth, what the measurements say, and what questions to ask.">
+<link rel="canonical" href="https://onyx-optimiseur.pages.dev/en/fps-boost-claims/">
+<link rel="alternate" hreflang="fr" href="https://onyx-optimiseur.pages.dev/gain-fps-promis/">
+<link rel="alternate" hreflang="en" href="https://onyx-optimiseur.pages.dev/en/fps-boost-claims/">
+<link rel="alternate" hreflang="x-default" href="https://onyx-optimiseur.pages.dev/en/fps-boost-claims/">
+<meta property="og:title" content="Promised FPS gains: why to be skeptical of the numbers">
+<meta property="og:description" content="An optimizer promises a specific FPS gain before it knows your PC? What those promises are worth, what the measurements say, and what questions to ask.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://onyx-optimiseur.pages.dev/en/fps-boost-claims/">
+<meta property="og:site_name" content="ONYX">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://onyx-optimiseur.pages.dev/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ONYX, Windows optimizer for gamers">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B0A09">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../icone.png">
+<link rel="alternate" type="application/rss+xml" title="ONYX: What's new" href="../flux.xml">
+<link rel="stylesheet" href="../../site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://onyx-optimiseur.pages.dev/#onyx","name":"ONYX","url":"https://onyx-optimiseur.pages.dev/en/","logo":"https://onyx-optimiseur.pages.dev/icone.png"},{"@type":"Article","@id":"https://onyx-optimiseur.pages.dev/en/fps-boost-claims/#page","url":"https://onyx-optimiseur.pages.dev/en/fps-boost-claims/","headline":"Why ONYX doesn't promise any FPS gains","description":"An optimizer promises a specific FPS gain before it knows your PC? What those promises are worth, what the measurements say, and what questions to ask.","inLanguage":"en","dateModified":"2026-12-27","image":"https://onyx-optimiseur.pages.dev/partage.png","publisher":{"@id":"https://onyx-optimiseur.pages.dev/#onyx"},"author":{"@id":"https://onyx-optimiseur.pages.dev/#onyx"},"datePublished":"2026-12-27","mainEntityOfPage":"https://onyx-optimiseur.pages.dev/en/fps-boost-claims/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ONYX","item":"https://onyx-optimiseur.pages.dev/en/"},{"@type":"ListItem","position":2,"name":"The promised FPS gains","item":"https://onyx-optimiseur.pages.dev/en/fps-boost-claims/"}]}]}</script>
+<script>document.documentElement.classList.add('anime');</script>
+<script src="../site.js" defer></script>
+</head>
+<body data-page="gain-fps-promis" data-version="16.28">
+<a class="saut" href="#contenu">Skip to content</a>
+
+<div class="barre">
+  <div class="large">
+    <a class="marque" href="../" aria-label="ONYX, Home">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 2h12l8 8v12l-8 8H10l-8-8V10z" fill="none" stroke="#E3B75C" stroke-width="2.6" stroke-linejoin="round"/><path d="M7 17h4l3-7 4 12 3-5h4" fill="none" stroke="#E3B75C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ONYX
+    </a>
+    <nav class="liens" aria-label="Main">
+      <a href="../features/">Features</a>
+      <a href="../games/">Games</a>
+      <a href="../#tests">Tests</a>
+      <a href="../#guides">Guides</a>
+      <a href="../pricing/">Pricing</a>
+      <a href="../whats-new/" data-suivi>What's New</a>
+      <a class="bouton plein" href="../download/">Download</a>
+    </nav>
+    <a class="langue" href="../../gain-fps-promis/" hreflang="fr" lang="fr">Français</a>
+    <details class="menu"><summary>Menu</summary><ul>
+<li class="choix-langue"><a class="langue" href="../../gain-fps-promis/" hreflang="fr" lang="fr">Français</a></li>
+<li><a href="../">Home</a></li>
+<li class="part">ONYX</li>
+<li><a href="../download/">Download ONYX</a></li>
+<li><a href="../features/">All features</a></li>
+<li><a href="../pricing/">Detailed pricing</a></li>
+<li><a href="../whats-new/">What's New</a></li>
+<li><a href="../trust/">Security and trust</a></li>
+<li><a href="../help/">Help and troubleshooting</a></li>
+<li class="part">Features</li>
+<li><a href="../gaming-pc-diagnostics/">PC diagnosis</a></li>
+<li><a href="../game-mode/">Game Mode</a></li>
+<li><a href="../fps-counter/">FPS counter</a></li>
+<li><a href="../copilot/">Copilot</a></li>
+<li><a href="../gpu-overclocking/">Overclocking</a></li>
+<li><a href="../pc-temperatures/">Temperatures</a></li>
+<li><a href="../graphics-driver/">Graphics driver</a></li>
+<li><a href="../bios-guide/">BIOS guide</a></li>
+<li><a href="../clean-gaming-pc/">Clean up your PC</a></li>
+<li><a href="../game-drives/">Drives and games</a></li>
+<li><a href="../gaming-software/">Software for gaming</a></li>
+<li><a href="../crosshair-overlay/">On-screen crosshair</a></li>
+<li><a href="../game-color-filter/">Color filter</a></li>
+<li class="part">Free tools</li>
+<li><a href="../aim-trainer/">Aim training</a></li>
+<li><a href="../monitor-hz-test/">Monitor refresh rate test</a></li>
+<li><a href="../mouse-polling-rate-test/">Mouse test</a></li>
+<li><a href="../sensitivity-converter/">Convert your sensitivity</a></li>
+<li><a href="../cpu-or-gpu-bottleneck/">CPU or graphics card?</a></li>
+<li><a href="../windows-gaming-tweaks/">Verify a setting</a></li>
+<li><a href="../stutter-diagnosis/">Stutter diagnosis</a></li>
+<li class="part">Games</li>
+<li><a href="../games/">Your games</a></li>
+<li><a href="../optimize-fortnite/">Optimize Fortnite</a></li>
+<li><a href="../optimize-valorant/">Optimize VALORANT</a></li>
+<li><a href="../optimize-counter-strike-2/">Optimize Counter-Strike 2</a></li>
+<li><a href="../optimize-warzone/">Optimize Warzone</a></li>
+<li><a href="../optimize-apex-legends/">Optimize Apex Legends</a></li>
+<li><a href="../optimize-rocket-league/">Optimize Rocket League</a></li>
+<li class="part">Guides</li>
+<li><a href="../optimize-windows-for-gaming/">Complete guide</a></li>
+<li><a href="../reduce-input-lag/">Reduce input lag</a></li>
+<li><a href="../gaming-power-plan/">Power plan</a></li>
+<li><a href="../hags-on-or-off/">HAGS</a></li>
+<li><a href="../core-isolation-gaming/">Core isolation</a></li>
+<li class="part">Comparisons</li>
+<li><a href="../best-windows-optimizers-for-gaming/">Comparison</a></li>
+<li><a href="../fpsdoctor-alternative/">ONYX or FPSDoctor</a></li>
+<li><a href="../razer-cortex-alternative/">ONYX or Razer Cortex</a></li>
+<li><a href="../process-lasso-alternative/">ONYX or Process Lasso</a></li>
+<li><a href="../hone-alternative/">ONYX or Hone</a></li>
+<li><a href="../winutil-alternative/">ONYX or WinUtil</a></li>
+<li class="part">Blog</li>
+<li><a href="../blog/">The blog</a></li>
+<li><a href="../how-to-measure-fps/">Measure your FPS</a></li>
+<li><a href="../fps-boost-claims/" aria-current="page">The promised FPS gains</a></li>
+<li><a href="../useless-windows-tweaks/">Six useless settings</a></li>
+<li><a href="../windows-update-resets-settings/">Settings reverted by Windows</a></li>
+<li><a href="../windows-10-gaming/">Play on Windows 10</a></li>
+</ul></details>
+  </div>
+</div>
+
+<main id="contenu" class="page large texte">
+  <header class="entete">
+    <nav class="fil" aria-label="Breadcrumb"><a href="../">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">The promised FPS gains</span></nav>
+    <h1 data-vue>Why ONYX doesn't promise any FPS gains</h1>
+    <p class="court" data-vue style="--rang:1">Because no one can know before measuring. The same setting can help one PC, make no difference on another, and cause issues on a third. A number announced in advance describes an ad, not your game.</p>
+    <p class="date">Verified on <time datetime="2026-12-27">27 December 2026</time></p>
+  </header>
+<nav class="sommaire" aria-label="Contents"><p>On this page</p><ol>
+<li><a href="#depend">The same setting, three results</a></li>
+<li><a href="#fabrique">How a good number is made</a></li>
+<li><a href="#reste">So, what is an optimizer for?</a></li>
+<li><a href="#questions">Four questions to ask when evaluating a claim</a></li>
+</ol></nav>
+  <div class="corps">
+<h2 id="depend">The same setting, three results</h2>
+<p>FPS is limited by the slowest component, usually the graphics card or CPU. A setting that takes pressure off the CPU won't help if the graphics card is the bottleneck. <a href="../cpu-or-gpu-bottleneck/">See what's limiting your PC</a></p>
+<p>One measured example: Tom's Hardware compared games with and without Windows protections called VBS in 2021. The average loss ranged from 4 to 5% depending on the CPU, on otherwise similar PCs. And that figure says nothing about a CPU released since then.</p>
+<p class="source">Source: <a href="https://www.tomshardware.com/news/windows-11-gaming-benchmarks-performance-vbs-hvci-security" rel="noopener">Tom's Hardware, VBS and HVCI tests</a></p>
+
+<h2 id="fabrique">How a good number is made</h2>
+<ul>
+<li><strong>We keep the best case.</strong> A cluttered PC can gain a lot from cleanup. Yours might not be cluttered.</li>
+<li><strong>We compare two different scenes.</strong> An empty hallway and a fight aren't comparable.</li>
+<li><strong>We measure once.</strong> Even two identical matches produce different averages.</li>
+<li><strong>We change ten things at once.</strong> Afterward, there's no way to know which one made a difference.</li>
+<li><strong>We lower the image quality.</strong> The gain is real, but it comes from the game, not the optimizer.</li>
+</ul>
+
+<h2 id="reste">So, what is an optimizer for?</h2>
+<p>To find what's misconfigured. A 144 Hz monitor stuck at 60 Hz, a video recording running in the background, a power plan throttling a laptop: these things happen, and fixing them makes a difference. On a PC that's already in good shape, the honest answer is that there isn't much to gain.</p>
+<p>That's what ONYX does: it looks for these issues, records the state beforehand, then lets you <a href="../how-to-measure-fps/">measure before and after</a>. If the difference is too small to be certain, it tells you.</p>
+
+<h2 id="questions">Four questions to ask when evaluating a claim</h2>
+<ol>
+<li>On which PC, in which game, and in which scene?</li>
+<li>How many attempts, and how much variation between two identical attempts?</li>
+<li>Is that the average, or the slowest moments?</li>
+<li>Can you roll back to run the measurement again?</li>
+</ol>
+<p>Without an answer, the number tells you nothing.</p>
+  </div>
+</main>
+
+<section class="suite" aria-labelledby="suite">
+  <div class="large">
+    <h2 id="suite">Read next</h2>
+    <ul>
+<li><a href="../how-to-measure-fps/"><b>Measure your FPS</b><span>The method for finding out whether a setting really changes your FPS: same scene, several runs, average and 1% low, and how big a gap you can trust.</span></a></li>
+<li><a href="../useless-windows-tweaks/"><b>Six useless settings</b><span>Nagle, SysMain, SystemResponsiveness, Games profile: these settings show up in every Windows guide. What the documentation and measurements say.</span></a></li>
+<li><a href="../trust/"><b>Security and trust</b><span>ONYX isn't signed and requires administrator rights. Here's why, how to verify the file, what leaves your PC, and how to undo everything.</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="large">
+    <span>© ONYX</span>
+    <div>
+      <nav class="plan" aria-label="All pages">
+<div class="groupe"><p>ONYX</p><ul>
+<li><a href="../download/">Download ONYX</a></li>
+<li><a href="../features/">All features</a></li>
+<li><a href="../pricing/">Detailed pricing</a></li>
+<li><a href="../whats-new/">What's New</a></li>
+<li><a href="../trust/">Security and trust</a></li>
+<li><a href="../help/">Help and troubleshooting</a></li>
+</ul></div>
+<div class="groupe"><p>Features</p><ul>
+<li><a href="../gaming-pc-diagnostics/">PC diagnosis</a></li>
+<li><a href="../game-mode/">Game Mode</a></li>
+<li><a href="../fps-counter/">FPS counter</a></li>
+<li><a href="../copilot/">Copilot</a></li>
+<li><a href="../gpu-overclocking/">Overclocking</a></li>
+<li><a href="../pc-temperatures/">Temperatures</a></li>
+<li><a href="../graphics-driver/">Graphics driver</a></li>
+<li><a href="../bios-guide/">BIOS guide</a></li>
+<li><a href="../clean-gaming-pc/">Clean up your PC</a></li>
+<li><a href="../game-drives/">Drives and games</a></li>
+<li><a href="../gaming-software/">Software for gaming</a></li>
+<li><a href="../crosshair-overlay/">On-screen crosshair</a></li>
+<li><a href="../game-color-filter/">Color filter</a></li>
+</ul></div>
+<div class="groupe"><p>Free tools</p><ul>
+<li><a href="../aim-trainer/">Aim training</a></li>
+<li><a href="../monitor-hz-test/">Monitor refresh rate test</a></li>
+<li><a href="../mouse-polling-rate-test/">Mouse test</a></li>
+<li><a href="../sensitivity-converter/">Convert your sensitivity</a></li>
+<li><a href="../cpu-or-gpu-bottleneck/">CPU or graphics card?</a></li>
+<li><a href="../windows-gaming-tweaks/">Verify a setting</a></li>
+<li><a href="../stutter-diagnosis/">Stutter diagnosis</a></li>
+</ul></div>
+<div class="groupe"><p>Games</p><ul>
+<li><a href="../games/">Your games</a></li>
+<li><a href="../optimize-fortnite/">Optimize Fortnite</a></li>
+<li><a href="../optimize-valorant/">Optimize VALORANT</a></li>
+<li><a href="../optimize-counter-strike-2/">Optimize Counter-Strike 2</a></li>
+<li><a href="../optimize-warzone/">Optimize Warzone</a></li>
+<li><a href="../optimize-apex-legends/">Optimize Apex Legends</a></li>
+<li><a href="../optimize-rocket-league/">Optimize Rocket League</a></li>
+</ul></div>
+<div class="groupe"><p>Guides</p><ul>
+<li><a href="../optimize-windows-for-gaming/">Complete guide</a></li>
+<li><a href="../reduce-input-lag/">Reduce input lag</a></li>
+<li><a href="../gaming-power-plan/">Power plan</a></li>
+<li><a href="../hags-on-or-off/">HAGS</a></li>
+<li><a href="../core-isolation-gaming/">Core isolation</a></li>
+</ul></div>
+<div class="groupe"><p>Comparisons</p><ul>
+<li><a href="../best-windows-optimizers-for-gaming/">Comparison</a></li>
+<li><a href="../fpsdoctor-alternative/">ONYX or FPSDoctor</a></li>
+<li><a href="../razer-cortex-alternative/">ONYX or Razer Cortex</a></li>
+<li><a href="../process-lasso-alternative/">ONYX or Process Lasso</a></li>
+<li><a href="../hone-alternative/">ONYX or Hone</a></li>
+<li><a href="../winutil-alternative/">ONYX or WinUtil</a></li>
+</ul></div>
+<div class="groupe"><p>Blog</p><ul>
+<li><a href="../blog/">The blog</a></li>
+<li><a href="../how-to-measure-fps/">Measure your FPS</a></li>
+<li><a href="../fps-boost-claims/" aria-current="page">The promised FPS gains</a></li>
+<li><a href="../useless-windows-tweaks/">Six useless settings</a></li>
+<li><a href="../windows-update-resets-settings/">Settings reverted by Windows</a></li>
+<li><a href="../windows-10-gaming/">Play on Windows 10</a></li>
+</ul></div>
+      </nav>
+      <p><a href="../flux.xml">RSS feed</a> <a href="https://github.com/destingood/onyx-releases/releases" rel="noopener">All versions</a></p>
+      <p>Independent software, not affiliated with Microsoft, NVIDIA, AMD, or Intel. Anything you check on this site stays in your browser.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

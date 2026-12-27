@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optimiser Counter-Strike 2 : Reflex, Trusted Mode, saccades</title>
+<meta name="description" content="Reflex, logiciels bloqués par le Trusted Mode, saccades quand tu bouges la souris : ce qui compte pour Counter-Strike 2, avec les sources de Valve et NVIDIA.">
+<link rel="canonical" href="https://onyx-optimiseur.pages.dev/optimiser-counter-strike-2/">
+<link rel="alternate" hreflang="fr" href="https://onyx-optimiseur.pages.dev/optimiser-counter-strike-2/">
+<link rel="alternate" hreflang="en" href="https://onyx-optimiseur.pages.dev/en/optimize-counter-strike-2/">
+<link rel="alternate" hreflang="x-default" href="https://onyx-optimiseur.pages.dev/en/optimize-counter-strike-2/">
+<meta property="og:title" content="Optimiser Counter-Strike 2 : Reflex, Trusted Mode, saccades">
+<meta property="og:description" content="Reflex, logiciels bloqués par le Trusted Mode, saccades quand tu bouges la souris : ce qui compte pour Counter-Strike 2, avec les sources de Valve et NVIDIA.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://onyx-optimiseur.pages.dev/optimiser-counter-strike-2/">
+<meta property="og:site_name" content="ONYX">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:image" content="https://onyx-optimiseur.pages.dev/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ONYX, optimiseur Windows pour joueurs">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B0A09">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icone.png">
+<link rel="alternate" type="application/rss+xml" title="ONYX : nouveautés" href="../flux.xml">
+<link rel="stylesheet" href="../site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://onyx-optimiseur.pages.dev/#onyx","name":"ONYX","url":"https://onyx-optimiseur.pages.dev/","logo":"https://onyx-optimiseur.pages.dev/icone.png"},{"@type":"Article","@id":"https://onyx-optimiseur.pages.dev/optimiser-counter-strike-2/#page","url":"https://onyx-optimiseur.pages.dev/optimiser-counter-strike-2/","headline":"Optimiser Counter-Strike 2 sans risquer ton compte","description":"Reflex, logiciels bloqués par le Trusted Mode, saccades quand tu bouges la souris : ce qui compte pour Counter-Strike 2, avec les sources de Valve et NVIDIA.","inLanguage":"fr","dateModified":"2026-12-27","image":"https://onyx-optimiseur.pages.dev/partage.png","publisher":{"@id":"https://onyx-optimiseur.pages.dev/#onyx"},"author":{"@id":"https://onyx-optimiseur.pages.dev/#onyx"},"datePublished":"2026-12-27","mainEntityOfPage":"https://onyx-optimiseur.pages.dev/optimiser-counter-strike-2/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ONYX","item":"https://onyx-optimiseur.pages.dev/"},{"@type":"ListItem","position":2,"name":"Optimiser Counter-Strike 2","item":"https://onyx-optimiseur.pages.dev/optimiser-counter-strike-2/"}]}]}</script>
+<script>document.documentElement.classList.add('anime');</script>
+<script src="../site.js" defer></script>
+</head>
+<body data-page="optimiser-counter-strike-2" data-version="16.28">
+<a class="saut" href="#contenu">Aller au contenu</a>
+
+<div class="barre">
+  <div class="large">
+    <a class="marque" href="../" aria-label="ONYX, accueil">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 2h12l8 8v12l-8 8H10l-8-8V10z" fill="none" stroke="#E3B75C" stroke-width="2.6" stroke-linejoin="round"/><path d="M7 17h4l3-7 4 12 3-5h4" fill="none" stroke="#E3B75C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ONYX
+    </a>
+    <nav class="liens" aria-label="Principal">
+      <a href="../fonctionnalites/">Fonctions</a>
+      <a href="../jeux/">Jeux</a>
+      <a href="../#tests">Tests</a>
+      <a href="../#guides">Guides</a>
+      <a href="../tarifs/">Tarifs</a>
+      <a href="../nouveautes/" data-suivi>Nouveautés</a>
+      <a class="bouton plein" href="../telecharger/">Télécharger</a>
+    </nav>
+    <a class="langue" href="../en/optimize-counter-strike-2/" hreflang="en" lang="en">English</a>
+    <details class="menu"><summary>Menu</summary><ul>
+<li class="choix-langue"><a class="langue" href="../en/optimize-counter-strike-2/" hreflang="en" lang="en">English</a></li>
+<li><a href="../">Accueil</a></li>
+<li class="part">ONYX</li>
+<li><a href="../telecharger/">Télécharger ONYX</a></li>
+<li><a href="../fonctionnalites/">Toutes les fonctions</a></li>
+<li><a href="../tarifs/">Tarifs détaillés</a></li>
+<li><a href="../nouveautes/">Nouveautés</a></li>
+<li><a href="../confiance/">Sécurité et confiance</a></li>
+<li><a href="../aide/">Aide et dépannage</a></li>
+<li class="part">Fonctions</li>
+<li><a href="../diagnostic-pc-gaming/">Diagnostic du PC</a></li>
+<li><a href="../mode-jeu/">Mode jeu</a></li>
+<li><a href="../compteur-fps/">Compteur FPS</a></li>
+<li><a href="../copilote/">Copilote</a></li>
+<li><a href="../overclocking-carte-graphique/">Overclocking</a></li>
+<li><a href="../temperatures-pc/">Températures</a></li>
+<li><a href="../pilote-graphique/">Pilote graphique</a></li>
+<li><a href="../guide-bios/">Guide du BIOS</a></li>
+<li><a href="../nettoyer-pc-gaming/">Nettoyer le PC</a></li>
+<li><a href="../disques-jeux/">Disques et jeux</a></li>
+<li><a href="../logiciels-pour-jouer/">Logiciels pour jouer</a></li>
+<li><a href="../viseur-a-l-ecran/">Viseur à l'écran</a></li>
+<li><a href="../filtre-couleur-jeu/">Filtre de couleur</a></li>
+<li class="part">Outils gratuits</li>
+<li><a href="../entrainement-visee/">Entraînement à la visée</a></li>
+<li><a href="../test-hz-ecran/">Test des Hz de l'écran</a></li>
+<li><a href="../test-souris-hz/">Test de la souris</a></li>
+<li><a href="../convertisseur-sensibilite/">Convertir sa sensibilité</a></li>
+<li><a href="../processeur-ou-carte-graphique/">Processeur ou carte ?</a></li>
+<li><a href="../reglages-windows-gaming/">Vérifier un réglage</a></li>
+<li><a href="../diagnostic-saccades/">Diagnostic des saccades</a></li>
+<li class="part">Jeux</li>
+<li><a href="../jeux/">Tes jeux</a></li>
+<li><a href="../optimiser-fortnite/">Optimiser Fortnite</a></li>
+<li><a href="../optimiser-valorant/">Optimiser VALORANT</a></li>
+<li><a href="../optimiser-counter-strike-2/" aria-current="page">Optimiser Counter-Strike 2</a></li>
+<li><a href="../optimiser-warzone/">Optimiser Warzone</a></li>
+<li><a href="../optimiser-apex-legends/">Optimiser Apex Legends</a></li>
+<li><a href="../optimiser-rocket-league/">Optimiser Rocket League</a></li>
+<li class="part">Guides</li>
+<li><a href="../optimiser-windows-pour-jouer/">Guide complet</a></li>
+<li><a href="../reduire-input-lag/">Réduire l'input lag</a></li>
+<li><a href="../plan-alimentation-gaming/">Plan d'alimentation</a></li>
+<li><a href="../hags-activer-ou-desactiver/">HAGS</a></li>
+<li><a href="../isolation-du-noyau-jeux/">Isolation du noyau</a></li>
+<li class="part">Comparatifs</li>
+<li><a href="../comparatif-optimiseurs-windows/">Comparatif</a></li>
+<li><a href="../alternative-fpsdoctor/">ONYX ou FPSDoctor</a></li>
+<li><a href="../alternative-razer-cortex/">ONYX ou Razer Cortex</a></li>
+<li><a href="../alternative-process-lasso/">ONYX ou Process Lasso</a></li>
+<li><a href="../alternative-hone/">ONYX ou Hone</a></li>
+<li><a href="../alternative-winutil/">ONYX ou WinUtil</a></li>
+<li class="part">Blog</li>
+<li><a href="../blog/">Le blog</a></li>
+<li><a href="../mesurer-ses-fps/">Mesurer ses FPS</a></li>
+<li><a href="../gain-fps-promis/">Les gains de FPS promis</a></li>
+<li><a href="../reglages-inutiles-windows/">Six réglages inutiles</a></li>
+<li><a href="../reglages-annules-mise-a-jour-windows/">Réglages annulés par Windows</a></li>
+<li><a href="../windows-10-pour-jouer/">Jouer sur Windows 10</a></li>
+</ul></details>
+  </div>
+</div>
+
+<main id="contenu" class="page large texte">
+  <header class="entete">
+    <nav class="fil" aria-label="Fil d'Ariane"><a href="../">Accueil</a> <span aria-hidden="true">/</span> <span aria-current="page">Optimiser Counter-Strike 2</span></nav>
+    <h1 data-vue>Optimiser Counter-Strike 2 sans risquer ton compte</h1>
+    <p class="court" data-vue style="--rang:1">Active Reflex, retire les logiciels qui s'accrochent au jeu et règle l'écran sur sa fréquence maximale. Ne lance jamais le jeu avec un argument qui coupe sa protection.</p>
+    <p class="date">Vérifié le <time datetime="2026-12-27">27 décembre 2026</time></p>
+  </header>
+<nav class="sommaire" aria-label="Sommaire"><p>Dans cette page</p><ol>
+<li><a href="#reflex">1. Active NVIDIA Reflex</a></li>
+<li><a href="#saccades-souris">2. Ça saccade quand tu bouges la souris ?</a></li>
+<li><a href="#trusted">3. Laisse le Trusted Mode actif</a></li>
+<li><a href="#base">4. Les bases, avant le registre</a></li>
+<li><a href="#onyx">Ce qu'ONYX fait pour Counter-Strike 2</a></li>
+<li><a href="#limites">Ce qu'ONYX ne fait pas</a></li>
+</ol></nav>
+  <div class="corps">
+<h2 id="reflex">1. Active NVIDIA Reflex</h2>
+<p>Avec une carte NVIDIA, le réglage est dans les options vidéo avancées. NVIDIA annonce jusqu'à 35&nbsp;% de latence en moins. C'est un maximum mesuré par le fabricant : l'effet est net quand la carte graphique est saturée, et faible sinon.</p>
+<p>« Activé + Boost » garde la carte à haute fréquence. Il consomme plus et peut coûter quelques images : essaie d'abord « Activé ».</p>
+<p class="source">Source : <a href="https://www.nvidia.com/en-us/geforce/news/counter-strike-2-released-featuring-nvidia-reflex/" rel="noopener">NVIDIA, Reflex dans Counter-Strike 2</a></p>
+
+<h2 id="saccades-souris">2. Ça saccade quand tu bouges la souris ?</h2>
+<p>Deux causes à vérifier, dans cet ordre :</p>
+<ol>
+<li><strong>Un logiciel qui essaie d'entrer dans le jeu.</strong> Valve a décrit ce cas à l'arrivée du Trusted Mode : des tentatives répétées faisaient baisser les performances, même en bougeant la souris. Un correctif était annoncé, mais le contrôle prend une minute. Ferme les superpositions, les enregistreurs et les outils de la souris, puis rouvre-les un par un.</li>
+<li><strong>Une souris réglée très haut.</strong> À 4000 ou 8000&nbsp;Hz, le processeur traite bien plus d'interruptions. <a href="../test-souris-hz/">Mesure la tienne</a>, puis essaie 1000&nbsp;Hz.</li>
+</ol>
+
+<h2 id="trusted">3. Laisse le Trusted Mode actif</h2>
+<p>Il est activé par défaut et empêche les logiciels tiers d'interagir avec le jeu. Valve ne tient aucune liste d'exceptions. Un logiciel incompatible lancé pendant une partie peut te déconnecter, et Valve ne retire pas les suspensions reçues pour cela.</p>
+<p>L'option <code>-allow_third_party_software</code> coupe cette protection. Certains guides la conseillent&nbsp;: Valve prévient qu'à la longue, elle peut peser sur ton facteur de confiance.</p>
+<p class="source">Source : <a href="https://help.steampowered.com/en/faqs/view/09A0-4879-4353-EF95" rel="noopener">Valve, Trusted Mode</a></p>
+
+<h2 id="base">4. Les bases, avant le registre</h2>
+<ul>
+<li><a href="../test-hz-ecran/">Vérifie que l'écran tourne à sa fréquence maximale</a>.</li>
+<li><a href="../processeur-ou-carte-graphique/">Regarde ce qui te limite</a>. Si c'est le processeur, baisser les textures ne changera presque rien.</li>
+<li>Avec G-SYNC ou FreeSync, <a href="../reduire-input-lag/#calcul-du-plafond">calcule ton plafond d'images</a>.</li>
+<li>Des images par seconde correctes, mais des à-coups&nbsp;? <a href="../diagnostic-saccades/">Classe les causes probables</a>.</li>
+</ul>
+
+<h2 id="onyx">Ce qu'ONYX fait pour Counter-Strike 2</h2>
+<ul>
+<li>Il mesure tes images par seconde de l'extérieur, sans entrer dans le jeu.</li>
+<li>Il mesure les interruptions de Windows, pour trouver un pilote qui bloque.</li>
+<li>Il peut donner au jeu sa priorité, ses cœurs et son plan d'alimentation (profil par jeu, dans la <a href="../tarifs/">Pro</a>).</li>
+</ul>
+<h2 id="limites">Ce qu'ONYX ne fait pas</h2>
+<p>Il n'injecte rien et n'ajoute aucune option de lancement qui coupe le Trusted Mode. Il ne modifie pas les réglages graphiques de Counter-Strike 2. Valve ne l'a ni certifié ni approuvé.</p>
+<p><a class="bouton plein" href="../telecharger/">Télécharger gratuitement</a></p>
+  </div>
+</main>
+
+<section class="suite" aria-labelledby="suite">
+  <div class="large">
+    <h2 id="suite">À lire ensuite</h2>
+    <ul>
+<li><a href="../test-souris-hz/"><b>Test de la souris</b><span>Bouge ta souris et vois combien de fois par seconde elle envoie sa position : 125, 500, 1000 Hz ou plus. Gratuit, sans rien installer ni envoyer.</span></a></li>
+<li><a href="../convertisseur-sensibilite/"><b>Convertir sa sensibilité</b><span>Convertis ta sensibilité entre Fortnite, VALORANT, Counter-Strike 2, Apex, Overwatch 2 et Call of Duty en gardant la même distance pour un tour complet.</span></a></li>
+<li><a href="../processeur-ou-carte-graphique/"><b>Processeur ou carte ?</b><span>Note deux chiffres pendant une partie et sache si ton processeur ou ta carte graphique bride tes images par seconde, et quoi régler avant d'acheter.</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="large">
+    <span>© ONYX</span>
+    <div>
+      <nav class="plan" aria-label="Toutes les pages">
+<div class="groupe"><p>ONYX</p><ul>
+<li><a href="../telecharger/">Télécharger ONYX</a></li>
+<li><a href="../fonctionnalites/">Toutes les fonctions</a></li>
+<li><a href="../tarifs/">Tarifs détaillés</a></li>
+<li><a href="../nouveautes/">Nouveautés</a></li>
+<li><a href="../confiance/">Sécurité et confiance</a></li>
+<li><a href="../aide/">Aide et dépannage</a></li>
+</ul></div>
+<div class="groupe"><p>Fonctions</p><ul>
+<li><a href="../diagnostic-pc-gaming/">Diagnostic du PC</a></li>
+<li><a href="../mode-jeu/">Mode jeu</a></li>
+<li><a href="../compteur-fps/">Compteur FPS</a></li>
+<li><a href="../copilote/">Copilote</a></li>
+<li><a href="../overclocking-carte-graphique/">Overclocking</a></li>
+<li><a href="../temperatures-pc/">Températures</a></li>
+<li><a href="../pilote-graphique/">Pilote graphique</a></li>
+<li><a href="../guide-bios/">Guide du BIOS</a></li>
+<li><a href="../nettoyer-pc-gaming/">Nettoyer le PC</a></li>
+<li><a href="../disques-jeux/">Disques et jeux</a></li>
+<li><a href="../logiciels-pour-jouer/">Logiciels pour jouer</a></li>
+<li><a href="../viseur-a-l-ecran/">Viseur à l'écran</a></li>
+<li><a href="../filtre-couleur-jeu/">Filtre de couleur</a></li>
+</ul></div>
+<div class="groupe"><p>Outils gratuits</p><ul>
+<li><a href="../entrainement-visee/">Entraînement à la visée</a></li>
+<li><a href="../test-hz-ecran/">Test des Hz de l'écran</a></li>
+<li><a href="../test-souris-hz/">Test de la souris</a></li>
+<li><a href="../convertisseur-sensibilite/">Convertir sa sensibilité</a></li>
+<li><a href="../processeur-ou-carte-graphique/">Processeur ou carte ?</a></li>
+<li><a href="../reglages-windows-gaming/">Vérifier un réglage</a></li>
+<li><a href="../diagnostic-saccades/">Diagnostic des saccades</a></li>
+</ul></div>
+<div class="groupe"><p>Jeux</p><ul>
+<li><a href="../jeux/">Tes jeux</a></li>
+<li><a href="../optimiser-fortnite/">Optimiser Fortnite</a></li>
+<li><a href="../optimiser-valorant/">Optimiser VALORANT</a></li>
+<li><a href="../optimiser-counter-strike-2/" aria-current="page">Optimiser Counter-Strike 2</a></li>
+<li><a href="../optimiser-warzone/">Optimiser Warzone</a></li>
+<li><a href="../optimiser-apex-legends/">Optimiser Apex Legends</a></li>
+<li><a href="../optimiser-rocket-league/">Optimiser Rocket League</a></li>
+</ul></div>
+<div class="groupe"><p>Guides</p><ul>
+<li><a href="../optimiser-windows-pour-jouer/">Guide complet</a></li>
+<li><a href="../reduire-input-lag/">Réduire l'input lag</a></li>
+<li><a href="../plan-alimentation-gaming/">Plan d'alimentation</a></li>
+<li><a href="../hags-activer-ou-desactiver/">HAGS</a></li>
+<li><a href="../isolation-du-noyau-jeux/">Isolation du noyau</a></li>
+</ul></div>
+<div class="groupe"><p>Comparatifs</p><ul>
+<li><a href="../comparatif-optimiseurs-windows/">Comparatif</a></li>
+<li><a href="../alternative-fpsdoctor/">ONYX ou FPSDoctor</a></li>
+<li><a href="../alternative-razer-cortex/">ONYX ou Razer Cortex</a></li>
+<li><a href="../alternative-process-lasso/">ONYX ou Process Lasso</a></li>
+<li><a href="../alternative-hone/">ONYX ou Hone</a></li>
+<li><a href="../alternative-winutil/">ONYX ou WinUtil</a></li>
+</ul></div>
+<div class="groupe"><p>Blog</p><ul>
+<li><a href="../blog/">Le blog</a></li>
+<li><a href="../mesurer-ses-fps/">Mesurer ses FPS</a></li>
+<li><a href="../gain-fps-promis/">Les gains de FPS promis</a></li>
+<li><a href="../reglages-inutiles-windows/">Six réglages inutiles</a></li>
+<li><a href="../reglages-annules-mise-a-jour-windows/">Réglages annulés par Windows</a></li>
+<li><a href="../windows-10-pour-jouer/">Jouer sur Windows 10</a></li>
+</ul></div>
+      </nav>
+      <p><a href="../flux.xml">Flux RSS</a> <a href="https://github.com/destingood/onyx-releases/releases" rel="noopener">Toutes les versions</a></p>
+      <p>Logiciel indépendant, sans lien avec Microsoft, NVIDIA, AMD ou Intel. Ce que tu coches sur ce site reste dans ton navigateur.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

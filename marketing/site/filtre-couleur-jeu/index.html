@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filtre de couleur pour jeux PC : vibrance et contraste</title>
+<meta name="description" content="Essaie sept rendus de couleur sur une image, puis applique-les à ton écran avec ONYX. Sans pilote, sur toutes les cartes, et réversible en un clic.">
+<link rel="canonical" href="https://onyx-optimiseur.pages.dev/filtre-couleur-jeu/">
+<link rel="alternate" hreflang="fr" href="https://onyx-optimiseur.pages.dev/filtre-couleur-jeu/">
+<link rel="alternate" hreflang="en" href="https://onyx-optimiseur.pages.dev/en/game-color-filter/">
+<link rel="alternate" hreflang="x-default" href="https://onyx-optimiseur.pages.dev/en/game-color-filter/">
+<meta property="og:title" content="Filtre de couleur pour jeux PC : vibrance et contraste">
+<meta property="og:description" content="Essaie sept rendus de couleur sur une image, puis applique-les à ton écran avec ONYX. Sans pilote, sur toutes les cartes, et réversible en un clic.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://onyx-optimiseur.pages.dev/filtre-couleur-jeu/">
+<meta property="og:site_name" content="ONYX">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:image" content="https://onyx-optimiseur.pages.dev/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ONYX, optimiseur Windows pour joueurs">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B0A09">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icone.png">
+<link rel="alternate" type="application/rss+xml" title="ONYX : nouveautés" href="../flux.xml">
+<link rel="stylesheet" href="../site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://onyx-optimiseur.pages.dev/#onyx","name":"ONYX","url":"https://onyx-optimiseur.pages.dev/","logo":"https://onyx-optimiseur.pages.dev/icone.png"},{"@type":"WebPage","@id":"https://onyx-optimiseur.pages.dev/filtre-couleur-jeu/#page","url":"https://onyx-optimiseur.pages.dev/filtre-couleur-jeu/","name":"Des couleurs qui ressortent","description":"Essaie sept rendus de couleur sur une image, puis applique-les à ton écran avec ONYX. Sans pilote, sur toutes les cartes, et réversible en un clic.","inLanguage":"fr","dateModified":"2026-12-27","image":"https://onyx-optimiseur.pages.dev/partage.png","publisher":{"@id":"https://onyx-optimiseur.pages.dev/#onyx"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ONYX","item":"https://onyx-optimiseur.pages.dev/"},{"@type":"ListItem","position":2,"name":"Filtre de couleur","item":"https://onyx-optimiseur.pages.dev/filtre-couleur-jeu/"}]},{"@type":"FAQPage","@id":"https://onyx-optimiseur.pages.dev/filtre-couleur-jeu/#questions","inLanguage":"fr","mainEntity":[{"@type":"Question","name":"Le filtre fait-il baisser les FPS\u00A0?","acceptedAnswer":{"@type":"Answer","text":"Non, il ne demande aucun calcul par image à la carte graphique : la courbe est appliquée au moment d\u0027envoyer l\u0027image à l\u0027écran."}},{"@type":"Question","name":"Est-ce visible sur mes captures et mes streams\u00A0?","acceptedAnswer":{"@type":"Answer","text":"En général non. La courbe s\u0027applique à la sortie vers l\u0027écran, après la capture."}},{"@type":"Question","name":"Peut-on l\u0027activer pour un seul jeu\u00A0?","acceptedAnswer":{"@type":"Answer","text":"Non, il couvre tout l\u0027écran. Désactive-le quand tu retouches des photos."}},{"@type":"Question","name":"Que vaut le filtre « Nuit »\u00A0?","acceptedAnswer":{"@type":"Answer","text":"Il retire du bleu, comme l\u0027éclairage nocturne de Windows. N\u0027active pas les deux ensemble."}}]}]}</script>
+<script>document.documentElement.classList.add('anime');</script>
+<script src="../site.js" defer></script>
+</head>
+<body data-page="filtre-couleur-jeu" data-version="16.28">
+<a class="saut" href="#contenu">Aller au contenu</a>
+
+<div class="barre">
+  <div class="large">
+    <a class="marque" href="../" aria-label="ONYX, accueil">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 2h12l8 8v12l-8 8H10l-8-8V10z" fill="none" stroke="#E3B75C" stroke-width="2.6" stroke-linejoin="round"/><path d="M7 17h4l3-7 4 12 3-5h4" fill="none" stroke="#E3B75C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ONYX
+    </a>
+    <nav class="liens" aria-label="Principal">
+      <a href="../fonctionnalites/">Fonctions</a>
+      <a href="../jeux/">Jeux</a>
+      <a href="../#tests">Tests</a>
+      <a href="../#guides">Guides</a>
+      <a href="../tarifs/">Tarifs</a>
+      <a href="../nouveautes/" data-suivi>Nouveautés</a>
+      <a class="bouton plein" href="../telecharger/">Télécharger</a>
+    </nav>
+    <a class="langue" href="../en/game-color-filter/" hreflang="en" lang="en">English</a>
+    <details class="menu"><summary>Menu</summary><ul>
+<li class="choix-langue"><a class="langue" href="../en/game-color-filter/" hreflang="en" lang="en">English</a></li>
+<li><a href="../">Accueil</a></li>
+<li class="part">ONYX</li>
+<li><a href="../telecharger/">Télécharger ONYX</a></li>
+<li><a href="../fonctionnalites/">Toutes les fonctions</a></li>
+<li><a href="../tarifs/">Tarifs détaillés</a></li>
+<li><a href="../nouveautes/">Nouveautés</a></li>
+<li><a href="../confiance/">Sécurité et confiance</a></li>
+<li><a href="../aide/">Aide et dépannage</a></li>
+<li class="part">Fonctions</li>
+<li><a href="../diagnostic-pc-gaming/">Diagnostic du PC</a></li>
+<li><a href="../mode-jeu/">Mode jeu</a></li>
+<li><a href="../compteur-fps/">Compteur FPS</a></li>
+<li><a href="../copilote/">Copilote</a></li>
+<li><a href="../overclocking-carte-graphique/">Overclocking</a></li>
+<li><a href="../temperatures-pc/">Températures</a></li>
+<li><a href="../pilote-graphique/">Pilote graphique</a></li>
+<li><a href="../guide-bios/">Guide du BIOS</a></li>
+<li><a href="../nettoyer-pc-gaming/">Nettoyer le PC</a></li>
+<li><a href="../disques-jeux/">Disques et jeux</a></li>
+<li><a href="../logiciels-pour-jouer/">Logiciels pour jouer</a></li>
+<li><a href="../viseur-a-l-ecran/">Viseur à l'écran</a></li>
+<li><a href="../filtre-couleur-jeu/" aria-current="page">Filtre de couleur</a></li>
+<li class="part">Outils gratuits</li>
+<li><a href="../entrainement-visee/">Entraînement à la visée</a></li>
+<li><a href="../test-hz-ecran/">Test des Hz de l'écran</a></li>
+<li><a href="../test-souris-hz/">Test de la souris</a></li>
+<li><a href="../convertisseur-sensibilite/">Convertir sa sensibilité</a></li>
+<li><a href="../processeur-ou-carte-graphique/">Processeur ou carte ?</a></li>
+<li><a href="../reglages-windows-gaming/">Vérifier un réglage</a></li>
+<li><a href="../diagnostic-saccades/">Diagnostic des saccades</a></li>
+<li class="part">Jeux</li>
+<li><a href="../jeux/">Tes jeux</a></li>
+<li><a href="../optimiser-fortnite/">Optimiser Fortnite</a></li>
+<li><a href="../optimiser-valorant/">Optimiser VALORANT</a></li>
+<li><a href="../optimiser-counter-strike-2/">Optimiser Counter-Strike 2</a></li>
+<li><a href="../optimiser-warzone/">Optimiser Warzone</a></li>
+<li><a href="../optimiser-apex-legends/">Optimiser Apex Legends</a></li>
+<li><a href="../optimiser-rocket-league/">Optimiser Rocket League</a></li>
+<li class="part">Guides</li>
+<li><a href="../optimiser-windows-pour-jouer/">Guide complet</a></li>
+<li><a href="../reduire-input-lag/">Réduire l'input lag</a></li>
+<li><a href="../plan-alimentation-gaming/">Plan d'alimentation</a></li>
+<li><a href="../hags-activer-ou-desactiver/">HAGS</a></li>
+<li><a href="../isolation-du-noyau-jeux/">Isolation du noyau</a></li>
+<li class="part">Comparatifs</li>
+<li><a href="../comparatif-optimiseurs-windows/">Comparatif</a></li>
+<li><a href="../alternative-fpsdoctor/">ONYX ou FPSDoctor</a></li>
+<li><a href="../alternative-razer-cortex/">ONYX ou Razer Cortex</a></li>
+<li><a href="../alternative-process-lasso/">ONYX ou Process Lasso</a></li>
+<li><a href="../alternative-hone/">ONYX ou Hone</a></li>
+<li><a href="../alternative-winutil/">ONYX ou WinUtil</a></li>
+<li class="part">Blog</li>
+<li><a href="../blog/">Le blog</a></li>
+<li><a href="../mesurer-ses-fps/">Mesurer ses FPS</a></li>
+<li><a href="../gain-fps-promis/">Les gains de FPS promis</a></li>
+<li><a href="../reglages-inutiles-windows/">Six réglages inutiles</a></li>
+<li><a href="../reglages-annules-mise-a-jour-windows/">Réglages annulés par Windows</a></li>
+<li><a href="../windows-10-pour-jouer/">Jouer sur Windows 10</a></li>
+</ul></details>
+  </div>
+</div>
+
+<main id="contenu" class="page large pleine">
+  <header class="entete">
+    <nav class="fil" aria-label="Fil d'Ariane"><a href="../">Accueil</a> <span aria-hidden="true">/</span> <span aria-current="page">Filtre de couleur</span></nav>
+    <h1 data-vue>Des couleurs qui ressortent</h1>
+    <p class="court" data-vue style="--rang:1">Un adversaire se voit mieux quand il tranche sur le décor. Compare les filtres d'ONYX ici, avec le même calcul que dans l'application.</p>
+    <p class="date">Vérifié le <time datetime="2026-12-27">27 décembre 2026</time></p>
+  </header>
+
+  <div class="corps">
+<figure class="demo" data-demo data-pas="3">
+<div class="fen" aria-hidden="true"><p class="fen-titre"><span>Couleurs de l'écran</span></p><div class="fen-corps vue teinte">
+<svg class="paysage" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D2B45"/><stop offset=".55" stop-color="#8C5A56"/><stop offset="1" stop-color="#E9A866"/></linearGradient></defs><path fill="url(#ciel)" d="M0 0h800v300H0z"/><circle cx="560" cy="205" r="34" fill="#FFE2AE"/><path fill="#5B4A5C" d="M0 235l90-60 70 45 110-95 130 105 90-50 120 70 90-45 100 55v110H0z"/><path fill="#3E4A45" d="M0 290l160-30 200 26 180-32 260 34v162H0z"/><path fill="#2B332E" d="M0 340l250-22 260 26 290-24v130H0z"/><path fill="#6E5A44" d="M96 214h96v116H96z"/><path fill="#8A7154" d="M96 214h96l-14-20h-68z"/><path fill="#F5C777" d="M112 236h20v24h-20zM154 236h20v24h-20z"/><path fill="#4B5A62" d="M604 246h120v92H604z"/><path fill="#63757E" d="M604 246h120l12-14H592z"/><path fill="#C8553D" d="M392 262h18v44h-18zM388 306h9v30h-9zM405 306h9v30h-9z"/><circle cx="401" cy="252" r="9" fill="#E8B28D"/></svg><div class="panneau"><div class="pile"><b class="s1">Neutre (désactivé)</b><b class="s2">Vif (vibrance)</b><b class="s3">eSport (net &amp; saturé)</b></div><span class="pile"><span class="s1">Intensité : 0 %</span><span class="s2">Intensité : 60 %</span><span class="s3">Intensité : 80 %</span></span><span class="jg" style="--a:0%;--b:60%;--c:80%"><i></i></span><span class="d3 bon">Enregistré, remis au démarrage</span></div>
+</div></div>
+<ol class="demo-pas">
+<li><b>Pars de l'image normale</b><span>Ferme les autres filtres pour comparer juste.</span></li>
+<li><b>Choisis un rendu</b><span>Vif, eSport, chaud, froid, nuit ou contraste.</span></li>
+<li><b>Dose-le</b><span>De 0 à 100 %. ONYX le remet au démarrage de Windows.</span></li>
+</ol>
+<figcaption>Démonstration dessinée, avec des données d'exemple.</figcaption>
+</figure>
+<ul class="atouts">
+<li><h2>Toutes les cartes</h2><p>Le filtre passe par la courbe de couleur de l'écran : NVIDIA, AMD ou Intel, sans pilote à installer.</p></li>
+<li><h2>Rien à toucher dans le jeu</h2><p>Il s'applique à tout l'écran. Aucun fichier du jeu n'est modifié.</p></li>
+<li><h2>Un clic pour l'enlever</h2><p>« Désactiver » remet la courbe d'origine.</p></li>
+</ul>
+<div class="outil" id="filtre" hidden>
+<h2 id="essayer">Compare les filtres</h2>
+<div class="essayer">
+<div class="ecran" id="f-ecran"><svg class="paysage" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D2B45"/><stop offset=".55" stop-color="#8C5A56"/><stop offset="1" stop-color="#E9A866"/></linearGradient></defs><path fill="url(#ciel)" d="M0 0h800v300H0z"/><circle cx="560" cy="205" r="34" fill="#FFE2AE"/><path fill="#5B4A5C" d="M0 235l90-60 70 45 110-95 130 105 90-50 120 70 90-45 100 55v110H0z"/><path fill="#3E4A45" d="M0 290l160-30 200 26 180-32 260 34v162H0z"/><path fill="#2B332E" d="M0 340l250-22 260 26 290-24v130H0z"/><path fill="#6E5A44" d="M96 214h96v116H96z"/><path fill="#8A7154" d="M96 214h96l-14-20h-68z"/><path fill="#F5C777" d="M112 236h20v24h-20zM154 236h20v24h-20z"/><path fill="#4B5A62" d="M604 246h120v92H604z"/><path fill="#63757E" d="M604 246h120l12-14H592z"/><path fill="#C8553D" d="M392 262h18v44h-18zM388 306h9v30h-9zM405 306h9v30h-9z"/><circle cx="401" cy="252" r="9" fill="#E8B28D"/></svg></div>
+<div>
+<div class="rang" role="group" aria-label="Filtre"><button type="button" class="puce" data-filtre-ecran="0" aria-pressed="false">Neutre (désactivé)</button><button type="button" class="puce" data-filtre-ecran="1" aria-pressed="false">Vif (vibrance)</button><button type="button" class="puce" data-filtre-ecran="2" aria-pressed="true">eSport (net &amp; saturé)</button><button type="button" class="puce" data-filtre-ecran="3" aria-pressed="false">Chaud</button><button type="button" class="puce" data-filtre-ecran="4" aria-pressed="false">Froid</button><button type="button" class="puce" data-filtre-ecran="5" aria-pressed="false">Nuit (moins de bleu)</button><button type="button" class="puce" data-filtre-ecran="6" aria-pressed="false">Contraste +</button></div>
+<label class="regle"><span>Intensité</span><output for="f-force"></output><input type="range" id="f-force" min="0" max="100" value="70"></label>
+<div class="rang"><label class="case"><input type="checkbox" id="f-vivid"> Mode « vivid » (contraste renforcé)</label></div>
+<div class="rang"><button type="button" class="bouton" id="f-avant" aria-pressed="false">Voir l'image d'origine</button></div>
+</div></div>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="rampe" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table"/><feFuncG type="table"/><feFuncB type="table"/></feComponentTransfer></filter></svg>
+</div>
+<noscript><p class="encart">La comparaison des filtres demande JavaScript.</p></noscript>
+<h2 id="dans-onyx">Où le trouver dans ONYX</h2>
+<p class="dans-onyx" data-outil="couleurs"><b>Couleurs de l'&#233;cran</b><span>R&#232;gle la vivacit&#233; et le rendu des couleurs.</span></p>
+<h2 id="limites">Les limites</h2>
+<ul>
+<li>Le filtre agit sur le contraste et l'équilibre des couleurs. Il n'augmente pas la saturation comme la vibrance du panneau NVIDIA.</li>
+<li>Windows ou le pilote peut refuser la courbe, surtout avec le HDR. ONYX te le dit.</li>
+<li>Un contraste très fort efface des détails dans les ombres. Commence à 50 %.</li>
+<li>Aucun gain d'images par seconde : c'est du confort visuel.</li>
+</ul>
+<h2 id="questions">Questions</h2>
+<details class="question"><summary>Le filtre fait-il baisser les FPS&nbsp;?</summary><p>Non, il ne demande aucun calcul par image à la carte graphique : la courbe est appliquée au moment d'envoyer l'image à l'écran.</p></details>
+<details class="question"><summary>Est-ce visible sur mes captures et mes streams&nbsp;?</summary><p>En général non. La courbe s'applique à la sortie vers l'écran, après la capture.</p></details>
+<details class="question"><summary>Peut-on l'activer pour un seul jeu&nbsp;?</summary><p>Non, il couvre tout l'écran. Désactive-le quand tu retouches des photos.</p></details>
+<details class="question"><summary>Que vaut le filtre « Nuit »&nbsp;?</summary><p>Il retire du bleu, comme l'éclairage nocturne de Windows. N'active pas les deux ensemble.</p></details>
+<p><a class="bouton plein" href="../telecharger/">Télécharger gratuitement</a></p>
+  </div>
+</main>
+
+<section class="suite" aria-labelledby="suite">
+  <div class="large">
+    <h2 id="suite">À lire ensuite</h2>
+    <ul>
+<li><a href="../viseur-a-l-ecran/"><b>Viseur à l'écran</b><span>Crée ton viseur ici : forme, couleur, taille, écart et opacité, avec aperçu immédiat. ONYX l'affiche au centre de l'écran sans toucher au jeu.</span></a></li>
+<li><a href="../test-hz-ecran/"><b>Test des Hz de l'écran</b><span>Mesure en trois secondes la fréquence de ton écran dans ton navigateur, compare 30, 60 et ta fréquence à l'œil, et règle Windows si le chiffre est trop bas.</span></a></li>
+<li><a href="../compteur-fps/"><b>Compteur FPS</b><span>Affiche les FPS, le 1 % low, les températures et la mémoire vidéo par-dessus ton jeu. Compteur gratuit, sans injection, inclus dans ONYX.</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="large">
+    <span>© ONYX</span>
+    <div>
+      <nav class="plan" aria-label="Toutes les pages">
+<div class="groupe"><p>ONYX</p><ul>
+<li><a href="../telecharger/">Télécharger ONYX</a></li>
+<li><a href="../fonctionnalites/">Toutes les fonctions</a></li>
+<li><a href="../tarifs/">Tarifs détaillés</a></li>
+<li><a href="../nouveautes/">Nouveautés</a></li>
+<li><a href="../confiance/">Sécurité et confiance</a></li>
+<li><a href="../aide/">Aide et dépannage</a></li>
+</ul></div>
+<div class="groupe"><p>Fonctions</p><ul>
+<li><a href="../diagnostic-pc-gaming/">Diagnostic du PC</a></li>
+<li><a href="../mode-jeu/">Mode jeu</a></li>
+<li><a href="../compteur-fps/">Compteur FPS</a></li>
+<li><a href="../copilote/">Copilote</a></li>
+<li><a href="../overclocking-carte-graphique/">Overclocking</a></li>
+<li><a href="../temperatures-pc/">Températures</a></li>
+<li><a href="../pilote-graphique/">Pilote graphique</a></li>
+<li><a href="../guide-bios/">Guide du BIOS</a></li>
+<li><a href="../nettoyer-pc-gaming/">Nettoyer le PC</a></li>
+<li><a href="../disques-jeux/">Disques et jeux</a></li>
+<li><a href="../logiciels-pour-jouer/">Logiciels pour jouer</a></li>
+<li><a href="../viseur-a-l-ecran/">Viseur à l'écran</a></li>
+<li><a href="../filtre-couleur-jeu/" aria-current="page">Filtre de couleur</a></li>
+</ul></div>
+<div class="groupe"><p>Outils gratuits</p><ul>
+<li><a href="../entrainement-visee/">Entraînement à la visée</a></li>
+<li><a href="../test-hz-ecran/">Test des Hz de l'écran</a></li>
+<li><a href="../test-souris-hz/">Test de la souris</a></li>
+<li><a href="../convertisseur-sensibilite/">Convertir sa sensibilité</a></li>
+<li><a href="../processeur-ou-carte-graphique/">Processeur ou carte ?</a></li>
+<li><a href="../reglages-windows-gaming/">Vérifier un réglage</a></li>
+<li><a href="../diagnostic-saccades/">Diagnostic des saccades</a></li>
+</ul></div>
+<div class="groupe"><p>Jeux</p><ul>
+<li><a href="../jeux/">Tes jeux</a></li>
+<li><a href="../optimiser-fortnite/">Optimiser Fortnite</a></li>
+<li><a href="../optimiser-valorant/">Optimiser VALORANT</a></li>
+<li><a href="../optimiser-counter-strike-2/">Optimiser Counter-Strike 2</a></li>
+<li><a href="../optimiser-warzone/">Optimiser Warzone</a></li>
+<li><a href="../optimiser-apex-legends/">Optimiser Apex Legends</a></li>
+<li><a href="../optimiser-rocket-league/">Optimiser Rocket League</a></li>
+</ul></div>
+<div class="groupe"><p>Guides</p><ul>
+<li><a href="../optimiser-windows-pour-jouer/">Guide complet</a></li>
+<li><a href="../reduire-input-lag/">Réduire l'input lag</a></li>
+<li><a href="../plan-alimentation-gaming/">Plan d'alimentation</a></li>
+<li><a href="../hags-activer-ou-desactiver/">HAGS</a></li>
+<li><a href="../isolation-du-noyau-jeux/">Isolation du noyau</a></li>
+</ul></div>
+<div class="groupe"><p>Comparatifs</p><ul>
+<li><a href="../comparatif-optimiseurs-windows/">Comparatif</a></li>
+<li><a href="../alternative-fpsdoctor/">ONYX ou FPSDoctor</a></li>
+<li><a href="../alternative-razer-cortex/">ONYX ou Razer Cortex</a></li>
+<li><a href="../alternative-process-lasso/">ONYX ou Process Lasso</a></li>
+<li><a href="../alternative-hone/">ONYX ou Hone</a></li>
+<li><a href="../alternative-winutil/">ONYX ou WinUtil</a></li>
+</ul></div>
+<div class="groupe"><p>Blog</p><ul>
+<li><a href="../blog/">Le blog</a></li>
+<li><a href="../mesurer-ses-fps/">Mesurer ses FPS</a></li>
+<li><a href="../gain-fps-promis/">Les gains de FPS promis</a></li>
+<li><a href="../reglages-inutiles-windows/">Six réglages inutiles</a></li>
+<li><a href="../reglages-annules-mise-a-jour-windows/">Réglages annulés par Windows</a></li>
+<li><a href="../windows-10-pour-jouer/">Jouer sur Windows 10</a></li>
+</ul></div>
+      </nav>
+      <p><a href="../flux.xml">Flux RSS</a> <a href="https://github.com/destingood/onyx-releases/releases" rel="noopener">Toutes les versions</a></p>
+      <p>Logiciel indépendant, sans lien avec Microsoft, NVIDIA, AMD ou Intel. Ce que tu coches sur ce site reste dans ton navigateur.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

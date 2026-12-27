@@ -126,7 +126,7 @@ namespace BTOptimizer
             _empty.Text = _loading || _c == null ? "Recherche des offres en cours…" : _euros.Checked ? "Aucune offre facturée en euros. Décoche le filtre pour voir les autres boutiques." : "Aucun prix disponible. Actualise ou consulte les revendeurs de clés.";
             var best = Best(); _bestLink.Enabled = best != null && Offres.LienSur(best.Url);
             _source.Text = "Prix US et historique : CheapShark. " + MonetisationRuntime.Mention("", " ") + (_c != null && _c.Taux > 0
-                ? "Conversion BCE du " + _c.JourTaux.ToString("dd/MM/yyyy") + " : 1 € = " + _c.Taux.ToString("0.0000", CultureInfo.GetCultureInfo("fr-FR")) + " $ US. Prix local à vérifier sur la boutique."
+                ? "Conversion BCE du " + _c.JourTaux.ToString("dd/MM/yyyy") + " : 1 € = " + _c.Taux.ToString("0.0000", Langue.Culture) + " $ US. Prix local à vérifier sur la boutique."
                 : "Conversion en euros indisponible. Le prix local est indiqué par la boutique.");
             _list.ScrollTo(0); LayoutContent(); Invalidate();
         }

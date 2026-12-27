@@ -81,7 +81,7 @@ namespace BTOptimizer
                 string cat = De(e.Id);
                 bool dedans = vue == Tout || (vue == Installes ? e.Installe : vue == Conseilles ? e.Conseille : vue == cat);
                 if (!dedans) continue;
-                string texte = Plat(e.Nom + " " + e.Pourquoi + " " + cat);
+                string texte = Plat(Langue.Deux(e.Nom) + " " + Langue.Deux(e.Pourquoi) + " " + Langue.Deux(cat));
                 bool trouve = true;
                 foreach (string m in mots) if (!texte.Contains(m)) { trouve = false; break; }
                 if (trouve) r.Add(i);

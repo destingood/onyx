@@ -47,7 +47,7 @@ namespace BTOptimizer
         internal string Etat { get; private set; }
         internal string TexteNotes { get { return _notes.Visible ? _notes.Text : ""; } }
         internal string TexteStatut { get { return _statut.Text; } }
-        internal string TexteDetail { get { return _detail.Text; } }
+        internal string TexteDetail { get { return LangueMachine.Origine(_detail); } }
         internal string LibellePrincipal { get { return _principal.Visible ? _principal.Text : null; } }
         internal string LibelleSecondaire { get { return _secondaire.Visible ? _secondaire.Text : null; } }
         internal void ClicPrincipal() { var a = _actionPrincipale; if (a != null) a(); }

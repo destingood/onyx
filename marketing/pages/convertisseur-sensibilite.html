@@ -1,0 +1,52 @@
+titre: Convertisseur de sensibilité : VALORANT, CS2, Fortnite, Apex
+description: Convertis ta sensibilité entre Fortnite, VALORANT, Counter-Strike 2, Apex, Overwatch 2 et Call of Duty en gardant la même distance pour un tour complet.
+h1: Garde la même visée quand tu changes de jeu
+court: Entre ta sensibilité et ton DPI. Le convertisseur garde la même distance de souris pour faire un tour complet, d'un jeu à l'autre.
+menu: Convertir sa sensibilité
+suite: test-souris-hz, optimiser-valorant, optimiser-counter-strike-2
+maj: 2026-12-27
+type: Article
+---
+<h2 id="convertir">Convertir</h2>
+<div class="outil" id="conversion" hidden>
+  <div class="champs">
+    <label>Je joue à <select id="de"><option value="0.022" data-pas="2.5">Counter-Strike 2</option><option value="0.07" data-pas="0.4">VALORANT</option><option value="0.005555" data-unite="%" data-pas="8">Fortnite</option><option value="0.022" data-pas="1.5">Apex Legends</option><option value="0.0066" data-pas="5">Overwatch 2</option><option value="0.0066" data-pas="6">Call of Duty</option></select></label>
+    <label>Je passe à <select id="vers"></select></label>
+    <label>Mon DPI <input type="number" id="dpi" min="50" max="50000" step="50" inputmode="numeric"></label>
+    <label>DPI dans ce jeu <input type="number" id="dpi2" min="50" max="50000" step="50" inputmode="numeric"></label>
+    <label>Ma sensibilité <span id="unite-de"></span><input type="number" id="sens" min="0" step="any" inputmode="decimal"></label>
+  </div>
+  <p style="margin-top:26px" id="sens-titre">Sensibilité à régler</p>
+  <p class="nombre geant" id="sens-resultat" aria-live="polite"></p>
+  <p class="doux" id="sens-cm"></p>
+  <div class="rang"><button class="puce" type="button" id="sens-inverse">Inverser les jeux</button> <button class="puce" type="button" id="sens-copie">Copier</button></div>
+</div>
+<noscript><p>Le convertisseur a besoin de JavaScript. Le tableau et la formule ci-dessous marchent sans lui.</p></noscript>
+
+<h2 id="exemple">Exemple : 2,5 à 800 DPI dans Counter-Strike 2</h2>
+<p>Ce réglage demande 20,8 cm de souris pour un tour complet. Voici la valeur qui donne la même distance ailleurs, toujours à 800&nbsp;DPI.</p>
+<div class="defile"><table class="tableau">
+<caption>Même distance pour un tour complet</caption>
+<thead><tr><th scope="col">Jeu</th><th scope="col">Sensibilité</th></tr></thead>
+<tbody>
+<tr><th scope="row">Counter-Strike 2</th><td class="nb">2,5</td></tr>
+<tr><th scope="row">VALORANT</th><td class="nb">0,786</td></tr>
+<tr><th scope="row">Fortnite</th><td class="nb">9,901 %</td></tr>
+<tr><th scope="row">Apex Legends</th><td class="nb">2,5</td></tr>
+<tr><th scope="row">Overwatch 2</th><td class="nb">8,333</td></tr>
+<tr><th scope="row">Call of Duty</th><td class="nb">8,333</td></tr>
+</tbody></table></div>
+
+<h2 id="formule">Comment c'est calculé</h2>
+<p>Chaque jeu tourne d'un certain angle pour un point envoyé par la souris : 0,022° pour Counter-Strike 2 à une sensibilité de 1, 0,07° pour VALORANT. On garde le même angle par centimètre :</p>
+<p><code>nouvelle sensibilité = sensibilité × angle du jeu 1 × DPI 1 ÷ (angle du jeu 2 × DPI 2)</code></p>
+<p>Ces valeurs ont été relevées par des joueurs et concordent entre plusieurs convertisseurs. Tous les éditeurs ne les publient pas : fais un tour complet dans le jeu pour vérifier.</p>
+<p class="source">Sources : <a href="https://keymap.io/sensitivity-converter" rel="noopener">keymap.io</a>, <a href="https://geargeeksgaming.com/tools/sensitivity-converter" rel="noopener">Gear Geeks Gaming</a></p>
+
+<h2 id="limites">Ce que la conversion ne garde pas</h2>
+<ul>
+<li><strong>La visée à la lunette</strong> : chaque jeu a son propre multiplicateur. Règle-le à part.</li>
+<li><strong>Le champ de vision</strong> : avec un angle de vue différent, le même tour complet peut sembler plus rapide ou plus lent.</li>
+<li><strong>L'accélération</strong> : si elle est active, la distance change avec la vitesse du geste et le calcul ne tient plus.</li>
+</ul>
+<p>Garde la nouvelle valeur quelques jours avant de la retoucher. Un changement par partie empêche de prendre ses repères.</p>

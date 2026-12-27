@@ -46,7 +46,7 @@ namespace BTOptimizer
             public bool? Reflex;
         }
 
-        private static readonly CultureInfo Fr = new CultureInfo("fr-FR");
+        private static CultureInfo Fr { get { return Langue.Culture; } }
 
         public static int CapReflex(int hz)
         {

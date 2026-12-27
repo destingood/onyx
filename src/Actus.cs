@@ -22,7 +22,18 @@ namespace BTOptimizer
     {
         public sealed class SourceActu { public string Nom, Url; }
 
-        public static readonly SourceActu[] Sources =
+        /// <summary>Sites lus : dans la langue de l'interface.</summary>
+        public static SourceActu[] Sources { get { return Langue.Traduite ? SourcesEn : SourcesFr; } }
+
+        private static readonly SourceActu[] SourcesEn =
+        {
+            new SourceActu { Nom = "PC Gamer", Url = "https://www.pcgamer.com/rss/" },
+            new SourceActu { Nom = "Rock Paper Shotgun", Url = "https://www.rockpapershotgun.com/feed" },
+            new SourceActu { Nom = "Eurogamer", Url = "https://www.eurogamer.net/feed" },
+            new SourceActu { Nom = "PCGamesN", Url = "https://www.pcgamesn.com/mainrss.xml" },
+        };
+
+        private static readonly SourceActu[] SourcesFr =
         {
             new SourceActu { Nom = "jeuxvideo.com", Url = "https://www.jeuxvideo.com/rss/rss.xml" },
             new SourceActu { Nom = "Gamekult", Url = "https://www.gamekult.com/feed.xml" },
@@ -37,7 +48,7 @@ namespace BTOptimizer
 
         public static string UrlFluxSteam(int appId)
         {
-            return "https://store.steampowered.com/feeds/news/app/" + appId.ToString(CultureInfo.InvariantCulture) + "/?l=french";
+            return "https://store.steampowered.com/feeds/news/app/" + appId.ToString(CultureInfo.InvariantCulture) + "/?l=" + Langue.Steam;
         }
 
         public static List<Actu> LitRss(string xml, string source)

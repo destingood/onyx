@@ -30,6 +30,8 @@
   <ItemGroup>
     <Compile Include="*.cs" />
     <Compile Include="..\src\Monetisation.cs" />
+    <Compile Include="..\src\Langue.cs" />
+    <Compile Include="..\src\OffrePro.cs" />
     <!-- Les modules sous test, TELS QUELS : les fichiers du dépôt, pas des copies. Une copie
          diverge en silence et finit par tester du code que plus personne ne livre. -->
     <Compile Include="..\src\PilotesRefuses.cs" />
@@ -98,6 +100,16 @@
     <Compile Include="..\src\TitresSteam.cs" />
     <Compile Include="..\src\LogoXbox.cs" />
     <Compile Include="..\src\EcritureSure.cs" />
+    <Compile Include="..\src\Sensibilite.cs" />
+    <Compile Include="..\src\DpiReel.cs" />
+    <Compile Include="..\src\TailleFenetre.cs" />
+    <Compile Include="..\src\Visee.cs" />
+    <Compile Include="..\src\CodeProfil.cs" />
+    <Compile Include="..\src\CodeViseur.cs" />
+    <Compile Include="..\src\DemarrageWindows.cs" />
+    <Compile Include="..\src\AccueilJeu.cs" />
+    <Compile Include="..\src\Surcouches.cs" />
+    <Compile Include="..\src\RestesApp.cs" />
     <Compile Include="..\src\OffresMasquees.cs" />
     <Compile Include="..\src\OptionsJeu.cs" />
     <Compile Include="..\src\EtiquettesJeux.cs" />
@@ -175,6 +187,9 @@
     <Compile Include="..\src\ConfigOutils.cs" />
     <Compile Include="..\src\ToolAdvisor.cs" />
     <Compile Include="..\src\ChoixGpu.cs" />
+    <Compile Include="..\src\ReglagesAnnules.cs" />
+    <Compile Include="..\src\ResumeHebdo.cs" />
+    <Compile Include="..\src\Parrainage.cs" />
     <!-- Carte graphique sur un cœur dédié : choix du cœur, masque, cohabitation (pur). Le registre vit dans IrqTuning.cs. -->
     <Compile Include="..\src\CoeurDedie.cs" />
     <!-- Machine (HTTP, cache) : compilé pour le test réseau à la demande seulement (argument « reseau »). -->

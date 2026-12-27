@@ -165,6 +165,7 @@ namespace BTOptimizer
             _auto.Location = new Point(_entete.Width - Marge - 46, 32);
             _auto.Toggled += delegate
             {
+                if (_auto.On && !OffreProMachine.Demande(FindForm(), FonctionPro.ModeJeuAuto)) { _auto.On = false; return; }
                 AutoJeu.Actif = _auto.On;
                 _entete.Invalidate();
                 _log(_auto.On
@@ -374,7 +375,7 @@ namespace BTOptimizer
             if (q.Length == 0) return true;
             // On cherche le LOGICIEL, pas le nom court du service : l'éditeur compte autant.
             return s.Nom.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0
-                || s.Libelle.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0
+                || Langue.Deux(s.Libelle).IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0
                 || (s.Editeur ?? "").IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 

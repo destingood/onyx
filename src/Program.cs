@@ -11,8 +11,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCopyright("Outil local — assistant IA et recherche web optionnels et désactivables")]
 // Une seule source de version : AssemblyFileVersion suit AssemblyVersion (le .iss lit la
 // version de FICHIER du binaire — sans ça, l'installateur affichait une version périmée).
-[assembly: AssemblyVersion("16.27.0.0")]
-[assembly: AssemblyFileVersion("16.27.0.0")]
+[assembly: AssemblyVersion("16.28.0.0")]
+[assembly: AssemblyFileVersion("16.28.0.0")]
 
 namespace BTOptimizer
 {
@@ -36,12 +36,22 @@ namespace BTOptimizer
             try { m.Dispose(); } catch { }
         }
 
+        internal static bool Relancer;
+
         [STAThread]
         private static void Main(string[] args)
         {
 #if BTTEST
             TestHarness.Run();
 #else
+            Normal(args);
+#endif
+        }
+
+        // Hors du #if : le harnais compile ainsi le vrai démarrage, sans jamais l'exécuter.
+        private static void Normal(string[] args)
+        {
+            LangueMachine.Demarre();   // avant tout message
             // Filet de sécurité : une erreur imprévue est notée et expliquée, jamais une fermeture muette.
             SafetyNet.Install();
 
@@ -71,6 +81,8 @@ namespace BTOptimizer
                     try { WinToast.DeclareIdentite(); } catch { }
                     if (!LicenseForm.EnsureAccepted()) return;
                     Application.Run(new DashboardForm());
+                    // Changement de langue : relancé une fois tout refermé, pour que deux ONYX ne se croisent jamais.
+                    if (Relancer) { LibereInstance(); System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Application.ExecutablePath) { UseShellExecute = true }); }
                 }
                 catch (Exception ex)
                 {
@@ -80,7 +92,6 @@ namespace BTOptimizer
                 }
                 GC.KeepAlive(mutex);
             }
-#endif
         }
     }
 
@@ -94,6 +105,14 @@ namespace BTOptimizer
     {
         public static void Run()
         {
+            LangueMachine.Demarre(Environment.GetEnvironmentVariable("BT_LANGUE") ?? "fr");   // BT_LANGUE=en : mêmes contrôles, interface en anglais
+            // BT_LANGUE_TRACE=fichier : chaque texte affiché et sa traduction, pour trouver ce qui reste en français.
+            string trace = Environment.GetEnvironmentVariable("BT_LANGUE_TRACE");
+            if (!string.IsNullOrEmpty(trace))
+            {
+                var sortie = System.IO.TextWriter.Synchronized(new System.IO.StreamWriter(trace, false) { AutoFlush = true });
+                Langue.Trace = (fr, en) => sortie.WriteLine(fr.Replace("\r", "").Replace('\n', '⏎').Replace('\t', ' ') + "\t" + en.Replace("\r", "").Replace('\n', '⏎').Replace('\t', ' '));
+            }
             Anim.ForceOff = true;   // harnais : jamais d'animation (captures déterministes = état final)
             Console.OutputEncoding = System.Text.Encoding.UTF8;
             Sys.Init();
@@ -1403,6 +1422,7 @@ namespace BTOptimizer
                 TestHwMonitor(ref uiErr);
                 TestVeilleJeu(ref uiErr);
                 TestRetours(ref uiErr);
+                TestRendezVous(ref uiErr);
                 TestMinuteurs(ref uiErr);
                 TestAppelsBloquants(ref uiErr);
                 TestFenetreMaj(ref uiErr);
@@ -1415,6 +1435,13 @@ namespace BTOptimizer
                     try { CaptureMonetisationUi(Environment.GetEnvironmentVariable("BT_UISHOT")); }
                     catch (Exception ex) { uiErr++; Console.WriteLine("Monétisation ERREUR : " + ex); }
                     Console.WriteLine("UITEST MONÉTISATION — " + uiErr + " erreur(s).");
+                    Environment.Exit(uiErr == 0 ? 0 : 1);
+                }
+                if (Environment.GetEnvironmentVariable("BT_PRO_UI") == "1")
+                {
+                    try { CapturePro(Environment.GetEnvironmentVariable("BT_UISHOT")); }
+                    catch (Exception ex) { uiErr++; Console.WriteLine("ONYX Pro ERREUR : " + ex); }
+                    Console.WriteLine("UITEST ONYX PRO — " + uiErr + " erreur(s).");
                     Environment.Exit(uiErr == 0 ? 0 : 1);
                 }
                 if (Environment.GetEnvironmentVariable("BT_COMPARE_UI") == "1")
@@ -1575,6 +1602,7 @@ namespace BTOptimizer
                 using (var f = new LicenseForm()) { f.CreateControl(); }
                 using (var f = new AboutForm()) { f.CreateControl(); }
                 using (var f = new AccountForm()) { f.CreateControl(); }
+                using (var f = new OffreProForm(FonctionPro.Preuve)) { f.CreateControl(); }
                 Console.WriteLine("  UI EULA/About/Account : construites OK.");
             }
             catch (Exception ex) { errors++; Console.WriteLine("  EULA/fenêtres ERREUR : " + ex.Message); }
@@ -1982,6 +2010,13 @@ namespace BTOptimizer
                 using (var f = new CrosshairForm(delegate(string m, int l) { })) { f.CreateControl(); }
                 try { Crosshair.Hide(); } catch { }   // nettoyage si l'overlay a été montré (réglage activé)
                 Console.WriteLine("  UI CrosshairForm : construite OK.");
+                using (var f = new SensibiliteForm(delegate(string m, int l) { })) { f.CreateControl(); }
+                using (var f = new ViseeForm(delegate(string m, int l) { })) { f.CreateControl(); }
+                using (var f = new DpiReelForm(800)) { f.CreateControl(); }
+                using (var f = new SurcouchesForm(delegate(string m, int l) { })) { f.CreateControl(); }
+                using (var f = new RestesForm(delegate(string m, int l) { })) { f.CreateControl(); }
+                Console.WriteLine("  UI Sensibilité, Visée, Surcouches, Restes : construites OK.");
+                Console.WriteLine("  Overlay Steam (lecture) : " + (Surcouches.EtatSteam() ?? "introuvable"));
                 using (var f = new ColorFilterForm(delegate(string m, int l) { })) { f.CreateControl(); }
                 Console.WriteLine("  UI ColorFilterForm : construite OK.");
                 using (var f = new ThermalForm(delegate(string m, int l) { })) { f.CreateControl(); }
@@ -2204,6 +2239,16 @@ namespace BTOptimizer
                 case "GameProfileForm": return new GameProfileForm(log);
                 case "NetworkForm": return new NetworkForm(log);
                 case "DiskForm": return new DiskForm(log);
+                case "SensibiliteForm": return new SensibiliteForm(log);
+                case "ViseeForm": return new ViseeForm(log);
+                case "DpiReelForm": return new DpiReelForm(800);
+                case "SimpleOptiForm": return new SimpleOptiForm(Catalog.All(), log);
+                case "OverclockForm": return new OverclockForm(log);
+                case "LiveMonForm": return new LiveMonForm(log);
+                case "ComparateurForm": return new ComparateurForm(new Offre { Source = "gog", Nom = "Exemple", Devise = "EUR", PrixCts = 1299, Url = "https://www.gog.com/game/demo" });
+                case "CrosshairForm": return new CrosshairForm(log);
+                case "SurcouchesForm": return new SurcouchesForm(log);
+                case "RestesForm": return new RestesForm(log);
                 case "StorageAppsForm": return new StorageAppsForm(log);
                 case "StorageConfigForm": return new StorageConfigForm(StorageSettings.Load());
                 case "StorageFilesForm": return new StorageFilesForm(log, new System.Collections.Generic.List<Storage.StorageItem>());
@@ -2391,6 +2436,63 @@ namespace BTOptimizer
         /// et capture chaque page via PrintWindow(PW_RENDERFULLCONTENT) — seule méthode qui saisit
         /// le contenu peint par des contrôles double-buffered/DWM (DrawToBitmap rend du vide).
         /// Sert à l'inspection visuelle réelle sans afficher de fenêtre à l'utilisateur.</summary>
+        /// <summary>ONYX Pro avec une vente SIMULÉE : fenêtre d'offre dans ses quatre états, page des réglages verrouillée, moteur.</summary>
+        private static void CapturePro(string dir)
+        {
+            System.IO.Directory.CreateDirectory(dir);
+            var vente = MonetisationRuntime.Preview = new Monetisation.Settings { Enabled = true, Pro = new OffrePro.Vente {
+                OrganizationId = "11111111-2222-4333-8444-555555555555", YearlyUrl = "https://buy.polar.sh/demo-an",
+                LifetimeUrl = "https://buy.polar.sh/demo-vie", PortalUrl = "https://polar.sh/demo/portal", ReferralCode = "DEMO", ReferralLabel = "10 %" } };
+            try
+            {
+                DateTime u = DateTime.UtcNow;
+                Func<DateTime?, bool, OffrePro.Licence> cle = (fin, refus) => new OffrePro.Licence {
+                    Cle = "ONYX-0123-4567-89AB-CDEF", Activation = "demo", VerifieUtc = u.AddDays(-1), ExpireUtc = fin, Refusee = refus };
+                var cas = new System.Collections.Generic.Dictionary<string, OffrePro.Licence> { { "gratuit", new OffrePro.Licence() }, { "un-an", cle(u.AddMonths(11), false) },
+                    { "a-vie", cle(null, false) }, { "expiree", cle(u.AddHours(-3), false) }, { "refusee", cle(null, true) } };
+                foreach (System.Collections.Generic.KeyValuePair<string, OffrePro.Licence> c in cas)
+                {
+                    OffreProMachine.Apercu = c.Value;
+                    foreach (Form f in new Form[] { new OffreProForm(c.Key == "gratuit" ? FonctionPro.PresetEsport : (FonctionPro?)null), new AccountForm() })
+                        using (f)
+                        {
+                            f.StartPosition = FormStartPosition.Manual; f.Location = new System.Drawing.Point(-5000, -5000);
+                            f.Show(); Pump(250); SaveGamesShot(f, dir, f.GetType().Name + "-" + c.Key);
+                        }
+                }
+                MonetisationRuntime.Preview = new Monetisation.Settings { Enabled = true };   // vente fermée : ce que voit tout le monde aujourd'hui
+                foreach (Form f in new Form[] { new AccountForm(), new NotificationsForm() })
+                    using (f)
+                    {
+                        f.StartPosition = FormStartPosition.Manual; f.Location = new System.Drawing.Point(-5000, -5000);
+                        f.Show(); Pump(250); SaveGamesShot(f, dir, f.GetType().Name + "-vente-fermee");
+                    }
+                MonetisationRuntime.Preview = vente;
+                foreach (string c in new[] { "gratuit", "a-vie" })
+                {
+                    OffreProMachine.Apercu = cas[c];
+                    foreach (int l in new[] { 1280, 1040 })
+                    using (var dash = new DashboardForm())
+                    {
+                        dash.StartPosition = FormStartPosition.Manual; dash.Location = new System.Drawing.Point(-5000, -5000);
+                        dash.Show(); Pump(450); dash.ClientSize = new System.Drawing.Size(l, 760); dash.Goto(1); Pump(1500);
+                        SaveGamesShot(dash, dir, "reglages-" + c + "-" + l);
+                    }
+                }
+                // Droits réels, sans rien écrire sur le PC : seul un lot entièrement réservé passe par le moteur.
+                OffreProMachine.Apercu = cas["gratuit"];
+                System.Collections.Generic.List<Tweak> all = Catalog.All();
+                EngineResult r = Engine.Run(all.FindAll(t => t.Id == "profils_jeux_auto"), true, false, false, delegate { });
+                if (r.Pro.Count != 1 || r.Ok != 0) throw new InvalidOperationException("Le moteur n'arrête pas la fonction Pro.");
+                HwProfile hw = Hardware.Detect();
+                System.Collections.Generic.HashSet<string> gratuit = OffreProMachine.Ouverts(Hardware.AutoTuneIds(all, hw, Hardware.LevelBalanced), all);
+                if (gratuit.Count < 10) throw new InvalidOperationException("Auto gratuit presque vide : " + gratuit.Count);
+                if (all.Exists(t => gratuit.Contains(t.Id) && !t.Recommended)) throw new InvalidOperationException("Auto gratuit déborde du Recommandé.");
+                Console.WriteLine("  Auto gratuit : " + gratuit.Count + " réglages ; Pro : " + Hardware.AutoTuneIds(all, hw, Hardware.LevelBalanced).Count);
+            }
+            finally { MonetisationRuntime.Preview = null; OffreProMachine.Apercu = null; }
+        }
+
         private static void CaptureMonetisationUi(string dir)
         {
             System.IO.Directory.CreateDirectory(dir);
@@ -2809,8 +2911,8 @@ namespace BTOptimizer
                     ((Button)trouve("vue-simple")).PerformClick();
                     var panneau = (PanneauObjectifs)trouve("objectifs");
                     var tout = (Button)trouve("objectifs-tout");
-                    for (int i = 0; i < 100 && !tout.Enabled && tout.Text != "En place"; i++) Pump(200);
-                    if (!tout.Enabled && tout.Text != "En place") throw new InvalidOperationException("Vue Simple : sélection jamais lue.");
+                    for (int i = 0; i < 100 && !tout.Enabled && LangueMachine.Origine(tout) != "En place"; i++) Pump(200);
+                    if (!tout.Enabled && LangueMachine.Origine(tout) != "En place") throw new InvalidOperationException("Vue Simple : sélection jamais lue.");
                     if (trouve("tweak-liste").Visible || !panneau.Visible) throw new InvalidOperationException("Vue Simple : la liste technique est affichée.");
                     panneau.Valide(); Pump(200);
                     SaveGamesShot(dash, dir, "simple" + t);
@@ -2860,9 +2962,9 @@ namespace BTOptimizer
                 foreach (Control c in Descendants(page))
                     if (c is Button b)
                     {
-                        if (b.Text == "Avis") puce = b;
-                        else if (b.Text == "Tout") tout = b;
-                        else if (b.Text == "Rétablir les déconseillés") revoir = b;
+                        if (LangueMachine.Origine(b) == "Avis") puce = b;
+                        else if (LangueMachine.Origine(b) == "Tout") tout = b;
+                        else if (LangueMachine.Origine(b) == "Rétablir les déconseillés") revoir = b;
                     }
                 if (puce == null || tout == null || revoir == null) throw new InvalidOperationException("Puce ou bouton des avis absent.");
                 if (revoir.Visible) throw new InvalidOperationException("Bouton des déconseillés visible hors du filtre.");
@@ -2871,7 +2973,7 @@ namespace BTOptimizer
                 System.IO.File.Delete(lot);
                 Button annuler = null, retablir = null;
                 foreach (Control c in Descendants(page))
-                    if (c is Button b) { if (b.Text.Contains("Annuler le dernier lot")) annuler = b; else if (b.Text == "Tout rétablir") retablir = b; }
+                    if (c is Button b) { if (LangueMachine.Origine(b).Contains("Annuler le dernier lot")) annuler = b; else if (LangueMachine.Origine(b) == "Tout rétablir") retablir = b; }
                 foreach (int larg in new[] { 1040, 1360 })
                     foreach (bool present in new[] { false, true })
                     {
@@ -2976,7 +3078,7 @@ namespace BTOptimizer
                 System.Drawing.Rectangle ecran = Screen.FromControl(dash).Bounds;
                 if (!dash.ModeConsole || dash.FormBorderStyle != FormBorderStyle.None || dash.Bounds != ecran || dash.PageAt(2) == null || !dash.PageAt(2).Visible)
                     throw new InvalidOperationException("Mode console : plein écran sur Mes jeux attendu (" + dash.Bounds + " / " + ecran + ").");
-                if (page.Controls.Find("games-console", true)[0].Text != "Quitter (Échap)") throw new InvalidOperationException("Mode console : bouton de sortie absent.");
+                if (LangueMachine.Origine(page.Controls.Find("games-console", true)[0]) != "Quitter (Échap)") throw new InvalidOperationException("Mode console : bouton de sortie absent.");
                 page.ValidateLibraryUi();
                 SaveGamesShot(dash, dir, "mode-console");
                 dash.ShowPage(1); Pump(300);   // une autre page fait quitter le mode console
@@ -2996,7 +3098,7 @@ namespace BTOptimizer
                 Button mode = null; TextBox apercu = null;
                 foreach (Control c in f.Controls)
                 {
-                    if (mode == null && c is Button b && b.Text == "Compétition") mode = b;
+                    if (mode == null && c is Button b && LangueMachine.Origine(b) == "Compétition") mode = b;
                     if (c is TextBox t) apercu = t;
                 }
                 if (mode == null || apercu == null) throw new InvalidOperationException("Fenêtre des préréglages " + pilote.Jeu + " incomplète.");
@@ -3014,7 +3116,7 @@ namespace BTOptimizer
                             throw new InvalidOperationException("Préréglages : « " + f.Controls[i].Text + " » chevauche « " + f.Controls[j].Text + " ».");
                 }
                 mode.PerformClick(); Pump(200);
-                if (!apercu.Text.Contains("changerait") && !apercu.Text.Contains("introuvable"))
+                if (!new[] { "changerait", "introuvable", "would change", "not found" }.Any(x => apercu.Text.Contains(x)))   // une zone de texte ne garde pas le français
                     throw new InvalidOperationException("Aperçu " + pilote.Jeu + " inattendu : " + apercu.Text);
                 SaveGamesShot(f, dir, pilote == ReglagesCod.Pilote ? "reglages-bo6" : "reglages-cyberpunk");
                 Console.WriteLine("  Préréglages " + pilote.Jeu + " : aperçu OK (" + apercu.Lines.Length + " lignes)");
@@ -3050,7 +3152,7 @@ namespace BTOptimizer
                 for (int i = 0; i < 50 && (succes == null || !succes.Visible); i++)
                 {
                     Pump(100);
-                    foreach (Control c in f.Controls) if (c is Button b && b.Text.StartsWith("Succès", StringComparison.Ordinal)) succes = b;
+                    foreach (Control c in f.Controls) if (c is Button b && LangueMachine.Origine(b).StartsWith("Succès", StringComparison.Ordinal)) succes = b;
                 }
                 if (succes == null || !succes.Visible) throw new InvalidOperationException("Fiche : bouton « Succès » absent.");
                 foreach (Control c in f.Controls)
@@ -3062,7 +3164,7 @@ namespace BTOptimizer
                 // Rangée du bas (Masquer, Désinstaller, Options, Notes) : ni chevauchement ni débord sous la jaquette.
                 var boutons = new System.Collections.Generic.List<Button>();
                 bool notes = false;
-                foreach (Control c in f.Controls) if (c is Button b && b.Visible) { boutons.Add(b); if (b.Text.StartsWith("Notes", StringComparison.Ordinal)) notes = true; }
+                foreach (Control c in f.Controls) if (c is Button b && b.Visible) { boutons.Add(b); if (LangueMachine.Origine(b).StartsWith("Notes", StringComparison.Ordinal)) notes = true; }
                 if (!notes) throw new InvalidOperationException("Fiche : bouton « Notes » absent.");
                 for (int i = 0; i < boutons.Count; i++)
                 {
@@ -3103,7 +3205,7 @@ namespace BTOptimizer
                 f.Location = new System.Drawing.Point(-5000, -5000);
                 f.Show(); Pump(200);
                 Label resume = null;
-                foreach (Control c in f.Controls) if (c is Label l && l.Text.Contains("de jeu,")) resume = l;
+                foreach (Control c in f.Controls) if (c is Label l && LangueMachine.Origine(l).Contains("de jeu,")) resume = l;
                 if (resume == null) throw new InvalidOperationException("Bilan de jeu : résumé absent.");
                 for (int i = 0; i < f.Controls.Count; i++)
                 {
@@ -3114,18 +3216,18 @@ namespace BTOptimizer
                             throw new InvalidOperationException("Bilan : « " + f.Controls[i].Text + " » chevauche « " + f.Controls[j].Text + " ».");
                 }
                 foreach (Control c in f.Controls)
-                    if (c is Button b && b.Text == "30 jours") { b.PerformClick(); Pump(150); }
-                if (!resume.Text.Contains("30 jours d'avant")) throw new InvalidOperationException("Bilan 30 jours inattendu : " + resume.Text);
+                    if (c is Button b && LangueMachine.Origine(b) == "30 jours") { b.PerformClick(); Pump(150); }
+                if (!LangueMachine.Origine(resume).Contains("30 jours d'avant")) throw new InvalidOperationException("Bilan 30 jours inattendu : " + resume.Text);
                 for (int i = 0; i < 100 && !f.SuccesLus; i++) Pump(100);
                 if (!f.SuccesLus) throw new InvalidOperationException("Bilan : succès Steam jamais lus.");
                 foreach (Control c in f.Controls)
-                    if (c is Button b && b.Text == "Depuis le début") { b.PerformClick(); Pump(150); }
+                    if (c is Button b && LangueMachine.Origine(b) == "Depuis le début") { b.PerformClick(); Pump(150); }
                 int haut = TextRenderer.MeasureText(resume.Text, resume.Font, new System.Drawing.Size(resume.Width, 1000), TextFormatFlags.WordBreak).Height;
                 if (haut > resume.Height) throw new InvalidOperationException("Bilan : résumé coupé (" + haut + " > " + resume.Height + " px) : " + resume.Text);
-                Console.WriteLine("  Bilan, succès : " + (resume.Text.Contains("Succès Steam") ? resume.Text.Substring(resume.Text.LastIndexOf((char)10) + 1) : "aucun succès daté sur ce PC"));
+                Console.WriteLine("  Bilan, succès : " + (LangueMachine.Origine(resume).Contains("Succès Steam") ? LangueMachine.Origine(resume).Substring(LangueMachine.Origine(resume).LastIndexOf((char)10) + 1) : "aucun succès daté sur ce PC"));
                 SaveGamesShot(f, dir, "bilan-succes");
                 foreach (Control c in f.Controls)
-                    if (c is Button b && b.Text == "30 jours") { b.PerformClick(); Pump(150); }
+                    if (c is Button b && LangueMachine.Origine(b) == "30 jours") { b.PerformClick(); Pump(150); }
                 SaveGamesShot(f, dir, "bilan-jeu");
                 using (System.Drawing.Bitmap carte = f.Carte())
                 {
@@ -3135,7 +3237,7 @@ namespace BTOptimizer
                 Console.WriteLine("  Bilan de jeu : carte image 1200x630 OK");
                 CartePostale.Contenu postale = f.Postale();
                 string bb = CartePostale.BBCode(postale), html = CartePostale.Html(postale);
-                if (postale.Jeux.Count == 0 || postale.Favoris.Count != 2 || !bb.Contains("[list=1]") || !html.StartsWith("<div") || html.Contains("http"))
+                if (postale.Jeux.Count == 0 || postale.Favoris.Count != 2 || !bb.Contains("[list=1]") || !html.StartsWith("<div") || !html.Contains(CartePostale.Adresse))
                     throw new InvalidOperationException("Bilan : carte postale texte inattendue.");
                 if (!string.IsNullOrEmpty(dir)) System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "bilan-postale.html"), "<!doctype html><meta charset=utf-8><body style=\"background:#333;padding:30px\">" + html, new System.Text.UTF8Encoding(false));
                 Console.WriteLine("  Bilan de jeu : carte postale HTML/BBCode OK (" + postale.Jeux.Count + " jeux, 2 favoris)");
@@ -3443,6 +3545,37 @@ namespace BTOptimizer
             }
             catch (Exception ex) { err++; Console.WriteLine("  KO minuteurs : " + ex.GetType().Name + " — " + ex.Message); }
             finally { try { dash.Dispose(); } catch { } }
+        }
+
+        /// <summary>
+        /// Réglage annulé, de bout en bout : un réglage réellement absent de ce PC est inscrit au journal du dossier de
+        /// test, puis le vrai contrôle quotidien passe (relecture du registre comprise). Les fichiers sont remis ensuite.
+        /// </summary>
+        private static void TestRendezVous(ref int err)
+        {
+            var noms = new[] { "bt-appliques.txt", RendezVous.FichierAnnules, RendezVous.FichierResume };
+            var avant = new System.Collections.Generic.Dictionary<string, string>();
+            foreach (string n in noms) avant[n] = System.IO.File.Exists(AppPaths.File(n)) ? System.IO.File.ReadAllText(AppPaths.File(n)) : null;
+            try
+            {
+                Tweak absent = Catalog.All().Find(t => { try { return t.Check != null && t.Check() == false; } catch { return false; } });
+                if (absent == null) { Console.WriteLine("  Rendez-vous : aucun réglage absent sur ce PC, contrôle sauté."); return; }
+                System.IO.File.WriteAllText(AppPaths.File(noms[0]), absent.Id + "|" + DateTime.Today.AddDays(-30).ToString("yyyy-MM-dd") + "\n");
+                System.IO.File.Delete(AppPaths.File(noms[1])); System.IO.File.Delete(AppPaths.File(noms[2]));
+                foreach (string m in new[] { "Annules", "Resume" })
+                    typeof(RendezVous).GetMethod(m, BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { DateTime.Now });
+                ReglagesAnnules.Etat e = ReglagesAnnules.Lit(System.IO.File.ReadAllText(AppPaths.File(noms[1])));
+                if (!e.Signales.Contains(absent.Id) || e.Jour != DateTime.Today || string.IsNullOrEmpty(e.Windows))
+                    throw new InvalidOperationException("réglage absent non signalé (" + absent.Id + ")");
+                if (!ResumeHebdo.Lit(System.IO.File.ReadAllText(AppPaths.File(noms[2]))).HasValue) throw new InvalidOperationException("résumé non daté");
+                Console.WriteLine("  Rendez-vous : « " + absent.Name + " » relu absent et signalé une fois, Windows " + e.Windows + " ; résumé daté.");
+            }
+            catch (Exception ex) { err++; Console.WriteLine("  Rendez-vous ERREUR : " + ex); }
+            finally
+            {
+                foreach (string n in noms)
+                    if (avant[n] == null) System.IO.File.Delete(AppPaths.File(n)); else System.IO.File.WriteAllText(AppPaths.File(n), avant[n]);
+            }
         }
 
         private static void TestRetours(ref int err)
@@ -3799,7 +3932,7 @@ namespace BTOptimizer
             dash.Goto(1); Application.DoEvents();
             TextBox recherche = null;
             foreach (Control c in Descendants(dash))
-                if (c is TextBox t && (t.PlaceholderText ?? "").StartsWith("Rechercher une optimisation", StringComparison.Ordinal)) { recherche = t; break; }
+                if (c is TextBox t && (t.PlaceholderText ?? "").StartsWith(Langue.T("Rechercher une optimisation…"), StringComparison.Ordinal)) { recherche = t; break; }
             if (recherche != null)
             {
                 sw.Restart(); recherche.Text = "dns"; Application.DoEvents(); note("Optimisations.recherche");
@@ -3848,7 +3981,7 @@ namespace BTOptimizer
             if (liste.Deplie(idx) || liste.RectCarte(idx).Height != compacte) throw new InvalidOperationException("La carte ne retrouve pas sa hauteur compacte.");
             TextBox recherche = null;
             foreach (Control c in Descendants(page))
-                if (c is TextBox t && (t.PlaceholderText ?? "").StartsWith("Rechercher une optimisation", StringComparison.Ordinal)) { recherche = t; break; }
+                if (c is TextBox t && (t.PlaceholderText ?? "").StartsWith(Langue.T("Rechercher une optimisation…"), StringComparison.Ordinal)) { recherche = t; break; }
             if (recherche == null) throw new InvalidOperationException("Champ de recherche absent.");
             recherche.Text = "zzzzqq"; Application.DoEvents();
             if (liste.Nombre != 0) throw new InvalidOperationException("Recherche sans résultat : " + liste.Nombre + " cartes.");

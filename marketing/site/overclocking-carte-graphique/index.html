@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overclocker sa carte graphique sans risque inutile</title>
+<meta name="description" content="Règle la puissance, la température et les fréquences de ta carte dans les limites lues dessus. ONYX relit chaque valeur et explique les risques.">
+<link rel="canonical" href="https://onyx-optimiseur.pages.dev/overclocking-carte-graphique/">
+<link rel="alternate" hreflang="fr" href="https://onyx-optimiseur.pages.dev/overclocking-carte-graphique/">
+<link rel="alternate" hreflang="en" href="https://onyx-optimiseur.pages.dev/en/gpu-overclocking/">
+<link rel="alternate" hreflang="x-default" href="https://onyx-optimiseur.pages.dev/en/gpu-overclocking/">
+<meta property="og:title" content="Overclocker sa carte graphique sans risque inutile">
+<meta property="og:description" content="Règle la puissance, la température et les fréquences de ta carte dans les limites lues dessus. ONYX relit chaque valeur et explique les risques.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://onyx-optimiseur.pages.dev/overclocking-carte-graphique/">
+<meta property="og:site_name" content="ONYX">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:image" content="https://onyx-optimiseur.pages.dev/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ONYX, optimiseur Windows pour joueurs">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B0A09">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icone.png">
+<link rel="alternate" type="application/rss+xml" title="ONYX : nouveautés" href="../flux.xml">
+<link rel="stylesheet" href="../site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://onyx-optimiseur.pages.dev/#onyx","name":"ONYX","url":"https://onyx-optimiseur.pages.dev/","logo":"https://onyx-optimiseur.pages.dev/icone.png"},{"@type":"WebPage","@id":"https://onyx-optimiseur.pages.dev/overclocking-carte-graphique/#page","url":"https://onyx-optimiseur.pages.dev/overclocking-carte-graphique/","name":"Pousse ta carte, dans ses limites","description":"Règle la puissance, la température et les fréquences de ta carte dans les limites lues dessus. ONYX relit chaque valeur et explique les risques.","inLanguage":"fr","dateModified":"2026-12-27","image":"https://onyx-optimiseur.pages.dev/partage.png","publisher":{"@id":"https://onyx-optimiseur.pages.dev/#onyx"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ONYX","item":"https://onyx-optimiseur.pages.dev/"},{"@type":"ListItem","position":2,"name":"Overclocking","item":"https://onyx-optimiseur.pages.dev/overclocking-carte-graphique/"}]},{"@type":"FAQPage","@id":"https://onyx-optimiseur.pages.dev/overclocking-carte-graphique/#questions","inLanguage":"fr","mainEntity":[{"@type":"Question","name":"Combien peut-on gagner\u00A0?","acceptedAnswer":{"@type":"Answer","text":"Ça dépend de la carte, du jeu et du refroidissement. ONYX n\u0027annonce pas de gain : il te le fait mesurer sur ta machine."}},{"@type":"Question","name":"Faut-il MSI Afterburner\u00A0?","acceptedAnswer":{"@type":"Answer","text":"Non pour la puissance, la température et les fréquences. Pour une courbe de tension ou de ventilation, oui : ONYX ne les règle pas."}},{"@type":"Question","name":"Est-ce dangereux pour la carte\u00A0?","acceptedAnswer":{"@type":"Answer","text":"Le risque courant est l\u0027instabilité. ONYX reste dans les plages annoncées par la carte, mais aucun overclocking n\u0027est garanti sans risque."}},{"@type":"Question","name":"Et l\u0027undervolt\u00A0?","acceptedAnswer":{"@type":"Answer","text":"Baisser la limite de puissance donne une partie du même résultat : moins de chaleur et de bruit, pour peu d\u0027images perdues. Le réglage fin de la tension demande un autre outil."}}]}]}</script>
+<script>document.documentElement.classList.add('anime');</script>
+<script src="../site.js" defer></script>
+</head>
+<body data-page="overclocking-carte-graphique" data-version="16.28">
+<a class="saut" href="#contenu">Aller au contenu</a>
+
+<div class="barre">
+  <div class="large">
+    <a class="marque" href="../" aria-label="ONYX, accueil">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 2h12l8 8v12l-8 8H10l-8-8V10z" fill="none" stroke="#E3B75C" stroke-width="2.6" stroke-linejoin="round"/><path d="M7 17h4l3-7 4 12 3-5h4" fill="none" stroke="#E3B75C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ONYX
+    </a>
+    <nav class="liens" aria-label="Principal">
+      <a href="../fonctionnalites/">Fonctions</a>
+      <a href="../jeux/">Jeux</a>
+      <a href="../#tests">Tests</a>
+      <a href="../#guides">Guides</a>
+      <a href="../tarifs/">Tarifs</a>
+      <a href="../nouveautes/" data-suivi>Nouveautés</a>
+      <a class="bouton plein" href="../telecharger/">Télécharger</a>
+    </nav>
+    <a class="langue" href="../en/gpu-overclocking/" hreflang="en" lang="en">English</a>
+    <details class="menu"><summary>Menu</summary><ul>
+<li class="choix-langue"><a class="langue" href="../en/gpu-overclocking/" hreflang="en" lang="en">English</a></li>
+<li><a href="../">Accueil</a></li>
+<li class="part">ONYX</li>
+<li><a href="../telecharger/">Télécharger ONYX</a></li>
+<li><a href="../fonctionnalites/">Toutes les fonctions</a></li>
+<li><a href="../tarifs/">Tarifs détaillés</a></li>
+<li><a href="../nouveautes/">Nouveautés</a></li>
+<li><a href="../confiance/">Sécurité et confiance</a></li>
+<li><a href="../aide/">Aide et dépannage</a></li>
+<li class="part">Fonctions</li>
+<li><a href="../diagnostic-pc-gaming/">Diagnostic du PC</a></li>
+<li><a href="../mode-jeu/">Mode jeu</a></li>
+<li><a href="../compteur-fps/">Compteur FPS</a></li>
+<li><a href="../copilote/">Copilote</a></li>
+<li><a href="../overclocking-carte-graphique/" aria-current="page">Overclocking</a></li>
+<li><a href="../temperatures-pc/">Températures</a></li>
+<li><a href="../pilote-graphique/">Pilote graphique</a></li>
+<li><a href="../guide-bios/">Guide du BIOS</a></li>
+<li><a href="../nettoyer-pc-gaming/">Nettoyer le PC</a></li>
+<li><a href="../disques-jeux/">Disques et jeux</a></li>
+<li><a href="../logiciels-pour-jouer/">Logiciels pour jouer</a></li>
+<li><a href="../viseur-a-l-ecran/">Viseur à l'écran</a></li>
+<li><a href="../filtre-couleur-jeu/">Filtre de couleur</a></li>
+<li class="part">Outils gratuits</li>
+<li><a href="../entrainement-visee/">Entraînement à la visée</a></li>
+<li><a href="../test-hz-ecran/">Test des Hz de l'écran</a></li>
+<li><a href="../test-souris-hz/">Test de la souris</a></li>
+<li><a href="../convertisseur-sensibilite/">Convertir sa sensibilité</a></li>
+<li><a href="../processeur-ou-carte-graphique/">Processeur ou carte ?</a></li>
+<li><a href="../reglages-windows-gaming/">Vérifier un réglage</a></li>
+<li><a href="../diagnostic-saccades/">Diagnostic des saccades</a></li>
+<li class="part">Jeux</li>
+<li><a href="../jeux/">Tes jeux</a></li>
+<li><a href="../optimiser-fortnite/">Optimiser Fortnite</a></li>
+<li><a href="../optimiser-valorant/">Optimiser VALORANT</a></li>
+<li><a href="../optimiser-counter-strike-2/">Optimiser Counter-Strike 2</a></li>
+<li><a href="../optimiser-warzone/">Optimiser Warzone</a></li>
+<li><a href="../optimiser-apex-legends/">Optimiser Apex Legends</a></li>
+<li><a href="../optimiser-rocket-league/">Optimiser Rocket League</a></li>
+<li class="part">Guides</li>
+<li><a href="../optimiser-windows-pour-jouer/">Guide complet</a></li>
+<li><a href="../reduire-input-lag/">Réduire l'input lag</a></li>
+<li><a href="../plan-alimentation-gaming/">Plan d'alimentation</a></li>
+<li><a href="../hags-activer-ou-desactiver/">HAGS</a></li>
+<li><a href="../isolation-du-noyau-jeux/">Isolation du noyau</a></li>
+<li class="part">Comparatifs</li>
+<li><a href="../comparatif-optimiseurs-windows/">Comparatif</a></li>
+<li><a href="../alternative-fpsdoctor/">ONYX ou FPSDoctor</a></li>
+<li><a href="../alternative-razer-cortex/">ONYX ou Razer Cortex</a></li>
+<li><a href="../alternative-process-lasso/">ONYX ou Process Lasso</a></li>
+<li><a href="../alternative-hone/">ONYX ou Hone</a></li>
+<li><a href="../alternative-winutil/">ONYX ou WinUtil</a></li>
+<li class="part">Blog</li>
+<li><a href="../blog/">Le blog</a></li>
+<li><a href="../mesurer-ses-fps/">Mesurer ses FPS</a></li>
+<li><a href="../gain-fps-promis/">Les gains de FPS promis</a></li>
+<li><a href="../reglages-inutiles-windows/">Six réglages inutiles</a></li>
+<li><a href="../reglages-annules-mise-a-jour-windows/">Réglages annulés par Windows</a></li>
+<li><a href="../windows-10-pour-jouer/">Jouer sur Windows 10</a></li>
+</ul></details>
+  </div>
+</div>
+
+<main id="contenu" class="page large pleine">
+  <header class="entete">
+    <nav class="fil" aria-label="Fil d'Ariane"><a href="../">Accueil</a> <span aria-hidden="true">/</span> <span aria-current="page">Overclocking</span></nav>
+    <h1 data-vue>Pousse ta carte, dans ses limites</h1>
+    <p class="court" data-vue style="--rang:1">ONYX lit les plages que ta carte accepte et n'en sort pas. Après chaque changement, il relit la carte pour vérifier.</p>
+    <p class="date">Vérifié le <time datetime="2026-12-27">27 décembre 2026</time></p>
+  </header>
+
+  <div class="corps">
+<figure class="demo" data-demo data-pas="3">
+<div class="fen" aria-hidden="true"><p class="fen-titre"><span>Réglages de la carte graphique</span><i>plages lues sur la carte</i></p><div class="fen-corps">
+<div class="rg"><span>Limite de puissance</span><span class="pile"><b class="s1 ">100 %</b><b class="s2 moyen">105 %</b><b class="s3 bon">105 %</b></span></div><span class="jg" style="--a:62%;--b:70%;--c:70%"><i></i></span><div class="rg"><span>Décalage du cœur</span><span class="pile"><b class="s1 ">0 MHz</b><b class="s2 moyen">60 MHz</b><b class="s3 bon">60 MHz</b></span></div><span class="jg" style="--a:50%;--b:60%;--c:60%"><i></i></span><div class="rg"><span>Décalage de la mémoire</span><span class="pile"><b class="s1 ">0 MHz</b><b class="s2 moyen">200 MHz</b><b class="s3 bon">200 MHz</b></span></div><span class="jg" style="--a:50%;--b:64%;--c:64%"><i></i></span><div class="pile"><p class="s1">Valeurs d'origine notées</p><p class="s2 moyen">Prêt à appliquer</p><p class="s3 bon">Relu sur la carte : identique</p></div>
+</div></div>
+<ol class="demo-pas">
+<li><b>Lis ta carte</b><span>Les curseurs s'arrêtent aux bornes qu'elle annonce.</span></li>
+<li><b>Monte par petits pas</b><span>Le cœur avance de 15 MHz à la fois.</span></li>
+<li><b>Vérifie, puis joue</b><span>ONYX relit les valeurs. Artefact ou plantage : reviens d'un cran.</span></li>
+</ol>
+<figcaption>Démonstration dessinée, avec des données d'exemple.</figcaption>
+</figure>
+<ul class="atouts">
+<li><h2>Pas de valeur magique</h2><p>Deux cartes du même modèle n'ont pas la même marge. ONYX ne te promet pas un chiffre.</p></li>
+<li><h2>Un redémarrage efface tout</h2><p>Les décalages ne survivent pas à un redémarrage. Un mauvais réglage ne reste donc pas.</p></li>
+<li><h2>Température d'abord</h2><p>Baisser la limite de puissance refroidit aussi la carte et la rend plus silencieuse.</p></li>
+</ul>
+<h2 id="methode">La méthode, sans se presser</h2>
+<ol>
+<li>Lance ton jeu dix minutes et note la <a href="../temperatures-pc/">température</a> et les <a href="../compteur-fps/">FPS</a>.</li>
+<li>Monte le cœur de 15 à 30 MHz, puis rejoue la même scène.</li>
+<li>Recommence tant que l'image reste propre et que rien ne plante.</li>
+<li>Au premier artefact, redescends de deux crans. Fais ensuite la même chose avec la mémoire.</li>
+<li>Compare avant et après avec « Comparer mes FPS ». Pas de gain mesuré&nbsp;? Reviens à l'origine.</li>
+</ol>
+<h2 id="dans-onyx">Où le trouver dans ONYX</h2>
+<p class="dans-onyx" data-outil="gpu"><b>R&#233;glages de la carte graphique</b><span>Puissance, temp&#233;rature et fr&#233;quences, dans les limites lues sur ta carte.</span><em>Avec la Pro : appliquer un overclocking</em></p>
+<p class="dans-onyx" data-outil="overclock"><b>Overclock et turbo</b><span>Limite de puissance de la carte graphique et turbo du processeur.</span><em>Avec la Pro : appliquer un overclocking</em></p>
+<p class="dans-onyx" data-outil="stress"><b>Test de stress du processeur</b><span>Le pousse &#224; fond pour v&#233;rifier qu'il tient.</span></p>
+<h2 id="limites">Les limites</h2>
+<ul>
+<li>Une carte poussée trop loin affiche des artefacts, fait planter le pilote ou fige le jeu. Selon le fabricant, la garantie peut en souffrir : lis ses conditions.</li>
+<li>Pas de réglage de tension si ta carte n'en propose pas.</li>
+<li>Pour le processeur, ONYX règle le turbo de Windows. Le vrai overclocking se fait dans le <a href="../guide-bios/">BIOS</a>.</li>
+<li>Sur un portable, la chaleur limite souvent avant la fréquence.</li>
+</ul>
+<h2 id="questions">Questions</h2>
+<details class="question"><summary>Combien peut-on gagner&nbsp;?</summary><p>Ça dépend de la carte, du jeu et du refroidissement. ONYX n'annonce pas de gain : il te le fait mesurer sur ta machine.</p></details>
+<details class="question"><summary>Faut-il MSI Afterburner&nbsp;?</summary><p>Non pour la puissance, la température et les fréquences. Pour une courbe de tension ou de ventilation, oui : ONYX ne les règle pas.</p></details>
+<details class="question"><summary>Est-ce dangereux pour la carte&nbsp;?</summary><p>Le risque courant est l'instabilité. ONYX reste dans les plages annoncées par la carte, mais aucun overclocking n'est garanti sans risque.</p></details>
+<details class="question"><summary>Et l'undervolt&nbsp;?</summary><p>Baisser la limite de puissance donne une partie du même résultat : moins de chaleur et de bruit, pour peu d'images perdues. Le réglage fin de la tension demande un autre outil.</p></details>
+<p><a class="bouton plein" href="../telecharger/">Télécharger gratuitement</a></p>
+  </div>
+</main>
+
+<section class="suite" aria-labelledby="suite">
+  <div class="large">
+    <h2 id="suite">À lire ensuite</h2>
+    <ul>
+<li><a href="../temperatures-pc/"><b>Températures</b><span>Ta carte graphique ralentit-elle à cause de la chaleur ou de l'alimentation ? ONYX lit la température, la fréquence et la raison donnée par le pilote.</span></a></li>
+<li><a href="../pilote-graphique/"><b>Pilote graphique</b><span>Écran noir, jeu qui se ferme, « le pilote a cessé de répondre » : ONYX compte les erreurs de ta carte sur 14 jours et donne l'ordre des réparations.</span></a></li>
+<li><a href="../guide-bios/"><b>Guide du BIOS</b><span>Les réglages du BIOS utiles au jeu : profil mémoire XMP ou EXPO, Resizable BAR, TPM. Dans quel ordre, avec quelles précautions, et comment y entrer.</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="large">
+    <span>© ONYX</span>
+    <div>
+      <nav class="plan" aria-label="Toutes les pages">
+<div class="groupe"><p>ONYX</p><ul>
+<li><a href="../telecharger/">Télécharger ONYX</a></li>
+<li><a href="../fonctionnalites/">Toutes les fonctions</a></li>
+<li><a href="../tarifs/">Tarifs détaillés</a></li>
+<li><a href="../nouveautes/">Nouveautés</a></li>
+<li><a href="../confiance/">Sécurité et confiance</a></li>
+<li><a href="../aide/">Aide et dépannage</a></li>
+</ul></div>
+<div class="groupe"><p>Fonctions</p><ul>
+<li><a href="../diagnostic-pc-gaming/">Diagnostic du PC</a></li>
+<li><a href="../mode-jeu/">Mode jeu</a></li>
+<li><a href="../compteur-fps/">Compteur FPS</a></li>
+<li><a href="../copilote/">Copilote</a></li>
+<li><a href="../overclocking-carte-graphique/" aria-current="page">Overclocking</a></li>
+<li><a href="../temperatures-pc/">Températures</a></li>
+<li><a href="../pilote-graphique/">Pilote graphique</a></li>
+<li><a href="../guide-bios/">Guide du BIOS</a></li>
+<li><a href="../nettoyer-pc-gaming/">Nettoyer le PC</a></li>
+<li><a href="../disques-jeux/">Disques et jeux</a></li>
+<li><a href="../logiciels-pour-jouer/">Logiciels pour jouer</a></li>
+<li><a href="../viseur-a-l-ecran/">Viseur à l'écran</a></li>
+<li><a href="../filtre-couleur-jeu/">Filtre de couleur</a></li>
+</ul></div>
+<div class="groupe"><p>Outils gratuits</p><ul>
+<li><a href="../entrainement-visee/">Entraînement à la visée</a></li>
+<li><a href="../test-hz-ecran/">Test des Hz de l'écran</a></li>
+<li><a href="../test-souris-hz/">Test de la souris</a></li>
+<li><a href="../convertisseur-sensibilite/">Convertir sa sensibilité</a></li>
+<li><a href="../processeur-ou-carte-graphique/">Processeur ou carte ?</a></li>
+<li><a href="../reglages-windows-gaming/">Vérifier un réglage</a></li>
+<li><a href="../diagnostic-saccades/">Diagnostic des saccades</a></li>
+</ul></div>
+<div class="groupe"><p>Jeux</p><ul>
+<li><a href="../jeux/">Tes jeux</a></li>
+<li><a href="../optimiser-fortnite/">Optimiser Fortnite</a></li>
+<li><a href="../optimiser-valorant/">Optimiser VALORANT</a></li>
+<li><a href="../optimiser-counter-strike-2/">Optimiser Counter-Strike 2</a></li>
+<li><a href="../optimiser-warzone/">Optimiser Warzone</a></li>
+<li><a href="../optimiser-apex-legends/">Optimiser Apex Legends</a></li>
+<li><a href="../optimiser-rocket-league/">Optimiser Rocket League</a></li>
+</ul></div>
+<div class="groupe"><p>Guides</p><ul>
+<li><a href="../optimiser-windows-pour-jouer/">Guide complet</a></li>
+<li><a href="../reduire-input-lag/">Réduire l'input lag</a></li>
+<li><a href="../plan-alimentation-gaming/">Plan d'alimentation</a></li>
+<li><a href="../hags-activer-ou-desactiver/">HAGS</a></li>
+<li><a href="../isolation-du-noyau-jeux/">Isolation du noyau</a></li>
+</ul></div>
+<div class="groupe"><p>Comparatifs</p><ul>
+<li><a href="../comparatif-optimiseurs-windows/">Comparatif</a></li>
+<li><a href="../alternative-fpsdoctor/">ONYX ou FPSDoctor</a></li>
+<li><a href="../alternative-razer-cortex/">ONYX ou Razer Cortex</a></li>
+<li><a href="../alternative-process-lasso/">ONYX ou Process Lasso</a></li>
+<li><a href="../alternative-hone/">ONYX ou Hone</a></li>
+<li><a href="../alternative-winutil/">ONYX ou WinUtil</a></li>
+</ul></div>
+<div class="groupe"><p>Blog</p><ul>
+<li><a href="../blog/">Le blog</a></li>
+<li><a href="../mesurer-ses-fps/">Mesurer ses FPS</a></li>
+<li><a href="../gain-fps-promis/">Les gains de FPS promis</a></li>
+<li><a href="../reglages-inutiles-windows/">Six réglages inutiles</a></li>
+<li><a href="../reglages-annules-mise-a-jour-windows/">Réglages annulés par Windows</a></li>
+<li><a href="../windows-10-pour-jouer/">Jouer sur Windows 10</a></li>
+</ul></div>
+      </nav>
+      <p><a href="../flux.xml">Flux RSS</a> <a href="https://github.com/destingood/onyx-releases/releases" rel="noopener">Toutes les versions</a></p>
+      <p>Logiciel indépendant, sans lien avec Microsoft, NVIDIA, AMD ou Intel. Ce que tu coches sur ce site reste dans ton navigateur.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -74,7 +74,17 @@ namespace BTOptimizer.Tests
                 OffresReseauTests.Tout();
                 return Banc.Bilan();
             }
+            // « -- site [adresse] » : réécrit les pages de marketing/site ; une adresse remplace l'ancienne partout.
+            int site = Array.IndexOf(args, "site");
+            if (site >= 0) return SitePages.Ecrit(site + 1 < args.Length ? args[site + 1] : null);
+            // « -- site-textes fichier » : textes du site encore sans traduction anglaise.
+            int textes = Array.IndexOf(args, "site-textes");
+            if (textes >= 0) return SiteAnglais.Liste(args[textes + 1]);
+            // « -- app-textes fichier » : textes de l'application encore sans traduction anglaise.
+            int appli = Array.IndexOf(args, "app-textes");
+            if (appli >= 0) return TextesAppli.Liste(args[appli + 1]);
             PilotesRefusesTests.Tout();
+            LangueTests.Tout();
             JournalTechniqueTests.Tout();
             CanauxWindowsTests.Tout();
             RepartitionCoeursTests.Tout();
@@ -100,6 +110,16 @@ namespace BTOptimizer.Tests
             DoublonsTests.Tout();
             SuiviParalleleTests.Tout();
             ConstatsMaterielTests.Tout();
+            SensibiliteTests.Tout();
+            TailleFenetreTests.Tout();
+            DpiReelTests.Tout();
+            ViseeTests.Tout();
+            CodeProfilTests.Tout();
+            CodeViseurTests.Tout();
+            DemarrageWindowsTests.Tout();
+            AccueilJeuTests.Tout();
+            SurcouchesTests.Tout();
+            RestesAppTests.Tout();
             BlocagesDisqueTests.Tout();
             TracesGuidesTests.Tout();
             LatenceWindowsTests.Tout();
@@ -125,6 +145,11 @@ namespace BTOptimizer.Tests
             EcransSimplesTests.Tout();
             ChargementActusTests.Tout();
             MonetisationTests.Tout();
+            OffreProTests.Tout();
+            SiteTests.Tout();
+            ReglagesAnnulesTests.Tout();
+            ResumeHebdoTests.Tout();
+            ParrainageTests.Tout();
             OffresSourcesTests.Tout();
             BoutiquesTests.Tout();
             ComparateurTests.Tout();

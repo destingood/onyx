@@ -135,6 +135,12 @@ namespace BTOptimizer
             _btnAdd.Click += OnAddManual;
             Controls.Add(_btnAdd);
 
+            Button partager = MakeBtn("Partager par code", 174, 388, 144, 30, false);
+            partager.Click += OnPartager;
+            Button importer = MakeBtn("Importer le code copié", 18, 424, 150, 30, false);
+            importer.Click += OnImporter;
+            Controls.Add(partager); Controls.Add(importer);
+
             _btnApply = MakeBtn("SAUVEGARDER", 430, 414, 150, 36, true);
             _btnApply.Click += OnApply;
             _btnClose = MakeBtn("Fermer", 588, 414, 74, 36, false);
@@ -271,13 +277,62 @@ namespace BTOptimizer
             _listCores.Enabled = (_cboMode.SelectedIndex == 2);
         }
 
+        private void OnPartager(object sender, EventArgs e)
+        {
+            if (_selectedGame == null) return;
+            string mode = _cboMode.SelectedIndex == 1 ? "Auto" : _cboMode.SelectedIndex == 2 ? "Manual" : "Disabled";
+            OptionsJeu.Options o = OptionsJeu.De(_selectedGame.Name);
+            string code = CodeProfil.Ecrit(_selectedGame.Name, mode, o == null ? "" : o.Arguments);
+            string message;
+            if (code == null) message = "Les arguments de lancement de ce jeu ne peuvent pas être partagés : ils contiennent un chemin, une commande ou un caractère qu'ONYX refuserait à l'import.";
+            else
+            {
+                try { Clipboard.SetText(code); }
+                catch (System.Runtime.InteropServices.ExternalException) { MessageBox.Show(this, "Le presse-papiers est occupé par un autre logiciel. Réessaie.", "ONYX", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+                message = "Code copié. Il contient le nom du jeu, le mode de cœurs et les arguments de lancement, rien d'autre."
+                    + (mode == "Manual" ? "\n\nTes cœurs choisis à la main n'ont de sens que sur ton processeur : le code propose le mode Automatique." : "");
+            }
+            MessageBox.Show(this, message, "ONYX", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void OnImporter(object sender, EventArgs e)
+        {
+            string texte = null, erreur;
+            try { texte = Clipboard.GetText(); }
+            catch (System.Runtime.InteropServices.ExternalException) { }   // presse-papiers occupé : traité comme un code absent
+            CodeProfil.Contenu c = CodeProfil.Lit(texte, out erreur);
+            if (c == null) { MessageBox.Show(this, erreur, "ONYX", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+            int i = _games == null ? -1 : _games.FindIndex(g => string.Equals(g.Name, c.Jeu, StringComparison.OrdinalIgnoreCase));
+            if (i < 0) { MessageBox.Show(this, "Ce profil est pour « " + c.Jeu + " », absent de ta liste. Ajoute d'abord ce jeu.", "ONYX", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+            if (MessageBox.Show(this, "Importer ce profil ?\n\nJeu : " + c.Jeu + "\nCœurs : " + (c.Mode == "Auto" ? "Automatique" : "Désactivé")
+                    + "\nArguments de lancement : " + (c.Arguments.Length == 0 ? "aucun (les tiens sont gardés)" : c.Arguments)
+                    + "\n\nRien n'est enregistré avant « SAUVEGARDER ».", "ONYX", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
+            _listGames.SelectedIndex = i;
+            _cboMode.SelectedIndex = c.Mode == "Auto" ? 1 : 0;
+            if (c.Arguments.Length > 0) _argumentsImportes[c.Jeu] = c.Arguments;
+        }
+
+        /// <summary>Arguments reçus par code, gardés jusqu'à « SAUVEGARDER ». Le reste des options du jeu ne change pas.</summary>
+        private readonly Dictionary<string, string> _argumentsImportes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        private void EnregistreArguments()
+        {
+            foreach (KeyValuePair<string, string> a in _argumentsImportes)
+            {
+                OptionsJeu.Options o = OptionsJeu.De(a.Key) ?? new OptionsJeu.Options();
+                if (!OptionsJeu.Enregistre(a.Key, o.Nom, o.Cible, a.Value, o.Dossier) && _log != null) _log("Arguments de « " + a.Key + " » non enregistrés.", 2);
+            }
+        }
+
         private void OnApply(object sender, EventArgs e)
         {
             SaveCurrentToMemory();
+            if (OffrePro.AjouteProfil(Sys.LoadGameAffinity(), _affinityDict) && !OffreProMachine.Demande(this, FonctionPro.ProfilsJeu)) return;
             SetBusy(true);
             Task.Run(() =>
             {
                 Sys.SaveGameAffinity(_affinityDict);
+                EnregistreArguments();
                 // IFEO cleanup (remove legacy Priority setting)
                 foreach (Game g in _games)
                 {
@@ -295,7 +350,7 @@ namespace BTOptimizer
         private void OnAddManual(object sender, EventArgs e)
         {
             string exe;
-            using (var dlg = new OpenFileDialog { Filter = "Exécutable du jeu (*.exe)|*.exe", Title = "Sélectionne l'exécutable du jeu" })
+            using (var dlg = new OpenFileDialog { Filter = Langue.Filtre("Exécutable du jeu (*.exe)|*.exe"), Title = Langue.T("Sélectionne l'exécutable du jeu") })
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 exe = System.IO.Path.GetFileName(dlg.FileName);

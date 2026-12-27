@@ -132,6 +132,7 @@ namespace BTOptimizer
 
         private void Demarre()
         {
+            if (!OffreProMachine.Demande(this, FonctionPro.Preuve)) return;
             if (MessageBox.Show(this, "Lancer l'optimisation prouvée ? Des réglages vont être appliqués, puis annulés s'ils dégradent la latence mesurée.",
                     "ONYX", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
             Debut(_go);

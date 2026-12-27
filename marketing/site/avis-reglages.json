@@ -1,0 +1,340 @@
+{
+  "titre": "Réglages Windows pour le jeu : avis et sources",
+  "page": "https://onyx-optimiseur.pages.dev/reglages-windows-gaming/",
+  "miseAJour": "2026-12-27",
+  "reglages": [
+    {
+      "id": "windowed_flip",
+      "nom": "Optimisations pour les jeux en fenêtré (modèle flip, Windows 11)",
+      "avis": "Utile",
+      "pour": "Microsoft annonce une latence d\u0027affichage réduite pour les jeux DirectX 10 et 11 en fenêtre, et l\u0027accès à la fréquence variable.",
+      "contre": "Sans effet en plein écran exclusif ni en DirectX 12. À couper pour un jeu dont l\u0027image devient anormale.",
+      "source": "Microsoft, jeux en fenêtre",
+      "adresse": "https://support.microsoft.com/en-us/windows/optimizations-for-windowed-games-in-windows-11-3f006843-2c7e-4ed0-9a5e-f9389e535952"
+    },
+    {
+      "id": "frame_cap",
+      "nom": "Plafonner les images juste sous la fréquence de l\u0027écran",
+      "avis": "Utile",
+      "pour": "Sur un écran à fréquence variable, rester juste sous la fréquence maximale évite l\u0027attente de la synchronisation verticale.",
+      "contre": "Moins d\u0027images par seconde affichées. Inutile si ton jeu n\u0027atteint jamais la fréquence de l\u0027écran.",
+      "source": "Blur Busters, G-SYNC 101",
+      "adresse": "https://blurbusters.com/gsync/gsync101-input-lag-tests-and-settings/"
+    },
+    {
+      "id": "hags",
+      "nom": "Activer la planification GPU accélérée par matériel (HAGS)",
+      "avis": "Dépend du PC",
+      "pour": "Obligatoire pour la génération d\u0027images DLSS (Frame Generation).",
+      "contre": "Sans elle, les essais montrent des écarts minimes, dans un sens ou dans l\u0027autre, et des plantages ont été signalés dans certains jeux.",
+      "source": "PC Games Hardware, essai de 2020",
+      "adresse": "https://www.pcgameshardware.de/Windows-Software-277633/Specials/HAGS-Benchmark-Test-1352947/"
+    },
+    {
+      "id": "game_mode",
+      "nom": "Activer le Mode Jeu de Windows",
+      "avis": "Dépend du PC",
+      "pour": "Utile sur un PC modeste ou chargé en arrière-plan. Il aide aussi un Ryzen X3D à deux CCD à garder le jeu près du V-Cache.",
+      "contre": "Un essai sur plusieurs jeux trouve une moyenne d\u0027images presque identique, mais plus régulière sans lui.",
+      "source": "iGeeksBlog, août 2026",
+      "adresse": "https://www.igeeksblog.com/turning-off-windows-game-mode-improved-gaming-performance/"
+    },
+    {
+      "id": "power_ultimate",
+      "nom": "Activer le plan d\u0027alimentation Performances ultimes",
+      "avis": "Dépend du PC",
+      "pour": "Sur la plupart des PC de bureau, sans danger ; les cœurs restent prêts à répondre.",
+      "contre": "Consomme et chauffe plus. À éviter sur un Ryzen X3D à deux CCD, où il peut empêcher le jeu de rester près du V-Cache.",
+      "source": "WindowsForum, octobre 2026",
+      "adresse": "https://windowsforum.com/news/amd-ryzen-dual-ccd-x3d-gaming-why-windows-balanced-power-plan-matters.449796/"
+    },
+    {
+      "id": "gamedvr_off",
+      "nom": "Désactiver Game DVR / captures Xbox Game Bar",
+      "avis": "Dépend du PC",
+      "pour": "Xbox reconnaît que l\u0027enregistrement en arrière-plan peut réduire les performances d\u0027un jeu.",
+      "contre": "Sans effet si cet enregistrement est déjà coupé. Sur un Ryzen X3D à deux CCD, garde la Game Bar : elle sert à reconnaître les jeux.",
+      "source": "Assistance Xbox",
+      "adresse": "https://support.xbox.com/en-US/help/games-apps/game-setup-and-play/adjust-capture-settings-windows-10"
+    },
+    {
+      "id": "mpo_off",
+      "nom": "Désactiver le MultiPlane Overlay (MPO)",
+      "avis": "Dépend du PC",
+      "pour": "Règle des scintillements et des saccades sur certains PC, surtout à plusieurs écrans.",
+      "contre": "Aucun gain de latence mesuré n\u0027a été trouvé. Sans défaut visible, laisse-le éteint.",
+      "source": "Forum TechPowerUp",
+      "adresse": "https://www.techpowerup.com/forums/threads/disabling-mpo-multiplane-overlay-in-2025.331858/"
+    },
+    {
+      "id": "vbs_off",
+      "nom": "Désactiver VBS / Intégrité de la mémoire (HVCI)",
+      "avis": "Dépend du PC",
+      "pour": "Coût de cette protection mesuré en jeu : environ 5 % en moyenne sur un Intel de 11e génération, 4 % sur un Ryzen 5000.",
+      "contre": "Windows est moins protégé, et certains anticheats refusent alors de lancer le jeu.",
+      "source": "Tom\u0027s Hardware, 2021",
+      "adresse": "https://www.tomshardware.com/news/windows-11-gaming-benchmarks-performance-vbs-hvci-security"
+    },
+    {
+      "id": "power_mode_max",
+      "nom": "Mode d\u0027alimentation « Meilleures performances » (Windows 11)",
+      "avis": "Dépend du PC",
+      "pour": "Microsoft le décrit comme le mode qui privilégie la performance et la réactivité, compatible avec le plan Équilibré.",
+      "contre": "Sans effet hors du plan Équilibré, plus de chaleur, et aucune mesure indépendante d\u0027un gain en jeu trouvée.",
+      "source": "Microsoft Learn, curseur de performance",
+      "adresse": "https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/customize-power-slider"
+    },
+    {
+      "id": "games_cpu_priority_high",
+      "nom": "Priorité CPU « Haute » pour les jeux compétitifs (CS2, OW2, Valorant…)",
+      "avis": "Dépend du PC",
+      "pour": "Windows sert d\u0027abord les programmes de priorité haute : le jeu passe devant les logiciels de fond quand le processeur sature.",
+      "contre": "Microsoft demande de la prudence avec cette classe : un programme qui l\u0027occupe en continu prend presque tout le processeur aux autres. Aucun essai contrôlé ne montre un gain général.",
+      "source": "Microsoft, Scheduling Priorities",
+      "adresse": "https://learn.microsoft.com/en-us/windows/win32/procthread/scheduling-priorities"
+    },
+    {
+      "id": "nic_latency",
+      "nom": "Réglages de latence de la carte réseau (modération d\u0027interruptions, regroupements…)",
+      "avis": "Dépend du PC",
+      "pour": "Chaque interruption réseau est traitée plus vite.",
+      "contre": "Elles deviennent beaucoup plus nombreuses, ce qui charge un petit processeur. L\u0027essai publié préfère un réglage moyen. Sans effet en Wi-Fi si la carte n\u0027expose pas ces options.",
+      "source": "GamingPCSetup, recherche réseau",
+      "adresse": "https://github.com/djdallmann/GamingPCSetup/blob/master/CONTENT/RESEARCH/NETWORK/README.md"
+    },
+    {
+      "id": "x3d_plan_equilibre",
+      "nom": "Ryzen X3D à deux CCD : plan Équilibré (le jeu garde le CCD à V-Cache)",
+      "avis": "Dépend du PC",
+      "pour": "AMD conseille le plan Équilibré sur ces processeurs. Des joueurs rapportent que les cœurs sans V-Cache ne se mettent au repos qu\u0027avec lui.",
+      "contre": "Aucun essai publié ne chiffre la perte avec Performances élevées : compare dans ton jeu.",
+      "source": "WindowsForum, octobre 2026",
+      "adresse": "https://windowsforum.com/news/amd-ryzen-dual-ccd-x3d-gaming-why-windows-balanced-power-plan-matters.449796/"
+    },
+    {
+      "id": "tcp_ctcp",
+      "nom": "Contrôle de congestion TCP « CTCP » (ancien algorithme de Windows)",
+      "avis": "Aucun effet montré",
+      "pour": "Aucune mesure favorable au jeu trouvée.",
+      "contre": "Microsoft a remplacé CTCP par CUBIC, le choix par défaut. La plupart des jeux en ligne utilisent l\u0027UDP, que ce réglage ne touche pas.",
+      "source": "Microsoft, blog réseau, novembre 2018",
+      "adresse": "https://techcommunity.microsoft.com/blog/networkingblog/windows-transport-converges-on-two-congestion-providers-cubic-and-ledbat/339819"
+    },
+    {
+      "id": "nagle",
+      "nom": "Désactiver l\u0027algorithme de Nagle (TcpAckFrequency / TCPNoDelay)",
+      "avis": "Aucun effet montré",
+      "pour": "Supprime une courte attente pour les jeux qui communiquent en TCP.",
+      "contre": "La plupart des jeux de tir utilisent l\u0027UDP, que ce réglage ne touche pas. Le débit peut baisser un peu.",
+      "source": "SpeedGuide, réglages TCP",
+      "adresse": "https://www.speedguide.net/articles/windows-10-tcpip-tweaks-5077"
+    },
+    {
+      "id": "fso_disable",
+      "nom": "Désactiver les optimisations plein écran (vrai plein écran exclusif)",
+      "avis": "Aucun effet montré",
+      "pour": "Peut dépanner un ancien jeu qui saccade en plein écran.",
+      "contre": "Microsoft mesure des performances égales au plein écran exclusif pour presque tous les joueurs. Tu perds le passage rapide vers le bureau et les superpositions.",
+      "source": "Microsoft, équipe DirectX",
+      "adresse": "https://devblogs.microsoft.com/directx/demystifying-full-screen-optimizations/"
+    },
+    {
+      "id": "prefetch_off",
+      "nom": "Désactiver Prefetch/Superfetch (registre) — SSD uniquement",
+      "avis": "Aucun effet montré",
+      "pour": "Un peu moins d\u0027écritures sur le disque.",
+      "contre": "Même mécanisme que SysMain : aucun gain en jeu mesuré n\u0027a été trouvé, et les applications peuvent s\u0027ouvrir plus lentement.",
+      "source": "Windows Latest, octobre 2026",
+      "adresse": "https://www.windowslatest.com/2026/10/26/everyone-says-disabling-sysmain-speeds-up-windows-11-so-i-benchmarked-it-on-two-pcs-k4l9/"
+    },
+    {
+      "id": "sysmain_off",
+      "nom": "Désactiver SysMain / Superfetch",
+      "avis": "Aucun effet montré",
+      "pour": "Sur une machine d\u0027essai limitée à 4 Go de mémoire, le redémarrage est passé de 42,8 à 35,2 secondes.",
+      "contre": "Sur la même machine, une application s\u0027est ouverte en 8,5 secondes au lieu de 3,1. Avec 16 Go, presque aucune différence.",
+      "source": "Windows Latest, octobre 2026",
+      "adresse": "https://www.windowslatest.com/2026/10/26/everyone-says-disabling-sysmain-speeds-up-windows-11-so-i-benchmarked-it-on-two-pcs-k4l9/"
+    },
+    {
+      "id": "tcp_wsd_off",
+      "nom": "Fenêtre TCP : arrêter les « heuristiques » qui brident le débit",
+      "avis": "Aucun effet montré",
+      "pour": "Évitait que Windows réduise la fenêtre TCP devant un équipement réseau ancien.",
+      "contre": "Microsoft indique que cette option n\u0027est plus utilisée et n\u0027a aucun effet.",
+      "source": "Microsoft, commande netsh interface",
+      "adresse": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-interface"
+    },
+    {
+      "id": "paging_executive",
+      "nom": "Garder le noyau en RAM (DisablePagingExecutive)",
+      "avis": "Aucun effet montré",
+      "pour": "Garde en mémoire la partie de Windows qui pourrait aller sur le disque.",
+      "contre": "Avec assez de mémoire, Windows ne la déplace déjà pas. Avec peu de mémoire, il en reste moins pour le jeu.",
+      "source": "Server Fault, DisablePagingExecutive",
+      "adresse": "https://serverfault.com/questions/12150/does-the-disablepagingexecutive-registry-change-have-any-actual-effect"
+    },
+    {
+      "id": "mmcss_no_lazy",
+      "nom": "MMCSS : désactiver le mode paresseux (NoLazyMode)",
+      "avis": "Aucun effet montré",
+      "pour": "Le réglage existe bien : Windows le lit.",
+      "contre": "Il n\u0027est pas documenté par Microsoft, et aucune mesure concluante n\u0027a été publiée.",
+      "source": "GamingPCSetup, services Windows",
+      "adresse": "https://github.com/djdallmann/GamingPCSetup/blob/master/CONTENT/RESEARCH/WINSERVICES/README.md"
+    },
+    {
+      "id": "dns_priority",
+      "nom": "Prioriser la résolution locale des noms (même ordre que Windows)",
+      "avis": "Aucun effet montré",
+      "pour": "Aucun gain trouvé dans les sources lues.",
+      "contre": "Seul l\u0027ordre des quatre valeurs compte, et il reste celui d\u0027origine. Microsoft ne les documente que pour d\u0027anciens programmes 16 bits.",
+      "source": "Microsoft, article KB250662 (archive)",
+      "adresse": "https://legacyupdate.net/kb/article/250662/description-of-the-tcp-ip-registry-entries-in-the-mstcpserviceprovider-subkey"
+    },
+    {
+      "id": "audio_proaudio_mmcss",
+      "nom": "Priorité MMCSS « Pro Audio » → Haute (Voicemeeter, DAW, ASIO)",
+      "avis": "Aucun effet montré",
+      "pour": "Remet la priorité Haute si un autre outil l\u0027a baissée.",
+      "contre": "La priorité Haute est déjà celle d\u0027origine. L\u0027autre valeur écrite n\u0027est pas utilisée, selon Microsoft.",
+      "source": "Microsoft, service MMCSS",
+      "adresse": "https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service"
+    },
+    {
+      "id": "games_task",
+      "nom": "Profil MMCSS \u0027Games\u0027 : priorité CPU/GPU haute pour les jeux",
+      "avis": "Aucun effet montré",
+      "pour": "Donnerait la priorité à un jeu inscrit sous ce profil.",
+      "contre": "L\u0027analyse publiée n\u0027a vu aucun jeu, ancien ou récent, l\u0027utiliser. Microsoft indique que deux des quatre valeurs ne servent à rien.",
+      "source": "GamingPCSetup, services Windows",
+      "adresse": "https://github.com/djdallmann/GamingPCSetup/blob/master/CONTENT/RESEARCH/WINSERVICES/README.md"
+    },
+    {
+      "id": "input_queues",
+      "nom": "Réduire les files d\u0027attente souris/clavier (32 au lieu de 100)",
+      "avis": "Aucun effet montré",
+      "pour": "Certains joueurs trouvent la souris plus directe.",
+      "contre": "Cette valeur ne règle que la taille d\u0027une réserve, pas la vitesse. Aucun outil n\u0027a montré de différence ; trop basse, la souris saccade ou perd des clics.",
+      "source": "XbitLabs, juillet 2025",
+      "adresse": "https://www.xbitlabs.com/blog/mousedataqueuesize"
+    },
+    {
+      "id": "raw_mouse_fond",
+      "nom": "Souris rapide : moins de messages aux applications en arrière-plan (20 ms)",
+      "avis": "Aucun effet montré",
+      "pour": "Moins de travail pour les applications en arrière-plan quand la souris envoie des milliers de messages par seconde. La souris du jeu n\u0027est pas concernée.",
+      "contre": "Windows 11 fait déjà l\u0027essentiel (125 messages par seconde). Aller à 50 n\u0027aiderait que dans de rares cas : processeur très lent et souris à 8000 Hz. Aucune mesure en jeu publiée.",
+      "source": "RepairBadTweaks, Raw Mouse Throttle",
+      "adresse": "https://github.com/zoicware/RepairBadTweaks"
+    },
+    {
+      "id": "sysresp",
+      "nom": "SystemResponsiveness = 10 (priorité aux applications)",
+      "avis": "Aucun effet montré",
+      "pour": "Laisse un peu plus de processeur aux tâches multimédias prioritaires.",
+      "contre": "N\u0027agit que sur les programmes inscrits au service multimédia de Windows. En dessous de 10, Windows revient à 20.",
+      "source": "Microsoft, service MMCSS",
+      "adresse": "https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service"
+    },
+    {
+      "id": "timer_global",
+      "nom": "Timer haute résolution GLOBAL (Windows 11)",
+      "avis": "Aucun effet montré",
+      "pour": "Rend à Windows son ancien comportement : le minuteur le plus fin vaut pour tout le PC.",
+      "contre": "Un jeu qui demande un minuteur fin l\u0027obtient déjà pour lui. Le reste du PC se réveille plus souvent, sans gain mesuré en jeu.",
+      "source": "Microsoft, timeBeginPeriod",
+      "adresse": "https://learn.microsoft.com/en-us/windows/win32/api/timeapi/nf-timeapi-timebeginperiod"
+    },
+    {
+      "id": "w32ps",
+      "nom": "Win32PrioritySeparation = 38 (quanta courts, priorité premier plan)",
+      "avis": "Aucun effet montré",
+      "pour": "Remet le bon partage si un autre outil l\u0027a réglé pour un serveur.",
+      "contre": "Sur un Windows de bureau, 38 et la valeur d\u0027origine donnent le même partage du processeur.",
+      "source": "JINSHI Tweaks, référence Win32PrioritySeparation",
+      "adresse": "https://jinshitweaks.com/reference/win32priorityseparation/"
+    },
+    {
+      "id": "tcp_bbr2",
+      "nom": "5G/4G : contrôle de congestion BBR2 (au lieu de CUBIC)",
+      "avis": "Peut nuire",
+      "pour": "Conçu pour mieux tenir le débit sur un lien qui perd des paquets, comme la 4G ou la 5G.",
+      "contre": "Sous Windows 11 24H2 et 25H2, des utilisateurs signalent des connexions locales bloquées : Battle.net dit que son agent dort, Steam n\u0027affiche plus de fenêtre. Revenir à CUBIC règle le problème.",
+      "source": "Forum Blizzard, avril 2026",
+      "adresse": "https://us.forums.blizzard.com/en/blizzard/t/bbr2-congestion-provider-stalls-loopback-tls-ipc/58112"
+    },
+    {
+      "id": "netthrottle",
+      "nom": "Désactiver le NetworkThrottlingIndex (bridage réseau multimédia)",
+      "avis": "Peut nuire",
+      "pour": "Lève un plafond d\u0027environ 10 000 paquets par seconde pendant une lecture multimédia. Peut servir à un très gros téléchargement avec de la musique.",
+      "contre": "Un jeu envoie bien moins de paquets que ce plafond. Une analyse publiée relève que les interruptions réseau durent nettement plus longtemps une fois la limite retirée.",
+      "source": "GamingPCSetup, recherche réseau",
+      "adresse": "https://github.com/djdallmann/GamingPCSetup/blob/master/CONTENT/RESEARCH/NETWORK/README.md"
+    },
+    {
+      "id": "tablet_service_off",
+      "nom": "Désactiver le service clavier tactile / manuscrit (PC sans tactile)",
+      "avis": "Peut nuire",
+      "pour": "Un petit service de moins en fond sur un PC sans écran tactile.",
+      "contre": "Sous Windows 10 et Windows 11 21H2, c\u0027est lui qui lance la saisie de texte : sans lui, la recherche du menu Démarrer et des fenêtres de connexion peuvent ne plus accepter le clavier.",
+      "source": "Open-Shell, ticket 1725, octobre 2023",
+      "adresse": "https://github.com/Open-Shell/Open-Shell-Menu/issues/1725"
+    },
+    {
+      "id": "dynamic_tick",
+      "nom": "Désactiver le tick dynamique du noyau (bcdedit)",
+      "avis": "Peut nuire",
+      "pour": "Des joueurs disent sentir une souris plus régulière.",
+      "contre": "Sur un forum spécialisé, un utilisateur qui l\u0027a testé plusieurs fois sous Windows 11 n\u0027y voit aucun effet. ONYX a mesuré 40 % d\u0027interruptions en plus sur un PC à 16 threads.",
+      "source": "Forum Blur Busters, août 2026",
+      "adresse": "https://forums.blurbusters.com/viewtopic.php?t=15665"
+    },
+    {
+      "id": "bg_apps",
+      "nom": "Désactiver les applications en arrière-plan (UWP)",
+      "avis": "Peut nuire",
+      "pour": "Les applications du Store ne consomment plus rien en fond.",
+      "contre": "Les notifications n\u0027arrivent plus, et la boutique ou la connexion d\u0027un jeu Store ou Game Pass peut rester bloquée. Aucun gain en jeu mesuré n\u0027a été trouvé.",
+      "source": "Microsoft, stratégies de confidentialité",
+      "adresse": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy"
+    },
+    {
+      "id": "cpu_idle_disable",
+      "nom": "Désactiver les états de repos du CPU (C-States)",
+      "avis": "Peut nuire",
+      "pour": "Supprime le temps de réveil des cœurs, d\u0027où sa place dans beaucoup de guides de latence.",
+      "contre": "Mesuré par ONYX sur un Ryzen 9 9950X3D : 171 W au repos au lieu de 49 W, et un cœur seul 9 % plus lent.",
+      "source": "Guide PC-Tuning (pour) et mesure ONYX (contre)",
+      "adresse": "https://github.com/valleyofdoom/PC-Tuning"
+    },
+    {
+      "id": "ipv6_tunnels_off",
+      "nom": "Désactiver les tunnels IPv6 (Teredo / 6to4 / ISATAP)",
+      "avis": "Peut nuire",
+      "pour": "Quelques interfaces réseau virtuelles de moins ; aucun gain de latence mesuré trouvé.",
+      "contre": "Teredo sert au multijoueur et au chat vocal de certains jeux Xbox : sans lui, ils ne se connectent plus. Microsoft déconseille aussi de désactiver des composants d\u0027IPv6.",
+      "source": "Assistance Xbox",
+      "adresse": "https://support.xbox.com/en-US/help/hardware-network/connect-network/troubleshoot-party-chat"
+    },
+    {
+      "id": "background_apps_policy",
+      "nom": "Forcer l\u0027arrêt des applications en arrière-plan (stratégie Windows 11)",
+      "avis": "Peut nuire",
+      "pour": "Même effet que l\u0027interrupteur par utilisateur, mais une mise à jour de Windows ne peut pas l\u0027annuler.",
+      "contre": "Même risque pour les boutiques et la connexion des jeux Store ou Game Pass, et l\u0027option disparaît des Paramètres. Aucun gain en jeu mesuré n\u0027a été trouvé.",
+      "source": "Microsoft, stratégies de confidentialité",
+      "adresse": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy"
+    },
+    {
+      "id": "foreground_lock",
+      "nom": "Laisser une application prendre le premier plan sans délai (ForegroundLockTimeout = 0)",
+      "avis": "Peut nuire",
+      "pour": "Une application qui demande le premier plan l\u0027obtient tout de suite, au lieu de clignoter dans la barre des tâches.",
+      "contre": "Ce délai empêche justement une application de s\u0027imposer pendant que tu utilises le clavier ou la souris. À 0, une fenêtre peut passer devant ton jeu en pleine partie. Aucun effet sur l\u0027input lag.",
+      "source": "Microsoft, SystemParametersInfo",
+      "adresse": "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow"
+    }
+  ]
+}

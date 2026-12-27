@@ -842,7 +842,7 @@ namespace BTOptimizer
                 var sel = new List<Tweak>();
                 foreach (Tweak t in Catalog.All())
                 {
-                    if (!t.Recommended) continue;
+                    if (!t.Recommended || OffreProMachine.Verrouille(t.Id)) continue;
                     bool? c = null; try { c = t.Check != null ? t.Check() : null; } catch { }
                     if (c != true) sel.Add(t);
                 }
@@ -1714,6 +1714,7 @@ namespace BTOptimizer
                 // Une exception : la page ne note rien au journal de bord et laisse retenter.
                 if (res.PrepFailed) throw new InvalidOperationException("rien n'a été changé, la sauvegarde préalable a échoué (" + res.PrepError + ")");
                 if (res.Ko > 0) throw new InvalidOperationException("Windows a refusé le changement (ONYX est-il lancé en administrateur ?)");
+                if (res.Pro.Count > 0) return Say("« " + t.Name + " » est réservé à ONYX Pro. Rien n'a été changé.");
                 if (res.Ignores.Count > 0) return Say("Sans objet sur ce Windows : " + t.Name + (t.HorsPortee != null ? " (" + t.HorsPortee + ")" : " (service absent)") + ". Rien à appliquer.");
                 if (res.NonConfirmes.Count > 0 && !t.Reboot) return Say("⚠ Écrit, mais Windows ne montre pas « " + t.Name + " » en place. Je ne le compte pas comme appliqué.");
                 var r = Say((retablir ? "✅ Rétabli : " : "✅ Appliqué : ") + t.Name + "."
@@ -2226,15 +2227,6 @@ namespace BTOptimizer
             return a;
         }
 
-
-        // Lancements auto non essentiels connus (gaming/fond) — coupables SANS risque : l'appli
-        // reste installée, se lance à la main, et le panneau Démarrage peut tout remettre.
-        private static readonly string[] StartupSafeCut =
-        {
-            "steam", "epic", "discord", "spotify", "riot", "gog", "galaxy", "ubisoft", "ea desktop",
-            "battle.net", "battlenet", "wallpaper", "lively", "medal", "overwolf", "megasync"
-        };
-
         /// <summary>Coupe au démarrage les lanceurs/apps de fond CONNUS et sans risque (liste
         /// blanche stricte) — null si aucun ne se lance au boot.</summary>
         public static DocAssistant.ChatAction FixStartup()
@@ -2271,8 +2263,7 @@ namespace BTOptimizer
                 foreach (var e in Sys.ListStartup())
                 {
                     if (!e.Enabled) continue;
-                    string hay = ((e.Name ?? "") + " " + (e.Command ?? "")).ToLowerInvariant();
-                    foreach (string k in StartupSafeCut) if (hay.Contains(k)) { hit.Add(e); break; }
+                    if (DemarrageWindows.PeutEtreCoupe(e.Name, e.Command)) hit.Add(e);
                 }
             }
             catch { }

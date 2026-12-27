@@ -1,0 +1,37 @@
+titre: Isolation du noyau et jeux : faut-il désactiver VBS ?
+description: L'intégrité de la mémoire (VBS, HVCI) coûte 4 à 5 % en jeu dans les essais publiés. Ce que tu perds en la coupant, et les anticheats qui l'exigent.
+h1: Isolation du noyau : faut-il la désactiver pour jouer ?
+court: Garde-la dans la plupart des cas. Les essais publiés mesurent un coût moyen de 4 à 5 % sur des processeurs de 2019 à 2021, mais la couper protège moins Windows et peut empêcher un jeu comme VALORANT de se lancer.
+menu: Isolation du noyau
+suite: reglages-windows-gaming, hags-activer-ou-desactiver, confiance
+maj: 2026-12-27
+type: Article
+---
+<h2>Ce que ça coûte, mesuré</h2>
+<p>Tom's Hardware a comparé plusieurs jeux avec et sans ces protections, en 2021, sur Windows 11.</p>
+<div class="defile"><table class="tableau">
+<caption>Perte moyenne d'images par seconde</caption>
+<thead><tr><th scope="col">Processeur</th><th scope="col">VBS seule</th><th scope="col">Avec l'intégrité de la mémoire</th></tr></thead>
+<tbody>
+<tr><th scope="row">Intel Core i7-11700K</th><td class="nb">4,9 %</td><td class="nb">5,6 %</td></tr>
+<tr><th scope="row">Intel Core i7-10700K</th><td class="nb">5 %</td><td class="nb">5,7 %</td></tr>
+<tr><th scope="row">AMD Ryzen 7 5800X</th><td class="nb">4 %</td><td class="nb">3,3 %</td></tr>
+<tr><th scope="row">AMD Ryzen 7 3800X</th><td class="nb">4,1 %</td><td class="nb">4,1 %</td></tr>
+</tbody></table></div>
+<p class="source">Source : <a href="https://www.tomshardware.com/news/windows-11-gaming-benchmarks-performance-vbs-hvci-security" rel="noopener">Tom's Hardware, essais VBS et HVCI</a></p>
+<p>Ces chiffres ont cinq ans. Ils ne disent rien d'un processeur récent, et l'effet baisse quand la carte graphique est la limite.</p>
+
+<h2>Ce que fait cette protection</h2>
+<p>La VBS isole une petite partie de la mémoire du reste de Windows. L'intégrité de la mémoire, aussi appelée HVCI, s'en sert pour refuser le code non vérifié dans le noyau, là où travaillent les pilotes. Microsoft prévient que certains pilotes anciens ne sont pas compatibles.</p>
+<p class="source">Source : <a href="https://learn.microsoft.com/en-us/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity" rel="noopener">Microsoft, intégrité de la mémoire</a></p>
+
+<h2>Les jeux qui peuvent l'exiger</h2>
+<p>Riot indique que son anticheat Vanguard peut demander certaines protections de Windows avant de lancer ses jeux. L'intégrité de la mémoire fait partie de la liste, avec Secure Boot et l'IOMMU. Si tu joues à VALORANT ou à League of Legends, ne la coupe pas.</p>
+<p class="source">Source : <a href="https://support.riotgames.com/en-us/riot/performance/vanguard-security-requirements" rel="noopener">Riot Games, exigences de Vanguard</a></p>
+
+<h2>Le pour et le contre</h2>
+{{avis:vbs_off}}
+
+<h2>Vérifier ou changer le réglage</h2>
+<p>Ouvre Sécurité Windows, Sécurité de l'appareil, puis Détails de l'isolation du noyau. Le changement demande un redémarrage. Si Windows refuse de l'activer, il affiche le pilote en cause : mets-le à jour ou désinstalle le logiciel qui l'a posé.</p>
+<p>ONYX n'inclut jamais la désactivation de cette protection dans un préréglage. Elle reste possible à la main, avec l'avertissement.</p>

@@ -74,6 +74,7 @@ namespace BTOptimizer
 
             if (string.Equals(args[0], "-prove", StringComparison.OrdinalIgnoreCase))
             {
+                if (!OffreProMachine.Permis(FonctionPro.Preuve)) { log(OffrePro.Nom(FonctionPro.Preuve) + " : réservé à ONYX Pro. Rien n'a été modifié.", 2); return 6; }
                 Sys.Init();
                 PreuveRun.Rapport pr = PreuveRun.Lance(Catalog.All(), log, null);
                 foreach (string l in pr.Texte().Split(new[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries))
@@ -207,6 +208,7 @@ namespace BTOptimizer
                 if (rap.Reglages != null && rap.Reglages.PrepFailed) return 4;
                 return rap.Complet ? 0 : 5;
             }
+            if (apply && !OffreProMachine.PermisCli(mode, log)) return 6;
             // Le gardien passe par ici à chaque ouverture de session.
             RetourMachine.LotSuspendu = mode == "profile";
             if (mode.StartsWith("ids=", StringComparison.Ordinal))

@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ONYX help: installation, rollback, common issues</title>
+<meta name="description" content="Windows blocks ONYX, a setting causes problems, a game won't start, a setting disappeared after an update: what to do, in order, and where to ask for help.">
+<link rel="canonical" href="https://onyx-optimiseur.pages.dev/en/help/">
+<link rel="alternate" hreflang="fr" href="https://onyx-optimiseur.pages.dev/aide/">
+<link rel="alternate" hreflang="en" href="https://onyx-optimiseur.pages.dev/en/help/">
+<link rel="alternate" hreflang="x-default" href="https://onyx-optimiseur.pages.dev/en/help/">
+<meta property="og:title" content="ONYX help: installation, rollback, common issues">
+<meta property="og:description" content="Windows blocks ONYX, a setting causes problems, a game won't start, a setting disappeared after an update: what to do, in order, and where to ask for help.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://onyx-optimiseur.pages.dev/en/help/">
+<meta property="og:site_name" content="ONYX">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://onyx-optimiseur.pages.dev/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ONYX, Windows optimizer for gamers">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B0A09">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../icone.png">
+<link rel="alternate" type="application/rss+xml" title="ONYX: What's new" href="../flux.xml">
+<link rel="stylesheet" href="../../site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://onyx-optimiseur.pages.dev/#onyx","name":"ONYX","url":"https://onyx-optimiseur.pages.dev/en/","logo":"https://onyx-optimiseur.pages.dev/icone.png"},{"@type":"Article","@id":"https://onyx-optimiseur.pages.dev/en/help/#page","url":"https://onyx-optimiseur.pages.dev/en/help/","headline":"Having an issue? Start with what you see","description":"Windows blocks ONYX, a setting causes problems, a game won't start, a setting disappeared after an update: what to do, in order, and where to ask for help.","inLanguage":"en","dateModified":"2026-12-27","image":"https://onyx-optimiseur.pages.dev/partage.png","publisher":{"@id":"https://onyx-optimiseur.pages.dev/#onyx"},"author":{"@id":"https://onyx-optimiseur.pages.dev/#onyx"},"datePublished":"2026-12-27","mainEntityOfPage":"https://onyx-optimiseur.pages.dev/en/help/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ONYX","item":"https://onyx-optimiseur.pages.dev/en/"},{"@type":"ListItem","position":2,"name":"Help and troubleshooting","item":"https://onyx-optimiseur.pages.dev/en/help/"}]},{"@type":"FAQPage","@id":"https://onyx-optimiseur.pages.dev/en/help/#questions","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Does ONYX work on Windows 10?","acceptedAnswer":{"@type":"Answer","text":"Yes, starting with version 1809 and on Windows 11. Windows 7 and 8.1 aren’t supported."}},{"@type":"Question","name":"Why does ONYX ask for administrator rights?","acceptedAnswer":{"@type":"Answer","text":"Changing a service, power plan, or Windows registry key requires this. Without these permissions, ONYX could only read."}},{"@type":"Question","name":"My antivirus flagged ONYX. What should I do?","acceptedAnswer":{"@type":"Answer","text":"Don't force it. First compare the file's fingerprint with the one on the Download page. If they differ, delete the file and download it again from there."}},{"@type":"Question","name":"How do I update ONYX?","acceptedAnswer":{"@type":"Answer","text":"ONYX notifies you when a new version is released. Your settings and their original state are preserved."}},{"@type":"Question","name":"Where to start?","acceptedAnswer":{"@type":"Answer","text":"Run the diagnostic, fix anything serious, then apply \"Recommended\"."}},{"@type":"Question","name":"Recommended, Esports, or Benchmark?","acceptedAnswer":{"@type":"Answer","text":"Recommended works for almost everyone. Esports targets latency and accepts more trade-offs. Benchmark is for measuring, not everyday gaming."}},{"@type":"Question","name":"Why is a setting grayed out?","acceptedAnswer":{"@type":"Answer","text":"Your Windows version or edition doesn't support it. ONYX tells you why instead of pretending."}},{"@type":"Question","name":"Do I need to restart?","acceptedAnswer":{"@type":"Answer","text":"Only when ONYX says to. Some settings only take effect after a restart."}},{"@type":"Question","name":"The counter doesn't appear","acceptedAnswer":{"@type":"Answer","text":"Your game is probably in exclusive fullscreen mode. Switch it to borderless fullscreen. Everything about the counter"}},{"@type":"Question","name":"My crosshair is invisible","acceptedAnswer":{"@type":"Answer","text":"Same cause: it can’t appear over exclusive fullscreen. Everything about the crosshair"}},{"@type":"Question","name":"My game stutters after a few minutes","acceptedAnswer":{"@type":"Answer","text":"Consider heat or memory. The temperature guide explains how to tell."}},{"@type":"Question","name":"A DLL is missing at launch","acceptedAnswer":{"@type":"Answer","text":"Don't download it from a website. Install the full library."}},{"@type":"Question","name":"Colors look strange after using a filter","acceptedAnswer":{"@type":"Answer","text":"Open Colors in ONYX and select \"Disable\". The screen returns to its original curve."}},{"@type":"Question","name":"Can I get a refund?","acceptedAnswer":{"@type":"Answer","text":"The terms of sale and cancellation will be shown on the site and at checkout, before sales open."}},{"@type":"Question","name":"What stays free?","acceptedAnswer":{"@type":"Answer","text":"Recommended, diagnostics, measurements, individual settings, and \"Restore.\" The exact breakdown"}},{"@type":"Question","name":"Can I restore my PC if my Pro subscription ends?","acceptedAnswer":{"@type":"Answer","text":"Yes. \"Restore\" is never locked, with or without Pro."}},{"@type":"Question","name":"I lost my key. What should I do?","acceptedAnswer":{"@type":"Answer","text":"Find the purchase confirmation sent by Polar, the seller; it takes you to your order. Never post your key in a support ticket."}}]}]}</script>
+<script>document.documentElement.classList.add('anime');</script>
+<script src="../site.js" defer></script>
+</head>
+<body data-page="aide" data-version="16.28">
+<a class="saut" href="#contenu">Skip to content</a>
+
+<div class="barre">
+  <div class="large">
+    <a class="marque" href="../" aria-label="ONYX, Home">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 2h12l8 8v12l-8 8H10l-8-8V10z" fill="none" stroke="#E3B75C" stroke-width="2.6" stroke-linejoin="round"/><path d="M7 17h4l3-7 4 12 3-5h4" fill="none" stroke="#E3B75C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ONYX
+    </a>
+    <nav class="liens" aria-label="Main">
+      <a href="../features/">Features</a>
+      <a href="../games/">Games</a>
+      <a href="../#tests">Tests</a>
+      <a href="../#guides">Guides</a>
+      <a href="../pricing/">Pricing</a>
+      <a href="../whats-new/" data-suivi>What's New</a>
+      <a class="bouton plein" href="../download/">Download</a>
+    </nav>
+    <a class="langue" href="../../aide/" hreflang="fr" lang="fr">Français</a>
+    <details class="menu"><summary>Menu</summary><ul>
+<li class="choix-langue"><a class="langue" href="../../aide/" hreflang="fr" lang="fr">Français</a></li>
+<li><a href="../">Home</a></li>
+<li class="part">ONYX</li>
+<li><a href="../download/">Download ONYX</a></li>
+<li><a href="../features/">All features</a></li>
+<li><a href="../pricing/">Detailed pricing</a></li>
+<li><a href="../whats-new/">What's New</a></li>
+<li><a href="../trust/">Security and trust</a></li>
+<li><a href="../help/" aria-current="page">Help and troubleshooting</a></li>
+<li class="part">Features</li>
+<li><a href="../gaming-pc-diagnostics/">PC diagnosis</a></li>
+<li><a href="../game-mode/">Game Mode</a></li>
+<li><a href="../fps-counter/">FPS counter</a></li>
+<li><a href="../copilot/">Copilot</a></li>
+<li><a href="../gpu-overclocking/">Overclocking</a></li>
+<li><a href="../pc-temperatures/">Temperatures</a></li>
+<li><a href="../graphics-driver/">Graphics driver</a></li>
+<li><a href="../bios-guide/">BIOS guide</a></li>
+<li><a href="../clean-gaming-pc/">Clean up your PC</a></li>
+<li><a href="../game-drives/">Drives and games</a></li>
+<li><a href="../gaming-software/">Software for gaming</a></li>
+<li><a href="../crosshair-overlay/">On-screen crosshair</a></li>
+<li><a href="../game-color-filter/">Color filter</a></li>
+<li class="part">Free tools</li>
+<li><a href="../aim-trainer/">Aim training</a></li>
+<li><a href="../monitor-hz-test/">Monitor refresh rate test</a></li>
+<li><a href="../mouse-polling-rate-test/">Mouse test</a></li>
+<li><a href="../sensitivity-converter/">Convert your sensitivity</a></li>
+<li><a href="../cpu-or-gpu-bottleneck/">CPU or graphics card?</a></li>
+<li><a href="../windows-gaming-tweaks/">Verify a setting</a></li>
+<li><a href="../stutter-diagnosis/">Stutter diagnosis</a></li>
+<li class="part">Games</li>
+<li><a href="../games/">Your games</a></li>
+<li><a href="../optimize-fortnite/">Optimize Fortnite</a></li>
+<li><a href="../optimize-valorant/">Optimize VALORANT</a></li>
+<li><a href="../optimize-counter-strike-2/">Optimize Counter-Strike 2</a></li>
+<li><a href="../optimize-warzone/">Optimize Warzone</a></li>
+<li><a href="../optimize-apex-legends/">Optimize Apex Legends</a></li>
+<li><a href="../optimize-rocket-league/">Optimize Rocket League</a></li>
+<li class="part">Guides</li>
+<li><a href="../optimize-windows-for-gaming/">Complete guide</a></li>
+<li><a href="../reduce-input-lag/">Reduce input lag</a></li>
+<li><a href="../gaming-power-plan/">Power plan</a></li>
+<li><a href="../hags-on-or-off/">HAGS</a></li>
+<li><a href="../core-isolation-gaming/">Core isolation</a></li>
+<li class="part">Comparisons</li>
+<li><a href="../best-windows-optimizers-for-gaming/">Comparison</a></li>
+<li><a href="../fpsdoctor-alternative/">ONYX or FPSDoctor</a></li>
+<li><a href="../razer-cortex-alternative/">ONYX or Razer Cortex</a></li>
+<li><a href="../process-lasso-alternative/">ONYX or Process Lasso</a></li>
+<li><a href="../hone-alternative/">ONYX or Hone</a></li>
+<li><a href="../winutil-alternative/">ONYX or WinUtil</a></li>
+<li class="part">Blog</li>
+<li><a href="../blog/">The blog</a></li>
+<li><a href="../how-to-measure-fps/">Measure your FPS</a></li>
+<li><a href="../fps-boost-claims/">The promised FPS gains</a></li>
+<li><a href="../useless-windows-tweaks/">Six useless settings</a></li>
+<li><a href="../windows-update-resets-settings/">Settings reverted by Windows</a></li>
+<li><a href="../windows-10-gaming/">Play on Windows 10</a></li>
+</ul></details>
+  </div>
+</div>
+
+<main id="contenu" class="page large texte">
+  <header class="entete">
+    <nav class="fil" aria-label="Breadcrumb"><a href="../">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Help and troubleshooting</span></nav>
+    <h1 data-vue>Having an issue? Start with what you see</h1>
+    <p class="court" data-vue style="--rang:1">If in doubt, undo the last batch first. It's free, and immediately tells you whether ONYX is the cause.</p>
+    <p class="date">Verified on <time datetime="2026-12-27">27 December 2026</time></p>
+  </header>
+<nav class="sommaire" aria-label="Contents"><p>On this page</p><ol>
+<li><a href="#annuler">My PC has been running worse since I applied settings</a></li>
+<li><a href="#installation">Windows blocks the installation</a></li>
+<li><a href="#non-confirme">A setting is "unconfirmed" or "not applicable"</a></li>
+<li><a href="#mise-a-jour">A setting disappeared after a Windows update</a></li>
+<li><a href="#anticheat">A game or its anti-cheat no longer starts</a></li>
+<li><a href="#aucun-gain">I don't see any difference</a></li>
+<li><a href="#desinstaller">Uninstall without leaving anything behind</a></li>
+<li><a href="#questions">Quick questions</a></li>
+<li><a href="#demander">Report a problem</a></li>
+</ol></nav>
+  <div class="corps">
+<div id="cherche-aide" class="champs" hidden><label>Search help <input type="search" placeholder="counter, antivirus, DLL…" autocomplete="off"></label><p class="doux" aria-live="polite"></p></div>
+
+<h2 id="annuler">My PC has been running worse since I applied settings</h2>
+<ol>
+<li>On the Optimizations page, click <strong>Undo last batch</strong>. ONYX reverts the changes made by that batch without touching anything else.</li>
+<li>Restart: some settings only take effect then, in either direction.</li>
+<li>If the issue persists, use <strong>Restore Everything</strong>. This button undoes everything ONYX changed, and nothing else.</li>
+<li>Still happening? The cause is probably elsewhere. The <a href="../stutter-diagnosis/">stutter diagnosis</a> ranks the possibilities.</li>
+</ol>
+
+<h2 id="installation">Windows blocks the installation</h2>
+<p>"Windows protected your PC" appears because ONYX isn't signed. The <a href="../download/#installer">Download</a> page shows the two clicks to make and how to verify the file. If Smart App Control blocks it without offering an exception, keep it enabled and follow the <a href="../optimize-windows-for-gaming/">manual guide</a> instead.</p>
+
+<h2 id="non-confirme">A setting is "unconfirmed" or "not applicable"</h2>
+<ul>
+<li><strong>Unconfirmed</strong>: ONYX wrote the setting, but hasn’t read it back yet. This is normal before a restart.</li>
+<li><strong>Not applicable</strong>: your version of Windows ignores it, or the service in question isn't on your PC. ONYX doesn't write to it or count it.</li>
+</ul>
+
+<h2 id="mise-a-jour">A setting disappeared after a Windows update</h2>
+<p>Major updates sometimes restore default values. ONYX keeps a list of what it changed and tells you what was reverted. You can restore it manually. Automatic restoration is part of <a href="../pricing/">Pro</a>.</p>
+
+<h2 id="anticheat">A game or its anti-cheat no longer starts</h2>
+<ol>
+<li>Undo the last batch, restart, then try again.</li>
+<li>VALORANT: check TPM 2.0 and Secure Boot with the <a href="../optimize-valorant/">VALORANT guide</a>.</li>
+<li>Counter-Strike 2: an overlay that injects into the game may be blocked. See the <a href="../optimize-counter-strike-2/">Counter-Strike 2 guide</a>.</li>
+<li>Verify the game files through Steam or the Epic launcher.</li>
+</ol>
+
+<h2 id="aucun-gain">I don't see any difference</h2>
+<p>That's possible, and ONYX will tell you too. A PC that's already well-tuned has little to gain, and Windows can't make a game run faster if it's limited by its graphics card. Start by <a href="../cpu-or-gpu-bottleneck/">finding out what's limiting you</a>, then make sure <a href="../monitor-hz-test/">your monitor is running at its actual refresh rate</a>.</p>
+
+<h2 id="desinstaller">Uninstall without leaving anything behind</h2>
+<p>Use Windows Installed apps. During uninstall, it asks if you want to restore Windows to how it was before ONYX. For some settings, an exact rollback isn’t guaranteed: they were flagged before you applied them.</p>
+
+<h2 id="questions">Quick questions</h2>
+<h3>Install</h3>
+<details class="question"><summary>Does ONYX work on Windows 10?</summary><p>Yes, starting with version 1809 and on Windows 11. Windows 7 and 8.1 aren’t supported.</p></details>
+<details class="question"><summary>Why does ONYX ask for administrator rights?</summary><p>Changing a service, power plan, or Windows registry key requires this. Without these permissions, ONYX could only read.</p></details>
+<details class="question"><summary>My antivirus flagged ONYX. What should I do?</summary><p>Don't force it. First compare the file's fingerprint with the one on the <a href="../download/#installer">Download page</a>. If they differ, delete the file and download it again from there.</p></details>
+<details class="question"><summary>How do I update ONYX?</summary><p>ONYX notifies you when a new version is released. Your settings and their original state are preserved.</p></details>
+<h3>Settings</h3>
+<details class="question"><summary>Where to start?</summary><p>Run the <a href="../gaming-pc-diagnostics/">diagnostic</a>, fix anything serious, then apply "Recommended".</p></details>
+<details class="question"><summary>Recommended, Esports, or Benchmark?</summary><p>Recommended works for almost everyone. Esports targets latency and accepts more trade-offs. Benchmark is for measuring, not everyday gaming.</p></details>
+<details class="question"><summary>Why is a setting grayed out?</summary><p>Your Windows version or edition doesn't support it. ONYX tells you why instead of pretending.</p></details>
+<details class="question"><summary>Do I need to restart?</summary><p>Only when ONYX says to. Some settings only take effect after a restart.</p></details>
+<h3>In-game</h3>
+<details class="question"><summary>The counter doesn't appear</summary><p>Your game is probably in exclusive fullscreen mode. Switch it to borderless fullscreen. <a href="../fps-counter/">Everything about the counter</a></p></details>
+<details class="question"><summary>My crosshair is invisible</summary><p>Same cause: it can’t appear over exclusive fullscreen. <a href="../crosshair-overlay/">Everything about the crosshair</a></p></details>
+<details class="question"><summary>My game stutters after a few minutes</summary><p>Consider heat or memory. The <a href="../pc-temperatures/">temperature guide</a> explains how to tell.</p></details>
+<details class="question"><summary>A DLL is missing at launch</summary><p>Don't download it from a website. <a href="../gaming-software/">Install the full library</a>.</p></details>
+<details class="question"><summary>Colors look strange after using a filter</summary><p>Open Colors in ONYX and select "Disable". The screen returns to its original curve.</p></details>
+<h3>ONYX Pro</h3>
+<details class="question"><summary>Can I get a refund?</summary><p>The terms of sale and cancellation will be shown on the site and at checkout, before sales open.</p></details>
+<details class="question"><summary>What stays free?</summary><p>Recommended, diagnostics, measurements, individual settings, and "Restore." <a href="../pricing/">The exact breakdown</a></p></details>
+<details class="question"><summary>Can I restore my PC if my Pro subscription ends?</summary><p>Yes. "Restore" is never locked, with or without Pro.</p></details>
+<details class="question"><summary>I lost my key. What should I do?</summary><p>Find the purchase confirmation sent by Polar, the seller; it takes you to your order. Never post your key in a support ticket.</p></details>
+
+<h2 id="demander">Report a problem</h2>
+<p>Open a ticket on <a href="https://github.com/destingood/onyx-releases/issues" rel="noopener">ONYX's GitHub page</a>. You need a GitHub account, and the ticket is public: don’t include your name, Pro key, or personal files. Include:</p>
+<ul>
+<li>your version of Windows and ONYX;</li>
+<li>the affected setting or tool;</li>
+<li>what you expected, and what you saw.</li>
+</ul>
+  </div>
+</main>
+
+<section class="suite" aria-labelledby="suite">
+  <div class="large">
+    <h2 id="suite">Read next</h2>
+    <ul>
+<li><a href="../trust/"><b>Security and trust</b><span>ONYX isn't signed and requires administrator rights. Here's why, how to verify the file, what leaves your PC, and how to undo everything.</span></a></li>
+<li><a href="../download/"><b>Download ONYX</b><span>Download ONYX 16.28 for Windows 10 and 11, 64-bit. Free, with no account required. Step-by-step installation and file verification before opening it.</span></a></li>
+<li><a href="../stutter-diagnosis/"><b>Stutter diagnosis</b><span>Is your game stuttering despite a good frame rate? Answer three questions to rank the nine common causes and find out what to try.</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="large">
+    <span>© ONYX</span>
+    <div>
+      <nav class="plan" aria-label="All pages">
+<div class="groupe"><p>ONYX</p><ul>
+<li><a href="../download/">Download ONYX</a></li>
+<li><a href="../features/">All features</a></li>
+<li><a href="../pricing/">Detailed pricing</a></li>
+<li><a href="../whats-new/">What's New</a></li>
+<li><a href="../trust/">Security and trust</a></li>
+<li><a href="../help/" aria-current="page">Help and troubleshooting</a></li>
+</ul></div>
+<div class="groupe"><p>Features</p><ul>
+<li><a href="../gaming-pc-diagnostics/">PC diagnosis</a></li>
+<li><a href="../game-mode/">Game Mode</a></li>
+<li><a href="../fps-counter/">FPS counter</a></li>
+<li><a href="../copilot/">Copilot</a></li>
+<li><a href="../gpu-overclocking/">Overclocking</a></li>
+<li><a href="../pc-temperatures/">Temperatures</a></li>
+<li><a href="../graphics-driver/">Graphics driver</a></li>
+<li><a href="../bios-guide/">BIOS guide</a></li>
+<li><a href="../clean-gaming-pc/">Clean up your PC</a></li>
+<li><a href="../game-drives/">Drives and games</a></li>
+<li><a href="../gaming-software/">Software for gaming</a></li>
+<li><a href="../crosshair-overlay/">On-screen crosshair</a></li>
+<li><a href="../game-color-filter/">Color filter</a></li>
+</ul></div>
+<div class="groupe"><p>Free tools</p><ul>
+<li><a href="../aim-trainer/">Aim training</a></li>
+<li><a href="../monitor-hz-test/">Monitor refresh rate test</a></li>
+<li><a href="../mouse-polling-rate-test/">Mouse test</a></li>
+<li><a href="../sensitivity-converter/">Convert your sensitivity</a></li>
+<li><a href="../cpu-or-gpu-bottleneck/">CPU or graphics card?</a></li>
+<li><a href="../windows-gaming-tweaks/">Verify a setting</a></li>
+<li><a href="../stutter-diagnosis/">Stutter diagnosis</a></li>
+</ul></div>
+<div class="groupe"><p>Games</p><ul>
+<li><a href="../games/">Your games</a></li>
+<li><a href="../optimize-fortnite/">Optimize Fortnite</a></li>
+<li><a href="../optimize-valorant/">Optimize VALORANT</a></li>
+<li><a href="../optimize-counter-strike-2/">Optimize Counter-Strike 2</a></li>
+<li><a href="../optimize-warzone/">Optimize Warzone</a></li>
+<li><a href="../optimize-apex-legends/">Optimize Apex Legends</a></li>
+<li><a href="../optimize-rocket-league/">Optimize Rocket League</a></li>
+</ul></div>
+<div class="groupe"><p>Guides</p><ul>
+<li><a href="../optimize-windows-for-gaming/">Complete guide</a></li>
+<li><a href="../reduce-input-lag/">Reduce input lag</a></li>
+<li><a href="../gaming-power-plan/">Power plan</a></li>
+<li><a href="../hags-on-or-off/">HAGS</a></li>
+<li><a href="../core-isolation-gaming/">Core isolation</a></li>
+</ul></div>
+<div class="groupe"><p>Comparisons</p><ul>
+<li><a href="../best-windows-optimizers-for-gaming/">Comparison</a></li>
+<li><a href="../fpsdoctor-alternative/">ONYX or FPSDoctor</a></li>
+<li><a href="../razer-cortex-alternative/">ONYX or Razer Cortex</a></li>
+<li><a href="../process-lasso-alternative/">ONYX or Process Lasso</a></li>
+<li><a href="../hone-alternative/">ONYX or Hone</a></li>
+<li><a href="../winutil-alternative/">ONYX or WinUtil</a></li>
+</ul></div>
+<div class="groupe"><p>Blog</p><ul>
+<li><a href="../blog/">The blog</a></li>
+<li><a href="../how-to-measure-fps/">Measure your FPS</a></li>
+<li><a href="../fps-boost-claims/">The promised FPS gains</a></li>
+<li><a href="../useless-windows-tweaks/">Six useless settings</a></li>
+<li><a href="../windows-update-resets-settings/">Settings reverted by Windows</a></li>
+<li><a href="../windows-10-gaming/">Play on Windows 10</a></li>
+</ul></div>
+      </nav>
+      <p><a href="../flux.xml">RSS feed</a> <a href="https://github.com/destingood/onyx-releases/releases" rel="noopener">All versions</a></p>
+      <p>Independent software, not affiliated with Microsoft, NVIDIA, AMD, or Intel. Anything you check on this site stays in your browser.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

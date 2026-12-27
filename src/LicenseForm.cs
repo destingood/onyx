@@ -70,6 +70,14 @@ namespace BTOptimizer
                 Text = "  Avant de commencer", Dock = DockStyle.Fill, ForeColor = Color.White,
                 Font = new Font("Segoe UI Semibold", 14f), TextAlign = ContentAlignment.MiddleLeft
             });
+            // Première fenêtre vue : la langue s'y change aussi, dans les deux langues.
+            var langue = new Button
+            {
+                Text = LangueMachine.Actuelle == "en" ? "Français" : "English", Dock = DockStyle.Right, Width = 110, FlatStyle = FlatStyle.Flat,
+                BackColor = Header, ForeColor = Color.White, DialogResult = DialogResult.Retry
+            };
+            langue.FlatAppearance.BorderSize = 0;
+            banner.Controls.Add(langue);
             Controls.Add(banner);
 
             var txt = new TextBox
@@ -114,15 +122,16 @@ namespace BTOptimizer
         public static bool EnsureAccepted()
         {
             if (Sys.EulaAcceptedVersion() >= Version) return true;
-            using (var f = new LicenseForm())
-            {
-                if (f.ShowDialog() == DialogResult.OK)
+            for (;;)
+                using (var f = new LicenseForm())
                 {
-                    Sys.SetEulaAccepted(Version);
-                    return true;
+                    DialogResult r = f.ShowDialog();
+                    if (r == DialogResult.OK) { Sys.SetEulaAccepted(Version); return true; }
+                    if (r != DialogResult.Retry) return false;
+                    string autre = LangueMachine.Actuelle == "en" ? "fr" : "en";
+                    try { LangueMachine.Choisit(autre); } catch { }   // non enregistrée : elle vaut au moins pour cette fois
+                    LangueMachine.Demarre(autre);
                 }
-            }
-            return false;
         }
     }
 }

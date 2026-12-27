@@ -135,9 +135,9 @@ namespace BTOptimizer
         // --- Presets façon FPS doctor -----------------------------------------
         private void RunPreset(bool full)
         {
-            if (_busy) return;
+            if (_busy || (full && !OffreProMachine.Demande(this, FonctionPro.PresetEsport))) return;
             List<Tweak> targets = _items
-                .Where(t => (full || t.Recommended) && !_sw[t.Id].Checked)
+                .Where(t => (full || t.Recommended) && !_sw[t.Id].Checked && !OffreProMachine.Verrouille(t.Id))
                 .ToList();
             if (targets.Count == 0)
             {

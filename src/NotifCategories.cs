@@ -12,9 +12,10 @@ namespace BTOptimizer
     /// </summary>
     internal static class NotifCategories
     {
-        public const string Gardien = "gardien", MiseAJour = "maj", JeuxSuivis = "suivis", Nettoyage = "nettoyage";
+        public const string Gardien = "gardien", MiseAJour = "maj", JeuxSuivis = "suivis", Nettoyage = "nettoyage",
+            ReglagesAnnules = "annules", Resume = "resume";
 
-        public static readonly string[] Toutes = { Gardien, MiseAJour, JeuxSuivis, Nettoyage };
+        public static readonly string[] Toutes = { Gardien, ReglagesAnnules, MiseAJour, JeuxSuivis, Nettoyage, Resume };
 
         public static string Libelle(string id)
         {
@@ -24,6 +25,8 @@ namespace BTOptimizer
                 case MiseAJour: return "Nouvelle version d'ONYX";
                 case JeuxSuivis: return "Jeux suivis : promos, gratuits, sorties";
                 case Nettoyage: return "Rappel de nettoyage (poids mort)";
+                case ReglagesAnnules: return "Réglages annulés par Windows ou un autre logiciel";
+                case Resume: return "Résumé de la semaine (temps de jeu et réglages)";
                 default: return id ?? "";
             }
         }
@@ -36,6 +39,8 @@ namespace BTOptimizer
                 case MiseAJour: return "Le bandeau dans ONYX reste jusqu'à l'installation.";
                 case JeuxSuivis: return "La pastille de Bons plans reste.";
                 case Nettoyage: return "Coupé, le contrôle ne tourne plus du tout.";
+                case ReglagesAnnules: return "Un contrôle par jour, jamais pendant une partie. Chaque annulation n'est annoncée qu'une fois.";
+                case Resume: return "Calculé sur ce PC, rien n'est envoyé. Coupé, il n'est plus calculé.";
                 default: return "";
             }
         }

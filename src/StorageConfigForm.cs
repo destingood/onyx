@@ -270,7 +270,7 @@ namespace BTOptimizer
 
         private void OnAddExclu(object sender, EventArgs e)
         {
-            using (var d = new FolderBrowserDialog { Description = "Dossier à ne jamais nettoyer ni proposer", UseDescriptionForTitle = true, ShowNewFolderButton = false })
+            using (var d = new FolderBrowserDialog { Description = Langue.T("Dossier à ne jamais nettoyer ni proposer"), UseDescriptionForTitle = true, ShowNewFolderButton = false })
             {
                 if (d.ShowDialog(this) != DialogResult.OK) return;
                 string refus = _st.Exclut(d.SelectedPath);

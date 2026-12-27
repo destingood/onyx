@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Réduire l'input lag sous Windows : ce qui marche vraiment</title>
+<meta name="description" content="Réduire l'input lag sur PC : fréquence d'écran, plafond d'images, Reflex, souris à 1000 Hz. Calcule ton plafond et évite les réglages sans effet montré.">
+<link rel="canonical" href="https://onyx-optimiseur.pages.dev/reduire-input-lag/">
+<link rel="alternate" hreflang="fr" href="https://onyx-optimiseur.pages.dev/reduire-input-lag/">
+<link rel="alternate" hreflang="en" href="https://onyx-optimiseur.pages.dev/en/reduce-input-lag/">
+<link rel="alternate" hreflang="x-default" href="https://onyx-optimiseur.pages.dev/en/reduce-input-lag/">
+<meta property="og:title" content="Réduire l'input lag sous Windows : ce qui marche vraiment">
+<meta property="og:description" content="Réduire l'input lag sur PC : fréquence d'écran, plafond d'images, Reflex, souris à 1000 Hz. Calcule ton plafond et évite les réglages sans effet montré.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://onyx-optimiseur.pages.dev/reduire-input-lag/">
+<meta property="og:site_name" content="ONYX">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:image" content="https://onyx-optimiseur.pages.dev/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ONYX, optimiseur Windows pour joueurs">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B0A09">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icone.png">
+<link rel="alternate" type="application/rss+xml" title="ONYX : nouveautés" href="../flux.xml">
+<link rel="stylesheet" href="../site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://onyx-optimiseur.pages.dev/#onyx","name":"ONYX","url":"https://onyx-optimiseur.pages.dev/","logo":"https://onyx-optimiseur.pages.dev/icone.png"},{"@type":"Article","@id":"https://onyx-optimiseur.pages.dev/reduire-input-lag/#page","url":"https://onyx-optimiseur.pages.dev/reduire-input-lag/","headline":"Réduire l\u0027input lag : ce qui compte, et ce qui ne change rien","description":"Réduire l\u0027input lag sur PC : fréquence d\u0027écran, plafond d\u0027images, Reflex, souris à 1000 Hz. Calcule ton plafond et évite les réglages sans effet montré.","inLanguage":"fr","dateModified":"2026-12-27","image":"https://onyx-optimiseur.pages.dev/partage.png","publisher":{"@id":"https://onyx-optimiseur.pages.dev/#onyx"},"author":{"@id":"https://onyx-optimiseur.pages.dev/#onyx"},"datePublished":"2026-12-27","mainEntityOfPage":"https://onyx-optimiseur.pages.dev/reduire-input-lag/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ONYX","item":"https://onyx-optimiseur.pages.dev/"},{"@type":"ListItem","position":2,"name":"Réduire l\u0027input lag","item":"https://onyx-optimiseur.pages.dev/reduire-input-lag/"}]}]}</script>
+<script>document.documentElement.classList.add('anime');</script>
+<script src="../site.js" defer></script>
+</head>
+<body data-page="reduire-input-lag" data-version="16.28">
+<a class="saut" href="#contenu">Aller au contenu</a>
+
+<div class="barre">
+  <div class="large">
+    <a class="marque" href="../" aria-label="ONYX, accueil">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 2h12l8 8v12l-8 8H10l-8-8V10z" fill="none" stroke="#E3B75C" stroke-width="2.6" stroke-linejoin="round"/><path d="M7 17h4l3-7 4 12 3-5h4" fill="none" stroke="#E3B75C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ONYX
+    </a>
+    <nav class="liens" aria-label="Principal">
+      <a href="../fonctionnalites/">Fonctions</a>
+      <a href="../jeux/">Jeux</a>
+      <a href="../#tests">Tests</a>
+      <a href="../#guides">Guides</a>
+      <a href="../tarifs/">Tarifs</a>
+      <a href="../nouveautes/" data-suivi>Nouveautés</a>
+      <a class="bouton plein" href="../telecharger/">Télécharger</a>
+    </nav>
+    <a class="langue" href="../en/reduce-input-lag/" hreflang="en" lang="en">English</a>
+    <details class="menu"><summary>Menu</summary><ul>
+<li class="choix-langue"><a class="langue" href="../en/reduce-input-lag/" hreflang="en" lang="en">English</a></li>
+<li><a href="../">Accueil</a></li>
+<li class="part">ONYX</li>
+<li><a href="../telecharger/">Télécharger ONYX</a></li>
+<li><a href="../fonctionnalites/">Toutes les fonctions</a></li>
+<li><a href="../tarifs/">Tarifs détaillés</a></li>
+<li><a href="../nouveautes/">Nouveautés</a></li>
+<li><a href="../confiance/">Sécurité et confiance</a></li>
+<li><a href="../aide/">Aide et dépannage</a></li>
+<li class="part">Fonctions</li>
+<li><a href="../diagnostic-pc-gaming/">Diagnostic du PC</a></li>
+<li><a href="../mode-jeu/">Mode jeu</a></li>
+<li><a href="../compteur-fps/">Compteur FPS</a></li>
+<li><a href="../copilote/">Copilote</a></li>
+<li><a href="../overclocking-carte-graphique/">Overclocking</a></li>
+<li><a href="../temperatures-pc/">Températures</a></li>
+<li><a href="../pilote-graphique/">Pilote graphique</a></li>
+<li><a href="../guide-bios/">Guide du BIOS</a></li>
+<li><a href="../nettoyer-pc-gaming/">Nettoyer le PC</a></li>
+<li><a href="../disques-jeux/">Disques et jeux</a></li>
+<li><a href="../logiciels-pour-jouer/">Logiciels pour jouer</a></li>
+<li><a href="../viseur-a-l-ecran/">Viseur à l'écran</a></li>
+<li><a href="../filtre-couleur-jeu/">Filtre de couleur</a></li>
+<li class="part">Outils gratuits</li>
+<li><a href="../entrainement-visee/">Entraînement à la visée</a></li>
+<li><a href="../test-hz-ecran/">Test des Hz de l'écran</a></li>
+<li><a href="../test-souris-hz/">Test de la souris</a></li>
+<li><a href="../convertisseur-sensibilite/">Convertir sa sensibilité</a></li>
+<li><a href="../processeur-ou-carte-graphique/">Processeur ou carte ?</a></li>
+<li><a href="../reglages-windows-gaming/">Vérifier un réglage</a></li>
+<li><a href="../diagnostic-saccades/">Diagnostic des saccades</a></li>
+<li class="part">Jeux</li>
+<li><a href="../jeux/">Tes jeux</a></li>
+<li><a href="../optimiser-fortnite/">Optimiser Fortnite</a></li>
+<li><a href="../optimiser-valorant/">Optimiser VALORANT</a></li>
+<li><a href="../optimiser-counter-strike-2/">Optimiser Counter-Strike 2</a></li>
+<li><a href="../optimiser-warzone/">Optimiser Warzone</a></li>
+<li><a href="../optimiser-apex-legends/">Optimiser Apex Legends</a></li>
+<li><a href="../optimiser-rocket-league/">Optimiser Rocket League</a></li>
+<li class="part">Guides</li>
+<li><a href="../optimiser-windows-pour-jouer/">Guide complet</a></li>
+<li><a href="../reduire-input-lag/" aria-current="page">Réduire l'input lag</a></li>
+<li><a href="../plan-alimentation-gaming/">Plan d'alimentation</a></li>
+<li><a href="../hags-activer-ou-desactiver/">HAGS</a></li>
+<li><a href="../isolation-du-noyau-jeux/">Isolation du noyau</a></li>
+<li class="part">Comparatifs</li>
+<li><a href="../comparatif-optimiseurs-windows/">Comparatif</a></li>
+<li><a href="../alternative-fpsdoctor/">ONYX ou FPSDoctor</a></li>
+<li><a href="../alternative-razer-cortex/">ONYX ou Razer Cortex</a></li>
+<li><a href="../alternative-process-lasso/">ONYX ou Process Lasso</a></li>
+<li><a href="../alternative-hone/">ONYX ou Hone</a></li>
+<li><a href="../alternative-winutil/">ONYX ou WinUtil</a></li>
+<li class="part">Blog</li>
+<li><a href="../blog/">Le blog</a></li>
+<li><a href="../mesurer-ses-fps/">Mesurer ses FPS</a></li>
+<li><a href="../gain-fps-promis/">Les gains de FPS promis</a></li>
+<li><a href="../reglages-inutiles-windows/">Six réglages inutiles</a></li>
+<li><a href="../reglages-annules-mise-a-jour-windows/">Réglages annulés par Windows</a></li>
+<li><a href="../windows-10-pour-jouer/">Jouer sur Windows 10</a></li>
+</ul></details>
+  </div>
+</div>
+
+<main id="contenu" class="page large texte">
+  <header class="entete">
+    <nav class="fil" aria-label="Fil d'Ariane"><a href="../">Accueil</a> <span aria-hidden="true">/</span> <span aria-current="page">Réduire l'input lag</span></nav>
+    <h1 data-vue>Réduire l'input lag : ce qui compte, et ce qui ne change rien</h1>
+    <p class="court" data-vue style="--rang:1">Règle l'écran sur sa fréquence maximale, active Reflex si le jeu le propose, passe la souris à 1000 Hz et, avec G-SYNC ou FreeSync, plafonne les images à au moins 3 sous la fréquence de l'écran.</p>
+    <p class="date">Vérifié le <time datetime="2026-12-27">27 décembre 2026</time></p>
+  </header>
+<nav class="sommaire" aria-label="Sommaire"><p>Dans cette page</p><ol>
+<li><a href="#calcul-du-plafond">Calcule ton plafond d'images</a></li>
+<li><a href="#reflex-dans-le-jeu-sinon-le-pilote">Reflex dans le jeu, sinon le pilote</a></li>
+<li><a href="#la-frequence-de-l-ecran-et-celle-de-la-souris">La fréquence de l'écran et celle de la souris</a></li>
+<li><a href="#les-jeux-en-fenetre-sous-windows-11">Les jeux en fenêtre sous Windows 11</a></li>
+<li><a href="#ce-qui-ne-reduit-pas-l-input-lag-d-apres-les-sources-lues">Ce qui ne réduit pas l'input lag, d'après les sources lues</a></li>
+<li><a href="#comment-verifier-chez-toi">Comment vérifier chez toi</a></li>
+</ol></nav>
+  <div class="corps">
+<p>L'input lag est le temps entre ton geste et son effet à l'écran. Il additionne la souris, le processeur, la carte graphique et l'écran. Windows n'en est qu'une partie : les réglages du jeu et de l'écran pèsent en général plus que le registre.</p>
+
+<h2 id="calcul-du-plafond">Calcule ton plafond d'images</h2>
+<p>Blur Busters a mesuré qu'un plafond d'au moins 3 images par seconde sous la fréquence maximale évite l'attente de la synchronisation verticale sur un écran à fréquence variable.</p>
+<div class="outil" id="calcul" hidden>
+  <label for="hz"><h3>Fréquence de ton écran, en Hz</h3></label>
+  <div class="rang"><input type="number" id="hz" min="30" max="1000" step="1" inputmode="numeric">
+    <button class="puce" type="button" data-hz="60">60</button><button class="puce" type="button" data-hz="144">144</button><button class="puce" type="button" data-hz="165">165</button><button class="puce" type="button" data-hz="240">240</button><button class="puce" type="button" data-hz="360">360</button></div>
+  <p style="margin-top:20px">Plafond à ne pas dépasser</p>
+  <p class="nombre" id="plafond" aria-live="polite"></p>
+  <p class="doux" id="duree"></p>
+</div>
+<div class="defile"><table class="tableau">
+<caption>Plafond maximal avec G-SYNC ou FreeSync</caption>
+<thead><tr><th scope="col">Écran</th><th scope="col">Plafond</th><th scope="col">Durée d'une image</th></tr></thead>
+<tbody>
+<tr><th scope="row" class="nb">60 Hz</th><td class="nb">57</td><td class="nb">16,7 ms</td></tr>
+<tr><th scope="row" class="nb">120 Hz</th><td class="nb">117</td><td class="nb">8,3 ms</td></tr>
+<tr><th scope="row" class="nb">144 Hz</th><td class="nb">141</td><td class="nb">6,9 ms</td></tr>
+<tr><th scope="row" class="nb">165 Hz</th><td class="nb">162</td><td class="nb">6,1 ms</td></tr>
+<tr><th scope="row" class="nb">240 Hz</th><td class="nb">237</td><td class="nb">4,2 ms</td></tr>
+<tr><th scope="row" class="nb">360 Hz</th><td class="nb">357</td><td class="nb">2,8 ms</td></tr>
+</tbody></table></div>
+<p class="source">Source : <a href="https://blurbusters.com/gsync/gsync101-input-lag-tests-and-settings/" rel="noopener">Blur Busters, essais et réglages G-SYNC</a></p>
+<aside class="encart utile"><p class="verdict">Utile</p><h3>Plafonner les images juste sous la fr&#233;quence de l'&#233;cran</h3>
+<dl><div><dt>Pour</dt><dd>Sur un &#233;cran &#224; fr&#233;quence variable, rester juste sous la fr&#233;quence maximale &#233;vite l'attente de la synchronisation verticale.</dd></div><div><dt>Contre</dt><dd>Moins d'images par seconde affich&#233;es. Inutile si ton jeu n'atteint jamais la fr&#233;quence de l'&#233;cran.</dd></div></dl>
+<p class="source">Source : <a href="https://blurbusters.com/gsync/gsync101-input-lag-tests-and-settings/" rel="noopener">Blur Busters, G-SYNC 101</a></p></aside>
+
+<h2 id="reflex-dans-le-jeu-sinon-le-pilote">Reflex dans le jeu, sinon le pilote</h2>
+<p>NVIDIA Reflex se règle dans le jeu : il évite que des images attendent leur tour devant la carte graphique. NVIDIA conseille son mode à latence ultra faible, dans le panneau de configuration, seulement quand le jeu n'a pas Reflex.</p>
+<p class="source">Sources : <a href="https://www.nvidia.com/en-us/geforce/news/reflex-low-latency-platform/" rel="noopener">NVIDIA, présentation de Reflex</a> et <a href="https://www.nvidia.com/en-us/geforce/guides/gfecnt/202010/system-latency-optimization-guide/" rel="noopener">guide de la latence</a></p>
+
+<h2 id="la-frequence-de-l-ecran-et-celle-de-la-souris">La fréquence de l'écran et celle de la souris</h2>
+<p>Vérifie d'abord que Windows utilise bien la fréquence maximale de l'écran : Paramètres, Système, Affichage, Affichage avancé. <a href="../test-hz-ecran/">Mesure la tienne en trois secondes</a>. Côté souris, NVIDIA indique qu'un appareil à 125 Hz peut ajouter jusqu'à 3 ms de plus qu'un appareil à 1000 Hz. <a href="../test-souris-hz/">Tester ta souris</a></p>
+
+<h2 id="les-jeux-en-fenetre-sous-windows-11">Les jeux en fenêtre sous Windows 11</h2>
+<aside class="encart utile"><p class="verdict">Utile</p><h3>Optimisations pour les jeux en fen&#234;tr&#233; (mod&#232;le flip, Windows 11)</h3>
+<dl><div><dt>Pour</dt><dd>Microsoft annonce une latence d'affichage r&#233;duite pour les jeux DirectX 10 et 11 en fen&#234;tre, et l'acc&#232;s &#224; la fr&#233;quence variable.</dd></div><div><dt>Contre</dt><dd>Sans effet en plein &#233;cran exclusif ni en DirectX 12. &#192; couper pour un jeu dont l'image devient anormale.</dd></div></dl>
+<p class="source">Source : <a href="https://support.microsoft.com/en-us/windows/optimizations-for-windowed-games-in-windows-11-3f006843-2c7e-4ed0-9a5e-f9389e535952" rel="noopener">Microsoft, jeux en fen&#234;tre</a></p></aside>
+
+<h2 id="ce-qui-ne-reduit-pas-l-input-lag-d-apres-les-sources-lues">Ce qui ne réduit pas l'input lag, d'après les sources lues</h2>
+<aside class="encart sans"><p class="verdict">Aucun effet montré</p><h3>R&#233;duire les files d'attente souris/clavier (32 au lieu de 100)</h3>
+<dl><div><dt>Pour</dt><dd>Certains joueurs trouvent la souris plus directe.</dd></div><div><dt>Contre</dt><dd>Cette valeur ne r&#232;gle que la taille d'une r&#233;serve, pas la vitesse. Aucun outil n'a montr&#233; de diff&#233;rence ; trop basse, la souris saccade ou perd des clics.</dd></div></dl>
+<p class="source">Source : <a href="https://www.xbitlabs.com/blog/mousedataqueuesize" rel="noopener">XbitLabs, juillet 2025</a></p></aside>
+<aside class="encart nuire"><p class="verdict">Peut nuire</p><h3>D&#233;sactiver le tick dynamique du noyau (bcdedit)</h3>
+<dl><div><dt>Pour</dt><dd>Des joueurs disent sentir une souris plus r&#233;guli&#232;re.</dd></div><div><dt>Contre</dt><dd>Sur un forum sp&#233;cialis&#233;, un utilisateur qui l'a test&#233; plusieurs fois sous Windows 11 n'y voit aucun effet. ONYX a mesur&#233; 40 % d'interruptions en plus sur un PC &#224; 16 threads.</dd></div></dl>
+<p class="source">Source : <a href="https://forums.blurbusters.com/viewtopic.php?t=15665" rel="noopener">Forum Blur Busters, ao&#251;t 2026</a></p></aside>
+<aside class="encart sans"><p class="verdict">Aucun effet montré</p><h3>D&#233;sactiver les optimisations plein &#233;cran (vrai plein &#233;cran exclusif)</h3>
+<dl><div><dt>Pour</dt><dd>Peut d&#233;panner un ancien jeu qui saccade en plein &#233;cran.</dd></div><div><dt>Contre</dt><dd>Microsoft mesure des performances &#233;gales au plein &#233;cran exclusif pour presque tous les joueurs. Tu perds le passage rapide vers le bureau et les superpositions.</dd></div></dl>
+<p class="source">Source : <a href="https://devblogs.microsoft.com/directx/demystifying-full-screen-optimizations/" rel="noopener">Microsoft, &#233;quipe DirectX</a></p></aside>
+
+<h2 id="comment-verifier-chez-toi">Comment vérifier chez toi</h2>
+<p>Un ressenti change d'une partie à l'autre. Compare plutôt la même scène avant et après, trois fois de chaque. ONYX mesure la fluidité et les retards causés par les pilotes, gratuitement. La latence complète, du clic à l'image, demande un appareil qui filme ou capte l'écran.</p>
+  </div>
+</main>
+
+<section class="suite" aria-labelledby="suite">
+  <div class="large">
+    <h2 id="suite">À lire ensuite</h2>
+    <ul>
+<li><a href="../diagnostic-saccades/"><b>Diagnostic des saccades</b><span>Ton jeu saccade malgré un bon nombre d'images par seconde ? Réponds à trois questions pour classer les neuf causes courantes et savoir quoi essayer.</span></a></li>
+<li><a href="../optimiser-windows-pour-jouer/"><b>Guide complet</b><span>Dix étapes dans le bon ordre pour jouer plus fluide sous Windows 10 et 11, avec la source de chacune et la liste des réglages à laisser tranquilles.</span></a></li>
+<li><a href="../reglages-windows-gaming/"><b>Vérifier un réglage</b><span>HAGS, VBS, SysMain, Nagle, plan d'alimentation : vérifie si un réglage Windows est utile, sans effet ou risqué pour jouer, avec la source de chaque avis.</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="large">
+    <span>© ONYX</span>
+    <div>
+      <nav class="plan" aria-label="Toutes les pages">
+<div class="groupe"><p>ONYX</p><ul>
+<li><a href="../telecharger/">Télécharger ONYX</a></li>
+<li><a href="../fonctionnalites/">Toutes les fonctions</a></li>
+<li><a href="../tarifs/">Tarifs détaillés</a></li>
+<li><a href="../nouveautes/">Nouveautés</a></li>
+<li><a href="../confiance/">Sécurité et confiance</a></li>
+<li><a href="../aide/">Aide et dépannage</a></li>
+</ul></div>
+<div class="groupe"><p>Fonctions</p><ul>
+<li><a href="../diagnostic-pc-gaming/">Diagnostic du PC</a></li>
+<li><a href="../mode-jeu/">Mode jeu</a></li>
+<li><a href="../compteur-fps/">Compteur FPS</a></li>
+<li><a href="../copilote/">Copilote</a></li>
+<li><a href="../overclocking-carte-graphique/">Overclocking</a></li>
+<li><a href="../temperatures-pc/">Températures</a></li>
+<li><a href="../pilote-graphique/">Pilote graphique</a></li>
+<li><a href="../guide-bios/">Guide du BIOS</a></li>
+<li><a href="../nettoyer-pc-gaming/">Nettoyer le PC</a></li>
+<li><a href="../disques-jeux/">Disques et jeux</a></li>
+<li><a href="../logiciels-pour-jouer/">Logiciels pour jouer</a></li>
+<li><a href="../viseur-a-l-ecran/">Viseur à l'écran</a></li>
+<li><a href="../filtre-couleur-jeu/">Filtre de couleur</a></li>
+</ul></div>
+<div class="groupe"><p>Outils gratuits</p><ul>
+<li><a href="../entrainement-visee/">Entraînement à la visée</a></li>
+<li><a href="../test-hz-ecran/">Test des Hz de l'écran</a></li>
+<li><a href="../test-souris-hz/">Test de la souris</a></li>
+<li><a href="../convertisseur-sensibilite/">Convertir sa sensibilité</a></li>
+<li><a href="../processeur-ou-carte-graphique/">Processeur ou carte ?</a></li>
+<li><a href="../reglages-windows-gaming/">Vérifier un réglage</a></li>
+<li><a href="../diagnostic-saccades/">Diagnostic des saccades</a></li>
+</ul></div>
+<div class="groupe"><p>Jeux</p><ul>
+<li><a href="../jeux/">Tes jeux</a></li>
+<li><a href="../optimiser-fortnite/">Optimiser Fortnite</a></li>
+<li><a href="../optimiser-valorant/">Optimiser VALORANT</a></li>
+<li><a href="../optimiser-counter-strike-2/">Optimiser Counter-Strike 2</a></li>
+<li><a href="../optimiser-warzone/">Optimiser Warzone</a></li>
+<li><a href="../optimiser-apex-legends/">Optimiser Apex Legends</a></li>
+<li><a href="../optimiser-rocket-league/">Optimiser Rocket League</a></li>
+</ul></div>
+<div class="groupe"><p>Guides</p><ul>
+<li><a href="../optimiser-windows-pour-jouer/">Guide complet</a></li>
+<li><a href="../reduire-input-lag/" aria-current="page">Réduire l'input lag</a></li>
+<li><a href="../plan-alimentation-gaming/">Plan d'alimentation</a></li>
+<li><a href="../hags-activer-ou-desactiver/">HAGS</a></li>
+<li><a href="../isolation-du-noyau-jeux/">Isolation du noyau</a></li>
+</ul></div>
+<div class="groupe"><p>Comparatifs</p><ul>
+<li><a href="../comparatif-optimiseurs-windows/">Comparatif</a></li>
+<li><a href="../alternative-fpsdoctor/">ONYX ou FPSDoctor</a></li>
+<li><a href="../alternative-razer-cortex/">ONYX ou Razer Cortex</a></li>
+<li><a href="../alternative-process-lasso/">ONYX ou Process Lasso</a></li>
+<li><a href="../alternative-hone/">ONYX ou Hone</a></li>
+<li><a href="../alternative-winutil/">ONYX ou WinUtil</a></li>
+</ul></div>
+<div class="groupe"><p>Blog</p><ul>
+<li><a href="../blog/">Le blog</a></li>
+<li><a href="../mesurer-ses-fps/">Mesurer ses FPS</a></li>
+<li><a href="../gain-fps-promis/">Les gains de FPS promis</a></li>
+<li><a href="../reglages-inutiles-windows/">Six réglages inutiles</a></li>
+<li><a href="../reglages-annules-mise-a-jour-windows/">Réglages annulés par Windows</a></li>
+<li><a href="../windows-10-pour-jouer/">Jouer sur Windows 10</a></li>
+</ul></div>
+      </nav>
+      <p><a href="../flux.xml">Flux RSS</a> <a href="https://github.com/destingood/onyx-releases/releases" rel="noopener">Toutes les versions</a></p>
+      <p>Logiciel indépendant, sans lien avec Microsoft, NVIDIA, AMD ou Intel. Ce que tu coches sur ce site reste dans ton navigateur.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

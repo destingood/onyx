@@ -1,0 +1,46 @@
+titre: Télécharger ONYX pour Windows 10 et 11, gratuit et sans compte
+description: Télécharge ONYX {{version}} pour Windows 10 et 11, 64 bits. Gratuit, sans compte à créer. Installation pas à pas et vérification du fichier avant de l'ouvrir.
+h1: Télécharger ONYX
+court: Gratuit, sans compte et sans adresse e-mail. L'installateur pèse 2 Mo et récupère la dernière version.
+menu: Télécharger ONYX
+suite: confiance, aide, fonctionnalites
+maj: 2026-12-27
+type: WebPage
+---
+<div class="outil telecharge">
+  <div>
+    <p class="nombre">Version {{version}}</p>
+    <p class="doux">Publiée le <time datetime="{{version-iso}}">{{version-date}}</time>. <a href="../nouveautes/">Ce qui change</a></p>
+    <p class="doux"><a href="#video" data-film>Voir l'installation en vidéo</a></p>
+  </div>
+  <a class="bouton plein" href="https://github.com/destingood/onyx-releases/releases/latest/download/ONYX-Installation.exe">Télécharger pour Windows</a>
+</div>
+<p>Windows 10 ou 11, 64 bits, avec les droits administrateur. Tu préfères le fichier complet ou l'archive sans installation&nbsp;? Ils sont sur <a href="https://github.com/destingood/onyx-releases/releases/latest" rel="noopener">la page des versions</a>.</p>
+
+<h2 id="installer">Installer en quatre étapes</h2>
+<figure class="film" id="video">
+  <video controls playsinline preload="none" width="1280" height="720" poster="../video/prise-en-main.jpg" src="../video/prise-en-main.mp4" aria-label="Installer ONYX et faire ses premiers réglages, en moins d'une minute"></video>
+  <figcaption>Moins d'une minute, sans son. Les écrans d'ONYX viennent de l'application ; les messages de Windows sont des schémas. Les mêmes étapes sont écrites juste en dessous.</figcaption>
+</figure>
+<ol class="etapes simples">
+<li><h3>Ouvre le fichier</h3><div><p>Il s'appelle <code>ONYX-Installation.exe</code> et se trouve dans tes téléchargements.</p></div></li>
+<li><h3>Passe l'avertissement de Windows, si tu le vois</h3><div><p>ONYX n'est pas signé par un certificat payant. Windows peut donc afficher « Windows a protégé votre ordinateur ». Clique sur <b>Informations complémentaires</b>, puis sur <b>Exécuter quand même</b>.</p><p>Ne le fais que si le fichier vient bien de cette page. <a href="../confiance/">Pourquoi ce message, et comment vérifier</a></p></div></li>
+<li><h3>Accepte les droits administrateur</h3><div>Sans eux, ONYX ne peut ni lire ni modifier une partie des réglages de Windows.</div></li>
+<li><h3>Commence par « Recommandé »</h3><div>ONYX écarte ce que ton Windows ignore, note l'état d'avant, applique, puis relit. « Tout rétablir » défait le tout.</div></li>
+</ol>
+
+<h2 id="verifier">Vérifier le fichier avant de l'ouvrir</h2>
+<p>Dans PowerShell, calcule l'empreinte du fichier, puis compare-la à celle que GitHub affiche à côté de son nom. Les deux doivent être identiques.</p>
+<p><code>Get-FileHash "$HOME\Downloads\ONYX-Installation.exe"</code></p>
+
+<h2 id="bloque">Windows refuse même après « Exécuter quand même »</h2>
+<p>Smart App Control, présent sur certains Windows 11, bloque les applications non signées qu'il ne connaît pas encore, sans proposer d'exception. Ne le coupe pas seulement pour ONYX : c'est une protection utile. Tu peux suivre le <a href="../optimiser-windows-pour-jouer/">guide manuel</a>, qui ne demande aucune installation.</p>
+<p class="source">Source : <a href="https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation" rel="noopener">Microsoft, réputation SmartScreen</a></p>
+
+<h2 id="questions">Questions fréquentes</h2>
+<div class="faq">
+<details><summary>Est-ce vraiment gratuit ?</summary><p>Oui : le préréglage Recommandé, chaque réglage à l'unité, tous les diagnostics, la sauvegarde et le retour en arrière. La <a href="../tarifs/">Pro</a> ajoute des automatismes et des préréglages, elle n'est pas nécessaire.</p></details>
+<details><summary>ONYX doit-il rester ouvert ?</summary><p>Non pour les réglages : ils sont écrits dans Windows et restent en place quand ONYX est fermé. Oui pour ce qui surveille une partie, comme le mode jeu automatique ou les profils par jeu.</p></details>
+<details><summary>Ça marche sous Windows 7 ou 8.1 ?</summary><p>Non. ONYX demande Windows 10 ou 11, en 64 bits.</p></details>
+<details><summary>Comment le désinstaller ?</summary><p>Depuis les applications installées de Windows. La désinstallation demande si tu veux remettre Windows comme avant ONYX.</p></details>
+</div>

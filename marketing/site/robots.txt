@@ -1,0 +1,5 @@
+# Moteurs de recherche et assistants IA : tout est ouvert.
+User-agent: *
+Allow: /
+
+Sitemap: https://onyx-optimiseur.pages.dev/sitemap.xml

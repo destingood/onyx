@@ -1,0 +1,46 @@
+titre: Optimiser Warzone sur PC : TPM, shaders, pilotes, saccades
+description: TPM 2.0 et démarrage sécurisé, préchargement des shaders, pilotes conseillés : quoi vérifier pour Warzone sur PC, avec les pages d'Activision.
+h1: Optimiser Warzone, dans le bon ordre
+court: Vérifie d'abord que le jeu a le droit de démarrer, laisse les shaders se charger, puis mets un pilote conseillé. Les réglages fins viennent après.
+menu: Optimiser Warzone
+suite: guide-bios, processeur-ou-carte-graphique, disques-jeux
+maj: 2026-12-27
+type: Article
+---
+<h2 id="demarrage">1. TPM 2.0 et démarrage sécurisé</h2>
+<p>Activision les rend obligatoires. Ils se règlent dans le <a href="../guide-bios/">BIOS</a>, et demandent Windows 10 22H2 au minimum. Activision propose un assistant, le « Secure Attestation Wizard », qui dit ce qui manque.</p>
+<p><strong>Avant d'y toucher, note ta clé de récupération BitLocker.</strong> Sans elle, un changement de démarrage peut bloquer l'accès au disque.</p>
+<p class="source">Source : <a href="https://support.activision.com/articles/trusted-platform-module-and-secure-boot" rel="noopener">Activision, TPM et démarrage sécurisé</a></p>
+<h2 id="config">2. Ce que ton PC doit avoir</h2>
+<div class="defile"><table class="tableau"><thead><tr><th scope="col"></th><th scope="col">Minimum</th><th scope="col">Recommandé</th></tr></thead><tbody>
+<tr><th scope="row">Mémoire</th><td>8 Go</td><td>12 Go</td></tr>
+<tr><th scope="row">Carte graphique</th><td>GTX 970 ou RX 470</td><td>RTX 3060 ou RX 6600 XT</td></tr>
+<tr><th scope="row">Processeur</th><td>Core i5-6600 ou Ryzen 5 1400</td><td>Voir la page d'Activision</td></tr>
+<tr><th scope="row">Disque</th><td colspan="2">SSD, 116 Go libres</td></tr>
+</tbody></table></div>
+<p>Une carte Intel Arc a besoin de Resizable BAR. Jeu installé sur un disque dur&nbsp;? <a href="../disques-jeux/">Déplace-le d'abord</a>.</p>
+<p class="source">Source : <a href="https://support.activision.com/warzone-2/articles/pc-system-requirements-for-warzone-2" rel="noopener">Activision, configuration requise</a>, relevée le 27 décembre 2026</p>
+<h2 id="shaders">3. Laisse les shaders finir</h2>
+<p>Après une mise à jour du jeu ou du pilote, Warzone recharge ses shaders. Activision conseille d'attendre la fin avant de jouer. Lancer une partie trop tôt, c'est accepter des saccades.</p>
+<h2 id="pilote">4. Un pilote conseillé, pas forcément le dernier</h2>
+<p>La page d'Activision donne une version de pilote pour NVIDIA et une pour AMD. Pars de celle-là. Si le jeu plante depuis un changement de pilote, <a href="../pilote-graphique/">regarde les erreurs de ta carte</a>.</p>
+<h2 id="depannage">5. Ça plante ou ça saccade encore</h2>
+<ol>
+<li>Répare le jeu depuis Battle.net ou vérifie ses fichiers dans Steam.</li>
+<li>Installe les mises à jour de Windows en attente.</li>
+<li>Coupe l'overclocking, y compris celui d'usine si ta carte a un profil « OC ».</li>
+<li><a href="../processeur-ou-carte-graphique/">Regarde ce qui te limite</a> avant de baisser des réglages au hasard.</li>
+</ol>
+<p class="source">Source : <a href="https://support.activision.com/warzone-2/articles/warzone-2-pc-troubleshooting" rel="noopener">Activision, dépannage de Warzone sur PC</a></p>
+<h2 id="reflex">6. Reflex, si tu as une carte NVIDIA</h2>
+<p>Warzone figure dans la liste des jeux compatibles. Active-le dans les options du jeu : l'effet est net quand la carte graphique est saturée.</p>
+<p class="source">Source : <a href="https://www.nvidia.com/en-us/geforce/technologies/reflex/supported-products/" rel="noopener">NVIDIA, jeux compatibles avec Reflex</a></p>
+<h2 id="onyx">Ce qu'ONYX fait pour Warzone</h2>
+<ul>
+<li>Il signale une puce TPM coupée dans Windows, et peut redémarrer le PC droit dans le BIOS.</li>
+<li>Il compte les erreurs du pilote graphique et montre si le jeu est sur un disque dur.</li>
+<li>Il mesure tes images par seconde de l'extérieur, avant et après un réglage.</li>
+</ul>
+<h2 id="limites">Ce qu'ONYX ne fait pas</h2>
+<p>Il ne modifie pas les réglages de Warzone et n'injecte rien. Activision ne l'a ni certifié ni approuvé. Les préréglages Call of Duty d'ONYX visent <a href="../jeux/#black-ops-6">Black Ops 6</a>.</p>
+<p><a class="bouton plein" href="../telecharger/">Télécharger gratuitement</a></p>

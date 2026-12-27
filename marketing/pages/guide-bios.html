@@ -1,0 +1,47 @@
+titre: BIOS gaming : XMP, EXPO et Resizable BAR expliqués
+description: Les réglages du BIOS utiles au jeu : profil mémoire XMP ou EXPO, Resizable BAR, TPM. Dans quel ordre, avec quelles précautions, et comment y entrer.
+h1: Les réglages qu'aucun logiciel ne peut faire
+court: Une partie des performances se règle avant Windows, dans le BIOS. ONYX t'y emmène et t'explique quoi changer. C'est toi qui valides.
+menu: Guide du BIOS
+suite: overclocking-carte-graphique, optimiser-warzone, diagnostic-pc-gaming
+maj: 2026-12-27
+type: WebPage
+---
+<figure class="demo" data-demo data-pas="3">
+<div class="fen" aria-hidden="true"><p class="fen-titre"><span>BIOS et réglages manuels</span><i>à faire toi-même</i></p><div class="fen-corps">
+<div class="rg" style="--r:0"><span>Vitesse de la mémoire</span><span class="pile"><b class="s1 mal">2133 MHz</b><b class="s2 moyen">profil XMP choisi</b><b class="s3 bon">3600 MHz</b></span></div><div class="rg" style="--r:1"><span>Above 4G Decoding</span><span class="pile"><b class="s1 ">désactivé</b><b class="s2 moyen">activé</b><b class="s3 bon">activé</b></span></div><div class="rg" style="--r:2"><span>Resizable BAR</span><span class="pile"><b class="s1 mal">grisé</b><b class="s2 moyen">activé</b><b class="s3 bon">activé</b></span></div><div class="pile"><span class="touche s1">Redémarrer dans le BIOS…</span><p class="s2 moyen">Enregistre avant de quitter (souvent F10)</p><p class="s3 bon">Contrôle fait sous Windows</p></div>
+</div></div>
+<ol class="demo-pas">
+<li><b>Entre dans le BIOS</b><span>ONYX redémarre le PC directement dessus.</span></li>
+<li><b>Change une chose à la fois</b><span>Mémoire d'abord, Resizable BAR ensuite.</span></li>
+<li><b>Contrôle sous Windows</b><span>ONYX lit la vitesse de la mémoire et te dit si le profil a pris.</span></li>
+</ol>
+<figcaption>Démonstration dessinée, avec des données d'exemple.</figcaption>
+</figure>
+<ul class="atouts">
+<li><h2>Plus de touche à marteler</h2><p>Le bouton « Redémarrer dans le BIOS » évite de chercher entre Suppr, F2 et F12.</p></li>
+<li><h2>Les pièges d'abord</h2><p>BitLocker actif&nbsp;? Note ta clé de récupération avant de toucher au TPM ou au démarrage sécurisé.</p></li>
+<li><h2>Rien d'automatique</h2><p>ONYX n'écrit jamais dans le BIOS.</p></li>
+</ul>
+<h2 id="reglages">Quoi régler, dans quel ordre</h2>
+<div class="defile"><table class="tableau"><thead><tr><th scope="col">Réglage</th><th scope="col">Ce qu'il fait</th><th scope="col">À savoir</th></tr></thead><tbody>
+<tr><th scope="row">XMP (Intel) ou EXPO (AMD)</th><td>Fait tourner la mémoire à la vitesse écrite sur la boîte</td><td>Si le PC ne démarre plus, il revient souvent seul au réglage d'origine. Sinon, remets le BIOS à zéro.</td></tr>
+<tr><th scope="row">Above 4G Decoding</th><td>Prépare Resizable BAR</td><td>À activer d'abord si l'autre option est grisée</td></tr>
+<tr><th scope="row">Resizable BAR, ou SAM chez AMD</th><td>Laisse le processeur voir toute la mémoire vidéo</td><td>Le gain dépend du jeu. Indispensable aux cartes Intel Arc.</td></tr>
+<tr><th scope="row">TPM 2.0 et démarrage sécurisé</th><td>Exigés par <a href="../optimiser-valorant/">VALORANT</a> et <a href="../optimiser-warzone/">Warzone</a></td><td>Note ta clé BitLocker avant</td></tr>
+<tr><th scope="row">SMT ou Hyper-Threading</th><td>Deux tâches par cœur</td><td>Laisse sur Auto</td></tr>
+</tbody></table></div>
+<h2 id="dans-onyx">Où le trouver dans ONYX</h2>
+{{outil:bios}}
+<h2 id="limites">Les limites</h2>
+<ul>
+<li>Les menus changent d'une carte mère à l'autre. Cherche le nom exact dans la notice de ta carte.</li>
+<li>Un PC ancien, sans UEFI, ne peut pas y redémarrer depuis Windows : il faut la touche du constructeur.</li>
+<li>XMP et EXPO dépassent la vitesse garantie par le processeur. C'est courant, mais une mémoire instable fait planter.</li>
+</ul>
+<h2 id="questions">Questions</h2>
+<details class="question"><summary>Comment savoir si XMP est actif&nbsp;?</summary><p>Ouvre le Gestionnaire des tâches, onglet Performance, puis Mémoire. Si la vitesse est bien sous celle de ta boîte, le profil n'est pas actif.</p></details>
+<details class="question"><summary>Faut-il mettre le BIOS à jour&nbsp;?</summary><p>Seulement pour une raison précise : un défaut corrigé, un processeur non reconnu, une faille. Une coupure de courant pendant la mise à jour peut bloquer la carte mère.</p></details>
+<details class="question"><summary>Le PC ne démarre plus après un réglage, que faire&nbsp;?</summary><p>Laisse-le redémarrer deux ou trois fois : beaucoup de cartes reviennent seules en arrière. Sinon, suis la notice pour effacer la mémoire du BIOS (Clear CMOS).</p></details>
+<details class="question"><summary>Faut-il désactiver le TPM pour éviter des saccades&nbsp;?</summary><p>Non. Le vieux défaut du fTPM d'AMD se règle par une mise à jour du BIOS. Sans TPM, Windows 11 n'est plus pris en charge et certains jeux refusent de démarrer.</p></details>
+<p><a class="bouton plein" href="../telecharger/">Télécharger gratuitement</a></p>

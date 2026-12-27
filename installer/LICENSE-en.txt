@@ -1,0 +1,28 @@
+TERMS OF USE AND DISCLAIMER — BT OPTIMIZER
+
+This translation is provided for convenience. The French version prevails.
+
+BT Optimizer ("the software") changes Windows system settings: registry, power plan,
+services, network settings, DNS and graphics driver.
+
+1. RISKS. Some options deliberately reduce security protections (Spectre/Meltdown
+mitigations, Memory integrity / VBS) or change how the hardware behaves (GPU power limit
+and clocks). They are neither selected by default nor included in the automatic presets,
+and must be turned on knowingly.
+
+2. REVERSIBILITY. Every change can be undone; a registry backup (.reg) and a system
+restore point can be created before anything is applied. Creating and keeping them is
+your responsibility.
+
+3. NO WARRANTY. The software is provided "as is", without warranty of any kind. You use
+it at your own risk. The publisher cannot be held liable for any loss of data,
+instability, loss of performance, loss of hardware warranty, or any direct or indirect
+damage.
+
+4. TRADEMARKS. The software is neither affiliated with nor endorsed by Microsoft, NVIDIA,
+AMD or Intel. All trademarks mentioned belong to their respective owners.
+
+5. USE. You are responsible for lawful and compliant use on the machines you manage.
+
+By installing and using the software, you acknowledge that you have read, understood and
+accepted these terms.

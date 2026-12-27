@@ -68,12 +68,16 @@ namespace BTOptimizer
             DoubleBuffered = true;
             try { Icon = Logo.MakeIcon(32, FpsUi.Gold); } catch { }
 
+            // Le nombre de maillons et de leviers dépend du PC : au-delà de la hauteur, le contenu défile au-dessus des boutons.
+            var corps = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Color.Transparent };
+            Theme.BarresSombres(corps);
+            corps.Controls.Add(ConstruitPiste());
+            corps.Controls.Add(ConstruitLeviers());
+            corps.Controls.Add(ConstruitChaine());
+            corps.Controls.Add(ConstruitBudget());
+            corps.Controls.Add(ConstruitTitre());
+            Controls.Add(corps);
             Controls.Add(ConstruitPied());
-            Controls.Add(ConstruitPiste());
-            Controls.Add(ConstruitLeviers());
-            Controls.Add(ConstruitChaine());
-            Controls.Add(ConstruitBudget());
-            Controls.Add(ConstruitTitre());
         }
 
         private Panel ConstruitTitre()

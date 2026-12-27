@@ -125,7 +125,7 @@ namespace BTOptimizer
             return t + ".";
         }
 
-        public static string Ms(double v) { return v.ToString("0.0", CultureInfo.GetCultureInfo("fr-FR")) + " ms"; }
+        public static string Ms(double v) { return v.ToString("0.0", Langue.Culture) + " ms"; }
 
         private static void Ajoute(string[] f, int c, List<double> l)
         {

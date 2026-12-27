@@ -18,6 +18,8 @@ namespace BTOptimizer
         private Label _lSize, _lThick, _lGap, _lDot, _lOpacity;
         private CheckBox _outline, _enabled, _autoGame;
         private bool _loading;
+        private readonly Apercu _apercu = new Apercu();
+        private readonly Label _message = new Label();
 
         public CrosshairForm(Action<string, int> log)
         {
@@ -26,19 +28,20 @@ namespace BTOptimizer
             BuildUi();
             LoadState();
             Theme.Apply(this);
+            _color.Paint += PeintCouleur;   // après le thème, qui repeint les boutons et effacerait la pastille
         }
 
         private void BuildUi()
         {
             Text = "Viseur (crosshair) — ONYX";
-            ClientSize = new Size(470, 486);
+            ClientSize = new Size(730, 486);
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false; MinimizeBox = false;
             Font = new Font("Segoe UI", 9f);
 
             var intro = new Label();
-            intro.SetBounds(16, 12, 438, 38);
+            intro.SetBounds(16, 12, 698, 38);
             intro.Text = "Réticule au centre de l'écran par-dessus tes jeux (fenêtré / sans bordure). "
                        + "Idéal quand le jeu n'a pas de viseur. L'aperçu est en direct.";
             intro.ForeColor = Theme.InkDimColor;
@@ -87,8 +90,30 @@ namespace BTOptimizer
             hint.ForeColor = Theme.InkDimColor;
             hint.Font = new Font("Segoe UI", 8f);
 
+            // Colonne de droite : aperçu sur fond clair et sombre (un viseur lisible sur l'un disparaît souvent sur l'autre), modèles, partage.
+            _apercu.SetBounds(480, 57, 234, 170);
+            _apercu.Paint += (s, e) => _apercu.Dessine(e.Graphics, _s);
+            var lModele = new Label { Text = "Modèle prêt à l'emploi :" };
+            lModele.SetBounds(480, 240, 234, 20);
+            var modele = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = "Modèle prêt à l'emploi" };
+            modele.SetBounds(480, 262, 234, 26);
+            foreach (CodeViseur.Viseur v in CodeViseur.Modeles) modele.Items.Add(v.Nom);
+            modele.SelectedIndexChanged += (s, e) =>
+            {
+                Pose(CodeViseur.Modeles[modele.SelectedIndex]);
+                _message.Text = "Modèle posé. « Enregistrer » le garde.";
+            };
+            var copier = MakeButton("Copier mon code", 480, 306, 234, 36, false);
+            copier.Click += (s, e) => Copie();
+            var coller = MakeButton("Coller un code reçu", 480, 350, 234, 36, false);
+            coller.Click += (s, e) => Colle();
+            _message.SetBounds(480, 396, 234, 72);
+            _message.ForeColor = Theme.InkDimColor;
+            _message.Text = "Le code tient en une ligne : partage ton viseur dans un message.";
+
             Controls.AddRange(new Control[]
             {
+                _apercu, lModele, modele, copier, coller, _message,
                 intro, lShape, _shape, lColor, _color,
                 _lSize, _size, _lThick, _thick, _lGap, _gap, _lDot, _dot, _lOpacity, _opacity,
                 _outline, _enabled, _autoGame, btnSave, btnClose, hint
@@ -111,7 +136,7 @@ namespace BTOptimizer
         {
             _loading = true;
             _shape.SelectedIndex = Math.Max(0, Math.Min(4, _s.Shape));
-            _color.BackColor = _s.Color;
+            _color.Invalidate();
             _size.Value = Clamp(_s.Size, _size);
             _thick.Value = Clamp(_s.Thickness, _thick);
             _gap.Value = Clamp(_s.Gap, _gap);
@@ -122,6 +147,7 @@ namespace BTOptimizer
             _autoGame.Checked = _s.AutoGame;
             _loading = false;
             UpdateLabels();
+            _apercu.Invalidate();
             if (_s.Enabled) Crosshair.Show(Collect());
         }
 
@@ -130,7 +156,6 @@ namespace BTOptimizer
         private CrosshairSettings Collect()
         {
             _s.Shape = _shape.SelectedIndex;
-            _s.Color = _color.BackColor;
             _s.Size = _size.Value;
             _s.Thickness = _thick.Value;
             _s.Gap = _gap.Value;
@@ -158,6 +183,52 @@ namespace BTOptimizer
             UpdateLabels();
             if (Crosshair.IsVisible) Crosshair.Update(Collect());
             else Collect();
+            _apercu.Invalidate();
+        }
+
+        private void Pose(CodeViseur.Viseur v)
+        {
+            Collect();   // garde « Afficher » et « AUTO en jeu » tels qu'ils sont cochés
+            _s.Shape = v.Forme; _s.Color = Color.FromArgb(unchecked((int)0xFF000000) | v.Couleur);
+            _s.Size = v.Taille; _s.Thickness = v.Epaisseur; _s.Gap = v.Ecart; _s.Dot = v.Point; _s.Opacity = v.Opacite; _s.Outline = v.Lisere;
+            LoadState();
+        }
+
+        private void Copie()
+        {
+            CrosshairSettings s = Collect();
+            string code = CodeViseur.Ecrit(new CodeViseur.Viseur
+            {
+                Forme = s.Shape, Couleur = CodeViseur.Affichable(s.Color.ToArgb()), Taille = s.Size, Epaisseur = s.Thickness,
+                Ecart = s.Gap, Point = s.Dot, Opacite = s.Opacity, Lisere = s.Outline
+            });
+            try { Clipboard.SetText(code); _message.Text = "Code copié :\n" + code; }
+            catch (Exception ex) { _message.Text = "Copie impossible : " + ex.Message; }   // presse-papiers tenu par un autre programme
+        }
+
+        private void Colle()
+        {
+            string texte;
+            try { texte = Clipboard.GetText(); }
+            catch (Exception ex) { _message.Text = "Lecture impossible : " + ex.Message; return; }
+            CodeViseur.Viseur v = CodeViseur.Lit(texte);
+            if (v == null) { _message.Text = "Le presse-papiers ne contient pas un code de viseur ONYX. Il commence par ONYX-V1."; return; }
+            Pose(v);
+            _message.Text = "Viseur reçu. « Enregistrer » le garde.";
+        }
+
+        private sealed class Apercu : Panel
+        {
+            public Apercu() { DoubleBuffered = true; }
+
+            public void Dessine(Graphics g, CrosshairSettings s)
+            {
+                int demi = Width / 2;
+                using (var b = new SolidBrush(Color.FromArgb(38, 44, 40))) g.FillRectangle(b, 0, 0, demi, Height);
+                using (var b = new SolidBrush(Color.FromArgb(196, 204, 210))) g.FillRectangle(b, demi, 0, Width - demi, Height);
+                CrosshairOverlay.Peint(g, s, demi / 2, Height / 2);
+                CrosshairOverlay.Peint(g, s, demi + demi / 2, Height / 2);
+            }
         }
 
         private void OnToggleEnabled(object sender, EventArgs e)
@@ -167,15 +238,21 @@ namespace BTOptimizer
             else { Crosshair.Hide(); Collect(); }
         }
 
+        private void PeintCouleur(object sender, PaintEventArgs e)
+        {
+            using (var b = new SolidBrush(_s.Color)) e.Graphics.FillRectangle(b, 6, 6, _color.Width - 12, _color.Height - 12);
+        }
+
         private void OnPickColor(object sender, EventArgs e)
         {
             using (var dlg = new ColorDialog())
             {
-                dlg.Color = _color.BackColor;
+                dlg.Color = _s.Color;
                 dlg.FullOpen = true;
                 if (dlg.ShowDialog(this) == DialogResult.OK)
                 {
-                    _color.BackColor = dlg.Color;
+                    _s.Color = Color.FromArgb(unchecked((int)0xFF000000) | CodeViseur.Affichable(dlg.Color.ToArgb()));
+                    _color.Invalidate();
                     Apply();
                 }
             }

@@ -1,0 +1,35 @@
+titre: Réglages Windows inutiles pour jouer : six conseils à oublier
+description: Nagle, SysMain, SystemResponsiveness, profil Games : ces réglages reviennent dans tous les guides Windows. Ce que disent la documentation et les mesures.
+h1: Six réglages Windows répétés partout, sans effet montré
+court: Ces six réglages figurent dans beaucoup de guides et de scripts. Nous avons cherché une mesure en jeu ou une documentation qui les appuie. Nous n'en avons pas trouvé, et certains ont un vrai défaut.
+menu: Six réglages inutiles
+suite: reglages-windows-gaming, gain-fps-promis, optimiser-windows-pour-jouer
+maj: 2026-12-27
+type: Article
+---
+<p>«&nbsp;Sans effet montré&nbsp;» ne veut pas dire «&nbsp;impossible&nbsp;». Cela veut dire que nous n'avons trouvé aucune mesure sérieuse d'un gain en jeu. Si tu en connais une, <a href="https://github.com/destingood/onyx-releases/issues" rel="noopener">envoie-la</a> et l'avis changera.</p>
+
+<h2 id="nagle-tcp">Couper l'algorithme de Nagle</h2>
+{{avis:nagle}}
+
+<h2 id="multimedia">Baisser SystemResponsiveness</h2>
+{{avis:sysresp}}
+
+<h2 id="profil-games">Remplir le profil «&nbsp;Games&nbsp;» du registre</h2>
+{{avis:games_task}}
+
+<h2 id="memoire">Garder le noyau en mémoire</h2>
+{{avis:paging_executive}}
+
+<h2 id="sysmain">Couper SysMain</h2>
+{{avis:sysmain_off}}
+
+<h2 id="dns">Changer la priorité des noms de domaine</h2>
+{{avis:dns_priority}}
+
+<h2 id="pourquoi">Pourquoi ces conseils survivent</h2>
+<p>Un réglage du registre s'écrit en une ligne et se copie d'un guide à l'autre. Il ne provoque aucune erreur, même quand Windows ne lit pas la valeur. Et après un redémarrage, un PC paraît souvent plus rapide, quoi qu'on ait changé.</p>
+<p class="source">Source : <a href="https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service" rel="noopener">Microsoft, service de planification multimédia</a></p>
+
+<h2 id="faire">Que faire si tu les as déjà appliqués</h2>
+<p>Rien ne presse&nbsp;: la plupart ne causent aucun dégât. Mais chaque valeur modifiée est une piste de plus à écarter le jour où un jeu plante. <a href="../reglages-windows-gaming/">Le vérificateur</a> donne le verdict et la source pour les {{nb}} réglages étudiés.</p>

@@ -1,0 +1,47 @@
+titre: Logiciels et bibliothèques pour jouer sur PC, gratuits
+description: Visual C++, DirectX, .NET et outils utiles aux joueurs : ONYX repère ce qui manque et l'installe depuis la source officielle, sans barre d'outils.
+h1: Ce qu'il te manque pour lancer un jeu
+court: « MSVCP140.dll est introuvable » ? Il manque une bibliothèque, pas une DLL à télécharger au hasard. ONYX trouve laquelle.
+menu: Logiciels pour jouer
+suite: nettoyer-pc-gaming, aide, diagnostic-pc-gaming
+maj: 2026-12-27
+type: WebPage
+---
+<figure class="demo" data-demo data-pas="3">
+<div class="fen" aria-hidden="true"><p class="fen-titre"><span>Bibliothèques et applis de jeu</span></p><div class="fen-corps">
+<div class="rg" style="--r:0"><span>Visual C++ (64 bits)</span><span class="pile"><b class="s1 ">recherche…</b><b class="s2 bon">présent</b><b class="s3 bon">présent</b></span></div><div class="rg" style="--r:1"><span>Visual C++ (32 bits)</span><span class="pile"><b class="s1 ">recherche…</b><b class="s2 mal">manquant</b><b class="s3 bon">installé</b></span></div><div class="rg" style="--r:2"><span>DirectX, juin 2010</span><span class="pile"><b class="s1 ">recherche…</b><b class="s2 mal">manquant</b><b class="s3 bon">installé</b></span></div><div class="rg" style="--r:3"><span>.NET Desktop</span><span class="pile"><b class="s1 ">recherche…</b><b class="s2 bon">présent</b><b class="s3 bon">présent</b></span></div><div class="pile"><p class="s1">Lecture de ton PC</p><span class="touche s2">Installer ce qui manque</span><p class="s3 bon">Ton jeu peut démarrer</p></div>
+</div></div>
+<ol class="demo-pas">
+<li><b>Regarde ce qui manque</b><span>ONYX compare ton PC à ce que les jeux demandent.</span></li>
+<li><b>Installe en un clic</b><span>Les paquets viennent de winget, le catalogue de Microsoft.</span></li>
+<li><b>Lance ton jeu</b><span>ONYX vérifie que l'installation a pris.</span></li>
+</ol>
+<figcaption>Démonstration dessinée, avec des données d'exemple.</figcaption>
+</figure>
+<ul class="atouts">
+<li><h2>Jamais de DLL isolée</h2><p>Les sites qui en proposent sont une source classique de virus. ONYX installe le paquet complet de l'éditeur.</p></li>
+<li><h2>Des outils triés</h2><p>Enregistrement, manettes, mesure, communication : une liste courte, avec l'usage de chacun.</p></li>
+<li><h2>Tu peux revenir en arrière</h2><p>Un outil installé se retire depuis la même fenêtre. Les bibliothèques restent : plusieurs jeux s'en servent.</p></li>
+</ul>
+<h2 id="erreurs">Le message, et ce qu'il manque</h2>
+<div class="defile"><table class="tableau"><thead><tr><th scope="col">Message</th><th scope="col">À installer</th></tr></thead><tbody>
+<tr><th scope="row">MSVCP140.dll ou VCRUNTIME140.dll introuvable</th><td>Visual C++ 2015-2022, en 64 et 32 bits</td></tr>
+<tr><th scope="row">MSVCP120.dll introuvable</th><td>Visual C++ 2013</td></tr>
+<tr><th scope="row">d3dx9_43.dll ou XINPUT1_3.dll introuvable</th><td>DirectX, version de juin 2010</td></tr>
+<tr><th scope="row">OpenAL32.dll introuvable</th><td>OpenAL</td></tr>
+</tbody></table></div>
+<p class="source">Source : <a href="https://learn.microsoft.com/fr-fr/cpp/windows/latest-supported-vc-redist" rel="noopener">Microsoft, versions de Visual C++ à installer</a></p>
+<h2 id="dans-onyx">Où le trouver dans ONYX</h2>
+{{outil:applis}}
+<h2 id="limites">Les limites</h2>
+<ul>
+<li>Il faut une connexion à internet et winget, présent d'origine sur Windows 11 et sur un Windows 10 à jour.</li>
+<li>Les logiciels proposés appartiennent à leurs auteurs, avec leurs propres conditions.</li>
+<li>Si un jeu refuse toujours de démarrer, vérifie ses fichiers depuis Steam ou Epic.</li>
+</ul>
+<h2 id="questions">Questions</h2>
+<details class="question"><summary>Faut-il installer toutes les versions de Visual C++&nbsp;?</summary><p>Seulement celles que tes jeux demandent. Elles cohabitent sans se gêner : ne désinstalle pas les anciennes.</p></details>
+<details class="question"><summary>Pourquoi 32 bits sur un Windows 64 bits&nbsp;?</summary><p>Beaucoup de jeux et de lanceurs sont encore en 32 bits. Ils cherchent la version 32 bits.</p></details>
+<details class="question"><summary>D'où viennent les installateurs&nbsp;?</summary><p>De winget, qui pointe vers le fichier de l'éditeur et contrôle son empreinte.</p></details>
+<details class="question"><summary>Ces logiciels sont-ils payants&nbsp;?</summary><p>Les bibliothèques sont gratuites. Pour les autres outils, ONYX propose des versions gratuites ou libres.</p></details>
+<p><a class="bouton plein" href="../telecharger/">Télécharger gratuitement</a></p>

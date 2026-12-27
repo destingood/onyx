@@ -201,7 +201,7 @@ namespace BTOptimizer
             {
                 if (!AssureRaccourci()) return false;
                 var doc = new Windows.Data.Xml.Dom.XmlDocument();
-                doc.LoadXml(Xml(titre, texte));
+                doc.LoadXml(Xml(Langue.T(titre), Langue.T(texte)));
                 var toast = new Windows.UI.Notifications.ToastNotification(doc);
                 Windows.UI.Notifications.ToastNotificationManager.CreateToastNotifier(Aumid).Show(toast);
                 return true;

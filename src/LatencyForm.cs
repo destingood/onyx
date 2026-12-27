@@ -249,7 +249,7 @@ namespace BTOptimizer
         {
             using (var dlg = new OpenFileDialog())
             {
-                dlg.Filter = "Rapports DPC/ISR (*.txt)|*.txt|Tous les fichiers|*.*";
+                dlg.Filter = Langue.Filtre("Rapports DPC/ISR (*.txt)|*.txt|Tous les fichiers|*.*");
                 string tools = Path.Combine(Application.StartupPath, "tools");
                 if (Directory.Exists(tools)) dlg.InitialDirectory = tools;
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
@@ -270,8 +270,8 @@ namespace BTOptimizer
         {
             using (var dlg = new OpenFileDialog())
             {
-                dlg.Title = "Choisir le rapport AVANT (référence)";
-                dlg.Filter = "Rapports DPC/ISR (*.txt)|*.txt|Tous les fichiers|*.*";
+                dlg.Title = Langue.T("Choisir le rapport AVANT (référence)");
+                dlg.Filter = Langue.Filtre("Rapports DPC/ISR (*.txt)|*.txt|Tous les fichiers|*.*");
                 string tools = Path.Combine(Application.StartupPath, "tools");
                 if (Directory.Exists(tools)) dlg.InitialDirectory = tools;
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;

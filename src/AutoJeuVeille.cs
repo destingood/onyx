@@ -48,6 +48,8 @@ namespace BTOptimizer
             _etat.BoostActif = GameBoost.IsActive;
             Geste g = Decide(_etat, jeuConnu, pleinEcran);
             if (g == Geste.Rien) return;
+            // Seul l'enclenchement est réservé : un Mode Jeu déjà en cours se relâche toujours.
+            if (g == Geste.Engager && !OffreProMachine.Permis(FonctionPro.ModeJeuAuto)) return;
 
             string raison = g == Geste.Engager
                 ? (jeuConnu ? "jeu détecté (" + nom + ")" : "application en plein écran depuis " + (TicksPourEngager * 2) + " s")

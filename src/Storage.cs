@@ -927,7 +927,17 @@ namespace BTOptimizer
             var sb = new StringBuilder();
             foreach (string p in paths)
                 if (!string.IsNullOrEmpty(p) && File.Exists(p)) sb.Append(System.IO.Path.GetFullPath(p)).Append('\0');
-            if (sb.Length == 0) return true;
+            return sb.Length == 0 || Recycle(sb, owner);
+        }
+
+        /// <summary>Envoie un dossier entier à la Corbeille, avec le même avertissement de Windows s'il n'y tient pas.</summary>
+        public static bool RecycleDossier(string dossier, IntPtr owner)
+        {
+            return Directory.Exists(dossier) && Recycle(new StringBuilder(System.IO.Path.GetFullPath(dossier)).Append('\0'), owner);
+        }
+
+        private static bool Recycle(StringBuilder sb, IntPtr owner)
+        {
             sb.Append('\0');   // liste doublement terminée par NUL, exigence de l'API
 
             var op = new SHFILEOPSTRUCTW
@@ -1031,6 +1041,32 @@ namespace BTOptimizer
             foreach (AppEntry a in list) if (a.SizeMB > 0) keep.Add(a);
             keep.Sort(delegate (AppEntry x, AppEntry y) { return y.SizeMB.CompareTo(x.SizeMB); });
             return keep;
+        }
+
+        /// <summary>Toutes les applications déclarées, composants masqués compris (registre seul, aucune mesure). Sert à savoir
+        /// si une application est encore là : en oublier une ferait passer ses fichiers pour des restes.</summary>
+        public static List<AppEntry> AppsDeclarees()
+        {
+            var l = new List<AppEntry>();
+            foreach (RegistryKey ruche in new[] { Registry.LocalMachine, Registry.CurrentUser })
+                foreach (string cle in new[] { UninstallKey, UninstallKey32 })
+                    using (RegistryKey k = ruche.OpenSubKey(cle))
+                    {
+                        if (k == null) continue;
+                        foreach (string sub in k.GetSubKeyNames())
+                            using (RegistryKey e = k.OpenSubKey(sub))
+                            {
+                                string nom = e == null ? null : Convert.ToString(e.GetValue("DisplayName"));
+                                if (string.IsNullOrWhiteSpace(nom)) continue;
+                                l.Add(new AppEntry
+                                {
+                                    Name = nom.Trim(),
+                                    Publisher = Convert.ToString(e.GetValue("Publisher")).Trim(),
+                                    InstallDir = Convert.ToString(e.GetValue("InstallLocation")).Trim().Trim('"').TrimEnd('\\')
+                                });
+                            }
+                    }
+            return l;
         }
 
         /// <summary>Les dossiers d'installation connus (registre seul, AUCUNE mesure — instantané).

@@ -2185,6 +2185,8 @@ namespace BTOptimizer
             public int SpeedRated;      // MT/s annoncés (SPD/XMP max)
             public int SpeedRunning;    // MT/s configurés
             public int Emplacements;    // emplacements mémoire de la carte mère, 0 = inconnu
+            public readonly List<string> References = new List<string>();
+            public readonly List<long> Capacites = new List<long>();
         }
 
         public static RamInfo QueryRam()
@@ -2200,6 +2202,8 @@ namespace BTOptimizer
                         ram.Modules++;
                         object cap = mo["Capacity"];
                         if (cap != null) ram.TotalMB += (long)(Convert.ToUInt64(cap) / (1024 * 1024));
+                        ram.Capacites.Add(cap == null ? 0 : (long)(Convert.ToUInt64(cap) / (1024 * 1024)));
+                        ram.References.Add(mo["PartNumber"] as string);
                         object sp = mo["Speed"];
                         if (sp != null) ram.SpeedRated = Math.Max(ram.SpeedRated, Convert.ToInt32(sp));
                         // « Speed » est la vitesse JEDEC : la référence porte celle du profil XMP/EXPO.

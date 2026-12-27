@@ -140,10 +140,12 @@ namespace BTOptimizer
             _rattrapage.Tick += (s, e) => System.Threading.Tasks.Task.Run(() =>
             {
                 try { VerifieMiseAJour(); } catch { }   // réseau : jamais sur le thread interface
+                try { OffreProMachine.RevoitSiBesoin().Wait(); } catch { }   // clé Pro : au plus tous les 14 jours, et seulement s'il y en a une
                 try { Audience.PingSiActive(); } catch { }
             });
             _rattrapage.Start();
             try { SuiviVeille.Demarre(this); } catch { }   // Bons plans : veille des jeux suivis (reportée pendant une partie)
+            try { RendezVous.Demarre(this); } catch { }   // réglages annulés (une fois par jour) et résumé de la semaine, reportés pendant une partie
             try { RappelNettoyage.Demarre(this); } catch { }   // Stockage : rappel hebdomadaire du poids mort (si la case est cochée)
 
             Shown += (s, e) =>
@@ -218,7 +220,7 @@ namespace BTOptimizer
             if (WindowState == FormWindowState.Minimized)
             {
                 Hide(); _tray.Visible = true;
-                if (!_trayShown) { _trayShown = true; _actionBulle = RestoreFromTray; _tray.ShowBalloonTip(2000, "ONYX", "Toujours actif. Double-clic pour rouvrir.", ToolTipIcon.Info); }
+                if (!_trayShown) { _trayShown = true; _actionBulle = RestoreFromTray; _tray.ShowBalloonTip(2000, "ONYX", Langue.T("Toujours actif. Double-clic pour rouvrir."), ToolTipIcon.Info); }
                 return;
             }
             // Barre superposée (non dockée) : sa hauteur ne suit plus automatiquement la fenêtre.
@@ -475,6 +477,7 @@ namespace BTOptimizer
                             _tray.BalloonTipText = bad
                                 ? al[0] + (al.Count > 1 ? "  (+" + (al.Count - 1) + " autre(s) — dis « gardien » au Copilote)" : "")
                                 : "Disque, santé SMART, redémarrage, uptime, crashs : rien à signaler.";
+                            _tray.BalloonTipTitle = Langue.T(_tray.BalloonTipTitle); _tray.BalloonTipText = Langue.T(_tray.BalloonTipText);
                             _tray.ShowBalloonTip(8000);
                         }
                         catch { }
@@ -583,6 +586,8 @@ namespace BTOptimizer
                         al.AddRange(Guardian.Alerts());
                         string pilote = TweakDrift.AlertePiloteGraphique();
                         if (pilote != null) al.Add(pilote);
+                        // Seule alerte = c'est elle qui sera affichée, avec les noms : pas de seconde notification pour les mêmes réglages.
+                        if (pilote != null && al.Count == 1 && NotifReglages.Active(NotifCategories.Gardien)) RendezVous.DejaSignales();
                         if (al.Count == 0) return;
                     }
                     BeginInvoke((Action)(() =>
@@ -1090,8 +1095,8 @@ namespace BTOptimizer
         private void Bulle(string titre, string texte, int ms, Action auClic)
         {
             _actionBulle = auClic;
-            _tray.BalloonTipTitle = titre;
-            _tray.BalloonTipText = texte;
+            _tray.BalloonTipTitle = Langue.T(titre);
+            _tray.BalloonTipText = Langue.T(texte);
             _tray.ShowBalloonTip(ms);
         }
 
@@ -1176,7 +1181,7 @@ namespace BTOptimizer
                     _badgeIcon = Icon.FromHandle(bmp.GetHicon());
                 }
                 _tray.Icon = _badgeIcon;
-                _tray.Text = "ONYX — " + count + " alerte(s) du Gardien";
+                _tray.Text = Langue.T("ONYX — " + count + " alerte(s) du Gardien");
             }
             catch { }
         }
@@ -1495,6 +1500,18 @@ namespace BTOptimizer
             var profTip = new ToolTip(); profTip.SetToolTip(_railProfile, "Mon compte");
             _rail.Controls.Add(_railProfile);
 
+            // --- Langue : toujours visible, dans sa propre langue. ---
+            _railLangue = new BufferedPanel { Dock = DockStyle.Bottom, Height = LangueH, BackColor = FpsUi.RailBg, Cursor = Cursors.Hand,
+                TabStop = true, TabIndex = 90, AccessibleRole = AccessibleRole.PushButton, AccessibleName = "Langue / Language" };
+            _railLangue.Paint += (s, e) => TextRenderer.DrawText(e.Graphics, _railOpen ? LangueMachine.Nom(LangueMachine.Actuelle) + "  ▾" : LangueMachine.Actuelle.ToUpperInvariant(),
+                FpsUi.Small, _railOpen ? new Rectangle(23, 0, _railLangue.Width - 28, LangueH) : new Rectangle(0, 0, _railLangue.Width, LangueH), _railLangue.Focused ? FpsUi.Gold : FpsUi.Dim,
+                (_railOpen ? TextFormatFlags.Left : TextFormatFlags.HorizontalCenter) | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+            _railLangue.Click += (s, e) => MenuLangue();
+            _railLangue.PreviewKeyDown += (s, e) => { if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Space) MenuLangue(); };
+            _railLangue.GotFocus += (s, e) => _railLangue.Invalidate(); _railLangue.LostFocus += (s, e) => _railLangue.Invalidate();
+            new ToolTip().SetToolTip(_railLangue, "Langue / Language");
+            _rail.Controls.Add(_railLangue);
+
             string[] glyphs = { "🏠", "🚀", "🎮", "💉", "🧪", "🏆", "🩺", "⚙", "💽", "🏷", "📰", "🧰" };
             string[] tips = PageDemarrage.Noms;
             // Icône de chaque page : les numéros de NavIcons ne suivent pas ceux des pages à partir de 9.
@@ -1658,7 +1675,7 @@ namespace BTOptimizer
             int y = BrandH + 4;
             // Les icônes gardent leur position pendant l'ouverture : seule la largeur change.
             int sectionH = 22;
-            int dispo = _rail.Height - BrandH - 8 - ProfileH - 48 - sectionH * 3;
+            int dispo = _rail.Height - BrandH - 8 - ProfileH - LangueH - 48 - sectionH * 3;
             int pas = _nav.Count == 0 ? 42 : Math.Max(28, Math.Min(44, dispo / (_nav.Count - 1)));
             int[][] groups = { new[] { 0, 1, 7, 3, 8 }, new[] { 2, 4, 6 }, new[] { 9, 10, 5 } };
             int tab = 0;
@@ -1686,6 +1703,25 @@ namespace BTOptimizer
             }
             if (_railBrand != null) _railBrand.Invalidate();
             if (_railProfile != null) _railProfile.Invalidate();
+            if (_railLangue != null) _railLangue.Invalidate();
+        }
+
+        private const int LangueH = 30;
+        private BufferedPanel _railLangue;
+
+        private void MenuLangue()
+        {
+            ContextMenuStrip m = LangueMachine.MenuLangues(code =>
+            {
+                try { LangueMachine.Choisit(code); }
+                catch (Exception ex) { MessageBox.Show(this, "La langue n'a pas pu être enregistrée : " + ex.Message, "ONYX", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+                if (MessageBox.Show(this, code == "en" ? "ONYX must restart to switch to English. Restart now?" : "ONYX doit redémarrer pour passer en français. Redémarrer maintenant ?",
+                    "ONYX", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                Program.Relancer = true;
+                Close();
+            });
+            m.Closed += (s, e) => { try { BeginInvoke((Action)m.Dispose); } catch { } };   // fenêtre déjà fermée : rien à libérer
+            m.Show(_railLangue, new Point(8, 0), ToolStripDropDownDirection.AboveRight);
         }
 
         // Bloc profil : pastille + nom + badge courant (façon « carte de membre »).
@@ -2062,7 +2098,7 @@ namespace BTOptimizer
         public void ExportProfile()
         {
             string file;
-            using (var dlg = new SaveFileDialog { Filter = "Profil ONYX (*.dtg)|*.dtg", FileName = "mon-profil-onyx.dtg", Title = "Exporter mon profil d'optimisations" })
+            using (var dlg = new SaveFileDialog { Filter = Langue.Filtre("Profil ONYX (*.dtg)|*.dtg"), FileName = "mon-profil-onyx.dtg", Title = Langue.T("Exporter mon profil d'optimisations") })
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 file = dlg.FileName;
@@ -2093,7 +2129,7 @@ namespace BTOptimizer
         public void ImportProfile()
         {
             string file;
-            using (var dlg = new OpenFileDialog { Filter = "Profil ONYX (*.dtg)|*.dtg|Tous les fichiers|*.*", Title = "Importer un profil d'optimisations" })
+            using (var dlg = new OpenFileDialog { Filter = Langue.Filtre("Profil ONYX (*.dtg)|*.dtg|Tous les fichiers|*.*"), Title = Langue.T("Importer un profil d'optimisations") })
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 file = dlg.FileName;

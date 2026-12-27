@@ -430,6 +430,7 @@ namespace BTOptimizer
 
         private void ApplyBoost(bool full)
         {
+            if (full && !OffreProMachine.Demande(this, FonctionPro.PresetEsport)) return;
             System.Collections.Generic.List<Tweak> list;
             try { list = full ? FullBoostList() : Catalog.All().Where(t => t.Recommended).ToList(); }
             catch { return; }

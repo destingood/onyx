@@ -1,0 +1,79 @@
+titre: Jeu qui saccade sur PC : trouve la cause en 3 questions
+description: Ton jeu saccade malgré un bon nombre d'images par seconde ? Réponds à trois questions pour classer les neuf causes courantes et savoir quoi essayer.
+h1: Mon jeu saccade : par où commencer ?
+court: Le moment où ça saccade donne la meilleure piste. Au premier passage : les shaders. Après dix minutes : la chaleur ou la mémoire. En ligne seulement : le réseau. Avec un son qui grésille : un pilote.
+menu: Diagnostic des saccades
+suite: optimiser-windows-pour-jouer, reduire-input-lag, hags-activer-ou-desactiver
+maj: 2026-12-27
+type: WebPage
+---
+<div class="outil" id="questions-saccades" hidden>
+  <fieldset><legend>Quand est-ce que ça saccade ?</legend><div class="rang">
+    <button class="puce" type="button" data-question="moment" data-reponse="premier">Au premier passage dans un lieu</button>
+    <button class="puce" type="button" data-question="moment" data-reponse="duree">Après dix minutes de jeu ou plus</button>
+    <button class="puce" type="button" data-question="moment" data-reponse="action">Quand il y a beaucoup d'action</button>
+    <button class="puce" type="button" data-question="moment" data-reponse="enligne">En ligne seulement</button>
+    <button class="puce" type="button" data-question="moment" data-reponse="hasard">N'importe quand</button></div></fieldset>
+  <fieldset><legend>Depuis quand ?</legend><div class="rang">
+    <button class="puce" type="button" data-question="depuis" data-reponse="pilote">Depuis une mise à jour</button>
+    <button class="puce" type="button" data-question="depuis" data-reponse="reglage">Depuis des réglages ou un script</button>
+    <button class="puce" type="button" data-question="depuis" data-reponse="unjeu">Dans un seul jeu</button>
+    <button class="puce" type="button" data-question="depuis" data-reponse="toujours">Depuis toujours</button></div></fieldset>
+  <fieldset><legend>Un autre signe ?</legend><div class="rang">
+    <button class="puce" type="button" data-question="signe" data-reponse="son">Le son grésille</button>
+    <button class="puce" type="button" data-question="signe" data-reponse="stable">Le compteur d'images reste stable</button>
+    <button class="puce" type="button" data-question="signe" data-reponse="ecrans">J'ai plusieurs écrans</button>
+    <button class="puce" type="button" data-question="signe" data-reponse="bruit">Les ventilateurs s'emballent</button>
+    <button class="puce" type="button" data-question="signe" data-reponse="fond">Un enregistrement ou une surcouche tourne</button></div></fieldset>
+  <p id="conclusion" aria-live="polite" style="margin-top:26px"></p>
+  <div class="rang"><button class="bouton" id="voir-pistes" type="button">Voir les pistes</button> <button class="lien" id="recommencer" type="button" hidden>Recommencer</button></div>
+</div>
+
+<section id="pistes">
+<h2>Les neuf causes courantes</h2>
+<p class="doux" style="margin:12px 0 24px">Ce sont des pistes, pas un verdict : le classement vient de tes réponses, rien n'est mesuré sur ton PC. Essaie une seule chose à la fois et coche ce que tu as déjà tenté.</p>
+<ol class="pistes">
+<li id="shaders" data-si="premier:4 unjeu:1 pilote:1"><p class="rangpiste"></p><h3>Le jeu prépare ses shaders</h3>
+<p>Un effet affiché pour la première fois doit parfois être compilé par le pilote. Epic indique que cela peut prendre 100 millisecondes ou plus : tu vois un à-coup, une seule fois par effet.</p>
+<p><b>À essayer :</b> laisse finir la préparation des shaders au menu, puis rejoue le même passage. Si l'à-coup a disparu au deuxième passage, c'était ça. Il peut revenir après une mise à jour du pilote ou du jeu.</p>
+<p class="source">Source : <a href="https://dev.epicgames.com/documentation/unreal-engine/avoiding-runtime-shader-compilation-in-unreal-engine" rel="noopener">Epic Games, compilation des shaders</a></p>
+<label class="coche"><input type="checkbox"><span>Déjà essayé</span></label></li>
+<li id="chaleur" data-si="duree:3 bruit:3 action:1"><p class="rangpiste"></p><h3>Le PC chauffe et ralentit</h3>
+<p>Un processeur ou une carte graphique trop chaud baisse sa vitesse pour se protéger. Les images ralentissent après quelques minutes, puis reviennent quand le PC refroidit.</p>
+<p><b>À essayer :</b> relève les températures pendant une partie, dépoussière les entrées d'air, surélève un portable. Plafonner les images réduit aussi la chaleur.</p>
+<label class="coche"><input type="checkbox"><span>Déjà essayé</span></label></li>
+<li id="memoire" data-si="duree:3 premier:1 unjeu:1 hasard:1"><p class="rangpiste"></p><h3>La mémoire est pleine</h3>
+<p>Quand la mémoire vive ou celle de la carte graphique déborde, le jeu va chercher ses données plus loin, et chaque aller-retour peut se voir.</p>
+<p><b>À essayer :</b> baisse d'abord la qualité des textures d'un cran. Ferme le navigateur, puis regarde l'onglet Performances du Gestionnaire des tâches pendant la partie.</p>
+<label class="coche"><input type="checkbox"><span>Déjà essayé</span></label></li>
+<li id="processeur" data-si="action:4 toujours:1"><p class="rangpiste"></p><h3>Le processeur est à la limite</h3>
+<p>Beaucoup de joueurs ou d'objets à l'écran chargent surtout le processeur. Signe typique : baisser la résolution ne change presque rien.</p>
+<p><b>À essayer :</b> baisse la distance d'affichage, la foule et les ombres, puis plafonne les images à une valeur que ton PC tient partout. Une moyenne plus basse mais régulière est plus agréable.</p>
+<label class="coche"><input type="checkbox"><span>Déjà essayé</span></label></li>
+<li id="fond" data-si="fond:5 hasard:1"><p class="rangpiste"></p><h3>Un enregistrement ou une surcouche tourne en fond</h3>
+<p>Xbox reconnaît que l'enregistrement en arrière-plan peut réduire les performances d'un jeu. Les surcouches de discussion et de capture s'ajoutent à l'image de la même façon.</p>
+<p><b>À essayer :</b> coupe l'enregistrement dans Paramètres, Jeux, Captures, puis désactive les surcouches une par une.</p>
+<p class="source">Source : <a href="https://support.xbox.com/en-US/help/games-apps/game-setup-and-play/adjust-capture-settings-windows-10" rel="noopener">Xbox, réglages de capture</a></p>
+<label class="coche"><input type="checkbox"><span>Déjà essayé</span></label></li>
+<li id="reseau" data-si="enligne:5 stable:2"><p class="rangpiste"></p><h3>C'est la connexion, pas l'image</h3>
+<p>Si les personnages se téléportent alors que le compteur d'images reste stable, le problème vient du réseau ou du serveur. Aucun réglage graphique n'y changera rien.</p>
+<p><b>À essayer :</b> branche un câble à la place du Wi-Fi, coupe les téléchargements de la maison, et compare avec un autre serveur ou un autre jeu.</p>
+<label class="coche"><input type="checkbox"><span>Déjà essayé</span></label></li>
+<li id="pilote" data-si="son:5 hasard:2"><p class="rangpiste"></p><h3>Un pilote bloque le processeur par moments</h3>
+<p>Un pilote réseau, audio ou de périphérique peut retenir un cœur trop longtemps. Le son qui grésille en même temps que l'image se fige est le signe le plus parlant.</p>
+<p><b>À essayer :</b> mets à jour les pilotes réseau et audio depuis le site du fabricant de la carte mère, puis débranche les périphériques USB inutiles. ONYX mesure ces retards et nomme le pilote en cause, gratuitement.</p>
+<label class="coche"><input type="checkbox"><span>Déjà essayé</span></label></li>
+<li id="affichage" data-si="stable:3 ecrans:3"><p class="rangpiste"></p><h3>L'écran et le jeu ne sont pas en rythme</h3>
+<p>Sans fréquence variable, un jeu à 90 images par seconde sur un écran 144 Hz paraît irrégulier même si son compteur est stable. À plusieurs écrans, un défaut d'affichage de Windows peut aussi causer des scintillements.</p>
+<p><b>À essayer :</b> active G-SYNC ou FreeSync, puis un <a href="../reduire-input-lag/#calcul-du-plafond">plafond d'images</a> adapté. À plusieurs écrans, essaie avec un seul branché. Si c'est mieux, lis l'avis sur <a href="../reglages-windows-gaming/#mpo_off">MPO</a>.</p>
+<label class="coche"><input type="checkbox"><span>Déjà essayé</span></label></li>
+<li id="changement" data-si="reglage:5 pilote:4 unjeu:1"><p class="rangpiste"></p><h3>Une mise à jour ou un réglage récent</h3>
+<p>Si tout allait bien avant, ce qui a changé est le premier suspect : pilote graphique, Windows, jeu, ou script d'optimisation.</p>
+<p><b>À essayer :</b> reviens au pilote graphique d'avant. Si tu as lancé un script, passe ses réglages dans <a href="../reglages-windows-gaming/">le vérificateur</a> et remets d'abord ceux qui peuvent nuire.</p>
+<label class="coche"><input type="checkbox"><span>Déjà essayé</span></label></li>
+</ol>
+</section>
+
+<h2>Rien n'a marché ?</h2>
+<p>Note le moment exact où ça saccade et ce qui tourne en même temps. Essaie un autre jeu : si le défaut n'existe que dans un seul, cherche du côté de ce jeu et de ses dernières mises à jour. Si tous les jeux sont touchés, ONYX peut enregistrer une partie et montrer les images lentes avec ce qui se passait autour. Les diagnostics et les mesures sont gratuits.</p>
+<p><a class="bouton plein" href="../telecharger/">Télécharger ONYX</a></p>

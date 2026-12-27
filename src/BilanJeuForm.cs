@@ -136,7 +136,7 @@ namespace BTOptimizer
             try { if (!string.IsNullOrEmpty(dossier)) dossier = System.IO.Directory.CreateDirectory(System.IO.Path.Combine(dossier, "ONYX")).FullName; } catch { }
             using (var d = new SaveFileDialog
             {
-                Title = "Enregistrer la carte du bilan", Filter = "Image PNG|*.png", DefaultExt = "png", AddExtension = true,
+                Title = Langue.T("Enregistrer la carte du bilan"), Filter = Langue.Filtre("Image PNG|*.png"), DefaultExt = "png", AddExtension = true,
                 FileName = BilanJeu.NomImage(_jours, _maintenant), InitialDirectory = dossier ?? ""
             })
             {

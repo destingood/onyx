@@ -72,6 +72,8 @@ namespace BTOptimizer
                 O("match", "Prêt pour le match ?", "Réseau, pilote et téléchargements contrôlés avant de jouer. Ne modifie rien.", "tournoi ping"),
                 O("compteur", "Compteur en jeu", "FPS, températures et minuteur affichés par-dessus le jeu.", "overlay"),
                 O("reticule", "Réticule", "Un viseur affiché au centre de l'écran.", "crosshair viseur"),
+                O("sensibilite", "Convertir ma sensibilité", "Garde le même geste de souris d'un jeu à l'autre.", "souris distance tour dpi réel mesurer edpi viser"),
+                O("visee", "Entraînement à la visée", "Cibles et suivi pendant 60 secondes, avec la sensibilité de ton jeu.", "aim trainer viser souris precision"),
                 O("manette", "Test de la manette", "Vérifie qu'elle est détectée et que les sticks répondent.", "xbox controller"),
                 O("applis", "Bibliothèques et applis de jeu", "Installe ce qui manque pour lancer un jeu, et les outils utiles.", "directx visual c++ github"),
                 O("prerequis", "Prérequis automatiques", "Repère les composants absents et les installe pour toi.", "directx visual c++"),
@@ -116,6 +118,7 @@ namespace BTOptimizer
                 O("nettoyage-applis", "Nettoyage par application", "Les caches de chaque logiciel, avec les règles winapp2.", "espace place"),
                 O("gros-fichiers", "Gros fichiers", "Vidéos et archives qui prennent de la place.", "espace"),
                 O("applis-lourdes", "Applications les plus lourdes", "Celles qui occupent le plus de place, et leur désinstallation.", "espace"),
+                O("restes", "Restes d'applications", "Dossiers et clés laissés par ce que tu as désinstallé depuis ONYX.", "desinstaller residus corbeille registre"),
                 O("dormants", "Jeux dormants", "Les jeux que tu ne lances plus et la place qu'ils prennent.", "espace"),
                 O("disques", "Santé des disques", "SSD ou disque dur, usure, espace libre et jeux installés.", "ssd hdd smart"),
                 O("vitesse-disques", "Disque le plus rapide", "Mesure tes disques pour savoir où mettre tes jeux.", "ssd vitesse"),
@@ -139,6 +142,7 @@ namespace BTOptimizer
                 O("applis-windows", "Retirer des applis Windows", "Les applications livrées avec Windows dont tu ne te sers pas.", "bloatware debloat"),
                 O("souris", "Fréquence de la souris", "Mesure combien de fois par seconde elle répond.", "hz polling 1000"),
                 O("audio", "Audio et enceintes", "Sortie, format et réglages du son.", "casque micro"),
+                O("surcouches", "Surcouches de jeu", "Steam, Xbox, Discord et NVIDIA par-dessus tes jeux : ce qui est actif, et comment le couper.", "overlay game bar conflit"),
                 O("discord", "Discord en jeu", "Ce qui pèse pendant la partie, et comment l'alléger.", "vocal"),
                 O("serveurs-discord", "Mes serveurs Discord", "Garde tes liens d'invitation sous la main."),
                 O("licence", "Licence Windows", "Activation et clé fournie avec le PC.", "oem cle"),
@@ -178,7 +182,7 @@ namespace BTOptimizer
                 foreach (Outil o in c.Outils)
                 {
                     if (mots.Length == 0 && vue == Essentiel && Array.IndexOf(Essentiels, o.Id) < 0) continue;
-                    string texte = RangementApplis.Plat(o.Nom + " " + o.Aide + " " + o.Mots + " " + c.Nom);
+                    string texte = RangementApplis.Plat(Langue.Deux(o.Nom) + " " + Langue.Deux(o.Aide) + " " + o.Mots + " " + Langue.Deux(c.Nom));
                     if (Array.TrueForAll(mots, m => texte.Contains(m))) gardes.Add(o);
                 }
                 if (gardes.Count > 0) r.Add(new Section { Categorie = c, Outils = gardes });

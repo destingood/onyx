@@ -41,6 +41,7 @@ namespace BTOptimizer
         public override void OnShown()
         {
             _simple = VueMachine.Actuelle == Vue.Simple;
+            MarquePro();
             PoseVue();
         }
 
@@ -140,7 +141,7 @@ namespace BTOptimizer
             _bSur.Click += (s, e) => Batch(t => t.Sur, true, "Sûr — annulable à l'identique");
             _tip.SetToolTip(_bSur, "Seulement des réglages sans effet de bord, annulables à l'identique, au gain mesuré ou sans enjeu de performance.");
             _bEsport = OnyxDesign.Button("eSport"); _bEsport.Height = 30; _bEsport.Width = 82; _bEsport.ForeColor = FpsUi.Gold;
-            _bEsport.Click += (s, e) => Batch(t => t.Esport, true, "eSport");
+            _bEsport.Click += (s, e) => { if (OffreProMachine.Demande(FindForm(), FonctionPro.PresetEsport)) Batch(t => t.Esport, true, "eSport"); MarquePro(); };
             // Seulement ce qu'ONYX a posé : réécrire tout le catalogue écraserait des réglages que l'utilisateur a faits lui-même.
             _bReset = OnyxDesign.Button("Tout rétablir"); _bReset.Height = 30; _bReset.Width = 108; _bReset.ForeColor = FpsUi.Err;
             _bReset.Click += (s, e) => ToutRetablir();
@@ -157,6 +158,7 @@ namespace BTOptimizer
             _bProve.Click += (s, e) =>
             {
                 using (var f = new PreuveForm(_tweaks)) f.ShowDialog(FindForm());
+                MarquePro();
                 try { AppStats.Invalidate(); } catch { }
                 RefreshStatesAsync();
             };
@@ -165,6 +167,7 @@ namespace BTOptimizer
             _bCompet.Click += (s, e) =>
             {
                 using (var f = new CompetitionForm(_tweaks)) f.ShowDialog(FindForm());
+                MarquePro();
                 try { AppStats.Invalidate(); } catch { }
                 RefreshStatesAsync();
             };
@@ -175,13 +178,26 @@ namespace BTOptimizer
         }
 
         // Auto-tune : détecte le matériel et applique la sélection adaptée (niveau équilibré).
+        // « PRO » sur les boutons fermés : on sait avant de cliquer. Relu à chaque affichage, une clé peut venir d'être saisie.
+        private void MarquePro()
+        {
+            string s = OffreProMachine.Permis(FonctionPro.PresetEsport) ? "" : " · PRO";
+            int plus = s.Length > 0 ? 42 : 0;
+            if (LangueMachine.Origine(_bEsport) == "eSport" + s) return;
+            _bEsport.Text = "eSport" + s; _bEsport.Width = 82 + plus;
+            _bProve.Text = "Optimiser et mesurer" + s; _bProve.Width = 172 + plus;
+            _bCompet.Text = "🏁 Compétition" + s; _bCompet.Width = 130 + plus;
+            _choisis = null;   // la sélection automatique dépend de l'offre
+            DoLayout();
+        }
+
         private void ApplyAuto()
         {
             Cursor = Cursors.WaitCursor;
             Task.Run(() =>
             {
                 var ids = new HashSet<string>();
-                try { HwProfile hw = Hardware.Detect(); ids = Hardware.AutoTuneIds(_tweaks, hw, Hardware.LevelBalanced); } catch { }
+                try { HwProfile hw = Hardware.Detect(); ids = OffreProMachine.Ouverts(Hardware.AutoTuneIds(_tweaks, hw, Hardware.LevelBalanced), _tweaks); } catch { }
                 try { BeginInvoke((Action)(() => { Cursor = Cursors.Default; Batch(t => ids.Contains(t.Id), true, "Auto — adapté à ton PC"); })); } catch { }
             });
         }
@@ -389,6 +405,7 @@ namespace BTOptimizer
 
         private void OnToggle(Tweak t, bool apply)
         {
+            if (apply && OffrePro.ReglagePro(t.Id) && !OffreProMachine.Demande(FindForm(), FonctionPro.ProfilsJeu)) { _liste.Etat(t.Id, false); return; }
             _liste.Occupe(t.Id, true);
             var list = new List<Tweak>(); list.Add(t);
             Task.Run(() =>
@@ -426,7 +443,7 @@ namespace BTOptimizer
                 {
                     // Sélection prudente : celle du bouton « Tout optimiser », sans ce qui a déjà cassé des jeux ou des boutiques.
                     if (choisis == null)
-                        try { choisis = Hardware.OneClickIds(_tweaks, Hardware.Detect(), Hardware.LevelBalanced); }
+                        try { choisis = OffreProMachine.Ouverts(Hardware.OneClickIds(_tweaks, Hardware.Detect(), Hardware.LevelBalanced), _tweaks); }
                         catch (Exception ex) { Host.Log("Sélection pour ce PC impossible : " + ex.Message, 3); }
                     if (choisis != null) snapshot = VueReglages.De(null, _tweaks, choisis);
                 }

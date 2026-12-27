@@ -1,3 +1,6 @@
+> **Document périmé (27/12/2026).** Il décrit l'ancienne offre « tout gratuit ». L'offre actuelle est dans `marketing/site/index.html`
+> et `docs/MONETISATION.md`. Relire et corriger chaque texte avant de publier : prix, nombre de réglages, « compatible anticheat ».
+
 # Plan de lancement — faire connaître l'app (100 % gratuite)
 
 Objectif : passer de « produit fini » à « premiers utilisateurs », avec le minimum de frais

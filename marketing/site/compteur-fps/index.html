@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compteur de FPS en jeu, avec températures et 1 % low</title>
+<meta name="description" content="Affiche les FPS, le 1 % low, les températures et la mémoire vidéo par-dessus ton jeu. Compteur gratuit, sans injection, inclus dans ONYX.">
+<link rel="canonical" href="https://onyx-optimiseur.pages.dev/compteur-fps/">
+<link rel="alternate" hreflang="fr" href="https://onyx-optimiseur.pages.dev/compteur-fps/">
+<link rel="alternate" hreflang="en" href="https://onyx-optimiseur.pages.dev/en/fps-counter/">
+<link rel="alternate" hreflang="x-default" href="https://onyx-optimiseur.pages.dev/en/fps-counter/">
+<meta property="og:title" content="Compteur de FPS en jeu, avec températures et 1 % low">
+<meta property="og:description" content="Affiche les FPS, le 1 % low, les températures et la mémoire vidéo par-dessus ton jeu. Compteur gratuit, sans injection, inclus dans ONYX.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://onyx-optimiseur.pages.dev/compteur-fps/">
+<meta property="og:site_name" content="ONYX">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:image" content="https://onyx-optimiseur.pages.dev/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ONYX, optimiseur Windows pour joueurs">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B0A09">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icone.png">
+<link rel="alternate" type="application/rss+xml" title="ONYX : nouveautés" href="../flux.xml">
+<link rel="stylesheet" href="../site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://onyx-optimiseur.pages.dev/#onyx","name":"ONYX","url":"https://onyx-optimiseur.pages.dev/","logo":"https://onyx-optimiseur.pages.dev/icone.png"},{"@type":"WebPage","@id":"https://onyx-optimiseur.pages.dev/compteur-fps/#page","url":"https://onyx-optimiseur.pages.dev/compteur-fps/","name":"Vois ce que fait ton PC pendant que tu joues","description":"Affiche les FPS, le 1 % low, les températures et la mémoire vidéo par-dessus ton jeu. Compteur gratuit, sans injection, inclus dans ONYX.","inLanguage":"fr","dateModified":"2026-12-27","image":"https://onyx-optimiseur.pages.dev/partage.png","publisher":{"@id":"https://onyx-optimiseur.pages.dev/#onyx"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ONYX","item":"https://onyx-optimiseur.pages.dev/"},{"@type":"ListItem","position":2,"name":"Compteur FPS","item":"https://onyx-optimiseur.pages.dev/compteur-fps/"}]},{"@type":"FAQPage","@id":"https://onyx-optimiseur.pages.dev/compteur-fps/#questions","inLanguage":"fr","mainEntity":[{"@type":"Question","name":"C\u0027est quoi le 1 % low\u00A0?","acceptedAnswer":{"@type":"Answer","text":"C\u0027est le débit pendant les 1 % d\u0027images les plus lentes. Deux PC à 140 FPS de moyenne peuvent donner une sensation très différente si l\u0027un tombe à 50 et l\u0027autre à 110."}},{"@type":"Question","name":"Le compteur ralentit-il le jeu\u00A0?","acceptedAnswer":{"@type":"Answer","text":"Il a un coût, comme tout programme ouvert. Pour comparer deux réglages au plus juste, utilise « Comparer mes FPS » et laisse les mêmes programmes ouverts."}},{"@type":"Question","name":"Faut-il MSI Afterburner ou RTSS\u00A0?","acceptedAnswer":{"@type":"Answer","text":"Non. ONYX n\u0027en dépend pas."}},{"@type":"Question","name":"Peut-on le masquer vite\u00A0?","acceptedAnswer":{"@type":"Answer","text":"Oui, avec un raccourci. Le minuteur et le chronomètre ont aussi le leur."}}]}]}</script>
+<script>document.documentElement.classList.add('anime');</script>
+<script src="../site.js" defer></script>
+</head>
+<body data-page="compteur-fps" data-version="16.28">
+<a class="saut" href="#contenu">Aller au contenu</a>
+
+<div class="barre">
+  <div class="large">
+    <a class="marque" href="../" aria-label="ONYX, accueil">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 2h12l8 8v12l-8 8H10l-8-8V10z" fill="none" stroke="#E3B75C" stroke-width="2.6" stroke-linejoin="round"/><path d="M7 17h4l3-7 4 12 3-5h4" fill="none" stroke="#E3B75C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ONYX
+    </a>
+    <nav class="liens" aria-label="Principal">
+      <a href="../fonctionnalites/">Fonctions</a>
+      <a href="../jeux/">Jeux</a>
+      <a href="../#tests">Tests</a>
+      <a href="../#guides">Guides</a>
+      <a href="../tarifs/">Tarifs</a>
+      <a href="../nouveautes/" data-suivi>Nouveautés</a>
+      <a class="bouton plein" href="../telecharger/">Télécharger</a>
+    </nav>
+    <a class="langue" href="../en/fps-counter/" hreflang="en" lang="en">English</a>
+    <details class="menu"><summary>Menu</summary><ul>
+<li class="choix-langue"><a class="langue" href="../en/fps-counter/" hreflang="en" lang="en">English</a></li>
+<li><a href="../">Accueil</a></li>
+<li class="part">ONYX</li>
+<li><a href="../telecharger/">Télécharger ONYX</a></li>
+<li><a href="../fonctionnalites/">Toutes les fonctions</a></li>
+<li><a href="../tarifs/">Tarifs détaillés</a></li>
+<li><a href="../nouveautes/">Nouveautés</a></li>
+<li><a href="../confiance/">Sécurité et confiance</a></li>
+<li><a href="../aide/">Aide et dépannage</a></li>
+<li class="part">Fonctions</li>
+<li><a href="../diagnostic-pc-gaming/">Diagnostic du PC</a></li>
+<li><a href="../mode-jeu/">Mode jeu</a></li>
+<li><a href="../compteur-fps/" aria-current="page">Compteur FPS</a></li>
+<li><a href="../copilote/">Copilote</a></li>
+<li><a href="../overclocking-carte-graphique/">Overclocking</a></li>
+<li><a href="../temperatures-pc/">Températures</a></li>
+<li><a href="../pilote-graphique/">Pilote graphique</a></li>
+<li><a href="../guide-bios/">Guide du BIOS</a></li>
+<li><a href="../nettoyer-pc-gaming/">Nettoyer le PC</a></li>
+<li><a href="../disques-jeux/">Disques et jeux</a></li>
+<li><a href="../logiciels-pour-jouer/">Logiciels pour jouer</a></li>
+<li><a href="../viseur-a-l-ecran/">Viseur à l'écran</a></li>
+<li><a href="../filtre-couleur-jeu/">Filtre de couleur</a></li>
+<li class="part">Outils gratuits</li>
+<li><a href="../entrainement-visee/">Entraînement à la visée</a></li>
+<li><a href="../test-hz-ecran/">Test des Hz de l'écran</a></li>
+<li><a href="../test-souris-hz/">Test de la souris</a></li>
+<li><a href="../convertisseur-sensibilite/">Convertir sa sensibilité</a></li>
+<li><a href="../processeur-ou-carte-graphique/">Processeur ou carte ?</a></li>
+<li><a href="../reglages-windows-gaming/">Vérifier un réglage</a></li>
+<li><a href="../diagnostic-saccades/">Diagnostic des saccades</a></li>
+<li class="part">Jeux</li>
+<li><a href="../jeux/">Tes jeux</a></li>
+<li><a href="../optimiser-fortnite/">Optimiser Fortnite</a></li>
+<li><a href="../optimiser-valorant/">Optimiser VALORANT</a></li>
+<li><a href="../optimiser-counter-strike-2/">Optimiser Counter-Strike 2</a></li>
+<li><a href="../optimiser-warzone/">Optimiser Warzone</a></li>
+<li><a href="../optimiser-apex-legends/">Optimiser Apex Legends</a></li>
+<li><a href="../optimiser-rocket-league/">Optimiser Rocket League</a></li>
+<li class="part">Guides</li>
+<li><a href="../optimiser-windows-pour-jouer/">Guide complet</a></li>
+<li><a href="../reduire-input-lag/">Réduire l'input lag</a></li>
+<li><a href="../plan-alimentation-gaming/">Plan d'alimentation</a></li>
+<li><a href="../hags-activer-ou-desactiver/">HAGS</a></li>
+<li><a href="../isolation-du-noyau-jeux/">Isolation du noyau</a></li>
+<li class="part">Comparatifs</li>
+<li><a href="../comparatif-optimiseurs-windows/">Comparatif</a></li>
+<li><a href="../alternative-fpsdoctor/">ONYX ou FPSDoctor</a></li>
+<li><a href="../alternative-razer-cortex/">ONYX ou Razer Cortex</a></li>
+<li><a href="../alternative-process-lasso/">ONYX ou Process Lasso</a></li>
+<li><a href="../alternative-hone/">ONYX ou Hone</a></li>
+<li><a href="../alternative-winutil/">ONYX ou WinUtil</a></li>
+<li class="part">Blog</li>
+<li><a href="../blog/">Le blog</a></li>
+<li><a href="../mesurer-ses-fps/">Mesurer ses FPS</a></li>
+<li><a href="../gain-fps-promis/">Les gains de FPS promis</a></li>
+<li><a href="../reglages-inutiles-windows/">Six réglages inutiles</a></li>
+<li><a href="../reglages-annules-mise-a-jour-windows/">Réglages annulés par Windows</a></li>
+<li><a href="../windows-10-pour-jouer/">Jouer sur Windows 10</a></li>
+</ul></details>
+  </div>
+</div>
+
+<main id="contenu" class="page large pleine">
+  <header class="entete">
+    <nav class="fil" aria-label="Fil d'Ariane"><a href="../">Accueil</a> <span aria-hidden="true">/</span> <span aria-current="page">Compteur FPS</span></nav>
+    <h1 data-vue>Vois ce que fait ton PC pendant que tu joues</h1>
+    <p class="court" data-vue style="--rang:1">Une moyenne de FPS cache les à-coups. Le compteur d'ONYX montre aussi le 1 % low, les températures et la mémoire vidéo.</p>
+    <p class="date">Vérifié le <time datetime="2026-12-27">27 décembre 2026</time></p>
+  </header>
+
+  <div class="corps">
+<figure class="demo" data-demo data-pas="3">
+<div class="fen" aria-hidden="true"><p class="fen-titre"><span>Compteur en jeu</span></p><div class="fen-corps vue">
+<svg class="paysage" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D2B45"/><stop offset=".55" stop-color="#8C5A56"/><stop offset="1" stop-color="#E9A866"/></linearGradient></defs><path fill="url(#ciel)" d="M0 0h800v300H0z"/><circle cx="560" cy="205" r="34" fill="#FFE2AE"/><path fill="#5B4A5C" d="M0 235l90-60 70 45 110-95 130 105 90-50 120 70 90-45 100 55v110H0z"/><path fill="#3E4A45" d="M0 290l160-30 200 26 180-32 260 34v162H0z"/><path fill="#2B332E" d="M0 340l250-22 260 26 290-24v130H0z"/><path fill="#6E5A44" d="M96 214h96v116H96z"/><path fill="#8A7154" d="M96 214h96l-14-20h-68z"/><path fill="#F5C777" d="M112 236h20v24h-20zM154 236h20v24h-20z"/><path fill="#4B5A62" d="M604 246h120v92H604z"/><path fill="#63757E" d="M604 246h120l12-14H592z"/><path fill="#C8553D" d="M392 262h18v44h-18zM388 306h9v30h-9zM405 306h9v30h-9z"/><circle cx="401" cy="252" r="9" fill="#E8B28D"/></svg><div class="panneau" style="right:auto;left:16px;bottom:auto;top:16px;width:210px"><div class="" style="display:flex;justify-content:space-between"><span>FPS</span><b class="bon">141</b></div><div class="" style="display:flex;justify-content:space-between"><span>1 % low</span><b class="moyen">96</b></div><div class="d2" style="display:flex;justify-content:space-between"><span>Carte</span><b class="bon">68 °C</b></div><div class="d2" style="display:flex;justify-content:space-between"><span>Processeur</span><b class="bon">61 °C</b></div><div class="d2" style="display:flex;justify-content:space-between"><span>Mémoire vidéo</span><b class="">6,2 Go</b></div><div class="d3" style="display:flex;justify-content:space-between"><span>Minuteur</span><b class="">12:40</b></div></div>
+</div></div>
+<ol class="demo-pas">
+<li><b>Active le compteur</b><span>FPS et 1 % low s'affichent en haut de l'écran.</span></li>
+<li><b>Ajoute tes lignes</b><span>Températures, mémoire vidéo, puissance, réseau.</span></li>
+<li><b>Joue</b><span>Les couleurs changent quand une valeur mérite ton attention.</span></li>
+</ol>
+<figcaption>Démonstration dessinée, avec des données d'exemple.</figcaption>
+</figure>
+<ul class="atouts">
+<li><h2>Le 1 % low, pas que la moyenne</h2><p>Il montre les images les plus lentes. C'est lui qui baisse quand le jeu accroche.</p></li>
+<li><h2>Aucune injection</h2><p>ONYX lit les événements que Windows publie. Rien n'entre dans le jeu.</p></li>
+<li><h2>Jamais dans tes pattes</h2><p>Le bloc laisse passer les clics. Tu le mets en colonne ou sur une ligne.</p></li>
+</ul>
+<h2 id="lire">Lire les chiffres</h2>
+<div class="defile"><table class="tableau"><thead><tr><th scope="col">Ce que tu vois</th><th scope="col">Ce que ça veut dire</th><th scope="col">Quoi faire</th></tr></thead><tbody>
+<tr><th scope="row">FPS haut, 1 % low très bas</th><td>Le jeu accroche par moments</td><td><a href="../diagnostic-saccades/">Chercher la cause des saccades</a></td></tr>
+<tr><th scope="row">FPS bloqués à 60</th><td>Une limite ou un écran mal réglé</td><td><a href="../test-hz-ecran/">Vérifier les Hz de l'écran</a></td></tr>
+<tr><th scope="row">FPS en baisse après dix minutes</th><td>Un composant chauffe peut-être</td><td><a href="../temperatures-pc/">Regarder les températures</a></td></tr>
+<tr><th scope="row">Mémoire vidéo pleine</th><td>Les textures dépassent la carte</td><td>Baisser la qualité des textures d'un cran</td></tr>
+</tbody></table></div>
+<h2 id="dans-onyx">Où le trouver dans ONYX</h2>
+<p class="dans-onyx" data-outil="compteur"><b>Compteur en jeu</b><span>FPS, temp&#233;ratures et minuteur affich&#233;s par-dessus le jeu.</span></p>
+<p class="dans-onyx" data-outil="fps-direct"><b>FPS en direct</b><span>Les images par seconde du jeu ouvert, et leur r&#233;gularit&#233;.</span></p>
+<p class="dans-onyx" data-outil="bench-fps"><b>Comparer mes FPS</b><span>Mesure avant et apr&#232;s un r&#233;glage pour savoir s'il a servi.</span></p>
+<h2 id="limites">Les limites</h2>
+<ul>
+<li>En plein écran exclusif, le compteur est caché par le jeu. Passe en plein écran sans bordure.</li>
+<li>La vitesse des ventilateurs du processeur et du boîtier n'est pas proposée : il faudrait un pilote, et ONYX n'en installe pas.</li>
+<li>Selon ta carte, certaines lignes restent vides. ONYX n'affiche pas une valeur qu'il n'a pas lue.</li>
+</ul>
+<h2 id="questions">Questions</h2>
+<details class="question"><summary>C'est quoi le 1 % low&nbsp;?</summary><p>C'est le débit pendant les 1 % d'images les plus lentes. Deux PC à 140 FPS de moyenne peuvent donner une sensation très différente si l'un tombe à 50 et l'autre à 110.</p></details>
+<details class="question"><summary>Le compteur ralentit-il le jeu&nbsp;?</summary><p>Il a un coût, comme tout programme ouvert. Pour comparer deux réglages au plus juste, utilise « Comparer mes FPS » et laisse les mêmes programmes ouverts.</p></details>
+<details class="question"><summary>Faut-il MSI Afterburner ou RTSS&nbsp;?</summary><p>Non. ONYX n'en dépend pas.</p></details>
+<details class="question"><summary>Peut-on le masquer vite&nbsp;?</summary><p>Oui, avec un raccourci. Le minuteur et le chronomètre ont aussi le leur.</p></details>
+<p><a class="bouton plein" href="../telecharger/">Télécharger gratuitement</a></p>
+  </div>
+</main>
+
+<section class="suite" aria-labelledby="suite">
+  <div class="large">
+    <h2 id="suite">À lire ensuite</h2>
+    <ul>
+<li><a href="../temperatures-pc/"><b>Températures</b><span>Ta carte graphique ralentit-elle à cause de la chaleur ou de l'alimentation ? ONYX lit la température, la fréquence et la raison donnée par le pilote.</span></a></li>
+<li><a href="../diagnostic-saccades/"><b>Diagnostic des saccades</b><span>Ton jeu saccade malgré un bon nombre d'images par seconde ? Réponds à trois questions pour classer les neuf causes courantes et savoir quoi essayer.</span></a></li>
+<li><a href="../processeur-ou-carte-graphique/"><b>Processeur ou carte ?</b><span>Note deux chiffres pendant une partie et sache si ton processeur ou ta carte graphique bride tes images par seconde, et quoi régler avant d'acheter.</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="large">
+    <span>© ONYX</span>
+    <div>
+      <nav class="plan" aria-label="Toutes les pages">
+<div class="groupe"><p>ONYX</p><ul>
+<li><a href="../telecharger/">Télécharger ONYX</a></li>
+<li><a href="../fonctionnalites/">Toutes les fonctions</a></li>
+<li><a href="../tarifs/">Tarifs détaillés</a></li>
+<li><a href="../nouveautes/">Nouveautés</a></li>
+<li><a href="../confiance/">Sécurité et confiance</a></li>
+<li><a href="../aide/">Aide et dépannage</a></li>
+</ul></div>
+<div class="groupe"><p>Fonctions</p><ul>
+<li><a href="../diagnostic-pc-gaming/">Diagnostic du PC</a></li>
+<li><a href="../mode-jeu/">Mode jeu</a></li>
+<li><a href="../compteur-fps/" aria-current="page">Compteur FPS</a></li>
+<li><a href="../copilote/">Copilote</a></li>
+<li><a href="../overclocking-carte-graphique/">Overclocking</a></li>
+<li><a href="../temperatures-pc/">Températures</a></li>
+<li><a href="../pilote-graphique/">Pilote graphique</a></li>
+<li><a href="../guide-bios/">Guide du BIOS</a></li>
+<li><a href="../nettoyer-pc-gaming/">Nettoyer le PC</a></li>
+<li><a href="../disques-jeux/">Disques et jeux</a></li>
+<li><a href="../logiciels-pour-jouer/">Logiciels pour jouer</a></li>
+<li><a href="../viseur-a-l-ecran/">Viseur à l'écran</a></li>
+<li><a href="../filtre-couleur-jeu/">Filtre de couleur</a></li>
+</ul></div>
+<div class="groupe"><p>Outils gratuits</p><ul>
+<li><a href="../entrainement-visee/">Entraînement à la visée</a></li>
+<li><a href="../test-hz-ecran/">Test des Hz de l'écran</a></li>
+<li><a href="../test-souris-hz/">Test de la souris</a></li>
+<li><a href="../convertisseur-sensibilite/">Convertir sa sensibilité</a></li>
+<li><a href="../processeur-ou-carte-graphique/">Processeur ou carte ?</a></li>
+<li><a href="../reglages-windows-gaming/">Vérifier un réglage</a></li>
+<li><a href="../diagnostic-saccades/">Diagnostic des saccades</a></li>
+</ul></div>
+<div class="groupe"><p>Jeux</p><ul>
+<li><a href="../jeux/">Tes jeux</a></li>
+<li><a href="../optimiser-fortnite/">Optimiser Fortnite</a></li>
+<li><a href="../optimiser-valorant/">Optimiser VALORANT</a></li>
+<li><a href="../optimiser-counter-strike-2/">Optimiser Counter-Strike 2</a></li>
+<li><a href="../optimiser-warzone/">Optimiser Warzone</a></li>
+<li><a href="../optimiser-apex-legends/">Optimiser Apex Legends</a></li>
+<li><a href="../optimiser-rocket-league/">Optimiser Rocket League</a></li>
+</ul></div>
+<div class="groupe"><p>Guides</p><ul>
+<li><a href="../optimiser-windows-pour-jouer/">Guide complet</a></li>
+<li><a href="../reduire-input-lag/">Réduire l'input lag</a></li>
+<li><a href="../plan-alimentation-gaming/">Plan d'alimentation</a></li>
+<li><a href="../hags-activer-ou-desactiver/">HAGS</a></li>
+<li><a href="../isolation-du-noyau-jeux/">Isolation du noyau</a></li>
+</ul></div>
+<div class="groupe"><p>Comparatifs</p><ul>
+<li><a href="../comparatif-optimiseurs-windows/">Comparatif</a></li>
+<li><a href="../alternative-fpsdoctor/">ONYX ou FPSDoctor</a></li>
+<li><a href="../alternative-razer-cortex/">ONYX ou Razer Cortex</a></li>
+<li><a href="../alternative-process-lasso/">ONYX ou Process Lasso</a></li>
+<li><a href="../alternative-hone/">ONYX ou Hone</a></li>
+<li><a href="../alternative-winutil/">ONYX ou WinUtil</a></li>
+</ul></div>
+<div class="groupe"><p>Blog</p><ul>
+<li><a href="../blog/">Le blog</a></li>
+<li><a href="../mesurer-ses-fps/">Mesurer ses FPS</a></li>
+<li><a href="../gain-fps-promis/">Les gains de FPS promis</a></li>
+<li><a href="../reglages-inutiles-windows/">Six réglages inutiles</a></li>
+<li><a href="../reglages-annules-mise-a-jour-windows/">Réglages annulés par Windows</a></li>
+<li><a href="../windows-10-pour-jouer/">Jouer sur Windows 10</a></li>
+</ul></div>
+      </nav>
+      <p><a href="../flux.xml">Flux RSS</a> <a href="https://github.com/destingood/onyx-releases/releases" rel="noopener">Toutes les versions</a></p>
+      <p>Logiciel indépendant, sans lien avec Microsoft, NVIDIA, AMD ou Intel. Ce que tu coches sur ce site reste dans ton navigateur.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

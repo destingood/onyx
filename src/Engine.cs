@@ -13,6 +13,7 @@ namespace BTOptimizer
         public string PrepError;
         public List<Tweak> Failed = new List<Tweak>();   // réglages dont Apply/Revert a levé une erreur
         public List<Tweak> Ignores = new List<Tweak>();        // sans objet sur ce Windows : rien n'est promis
+        public List<Tweak> Pro = new List<Tweak>();            // fonction d'ONYX Pro laissée de côté en version gratuite
         public List<Tweak> NonConfirmes = new List<Tweak>();   // écrits, mais la relecture ne les montre pas en place
 
         /// <summary>« , 2 sans objet sur ce Windows, 1 non confirmé » ; vide si tout est simple.</summary>
@@ -21,6 +22,7 @@ namespace BTOptimizer
             get
             {
                 return (Ignores.Count > 0 ? ", " + Ignores.Count + " sans objet sur ce Windows" : "")
+                     + (Pro.Count > 0 ? ", " + Pro.Count + " réservé(s) à ONYX Pro" : "")
                      + (NonConfirmes.Count > 0 ? ", " + NonConfirmes.Count + " non confirmé(s)" : "");
             }
         }
@@ -108,6 +110,12 @@ namespace BTOptimizer
                 {
                     result.Ignores.Add(t);
                     log("Sans objet sur ce Windows : " + t.Name + " — " + t.HorsPortee, 0);
+                    continue;
+                }
+                if (apply && OffreProMachine.Verrouille(t.Id))
+                {
+                    result.Pro.Add(t);
+                    log("Réservé à ONYX Pro : " + t.Name + ". Laissé de côté.", 0);
                     continue;
                 }
                 if (apply && !string.IsNullOrEmpty(t.Id) && Relit(t) == true) dejaEnPlace.Add(t.Id);

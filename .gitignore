@@ -40,6 +40,10 @@ installer/Output*/
 
 # Fichiers d'etat generes par l'app a l'execution
 bt-license.txt
+bt-licence-pro.txt
+bt-parrainage.txt
+bt-reglages-annules.txt
+bt-resume-hebdo.txt
 bt-eula.txt
 bt-nvidia-lowlatency.nip
 bt-profile.txt

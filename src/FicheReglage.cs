@@ -55,7 +55,7 @@ namespace BTOptimizer
         {
             string[] mots = RangementApplis.Plat(requete).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             if (mots.Length == 0) return true;
-            string texte = RangementApplis.Plat(t.Name + " " + t.Desc + " " + t.Category + " " + t.Id + " " + string.Join(" ", t.BackupKeys ?? new string[0]));
+            string texte = RangementApplis.Plat(Langue.Deux(t.Name) + " " + Langue.Deux(t.Desc) + " " + Langue.Deux(t.Category) + " " + t.Id + " " + string.Join(" ", t.BackupKeys ?? new string[0]));
             return Array.TrueForAll(mots, m => texte.Contains(m) || Vise(m, t.Category) || (m.Length > 3 && m.EndsWith("s") && Vise(m.Substring(0, m.Length - 1), t.Category)));
         }
 

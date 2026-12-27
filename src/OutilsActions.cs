@@ -44,6 +44,8 @@ namespace BTOptimizer
             d["match"] = Ouvre(() => new TournamentForm(Log));
             d["compteur"] = Ouvre(() => new StatsOverlayForm(Log));
             d["reticule"] = Ouvre(() => new CrosshairForm(Log));
+            d["sensibilite"] = Ouvre(() => new SensibiliteForm(Log));
+            d["visee"] = Ouvre(() => new ViseeForm(Log));
             d["manette"] = Ouvre(() => new ControllerForm(Log));
             d["applis"] = Ouvre(() => new LibsForm(Log));
             d["prerequis"] = Ouvre(() => new AutoInstallForm(Log));
@@ -88,6 +90,7 @@ namespace BTOptimizer
             d["nettoyage-applis"] = Ouvre(() => new Winapp2Form(Log));
             d["gros-fichiers"] = Ouvre(() => new StorageFilesForm(Log, null));
             d["applis-lourdes"] = Ouvre(() => new StorageAppsForm(Log));
+            d["restes"] = Ouvre(() => new RestesForm(Log));
             d["dormants"] = Ouvre(() => new DormantGamesForm(Log));
             d["disques"] = Ouvre(() => new DiskForm(Log));
             d["vitesse-disques"] = Fait(() => MesureDisques());
@@ -112,6 +115,7 @@ namespace BTOptimizer
             d["applis-windows"] = Ouvre(() => new BloatRemoveForm(Log));
             d["souris"] = Ouvre(() => new MouseForm(Log));
             d["audio"] = Ouvre(() => new AudioForm(Log));
+            d["surcouches"] = Ouvre(() => new SurcouchesForm(Log));
             d["discord"] = Ouvre(() => new DiscordForm(Log));
             d["serveurs-discord"] = Ouvre(() => new ServeursDiscordForm());
             d["licence"] = Ouvre(() => new WindowsLicenseForm());

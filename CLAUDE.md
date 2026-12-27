@@ -1,6 +1,6 @@
 # ONYX (`BTOptimizer`) : guide pour Claude
 
-Optimiseur Windows pour joueurs. C# / .NET 10, WinForms, un seul exécutable, gratuit et sans clé.
+Optimiseur Windows pour joueurs. C# / .NET 10, WinForms, un seul exécutable, gratuit avec une option ONYX Pro.
 Nom public : **ONYX** ; assembly, exe et espace de noms : `BTOptimizer`.
 
 ## Les trois promesses (elles priment sur toute nouvelle fonction)
@@ -43,7 +43,7 @@ système. Attendu : `TEST TERMINÉ — … 0 erreur(s).` Les lignes `[!]` décri
 | `-prove` | applique par lots mesurés, annule les régressions | **oui** |
 | `-allerretour` | applique puis rétablit chaque réglage et compare ; refusé hors machine virtuelle | **oui** |
 
-Codes : 0 succès, 3 sélection vide, 4 sauvegarde impossible (rien n'est fait), 5 au moins un échec.
+Codes : 0 succès, 3 sélection vide, 4 sauvegarde impossible (rien n'est fait), 5 au moins un échec, 6 réservé à ONYX Pro (rien n'est fait).
 
 ## Chemin d'un réglage
 
@@ -96,6 +96,7 @@ Message de fin : `r.Bilan(apply) + r.Details()`, jamais `list.Count` (c'est la d
 - `ARevoir` exclut « Dépend du PC » : HAGS est obligatoire pour DLSS Frame Generation.
 - Contrôle visuel : `BT_UITEST=1 BT_AVIS_UI=1 BT_UISHOT=<dossier>` avec la version BTTEST.
 
+- ONYX Pro (vente simulée) : `BT_UITEST=1 BT_PRO_UI=1 BT_UISHOT=<dossier>`.
 - Vues Simple et Expert : `BT_UITEST=1 BT_VUES_UI=1 BT_UISHOT=<dossier>` ; `BT_VUE=simple` ouvre toute l'interface en Simple.
 
 ## Portée Windows (`src/PorteeWindows.cs`)
@@ -138,6 +139,11 @@ Windows 7 et 8.1 sont hors de portée : .NET 10 ne s'y exécute pas.
 | Désinstallation | `installer/Desinstallation.iss` ; toute nouvelle tâche planifiée va aussi dans `Retour.Taches` |
 | Preuve avant/après | `Preuve.cs` (pur), `PreuveRun.cs`, `PreuveForm.cs` |
 | Vues Simple et Expert | `VueReglages.cs`, `FicheReglage.cs`, `Lexique.cs` (purs), `VueMachine.cs`, `PanneauObjectifs.cs`, `PageOptimisations.cs` |
+| ONYX Pro (droits, clé, achat) | `OffrePro.cs` (pur), `OffreProMachine.cs` (`Demande` avant un geste, `Permis` en fond), `OffreProForm.cs` |
+| Réglages annulés et résumé hebdomadaire (notifications) | `ReglagesAnnules.cs`, `ResumeHebdo.cs` (purs), `RendezVousMachine.cs` ; toute notification a sa catégorie dans `NotifCategories.cs` |
+| Parrainage (message à copier, remise fermée par défaut) | `Parrainage.cs` (pur), `ParrainageMachine.cs`, `AccountForm.cs` |
+| Site | Accueil : `marketing/site/index.html`, recopié dans `marketing/landing.html`. Guides et outils : écrire dans `marketing/pages/`, jamais dans les fichiers produits, puis `dotnet run --project tests/ONYX.Tests.csproj -c Release -- site [https://adresse/]` (`SitePages.cs`). `SiteTests` compare tout au code |
+| Langue (français écrit dans le code, anglais à l'affichage) | `Langue.cs` (pur), `LangueMachine.cs`, `Affichage.cs`, `langues/en.txt` : voir « Langues » |
 | Avis et mesures publiés, réglages écartés des sélections | `AvisReglages.cs` (pur) |
 | Profil par jeu (priorité, cœurs, plan) | `ProfilJeu.cs` (pur), `ProfilJeuMachine.cs`, `GameProfileForm.cs`, `Topologie.cs` |
 | FPS et latence (ETW) | `FpsEtw*.cs`, `EtwLive.cs`, `DpcIsr.cs`, `LatenceMesure.cs` |
@@ -148,6 +154,17 @@ Windows 7 et 8.1 sont hors de portée : .NET 10 ne s'y exécute pas.
 | Emplacement des données (`bt-*`) | `AppPaths.cs` : toujours `AppPaths.File(…)`, jamais un chemin en dur |
 
 Avant d'écrire un nouvel outil de mesure ou de diagnostic, chercher dans `src/` : il existe souvent déjà.
+
+## Langues (français, anglais)
+
+- Le code s'écrit **en français**. `Affichage.cs` remplace `Form`, `TextRenderer`, `MessageBox`, `ToolTip`, `TextBox`… par des classes du
+  même nom qui traduisent à l'affichage ; ne jamais appeler `System.Windows.Forms.X` pour les contourner. Une phrase composée s'écrit
+  normalement (`"Gain : " + v + " ms"`) : elle devient le modèle `Gain : {0} ms`.
+- Texte ajouté ou changé : le banc échoue tant que l'anglais manque. `… -- app-textes fichier` (application) et `… -- site-textes fichier`
+  (site) listent ce qui manque ; l'ajouter dans `src/langues/en.txt` ou `marketing/pages/en/textes.tsv` (français, tabulation, anglais).
+- Une comparaison porte sur le texte français : `LangueMachine.Origine(controle)`, jamais `controle.Text`. Ce qui s'affiche hors WinForms
+  (bulle, dialogue de fichier, `DrawString`) passe par `Langue.T`. Nombres et dates affichés : `Langue.Culture` ; fichiers : `InvariantCulture`.
+- Harnais en anglais : `BT_LANGUE=en` ; `BT_LANGUE_TRACE=<fichier>` y écrit chaque texte affiché et son rendu, pour trouver le français restant. La ligne de commande et les journaux restent en français.
 
 ## Rust (`native/onyx_images`)
 
@@ -183,7 +200,9 @@ Avant d'écrire un nouvel outil de mesure ou de diagnostic, chercher dans `src/`
 
 ## Décisions prises (ne pas les rouvrir)
 
-- ONYX est gratuit et complet, le système de clé est retiré (17/11/2026).
+- ONYX Pro, vendue par Polar : 29 €/an ou 59 € à vie (27/12/2026, remplace « gratuit et complet » du 17/11). Partage exact :
+  `OffrePro.cs`. Vente non configurée = tout ouvert ; « Rétablir », diagnostics et mesures jamais réservés ; une panne du vendeur
+  ne retire jamais la Pro. Réserver une fonction de plus est une décision de Lucas.
 - `proc_min_100` reste dans tous les préréglages (24/11/2026).
 - Turbo agressif (`cpu_boost_aggressive`, `cpu_perf_boost_aggressive`) dans aucun (26/11/2026).
 - Préréglages de jeux arrêtés à Fortnite, Cyberpunk 2077 et Black Ops 6 (27/11/2026).
@@ -205,6 +224,7 @@ Commit, push et publication : **uniquement sur demande**.
 
 ## Publier (sur demande)
 
+0. Site : date de la version dans `marketing/pages/dates.txt`, puis la commande `-- site`.
 1. Version : `AssemblyVersion` **et** `AssemblyFileVersion` dans `src/Program.cs`, titre `## vX.YY — …` du CHANGELOG.
 2. Compiler depuis une copie propre (`git archive` vers `build/release-X-source`) : `dotnet publish -c Release -r win-x64
    --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true`.

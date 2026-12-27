@@ -134,7 +134,7 @@ namespace BTOptimizer
             for (int i = 0; i < _vues.Count; i++)
             {
                 _vues[i].SetBounds(34, 98 + i * navPas, NavL, navPas - 4);
-                _vues[i].Actif = cherche ? _vues[i].Text == RangementOutils.Tout : _vues[i].Text == _vue;
+                _vues[i].Actif = cherche ? LangueMachine.Origine(_vues[i]) == RangementOutils.Tout : LangueMachine.Origine(_vues[i]) == _vue;
             }
 
             int gauche = 34 + NavL + 20;

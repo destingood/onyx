@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC temperature in-game: find a component that's holding you back</title>
+<meta name="description" content="Is your graphics card slowing down because of heat or power? ONYX reads the temperature, clock speed, and reason reported by the driver.">
+<link rel="canonical" href="https://onyx-optimiseur.pages.dev/en/pc-temperatures/">
+<link rel="alternate" hreflang="fr" href="https://onyx-optimiseur.pages.dev/temperatures-pc/">
+<link rel="alternate" hreflang="en" href="https://onyx-optimiseur.pages.dev/en/pc-temperatures/">
+<link rel="alternate" hreflang="x-default" href="https://onyx-optimiseur.pages.dev/en/pc-temperatures/">
+<meta property="og:title" content="PC temperature in-game: find a component that's holding you back">
+<meta property="og:description" content="Is your graphics card slowing down because of heat or power? ONYX reads the temperature, clock speed, and reason reported by the driver.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://onyx-optimiseur.pages.dev/en/pc-temperatures/">
+<meta property="og:site_name" content="ONYX">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://onyx-optimiseur.pages.dev/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ONYX, Windows optimizer for gamers">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B0A09">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../icone.png">
+<link rel="alternate" type="application/rss+xml" title="ONYX: What's new" href="../flux.xml">
+<link rel="stylesheet" href="../../site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://onyx-optimiseur.pages.dev/#onyx","name":"ONYX","url":"https://onyx-optimiseur.pages.dev/en/","logo":"https://onyx-optimiseur.pages.dev/icone.png"},{"@type":"WebPage","@id":"https://onyx-optimiseur.pages.dev/en/pc-temperatures/#page","url":"https://onyx-optimiseur.pages.dev/en/pc-temperatures/","name":"Is your card slowing down because it's overheating?","description":"Is your graphics card slowing down because of heat or power? ONYX reads the temperature, clock speed, and reason reported by the driver.","inLanguage":"en","dateModified":"2026-12-27","image":"https://onyx-optimiseur.pages.dev/partage.png","publisher":{"@id":"https://onyx-optimiseur.pages.dev/#onyx"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ONYX","item":"https://onyx-optimiseur.pages.dev/en/"},{"@type":"ListItem","position":2,"name":"Temperatures","item":"https://onyx-optimiseur.pages.dev/en/pc-temperatures/"}]},{"@type":"FAQPage","@id":"https://onyx-optimiseur.pages.dev/en/pc-temperatures/#questions","inLanguage":"en","mainEntity":[{"@type":"Question","name":"What temperature is too high?","acceptedAnswer":{"@type":"Answer","text":"Every model has a limit set by the manufacturer. The right signal isn't a fixed number: it's the frequency dropping when the temperature plateaus."}},{"@type":"Question","name":"Is 90 °C too hot for a laptop?","acceptedAnswer":{"@type":"Answer","text":"Many laptops are designed to run very hot while gaming. Focus on whether performance drops off sharply."}},{"@type":"Question","name":"Can you lower temperatures without losing frames?","acceptedAnswer":{"@type":"Answer","text":"Often a little: cleanup and an FPS cap cost nothing. Reducing power can cost a few frames, so measure it."}},{"@type":"Question","name":"Why does my game stutter after ten minutes?","acceptedAnswer":{"@type":"Answer","text":"Heat is one possible cause; memory filling up is another. The diagnostic can tell them apart."}}]}]}</script>
+<script>document.documentElement.classList.add('anime');</script>
+<script src="../site.js" defer></script>
+</head>
+<body data-page="temperatures-pc" data-version="16.28">
+<a class="saut" href="#contenu">Skip to content</a>
+
+<div class="barre">
+  <div class="large">
+    <a class="marque" href="../" aria-label="ONYX, Home">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 2h12l8 8v12l-8 8H10l-8-8V10z" fill="none" stroke="#E3B75C" stroke-width="2.6" stroke-linejoin="round"/><path d="M7 17h4l3-7 4 12 3-5h4" fill="none" stroke="#E3B75C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ONYX
+    </a>
+    <nav class="liens" aria-label="Main">
+      <a href="../features/">Features</a>
+      <a href="../games/">Games</a>
+      <a href="../#tests">Tests</a>
+      <a href="../#guides">Guides</a>
+      <a href="../pricing/">Pricing</a>
+      <a href="../whats-new/" data-suivi>What's New</a>
+      <a class="bouton plein" href="../download/">Download</a>
+    </nav>
+    <a class="langue" href="../../temperatures-pc/" hreflang="fr" lang="fr">Français</a>
+    <details class="menu"><summary>Menu</summary><ul>
+<li class="choix-langue"><a class="langue" href="../../temperatures-pc/" hreflang="fr" lang="fr">Français</a></li>
+<li><a href="../">Home</a></li>
+<li class="part">ONYX</li>
+<li><a href="../download/">Download ONYX</a></li>
+<li><a href="../features/">All features</a></li>
+<li><a href="../pricing/">Detailed pricing</a></li>
+<li><a href="../whats-new/">What's New</a></li>
+<li><a href="../trust/">Security and trust</a></li>
+<li><a href="../help/">Help and troubleshooting</a></li>
+<li class="part">Features</li>
+<li><a href="../gaming-pc-diagnostics/">PC diagnosis</a></li>
+<li><a href="../game-mode/">Game Mode</a></li>
+<li><a href="../fps-counter/">FPS counter</a></li>
+<li><a href="../copilot/">Copilot</a></li>
+<li><a href="../gpu-overclocking/">Overclocking</a></li>
+<li><a href="../pc-temperatures/" aria-current="page">Temperatures</a></li>
+<li><a href="../graphics-driver/">Graphics driver</a></li>
+<li><a href="../bios-guide/">BIOS guide</a></li>
+<li><a href="../clean-gaming-pc/">Clean up your PC</a></li>
+<li><a href="../game-drives/">Drives and games</a></li>
+<li><a href="../gaming-software/">Software for gaming</a></li>
+<li><a href="../crosshair-overlay/">On-screen crosshair</a></li>
+<li><a href="../game-color-filter/">Color filter</a></li>
+<li class="part">Free tools</li>
+<li><a href="../aim-trainer/">Aim training</a></li>
+<li><a href="../monitor-hz-test/">Monitor refresh rate test</a></li>
+<li><a href="../mouse-polling-rate-test/">Mouse test</a></li>
+<li><a href="../sensitivity-converter/">Convert your sensitivity</a></li>
+<li><a href="../cpu-or-gpu-bottleneck/">CPU or graphics card?</a></li>
+<li><a href="../windows-gaming-tweaks/">Verify a setting</a></li>
+<li><a href="../stutter-diagnosis/">Stutter diagnosis</a></li>
+<li class="part">Games</li>
+<li><a href="../games/">Your games</a></li>
+<li><a href="../optimize-fortnite/">Optimize Fortnite</a></li>
+<li><a href="../optimize-valorant/">Optimize VALORANT</a></li>
+<li><a href="../optimize-counter-strike-2/">Optimize Counter-Strike 2</a></li>
+<li><a href="../optimize-warzone/">Optimize Warzone</a></li>
+<li><a href="../optimize-apex-legends/">Optimize Apex Legends</a></li>
+<li><a href="../optimize-rocket-league/">Optimize Rocket League</a></li>
+<li class="part">Guides</li>
+<li><a href="../optimize-windows-for-gaming/">Complete guide</a></li>
+<li><a href="../reduce-input-lag/">Reduce input lag</a></li>
+<li><a href="../gaming-power-plan/">Power plan</a></li>
+<li><a href="../hags-on-or-off/">HAGS</a></li>
+<li><a href="../core-isolation-gaming/">Core isolation</a></li>
+<li class="part">Comparisons</li>
+<li><a href="../best-windows-optimizers-for-gaming/">Comparison</a></li>
+<li><a href="../fpsdoctor-alternative/">ONYX or FPSDoctor</a></li>
+<li><a href="../razer-cortex-alternative/">ONYX or Razer Cortex</a></li>
+<li><a href="../process-lasso-alternative/">ONYX or Process Lasso</a></li>
+<li><a href="../hone-alternative/">ONYX or Hone</a></li>
+<li><a href="../winutil-alternative/">ONYX or WinUtil</a></li>
+<li class="part">Blog</li>
+<li><a href="../blog/">The blog</a></li>
+<li><a href="../how-to-measure-fps/">Measure your FPS</a></li>
+<li><a href="../fps-boost-claims/">The promised FPS gains</a></li>
+<li><a href="../useless-windows-tweaks/">Six useless settings</a></li>
+<li><a href="../windows-update-resets-settings/">Settings reverted by Windows</a></li>
+<li><a href="../windows-10-gaming/">Play on Windows 10</a></li>
+</ul></details>
+  </div>
+</div>
+
+<main id="contenu" class="page large pleine">
+  <header class="entete">
+    <nav class="fil" aria-label="Breadcrumb"><a href="../">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Temperatures</span></nav>
+    <h1 data-vue>Is your card slowing down because it's overheating?</h1>
+    <p class="court" data-vue style="--rang:1">An overheated component lowers its clock speed to protect itself. You'll notice it in-game: everything's fine for ten minutes, then the frame rate drops.</p>
+    <p class="date">Verified on <time datetime="2026-12-27">27 December 2026</time></p>
+  </header>
+
+  <div class="corps">
+<figure class="demo" data-demo data-pas="3">
+<div class="fen" aria-hidden="true"><p class="fen-titre"><span>Temperatures</span><i>graphics card</i></p><div class="fen-corps">
+<svg class="trace" viewBox="0 0 460 190" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M0 170h460" stroke="#554E42" stroke-width="1"/><path stroke="#F0906F" d="M10 150C70 140 120 70 200 52"/><path stroke="#58C592" d="M10 60h190"/><g class="d2"><path stroke="#F0906F" d="M200 52C230 44 260 42 300 42"/><path stroke="#58C592" d="M200 60h40l20 44h40"/></g><g class="d3"><path stroke="#F0906F" d="M300 42c40 0 60 34 150 40"/><path stroke="#58C592" d="M300 104l24-42h126"/></g><text x="10" y="186">game start</text><text x="392" y="186">1 hour</text></svg><div class="rg" style="--r:0"><span>Temperature</span><span class="pile"><b class="s1 bon">71 °C</b><b class="s2 mal">87 °C</b><b class="s3 bon">76 °C</b></span></div><div class="rg" style="--r:1"><span>Frequency</span><span class="pile"><b class="s1 bon">2,610 MHz</b><b class="s2 mal">1,980 MHz</b><b class="s3 bon">2,595 MHz</b></span></div><div class="rg" style="--r:2"><span>Throttling</span><span class="pile"><b class="s1 bon">none</b><b class="s2 mal">heat</b><b class="s3 bon">none</b></span></div>
+</div></div>
+<ol class="demo-pas">
+<li><b>Launch a game</b><span>Open Temperatures next to it, or show them in the counter.</span></li>
+<li><b>Check the frequency</b><span>If it drops when the temperature rises, the card is throttling.</span></li>
+<li><b>Take action, then read back</b><span>Dust, airflow, power limit. ONYX reads back the result.</span></li>
+</ol>
+<figcaption>Illustrated demo with sample data.</figcaption>
+</figure>
+<ul class="atouts">
+<li><h2>The reason, not just the number</h2><p>On an NVIDIA graphics card, the driver tells you whether it's throttling due to heat or power.</p></li>
+<li><h2>While gaming</h2><p>Temperatures are also shown in the <a href="../fps-counter/">counter</a>.</p></li>
+<li><h2>A concrete lead</h2><p>Dust, a loose cable, or a limit set too high: ONYX identifies the likely cause.</p></li>
+</ul>
+<h2 id="refroidir">Lower the temperature</h2>
+<ol>
+<li>With the PC turned off and unplugged, dust the filters, fans, and heatsinks.</li>
+<li>Move the PC case away from the wall. A laptop benefits from being raised.</li>
+<li>Limit the frame rate to just below your monitor's refresh rate: the graphics card stops doing unnecessary work. <a href="../reduce-input-lag/">Calculate the right limit</a></li>
+<li>Lower the <a href="../gpu-overclocking/">power limit</a> by a few percent, then measure.</li>
+<li>On a PC that's several years old, the thermal paste may need replacing.</li>
+</ol>
+<h2 id="dans-onyx">Where to find it in ONYX</h2>
+<p class="dans-onyx" data-outil="temperatures"><b>Temperatures</b><span>Detects a component that's overheating and throttling.</span></p>
+<p class="dans-onyx" data-outil="stress"><b>CPU stress test</b><span>Pushes it to the limit to check that it can handle it.</span></p>
+<p class="dans-onyx" data-outil="compteur"><b>In-game counter</b><span>FPS, temperatures, and timer displayed over the game.</span></p>
+<h2 id="limites">The limits</h2>
+<ul>
+<li>ONYX doesn't adjust fan speed: that would require installing a low-level driver. Use your motherboard or graphics card software.</li>
+<li>Only NVIDIA cards provide detailed reasons for throttling.</li>
+<li>Some CPUs don't let you read their temperature without a driver. ONYX leaves the line blank in that case.</li>
+</ul>
+<h2 id="questions">Questions</h2>
+<details class="question"><summary>What temperature is too high?</summary><p>Every model has a limit set by the manufacturer. The right signal isn't a fixed number: it's the frequency dropping when the temperature plateaus.</p></details>
+<details class="question"><summary>Is 90 °C too hot for a laptop?</summary><p>Many laptops are designed to run very hot while gaming. Focus on whether performance drops off sharply.</p></details>
+<details class="question"><summary>Can you lower temperatures without losing frames?</summary><p>Often a little: cleanup and an FPS cap cost nothing. Reducing power can cost a few frames, so measure it.</p></details>
+<details class="question"><summary>Why does my game stutter after ten minutes?</summary><p>Heat is one possible cause; memory filling up is another. <a href="../stutter-diagnosis/">The diagnostic can tell them apart</a>.</p></details>
+<p><a class="bouton plein" href="../download/">Download for free</a></p>
+  </div>
+</main>
+
+<section class="suite" aria-labelledby="suite">
+  <div class="large">
+    <h2 id="suite">Read next</h2>
+    <ul>
+<li><a href="../fps-counter/"><b>FPS counter</b><span>Show FPS, 1% lows, temperatures, and video memory over your game. Free counter, no injection, included in ONYX.</span></a></li>
+<li><a href="../gpu-overclocking/"><b>Overclocking</b><span>Set your graphics card's power, temperature, and clock speeds within the limits read from it. ONYX reads back each value and explains the risks.</span></a></li>
+<li><a href="../stutter-diagnosis/"><b>Stutter diagnosis</b><span>Is your game stuttering despite a good frame rate? Answer three questions to rank the nine common causes and find out what to try.</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="large">
+    <span>© ONYX</span>
+    <div>
+      <nav class="plan" aria-label="All pages">
+<div class="groupe"><p>ONYX</p><ul>
+<li><a href="../download/">Download ONYX</a></li>
+<li><a href="../features/">All features</a></li>
+<li><a href="../pricing/">Detailed pricing</a></li>
+<li><a href="../whats-new/">What's New</a></li>
+<li><a href="../trust/">Security and trust</a></li>
+<li><a href="../help/">Help and troubleshooting</a></li>
+</ul></div>
+<div class="groupe"><p>Features</p><ul>
+<li><a href="../gaming-pc-diagnostics/">PC diagnosis</a></li>
+<li><a href="../game-mode/">Game Mode</a></li>
+<li><a href="../fps-counter/">FPS counter</a></li>
+<li><a href="../copilot/">Copilot</a></li>
+<li><a href="../gpu-overclocking/">Overclocking</a></li>
+<li><a href="../pc-temperatures/" aria-current="page">Temperatures</a></li>
+<li><a href="../graphics-driver/">Graphics driver</a></li>
+<li><a href="../bios-guide/">BIOS guide</a></li>
+<li><a href="../clean-gaming-pc/">Clean up your PC</a></li>
+<li><a href="../game-drives/">Drives and games</a></li>
+<li><a href="../gaming-software/">Software for gaming</a></li>
+<li><a href="../crosshair-overlay/">On-screen crosshair</a></li>
+<li><a href="../game-color-filter/">Color filter</a></li>
+</ul></div>
+<div class="groupe"><p>Free tools</p><ul>
+<li><a href="../aim-trainer/">Aim training</a></li>
+<li><a href="../monitor-hz-test/">Monitor refresh rate test</a></li>
+<li><a href="../mouse-polling-rate-test/">Mouse test</a></li>
+<li><a href="../sensitivity-converter/">Convert your sensitivity</a></li>
+<li><a href="../cpu-or-gpu-bottleneck/">CPU or graphics card?</a></li>
+<li><a href="../windows-gaming-tweaks/">Verify a setting</a></li>
+<li><a href="../stutter-diagnosis/">Stutter diagnosis</a></li>
+</ul></div>
+<div class="groupe"><p>Games</p><ul>
+<li><a href="../games/">Your games</a></li>
+<li><a href="../optimize-fortnite/">Optimize Fortnite</a></li>
+<li><a href="../optimize-valorant/">Optimize VALORANT</a></li>
+<li><a href="../optimize-counter-strike-2/">Optimize Counter-Strike 2</a></li>
+<li><a href="../optimize-warzone/">Optimize Warzone</a></li>
+<li><a href="../optimize-apex-legends/">Optimize Apex Legends</a></li>
+<li><a href="../optimize-rocket-league/">Optimize Rocket League</a></li>
+</ul></div>
+<div class="groupe"><p>Guides</p><ul>
+<li><a href="../optimize-windows-for-gaming/">Complete guide</a></li>
+<li><a href="../reduce-input-lag/">Reduce input lag</a></li>
+<li><a href="../gaming-power-plan/">Power plan</a></li>
+<li><a href="../hags-on-or-off/">HAGS</a></li>
+<li><a href="../core-isolation-gaming/">Core isolation</a></li>
+</ul></div>
+<div class="groupe"><p>Comparisons</p><ul>
+<li><a href="../best-windows-optimizers-for-gaming/">Comparison</a></li>
+<li><a href="../fpsdoctor-alternative/">ONYX or FPSDoctor</a></li>
+<li><a href="../razer-cortex-alternative/">ONYX or Razer Cortex</a></li>
+<li><a href="../process-lasso-alternative/">ONYX or Process Lasso</a></li>
+<li><a href="../hone-alternative/">ONYX or Hone</a></li>
+<li><a href="../winutil-alternative/">ONYX or WinUtil</a></li>
+</ul></div>
+<div class="groupe"><p>Blog</p><ul>
+<li><a href="../blog/">The blog</a></li>
+<li><a href="../how-to-measure-fps/">Measure your FPS</a></li>
+<li><a href="../fps-boost-claims/">The promised FPS gains</a></li>
+<li><a href="../useless-windows-tweaks/">Six useless settings</a></li>
+<li><a href="../windows-update-resets-settings/">Settings reverted by Windows</a></li>
+<li><a href="../windows-10-gaming/">Play on Windows 10</a></li>
+</ul></div>
+      </nav>
+      <p><a href="../flux.xml">RSS feed</a> <a href="https://github.com/destingood/onyx-releases/releases" rel="noopener">All versions</a></p>
+      <p>Independent software, not affiliated with Microsoft, NVIDIA, AMD, or Intel. Anything you check on this site stays in your browser.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

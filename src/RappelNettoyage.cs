@@ -13,7 +13,7 @@ namespace BTOptimizer
     {
         public const int Jours = 7;
         private const long UnGo = 1073741824L;
-        private static readonly CultureInfo Fr = CultureInfo.GetCultureInfo("fr-FR");
+        private static CultureInfo Fr { get { return Langue.Culture; } }
 
         public sealed class Etat { public bool Active; public DateTime? Derniere; }
 

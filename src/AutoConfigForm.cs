@@ -38,7 +38,7 @@ namespace BTOptimizer
             {
                 _all = Catalog.All();
                 _hw = Hardware.Detect();
-                HashSet<string> ids = Hardware.AutoTuneIds(_all, _hw, Hardware.LevelBalanced);
+                HashSet<string> ids = OffreProMachine.Ouverts(Hardware.AutoTuneIds(_all, _hw, Hardware.LevelBalanced), _all);
                 _sel = _all.Where(t => ids.Contains(t.Id)).ToList();
             }
             catch (Exception ex) { _log("Config auto : " + ex.Message, 3); }
@@ -46,7 +46,7 @@ namespace BTOptimizer
             Theme.Apply(this);
             _hwLabel.Text = _hw != null ? _hw.Summary() : "Matériel indéterminé";
             _selLabel.Text = _sel.Count + " optimisation(s) sûre(s) recommandée(s) pour ta machine "
-                + "(niveau Équilibré — réversibles, sauvegarde automatique, rien de dangereux).";
+                + "(" + (OffreProMachine.Permis(FonctionPro.PresetEsport) ? "niveau Équilibré" : "niveau Recommandé") + " — réversibles, sauvegarde automatique, rien de dangereux).";
             _before.Text = "État actuel : " + Snapshot();
         }
 

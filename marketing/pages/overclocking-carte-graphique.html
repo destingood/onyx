@@ -1,0 +1,50 @@
+titre: Overclocker sa carte graphique sans risque inutile
+description: Règle la puissance, la température et les fréquences de ta carte dans les limites lues dessus. ONYX relit chaque valeur et explique les risques.
+h1: Pousse ta carte, dans ses limites
+court: ONYX lit les plages que ta carte accepte et n'en sort pas. Après chaque changement, il relit la carte pour vérifier.
+menu: Overclocking
+suite: temperatures-pc, pilote-graphique, guide-bios
+maj: 2026-12-27
+type: WebPage
+---
+<figure class="demo" data-demo data-pas="3">
+<div class="fen" aria-hidden="true"><p class="fen-titre"><span>Réglages de la carte graphique</span><i>plages lues sur la carte</i></p><div class="fen-corps">
+<div class="rg"><span>Limite de puissance</span><span class="pile"><b class="s1 ">100 %</b><b class="s2 moyen">105 %</b><b class="s3 bon">105 %</b></span></div><span class="jg" style="--a:62%;--b:70%;--c:70%"><i></i></span><div class="rg"><span>Décalage du cœur</span><span class="pile"><b class="s1 ">0 MHz</b><b class="s2 moyen">60 MHz</b><b class="s3 bon">60 MHz</b></span></div><span class="jg" style="--a:50%;--b:60%;--c:60%"><i></i></span><div class="rg"><span>Décalage de la mémoire</span><span class="pile"><b class="s1 ">0 MHz</b><b class="s2 moyen">200 MHz</b><b class="s3 bon">200 MHz</b></span></div><span class="jg" style="--a:50%;--b:64%;--c:64%"><i></i></span><div class="pile"><p class="s1">Valeurs d'origine notées</p><p class="s2 moyen">Prêt à appliquer</p><p class="s3 bon">Relu sur la carte : identique</p></div>
+</div></div>
+<ol class="demo-pas">
+<li><b>Lis ta carte</b><span>Les curseurs s'arrêtent aux bornes qu'elle annonce.</span></li>
+<li><b>Monte par petits pas</b><span>Le cœur avance de 15 MHz à la fois.</span></li>
+<li><b>Vérifie, puis joue</b><span>ONYX relit les valeurs. Artefact ou plantage : reviens d'un cran.</span></li>
+</ol>
+<figcaption>Démonstration dessinée, avec des données d'exemple.</figcaption>
+</figure>
+<ul class="atouts">
+<li><h2>Pas de valeur magique</h2><p>Deux cartes du même modèle n'ont pas la même marge. ONYX ne te promet pas un chiffre.</p></li>
+<li><h2>Un redémarrage efface tout</h2><p>Les décalages ne survivent pas à un redémarrage. Un mauvais réglage ne reste donc pas.</p></li>
+<li><h2>Température d'abord</h2><p>Baisser la limite de puissance refroidit aussi la carte et la rend plus silencieuse.</p></li>
+</ul>
+<h2 id="methode">La méthode, sans se presser</h2>
+<ol>
+<li>Lance ton jeu dix minutes et note la <a href="../temperatures-pc/">température</a> et les <a href="../compteur-fps/">FPS</a>.</li>
+<li>Monte le cœur de 15 à 30 MHz, puis rejoue la même scène.</li>
+<li>Recommence tant que l'image reste propre et que rien ne plante.</li>
+<li>Au premier artefact, redescends de deux crans. Fais ensuite la même chose avec la mémoire.</li>
+<li>Compare avant et après avec « Comparer mes FPS ». Pas de gain mesuré&nbsp;? Reviens à l'origine.</li>
+</ol>
+<h2 id="dans-onyx">Où le trouver dans ONYX</h2>
+{{outil:gpu}}
+{{outil:overclock}}
+{{outil:stress}}
+<h2 id="limites">Les limites</h2>
+<ul>
+<li>Une carte poussée trop loin affiche des artefacts, fait planter le pilote ou fige le jeu. Selon le fabricant, la garantie peut en souffrir : lis ses conditions.</li>
+<li>Pas de réglage de tension si ta carte n'en propose pas.</li>
+<li>Pour le processeur, ONYX règle le turbo de Windows. Le vrai overclocking se fait dans le <a href="../guide-bios/">BIOS</a>.</li>
+<li>Sur un portable, la chaleur limite souvent avant la fréquence.</li>
+</ul>
+<h2 id="questions">Questions</h2>
+<details class="question"><summary>Combien peut-on gagner&nbsp;?</summary><p>Ça dépend de la carte, du jeu et du refroidissement. ONYX n'annonce pas de gain : il te le fait mesurer sur ta machine.</p></details>
+<details class="question"><summary>Faut-il MSI Afterburner&nbsp;?</summary><p>Non pour la puissance, la température et les fréquences. Pour une courbe de tension ou de ventilation, oui : ONYX ne les règle pas.</p></details>
+<details class="question"><summary>Est-ce dangereux pour la carte&nbsp;?</summary><p>Le risque courant est l'instabilité. ONYX reste dans les plages annoncées par la carte, mais aucun overclocking n'est garanti sans risque.</p></details>
+<details class="question"><summary>Et l'undervolt&nbsp;?</summary><p>Baisser la limite de puissance donne une partie du même résultat : moins de chaleur et de bruit, pour peu d'images perdues. Le réglage fin de la tension demande un autre outil.</p></details>
+<p><a class="bouton plein" href="../telecharger/">Télécharger gratuitement</a></p>

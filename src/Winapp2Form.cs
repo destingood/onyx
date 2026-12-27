@@ -114,7 +114,7 @@ namespace BTOptimizer
         // --- Chargement des règles (fichier local / picker / téléchargement) ---
         private void OnLoadFile(object sender, EventArgs e)
         {
-            using (var dlg = new OpenFileDialog { Filter = "Règles winapp2 (*.ini)|*.ini|Tous les fichiers|*.*", Title = "Charger un fichier de règles" })
+            using (var dlg = new OpenFileDialog { Filter = Langue.Filtre("Règles winapp2 (*.ini)|*.ini|Tous les fichiers|*.*"), Title = Langue.T("Charger un fichier de règles") })
                 if (dlg.ShowDialog(this) == DialogResult.OK)
                 {
                     string path = dlg.FileName;

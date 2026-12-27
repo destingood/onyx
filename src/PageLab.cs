@@ -85,7 +85,7 @@ namespace BTOptimizer
         private bool Matches(ModuleCard card)
         {
             return (_category == 0 || card.Category == _category)
-                && (card.Text + " " + card.Description + " " + card.Specification).IndexOf(_search.Text.Trim(), StringComparison.CurrentCultureIgnoreCase) >= 0;
+                && (Langue.Deux(card.Text) + " " + Langue.Deux(card.Description) + " " + Langue.Deux(card.Specification)).IndexOf(_search.Text.Trim(), StringComparison.CurrentCultureIgnoreCase) >= 0;
         }
         private void Filter()
         {

@@ -1,0 +1,49 @@
+titre: Température du PC en jeu : repérer un composant qui bride
+description: Ta carte graphique ralentit-elle à cause de la chaleur ou de l'alimentation ? ONYX lit la température, la fréquence et la raison donnée par le pilote.
+h1: Ta carte ralentit-elle parce qu'elle chauffe ?
+court: Un composant trop chaud baisse sa fréquence pour se protéger. Tu le vois en jeu : tout va bien dix minutes, puis les images tombent.
+menu: Températures
+suite: compteur-fps, overclocking-carte-graphique, diagnostic-saccades
+maj: 2026-12-27
+type: WebPage
+---
+<figure class="demo" data-demo data-pas="3">
+<div class="fen" aria-hidden="true"><p class="fen-titre"><span>Températures</span><i>carte graphique</i></p><div class="fen-corps">
+<svg class="trace" viewBox="0 0 460 190" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M0 170h460" stroke="#554E42" stroke-width="1"/><path stroke="#F0906F" d="M10 150C70 140 120 70 200 52"/><path stroke="#58C592" d="M10 60h190"/><g class="d2"><path stroke="#F0906F" d="M200 52C230 44 260 42 300 42"/><path stroke="#58C592" d="M200 60h40l20 44h40"/></g><g class="d3"><path stroke="#F0906F" d="M300 42c40 0 60 34 150 40"/><path stroke="#58C592" d="M300 104l24-42h126"/></g><text x="10" y="186">début de partie</text><text x="392" y="186">1 heure</text></svg><div class="rg" style="--r:0"><span>Température</span><span class="pile"><b class="s1 bon">71 °C</b><b class="s2 mal">87 °C</b><b class="s3 bon">76 °C</b></span></div><div class="rg" style="--r:1"><span>Fréquence</span><span class="pile"><b class="s1 bon">2 610 MHz</b><b class="s2 mal">1 980 MHz</b><b class="s3 bon">2 595 MHz</b></span></div><div class="rg" style="--r:2"><span>Bridage</span><span class="pile"><b class="s1 bon">aucun</b><b class="s2 mal">chaleur</b><b class="s3 bon">aucun</b></span></div>
+</div></div>
+<ol class="demo-pas">
+<li><b>Lance un jeu</b><span>Ouvre Températures à côté, ou affiche-les dans le compteur.</span></li>
+<li><b>Regarde la fréquence</b><span>Si elle tombe quand la température monte, la carte se bride.</span></li>
+<li><b>Agis, puis relis</b><span>Poussière, flux d'air, limite de puissance. ONYX relit le résultat.</span></li>
+</ol>
+<figcaption>Démonstration dessinée, avec des données d'exemple.</figcaption>
+</figure>
+<ul class="atouts">
+<li><h2>La raison, pas que le chiffre</h2><p>Sur une carte NVIDIA, le pilote dit s'il freine à cause de la chaleur ou de l'alimentation.</p></li>
+<li><h2>Pendant le jeu</h2><p>Les températures s'affichent aussi dans le <a href="../compteur-fps/">compteur</a>.</p></li>
+<li><h2>Une piste concrète</h2><p>Poussière, câble mal enfoncé ou limite trop haute : ONYX nomme la cause probable.</p></li>
+</ul>
+<h2 id="refroidir">Faire baisser la température</h2>
+<ol>
+<li>PC éteint et débranché, dépoussière les filtres, les ventilateurs et les radiateurs.</li>
+<li>Éloigne le boîtier du mur. Un portable gagne à être surélevé.</li>
+<li>Limite les images par seconde juste sous la fréquence de ton écran : la carte ne travaille plus pour rien. <a href="../reduire-input-lag/">Calculer le bon plafond</a></li>
+<li>Baisse la <a href="../overclocking-carte-graphique/">limite de puissance</a> de quelques pour cent, puis mesure.</li>
+<li>Sur un PC de plusieurs années, la pâte thermique peut être à refaire.</li>
+</ol>
+<h2 id="dans-onyx">Où le trouver dans ONYX</h2>
+{{outil:temperatures}}
+{{outil:stress}}
+{{outil:compteur}}
+<h2 id="limites">Les limites</h2>
+<ul>
+<li>ONYX ne règle pas la vitesse des ventilateurs : il faudrait installer un pilote bas niveau. Utilise l'outil de ta carte mère ou de ta carte graphique.</li>
+<li>Les raisons détaillées du bridage ne sont données que par les cartes NVIDIA.</li>
+<li>Certains processeurs ne laissent pas lire leur température sans pilote. ONYX laisse alors la ligne vide.</li>
+</ul>
+<h2 id="questions">Questions</h2>
+<details class="question"><summary>Quelle température est trop haute&nbsp;?</summary><p>Chaque modèle a sa limite, écrite par le fabricant. Le bon signal n'est pas un chiffre fixe : c'est la fréquence qui baisse quand la température plafonne.</p></details>
+<details class="question"><summary>Un PC portable à 90 °C, c'est grave&nbsp;?</summary><p>Beaucoup de portables sont prévus pour monter très haut en jeu. Regarde surtout si les performances s'effondrent.</p></details>
+<details class="question"><summary>Peut-on baisser la température sans perdre d'images&nbsp;?</summary><p>Souvent un peu : le nettoyage et un plafond d'images ne coûtent rien. Réduire la puissance peut coûter quelques images, à mesurer.</p></details>
+<details class="question"><summary>Pourquoi mon jeu saccade après dix minutes&nbsp;?</summary><p>La chaleur est une cause possible, une mémoire qui se remplit en est une autre. <a href="../diagnostic-saccades/">Le diagnostic les départage</a>.</p></details>
+<p><a class="bouton plein" href="../telecharger/">Télécharger gratuitement</a></p>

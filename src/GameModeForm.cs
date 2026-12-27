@@ -189,7 +189,7 @@ namespace BTOptimizer
         {
             using (var d = new SaveFileDialog
             {
-                Title = "Enregistrer la liste du Mode Jeu", Filter = "Liste ONYX (*.txt)|*.txt", DefaultExt = "txt", AddExtension = true,
+                Title = Langue.T("Enregistrer la liste du Mode Jeu"), Filter = Langue.Filtre("Liste ONYX (*.txt)|*.txt"), DefaultExt = "txt", AddExtension = true,
                 FileName = "mode-jeu-onyx.txt", InitialDirectory = DossierListes()
             })
             {
@@ -207,7 +207,7 @@ namespace BTOptimizer
 
         private void ImporteListe()
         {
-            using (var d = new OpenFileDialog { Title = "Charger une liste du Mode Jeu", Filter = "Liste ONYX (*.txt)|*.txt", InitialDirectory = DossierListes() })
+            using (var d = new OpenFileDialog { Title = Langue.T("Charger une liste du Mode Jeu"), Filter = Langue.Filtre("Liste ONYX (*.txt)|*.txt"), InitialDirectory = DossierListes() })
             {
                 if (d.ShowDialog(this) != DialogResult.OK) return;
                 ListeModeJeu.Contenu c = null;

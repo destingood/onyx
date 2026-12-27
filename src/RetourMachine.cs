@@ -80,6 +80,12 @@ namespace BTOptimizer
                 () => { log("Call of Duty : " + ReglagesCod.Retablit(), 0); return ReglagesCod.Etat().Count == 0; });
             Etape(rap, "réglages de Cyberpunk 2077", () => ReglagesCyberpunk.Etat().Count > 0,
                 () => { log("Cyberpunk 2077 : " + ReglagesCyberpunk.Retablit(), 0); return ReglagesCyberpunk.Etat().Count == 0; });
+            Etape(rap, "overlay de Steam", () => Surcouches.SteamModifie, () =>
+                {
+                    string erreur = Surcouches.RetablitSteam(log);
+                    if (erreur != null) log("Overlay de Steam : " + erreur, 2);
+                    return erreur == null;
+                });
             return rap;
         }
 

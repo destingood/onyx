@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows gaming settings: which ones actually help?</title>
+<meta name="description" content="HAGS, VBS, SysMain, Nagle, power plan: check whether a Windows setting helps, has no effect, or poses a risk for gaming, with the source for each verdict.">
+<link rel="canonical" href="https://onyx-optimiseur.pages.dev/en/windows-gaming-tweaks/">
+<link rel="alternate" hreflang="fr" href="https://onyx-optimiseur.pages.dev/reglages-windows-gaming/">
+<link rel="alternate" hreflang="en" href="https://onyx-optimiseur.pages.dev/en/windows-gaming-tweaks/">
+<link rel="alternate" hreflang="x-default" href="https://onyx-optimiseur.pages.dev/en/windows-gaming-tweaks/">
+<meta property="og:title" content="Windows gaming settings: which ones actually help?">
+<meta property="og:description" content="HAGS, VBS, SysMain, Nagle, power plan: check whether a Windows setting helps, has no effect, or poses a risk for gaming, with the source for each verdict.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://onyx-optimiseur.pages.dev/en/windows-gaming-tweaks/">
+<meta property="og:site_name" content="ONYX">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://onyx-optimiseur.pages.dev/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ONYX, Windows optimizer for gamers">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B0A09">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../icone.png">
+<link rel="alternate" type="application/rss+xml" title="ONYX: What's new" href="../flux.xml">
+<link rel="stylesheet" href="../../site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://onyx-optimiseur.pages.dev/#onyx","name":"ONYX","url":"https://onyx-optimiseur.pages.dev/en/","logo":"https://onyx-optimiseur.pages.dev/icone.png"},{"@type":"CollectionPage","@id":"https://onyx-optimiseur.pages.dev/en/windows-gaming-tweaks/#page","url":"https://onyx-optimiseur.pages.dev/en/windows-gaming-tweaks/","name":"Does this Windows setting actually help in games?","description":"HAGS, VBS, SysMain, Nagle, power plan: check whether a Windows setting helps, has no effect, or poses a risk for gaming, with the source for each verdict.","inLanguage":"en","dateModified":"2026-12-27","image":"https://onyx-optimiseur.pages.dev/partage.png","publisher":{"@id":"https://onyx-optimiseur.pages.dev/#onyx"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ONYX","item":"https://onyx-optimiseur.pages.dev/en/"},{"@type":"ListItem","position":2,"name":"Verify a setting","item":"https://onyx-optimiseur.pages.dev/en/windows-gaming-tweaks/"}]}]}</script>
+<script>document.documentElement.classList.add('anime');</script>
+<script src="../site.js" defer></script>
+</head>
+<body data-page="reglages-windows-gaming" data-version="16.28">
+<a class="saut" href="#contenu">Skip to content</a>
+
+<div class="barre">
+  <div class="large">
+    <a class="marque" href="../" aria-label="ONYX, Home">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 2h12l8 8v12l-8 8H10l-8-8V10z" fill="none" stroke="#E3B75C" stroke-width="2.6" stroke-linejoin="round"/><path d="M7 17h4l3-7 4 12 3-5h4" fill="none" stroke="#E3B75C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ONYX
+    </a>
+    <nav class="liens" aria-label="Main">
+      <a href="../features/">Features</a>
+      <a href="../games/">Games</a>
+      <a href="../#tests">Tests</a>
+      <a href="../#guides">Guides</a>
+      <a href="../pricing/">Pricing</a>
+      <a href="../whats-new/" data-suivi>What's New</a>
+      <a class="bouton plein" href="../download/">Download</a>
+    </nav>
+    <a class="langue" href="../../reglages-windows-gaming/" hreflang="fr" lang="fr">Français</a>
+    <details class="menu"><summary>Menu</summary><ul>
+<li class="choix-langue"><a class="langue" href="../../reglages-windows-gaming/" hreflang="fr" lang="fr">Français</a></li>
+<li><a href="../">Home</a></li>
+<li class="part">ONYX</li>
+<li><a href="../download/">Download ONYX</a></li>
+<li><a href="../features/">All features</a></li>
+<li><a href="../pricing/">Detailed pricing</a></li>
+<li><a href="../whats-new/">What's New</a></li>
+<li><a href="../trust/">Security and trust</a></li>
+<li><a href="../help/">Help and troubleshooting</a></li>
+<li class="part">Features</li>
+<li><a href="../gaming-pc-diagnostics/">PC diagnosis</a></li>
+<li><a href="../game-mode/">Game Mode</a></li>
+<li><a href="../fps-counter/">FPS counter</a></li>
+<li><a href="../copilot/">Copilot</a></li>
+<li><a href="../gpu-overclocking/">Overclocking</a></li>
+<li><a href="../pc-temperatures/">Temperatures</a></li>
+<li><a href="../graphics-driver/">Graphics driver</a></li>
+<li><a href="../bios-guide/">BIOS guide</a></li>
+<li><a href="../clean-gaming-pc/">Clean up your PC</a></li>
+<li><a href="../game-drives/">Drives and games</a></li>
+<li><a href="../gaming-software/">Software for gaming</a></li>
+<li><a href="../crosshair-overlay/">On-screen crosshair</a></li>
+<li><a href="../game-color-filter/">Color filter</a></li>
+<li class="part">Free tools</li>
+<li><a href="../aim-trainer/">Aim training</a></li>
+<li><a href="../monitor-hz-test/">Monitor refresh rate test</a></li>
+<li><a href="../mouse-polling-rate-test/">Mouse test</a></li>
+<li><a href="../sensitivity-converter/">Convert your sensitivity</a></li>
+<li><a href="../cpu-or-gpu-bottleneck/">CPU or graphics card?</a></li>
+<li><a href="../windows-gaming-tweaks/" aria-current="page">Verify a setting</a></li>
+<li><a href="../stutter-diagnosis/">Stutter diagnosis</a></li>
+<li class="part">Games</li>
+<li><a href="../games/">Your games</a></li>
+<li><a href="../optimize-fortnite/">Optimize Fortnite</a></li>
+<li><a href="../optimize-valorant/">Optimize VALORANT</a></li>
+<li><a href="../optimize-counter-strike-2/">Optimize Counter-Strike 2</a></li>
+<li><a href="../optimize-warzone/">Optimize Warzone</a></li>
+<li><a href="../optimize-apex-legends/">Optimize Apex Legends</a></li>
+<li><a href="../optimize-rocket-league/">Optimize Rocket League</a></li>
+<li class="part">Guides</li>
+<li><a href="../optimize-windows-for-gaming/">Complete guide</a></li>
+<li><a href="../reduce-input-lag/">Reduce input lag</a></li>
+<li><a href="../gaming-power-plan/">Power plan</a></li>
+<li><a href="../hags-on-or-off/">HAGS</a></li>
+<li><a href="../core-isolation-gaming/">Core isolation</a></li>
+<li class="part">Comparisons</li>
+<li><a href="../best-windows-optimizers-for-gaming/">Comparison</a></li>
+<li><a href="../fpsdoctor-alternative/">ONYX or FPSDoctor</a></li>
+<li><a href="../razer-cortex-alternative/">ONYX or Razer Cortex</a></li>
+<li><a href="../process-lasso-alternative/">ONYX or Process Lasso</a></li>
+<li><a href="../hone-alternative/">ONYX or Hone</a></li>
+<li><a href="../winutil-alternative/">ONYX or WinUtil</a></li>
+<li class="part">Blog</li>
+<li><a href="../blog/">The blog</a></li>
+<li><a href="../how-to-measure-fps/">Measure your FPS</a></li>
+<li><a href="../fps-boost-claims/">The promised FPS gains</a></li>
+<li><a href="../useless-windows-tweaks/">Six useless settings</a></li>
+<li><a href="../windows-update-resets-settings/">Settings reverted by Windows</a></li>
+<li><a href="../windows-10-gaming/">Play on Windows 10</a></li>
+</ul></details>
+  </div>
+</div>
+
+<main id="contenu" class="page large pleine">
+  <header class="entete">
+    <nav class="fil" aria-label="Breadcrumb"><a href="../">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Verify a setting</span></nav>
+    <h1 data-vue>Does this Windows setting actually help in games?</h1>
+    <p class="court" data-vue style="--rang:1">Of 37 settings studied, 2 help most players, 10 depend on the PC, 16 have no demonstrated effect, and 9 can cause problems. Each verdict gives the pros, cons, and source.</p>
+    <p class="date">Verified on <time datetime="2026-12-27">27 December 2026</time></p>
+  </header>
+
+  <div class="corps">
+<div class="outil" id="outils" hidden>
+  <label for="cherche"><h2>Search for a setting</h2></label>
+  <div class="rang"><input type="search" id="cherche" placeholder="For example: HAGS, mouse, network, SysMain" autocomplete="off"></div>
+  <div class="rang" role="group" aria-label="Filter by verdict">
+    <button class="puce" type="button" data-filtre="tous" aria-pressed="true">All</button>
+    <button class="puce" type="button" data-filtre="utile" aria-pressed="false">Useful</button>
+    <button class="puce" type="button" data-filtre="selon" aria-pressed="false">Depends on the PC</button>
+    <button class="puce" type="button" data-filtre="sans" aria-pressed="false">No effect shown</button>
+    <button class="puce" type="button" data-filtre="nuire" aria-pressed="false">Can cause issues</button>
+    <button class="puce" type="button" data-filtre="miens" aria-pressed="false" hidden>Enabled on my PC</button>
+  </div>
+  <p class="doux" id="resultat" aria-live="polite" style="margin-top:16px"></p>
+</div>
+<div class="outil" id="bilan" hidden>
+  <h2>Your report</h2>
+  <p id="bilan-texte" aria-live="polite" style="margin-top:12px"></p>
+  <div class="rang"><button class="bouton" id="copier" type="button">Copy my list</button> <button class="lien" id="oublier" type="button">Uncheck all</button></div>
+</div>
+<p class="doux">Followed a guide or ran a script? Check what's enabled on your PC to find out what to restore.</p>
+<div class="liste" id="liste">
+<div class="ligne utile" id="windowed_flip" data-verdict="utile">
+<details><summary><span class="nom">Optimizations for windowed games (flip model, Windows 11)</span><span class="verdict">Useful</span></summary>
+<dl><div><dt>For</dt><dd>Microsoft says this reduces display latency in windowed DirectX 10 and 11 games and enables variable refresh rate.</dd></div><div><dt>Against</dt><dd>No effect in exclusive fullscreen or DirectX 12. Turn it off for a game whose image looks abnormal.</dd></div></dl>
+<p class="source">Source: <a href="https://support.microsoft.com/en-us/windows/optimizations-for-windowed-games-in-windows-11-3f006843-2c7e-4ed0-9a5e-f9389e535952" rel="noopener">Microsoft, windowed games</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="windowed_flip"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne utile" id="frame_cap" data-verdict="utile">
+<details><summary><span class="nom">Cap FPS just below your monitor's refresh rate</span><span class="verdict">Useful</span></summary>
+<dl><div><dt>For</dt><dd>On a variable refresh rate monitor, staying just below the maximum refresh rate avoids waiting for vertical sync.</dd></div><div><dt>Against</dt><dd>Fewer frames displayed per second. No use if your game never reaches your monitor’s refresh rate.</dd></div></dl>
+<p class="source">Source: <a href="https://blurbusters.com/gsync/gsync101-input-lag-tests-and-settings/" rel="noopener">Blur Busters, G-SYNC 101</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="frame_cap"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne selon" id="hags" data-verdict="selon">
+<details><summary><span class="nom">Turn on Hardware-accelerated GPU scheduling (HAGS)</span><span class="verdict">Depends on the PC</span></summary>
+<dl><div><dt>For</dt><dd>Required for DLSS Frame Generation.</dd></div><div><dt>Against</dt><dd>Without it, tests show minimal differences, either way, and crashes have been reported in some games.</dd></div></dl>
+<p class="source">Source: <a href="https://www.pcgameshardware.de/Windows-Software-277633/Specials/HAGS-Benchmark-Test-1352947/" rel="noopener">PC Games Hardware, 2020 test</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="hags"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne selon" id="game_mode" data-verdict="selon">
+<details><summary><span class="nom">Turn on Windows Game Mode</span><span class="verdict">Depends on the PC</span></summary>
+<dl><div><dt>For</dt><dd>Useful on a modest PC or one loaded with background tasks. It also helps a Ryzen X3D with two CCDs keep the game close to the V-Cache.</dd></div><div><dt>Against</dt><dd>A test across several games finds an almost identical average frame rate, but more consistent performance without it.</dd></div></dl>
+<p class="source">Source: <a href="https://www.igeeksblog.com/turning-off-windows-game-mode-improved-gaming-performance/" rel="noopener">iGeeksBlog, August 2026</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="game_mode"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne selon" id="power_ultimate" data-verdict="selon">
+<details><summary><span class="nom">Turn on the Ultimate Performance power plan</span><span class="verdict">Depends on the PC</span></summary>
+<dl><div><dt>For</dt><dd>On most desktop PCs, it's safe; the cores stay ready to respond.</dd></div><div><dt>Against</dt><dd>Uses more power and generates more heat. Avoid it on a dual-CCD Ryzen X3D, where it can keep the game from staying close to the V-Cache.</dd></div></dl>
+<p class="source">Source: <a href="https://windowsforum.com/news/amd-ryzen-dual-ccd-x3d-gaming-why-windows-balanced-power-plan-matters.449796/" rel="noopener">WindowsForum, October 2026</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="power_ultimate"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne selon" id="gamedvr_off" data-verdict="selon">
+<details><summary><span class="nom">Disable Game DVR / Xbox Game Bar captures</span><span class="verdict">Depends on the PC</span></summary>
+<dl><div><dt>For</dt><dd>Xbox acknowledges that background recording can reduce a game's performance.</dd></div><div><dt>Against</dt><dd>No effect if this recording is already off. On a Ryzen X3D with two CCDs, keep Game Bar: it helps identify games.</dd></div></dl>
+<p class="source">Source: <a href="https://support.xbox.com/en-US/help/games-apps/game-setup-and-play/adjust-capture-settings-windows-10" rel="noopener">Xbox Support</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="gamedvr_off"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne selon" id="mpo_off" data-verdict="selon">
+<details><summary><span class="nom">Disable MultiPlane Overlay (MPO)</span><span class="verdict">Depends on the PC</span></summary>
+<dl><div><dt>For</dt><dd>Fixes flickering and stutter on some PCs, especially with multiple monitors.</dd></div><div><dt>Against</dt><dd>No measured latency benefit was found. If there are no visible issues, leave it off.</dd></div></dl>
+<p class="source">Source: <a href="https://www.techpowerup.com/forums/threads/disabling-mpo-multiplane-overlay-in-2025.331858/" rel="noopener">TechPowerUp forum</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="mpo_off"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne selon" id="vbs_off" data-verdict="selon">
+<details><summary><span class="nom">Disable VBS / Memory Integrity (HVCI)</span><span class="verdict">Depends on the PC</span></summary>
+<dl><div><dt>For</dt><dd>Measured in-game cost of this protection: about 5% on average on an 11th-gen Intel, 4% on a Ryzen 5000.</dd></div><div><dt>Against</dt><dd>Windows is less protected, and some anticheats then refuse to launch the game.</dd></div></dl>
+<p class="source">Source: <a href="https://www.tomshardware.com/news/windows-11-gaming-benchmarks-performance-vbs-hvci-security" rel="noopener">Tom's Hardware, 2021</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="vbs_off"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne selon" id="power_mode_max" data-verdict="selon">
+<details><summary><span class="nom">“Best performance” power mode (Windows 11)</span><span class="verdict">Depends on the PC</span></summary>
+<dl><div><dt>For</dt><dd>Microsoft describes this as the mode that prioritizes performance and responsiveness, compatible with the Balanced power plan.</dd></div><div><dt>Against</dt><dd>No effect outside the Balanced plan, more heat, and no independent measurement found of any in-game gain.</dd></div></dl>
+<p class="source">Source: <a href="https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/customize-power-slider" rel="noopener">Microsoft Learn, performance slider</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="power_mode_max"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne selon" id="games_cpu_priority_high" data-verdict="selon">
+<details><summary><span class="nom">"High" CPU priority for competitive games (CS2, OW2, Valorant…)</span><span class="verdict">Depends on the PC</span></summary>
+<dl><div><dt>For</dt><dd>Windows gives high-priority programs first access: the game takes priority over background software when the CPU is saturated.</dd></div><div><dt>Against</dt><dd>Microsoft advises caution with this class: a program that uses it continuously takes almost all the CPU away from other programs. No controlled tests show a general improvement.</dd></div></dl>
+<p class="source">Source: <a href="https://learn.microsoft.com/en-us/windows/win32/procthread/scheduling-priorities" rel="noopener">Microsoft, Scheduling Priorities</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="games_cpu_priority_high"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne selon" id="nic_latency" data-verdict="selon">
+<details><summary><span class="nom">Network card latency settings (interrupt moderation, coalescing…)</span><span class="verdict">Depends on the PC</span></summary>
+<dl><div><dt>For</dt><dd>Every network interruption is handled faster.</dd></div><div><dt>Against</dt><dd>They become much more numerous, which puts more load on a low-end CPU. The published test favors a medium setting. No effect on Wi-Fi if the card doesn't expose these options.</dd></div></dl>
+<p class="source">Source: <a href="https://github.com/djdallmann/GamingPCSetup/blob/master/CONTENT/RESEARCH/NETWORK/README.md" rel="noopener">GamingPCSetup, network search</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="nic_latency"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne selon" id="x3d_plan_equilibre" data-verdict="selon">
+<details><summary><span class="nom">Ryzen X3D with two CCDs: Balanced plan (the game keeps the V-Cache CCD)</span><span class="verdict">Depends on the PC</span></summary>
+<dl><div><dt>For</dt><dd>AMD recommends the Balanced power plan for these CPUs. Some players report that the cores without V-Cache only idle with this plan.</dd></div><div><dt>Against</dt><dd>No published test quantifies the performance loss with High performance: compare in your game.</dd></div></dl>
+<p class="source">Source: <a href="https://windowsforum.com/news/amd-ryzen-dual-ccd-x3d-gaming-why-windows-balanced-power-plan-matters.449796/" rel="noopener">WindowsForum, October 2026</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="x3d_plan_equilibre"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne sans" id="tcp_ctcp" data-verdict="sans">
+<details><summary><span class="nom">TCP Congestion Control "CTCP" (legacy Windows algorithm)</span><span class="verdict">No effect shown</span></summary>
+<dl><div><dt>For</dt><dd>No evidence of a benefit for gaming found.</dd></div><div><dt>Against</dt><dd>Microsoft replaced CTCP with CUBIC as the default. Most online games use UDP, which this setting doesn’t affect.</dd></div></dl>
+<p class="source">Source: <a href="https://techcommunity.microsoft.com/blog/networkingblog/windows-transport-converges-on-two-congestion-providers-cubic-and-ledbat/339819" rel="noopener">Microsoft, networking blog, November 2018</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="tcp_ctcp"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne sans" id="nagle" data-verdict="sans">
+<details><summary><span class="nom">Disable Nagle's algorithm (TcpAckFrequency / TCPNoDelay)</span><span class="verdict">No effect shown</span></summary>
+<dl><div><dt>For</dt><dd>Removes a short wait for games that communicate over TCP.</dd></div><div><dt>Against</dt><dd>Most shooters use UDP, which this setting doesn't affect. Throughput may drop slightly.</dd></div></dl>
+<p class="source">Source: <a href="https://www.speedguide.net/articles/windows-10-tcpip-tweaks-5077" rel="noopener">SpeedGuide, TCP settings</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="nagle"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne sans" id="fso_disable" data-verdict="sans">
+<details><summary><span class="nom">Disable fullscreen optimizations (true exclusive fullscreen)</span><span class="verdict">No effect shown</span></summary>
+<dl><div><dt>For</dt><dd>Can help with an older game that stutters in fullscreen.</dd></div><div><dt>Against</dt><dd>Microsoft measures performance equal to exclusive fullscreen for nearly all players. You lose quick access to the desktop and overlays.</dd></div></dl>
+<p class="source">Source: <a href="https://devblogs.microsoft.com/directx/demystifying-full-screen-optimizations/" rel="noopener">Microsoft, DirectX team</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="fso_disable"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne sans" id="prefetch_off" data-verdict="sans">
+<details><summary><span class="nom">Disable Prefetch/Superfetch (registry) — SSD only</span><span class="verdict">No effect shown</span></summary>
+<dl><div><dt>For</dt><dd>A little less disk writing.</dd></div><div><dt>Against</dt><dd>Same mechanism as SysMain: no measured gaming gains have been found, and apps may open more slowly.</dd></div></dl>
+<p class="source">Source: <a href="https://www.windowslatest.com/2026/10/26/everyone-says-disabling-sysmain-speeds-up-windows-11-so-i-benchmarked-it-on-two-pcs-k4l9/" rel="noopener">Windows Latest, October 2026</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="prefetch_off"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne sans" id="sysmain_off" data-verdict="sans">
+<details><summary><span class="nom">Disable SysMain / Superfetch</span><span class="verdict">No effect shown</span></summary>
+<dl><div><dt>For</dt><dd>On a test machine limited to 4 GB of memory, restart time dropped from 42.8 to 35.2 seconds.</dd></div><div><dt>Against</dt><dd>On the same machine, an app opened in 8.5 seconds instead of 3.1. With 16 GB, there was almost no difference.</dd></div></dl>
+<p class="source">Source: <a href="https://www.windowslatest.com/2026/10/26/everyone-says-disabling-sysmain-speeds-up-windows-11-so-i-benchmarked-it-on-two-pcs-k4l9/" rel="noopener">Windows Latest, October 2026</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="sysmain_off"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne sans" id="tcp_wsd_off" data-verdict="sans">
+<details><summary><span class="nom">TCP window: stop "heuristics" that throttle throughput</span><span class="verdict">No effect shown</span></summary>
+<dl><div><dt>For</dt><dd>Prevented Windows from reducing the TCP window in front of older network equipment.</dd></div><div><dt>Against</dt><dd>Microsoft says this option is no longer used and has no effect.</dd></div></dl>
+<p class="source">Source: <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-interface" rel="noopener">Microsoft, netsh interface command</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="tcp_wsd_off"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne sans" id="paging_executive" data-verdict="sans">
+<details><summary><span class="nom">Keep the kernel in RAM (DisablePagingExecutive)</span><span class="verdict">No effect shown</span></summary>
+<dl><div><dt>For</dt><dd>Keeps in memory the part of Windows that might otherwise go to disk.</dd></div><div><dt>Against</dt><dd>With enough memory, Windows already doesn't move it. With little memory, less is left for the game.</dd></div></dl>
+<p class="source">Source: <a href="https://serverfault.com/questions/12150/does-the-disablepagingexecutive-registry-change-have-any-actual-effect" rel="noopener">Server Fault, DisablePagingExecutive</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="paging_executive"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne sans" id="mmcss_no_lazy" data-verdict="sans">
+<details><summary><span class="nom">MMCSS: disable lazy mode (NoLazyMode)</span><span class="verdict">No effect shown</span></summary>
+<dl><div><dt>For</dt><dd>The setting is available: Windows reads it.</dd></div><div><dt>Against</dt><dd>It's not documented by Microsoft, and no conclusive measurements have been published.</dd></div></dl>
+<p class="source">Source: <a href="https://github.com/djdallmann/GamingPCSetup/blob/master/CONTENT/RESEARCH/WINSERVICES/README.md" rel="noopener">GamingPCSetup, Windows services</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="mmcss_no_lazy"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne sans" id="dns_priority" data-verdict="sans">
+<details><summary><span class="nom">Prioritize local name resolution (same order as Windows)</span><span class="verdict">No effect shown</span></summary>
+<dl><div><dt>For</dt><dd>No gain found in the sources reviewed.</dd></div><div><dt>Against</dt><dd>Only the order of the four values matters, and it remains unchanged. Microsoft documents them only for older 16-bit programs.</dd></div></dl>
+<p class="source">Source: <a href="https://legacyupdate.net/kb/article/250662/description-of-the-tcp-ip-registry-entries-in-the-mstcpserviceprovider-subkey" rel="noopener">Microsoft, KB250662 article (archive)</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="dns_priority"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne sans" id="audio_proaudio_mmcss" data-verdict="sans">
+<details><summary><span class="nom">MMCSS "Pro Audio" priority → High (Voicemeeter, DAW, ASIO)</span><span class="verdict">No effect shown</span></summary>
+<dl><div><dt>For</dt><dd>Restore High priority if another tool lowered it.</dd></div><div><dt>Against</dt><dd>High priority is already the default. Microsoft says the other value that's written isn't used.</dd></div></dl>
+<p class="source">Source: <a href="https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service" rel="noopener">Microsoft, MMCSS service</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="audio_proaudio_mmcss"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne sans" id="games_task" data-verdict="sans">
+<details><summary><span class="nom">MMCSS 'Games' profile: high CPU/GPU priority for games</span><span class="verdict">No effect shown</span></summary>
+<dl><div><dt>For</dt><dd>Would prioritize a game added to this profile.</dd></div><div><dt>Against</dt><dd>The published analysis found no game, old or new, using it. Microsoft says two of the four values do nothing.</dd></div></dl>
+<p class="source">Source: <a href="https://github.com/djdallmann/GamingPCSetup/blob/master/CONTENT/RESEARCH/WINSERVICES/README.md" rel="noopener">GamingPCSetup, Windows services</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="games_task"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne sans" id="input_queues" data-verdict="sans">
+<details><summary><span class="nom">Reduce mouse/keyboard queue size (32 instead of 100)</span><span class="verdict">No effect shown</span></summary>
+<dl><div><dt>For</dt><dd>Some players find the mouse feels more direct.</dd></div><div><dt>Against</dt><dd>This value only sets the size of a buffer, not its speed. No tool has shown a difference; set it too low, and the mouse stutters or drops clicks.</dd></div></dl>
+<p class="source">Source: <a href="https://www.xbitlabs.com/blog/mousedataqueuesize" rel="noopener">XbitLabs, July 2025</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="input_queues"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne sans" id="raw_mouse_fond" data-verdict="sans">
+<details><summary><span class="nom">Fast mouse: fewer messages to background apps (20 ms)</span><span class="verdict">No effect shown</span></summary>
+<dl><div><dt>For</dt><dd>Less work for background apps when your mouse sends thousands of messages per second. The game doesn’t use the mouse.</dd></div><div><dt>Against</dt><dd>Windows 11 already does the essentials (125 messages per second). Going to 50 would only help in rare cases: a very slow CPU and an 8000 Hz mouse. No in-game measurements have been published.</dd></div></dl>
+<p class="source">Source: <a href="https://github.com/zoicware/RepairBadTweaks" rel="noopener">RepairBadTweaks, Raw Mouse Throttle</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="raw_mouse_fond"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne sans" id="sysresp" data-verdict="sans">
+<details><summary><span class="nom">SystemResponsiveness = 10 (prioritize applications)</span><span class="verdict">No effect shown</span></summary>
+<dl><div><dt>For</dt><dd>Give priority multimedia tasks a little more CPU.</dd></div><div><dt>Against</dt><dd>Only affects programs registered with the Windows multimedia service. Below 10, Windows reverts to 20.</dd></div></dl>
+<p class="source">Source: <a href="https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service" rel="noopener">Microsoft, MMCSS service</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="sysresp"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne sans" id="timer_global" data-verdict="sans">
+<details><summary><span class="nom">GLOBAL high-resolution timer (Windows 11)</span><span class="verdict">No effect shown</span></summary>
+<dl><div><dt>For</dt><dd>Restores Windows' previous behavior: the finest timer applies to the whole PC.</dd></div><div><dt>Against</dt><dd>A game that needs a precise timer already gets one. The rest of the PC wakes more often, with no measured gain in games.</dd></div></dl>
+<p class="source">Source: <a href="https://learn.microsoft.com/en-us/windows/win32/api/timeapi/nf-timeapi-timebeginperiod" rel="noopener">Microsoft, timeBeginPeriod</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="timer_global"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne sans" id="w32ps" data-verdict="sans">
+<details><summary><span class="nom">Win32PrioritySeparation = 38 (short quanta, foreground priority)</span><span class="verdict">No effect shown</span></summary>
+<dl><div><dt>For</dt><dd>Restore the correct split if another tool set it for a server.</dd></div><div><dt>Against</dt><dd>On a desktop Windows PC, 38 and the default value produce the same CPU allocation.</dd></div></dl>
+<p class="source">Source: <a href="https://jinshitweaks.com/reference/win32priorityseparation/" rel="noopener">JINSHI Tweaks, Win32PrioritySeparation reference</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="w32ps"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne nuire" id="tcp_bbr2" data-verdict="nuire">
+<details><summary><span class="nom">5G/4G: BBR2 congestion control (instead of CUBIC)</span><span class="verdict">Can cause issues</span></summary>
+<dl><div><dt>For</dt><dd>Designed to maintain throughput better on a connection that loses packets, such as 4G or 5G.</dd></div><div><dt>Against</dt><dd>On Windows 11 24H2 and 25H2, users report blocked local connections: Battle.net says its agent is sleeping, and Steam no longer shows a window. Switching back to CUBIC fixes the issue.</dd></div></dl>
+<p class="source">Source: <a href="https://us.forums.blizzard.com/en/blizzard/t/bbr2-congestion-provider-stalls-loopback-tls-ipc/58112" rel="noopener">Blizzard forum, April 2026</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="tcp_bbr2"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne nuire" id="netthrottle" data-verdict="nuire">
+<details><summary><span class="nom">Disable NetworkThrottlingIndex (multimedia network throttling)</span><span class="verdict">Can cause issues</span></summary>
+<dl><div><dt>For</dt><dd>Removes a cap of about 10,000 packets per second during media playback. Could help with a very large download while listening to music.</dd></div><div><dt>Against</dt><dd>A game sends far fewer packets than this limit. A published analysis finds that network interruptions last significantly longer once the limit is removed.</dd></div></dl>
+<p class="source">Source: <a href="https://github.com/djdallmann/GamingPCSetup/blob/master/CONTENT/RESEARCH/NETWORK/README.md" rel="noopener">GamingPCSetup, network search</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="netthrottle"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne nuire" id="tablet_service_off" data-verdict="nuire">
+<details><summary><span class="nom">Disable Touch Keyboard and Handwriting Panel Service (non-touch PCs)</span><span class="verdict">Can cause issues</span></summary>
+<dl><div><dt>For</dt><dd>One less small background service on a PC without a touchscreen.</dd></div><div><dt>Against</dt><dd>On Windows 10 and Windows 11 21H2, this starts text input: without it, Start menu search and sign-in windows may stop accepting keyboard input.</dd></div></dl>
+<p class="source">Source: <a href="https://github.com/Open-Shell/Open-Shell-Menu/issues/1725" rel="noopener">Open-Shell, ticket 1725, October 2023</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="tablet_service_off"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne nuire" id="dynamic_tick" data-verdict="nuire">
+<details><summary><span class="nom">Disable the kernel's dynamic tick (bcdedit)</span><span class="verdict">Can cause issues</span></summary>
+<dl><div><dt>For</dt><dd>Players say their mouse feels more consistent.</dd></div><div><dt>Against</dt><dd>On a specialized forum, a user who tested it several times on Windows 11 saw no effect. ONYX measured 40% more interrupts on a 16-thread PC.</dd></div></dl>
+<p class="source">Source: <a href="https://forums.blurbusters.com/viewtopic.php?t=15665" rel="noopener">Blur Busters forum, August 2026</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="dynamic_tick"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne nuire" id="bg_apps" data-verdict="nuire">
+<details><summary><span class="nom">Disable background apps (UWP)</span><span class="verdict">Can cause issues</span></summary>
+<dl><div><dt>For</dt><dd>Store apps no longer use any resources in the background.</dd></div><div><dt>Against</dt><dd>Notifications stop arriving, and the Store or Game Pass store or sign-in may get stuck. No measured in-game gains were found.</dd></div></dl>
+<p class="source">Source: <a href="https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy" rel="noopener">Microsoft, privacy policies</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="bg_apps"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne nuire" id="cpu_idle_disable" data-verdict="nuire">
+<details><summary><span class="nom">Disable CPU idle states (C-States)</span><span class="verdict">Can cause issues</span></summary>
+<dl><div><dt>For</dt><dd>Removes the cores' wake-up time, which is why it's included in many latency guides.</dd></div><div><dt>Against</dt><dd>Measured by ONYX on a Ryzen 9 9950X3D: 171 W at idle instead of 49 W, and one core 9% slower.</dd></div></dl>
+<p class="source">Source: <a href="https://github.com/valleyofdoom/PC-Tuning" rel="noopener">PC-Tuning guide (for) and ONYX measurement (against)</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="cpu_idle_disable"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne nuire" id="ipv6_tunnels_off" data-verdict="nuire">
+<details><summary><span class="nom">Disable IPv6 tunnels (Teredo / 6to4 / ISATAP)</span><span class="verdict">Can cause issues</span></summary>
+<dl><div><dt>For</dt><dd>A few fewer virtual network interfaces; no measured latency improvement found.</dd></div><div><dt>Against</dt><dd>Teredo is used for multiplayer and voice chat in some Xbox games: without it, they won't connect. Microsoft also advises against disabling IPv6 components.</dd></div></dl>
+<p class="source">Source: <a href="https://support.xbox.com/en-US/help/hardware-network/connect-network/troubleshoot-party-chat" rel="noopener">Xbox Support</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="ipv6_tunnels_off"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne nuire" id="background_apps_policy" data-verdict="nuire">
+<details><summary><span class="nom">Force background apps to close (Windows 11 policy)</span><span class="verdict">Can cause issues</span></summary>
+<dl><div><dt>For</dt><dd>Same effect as the per-user switch, but a Windows update can’t undo it.</dd></div><div><dt>Against</dt><dd>Same risk for Store or Game Pass game storefronts and sign-in, and the option disappears from Settings. No measured gaming gains have been found.</dd></div></dl>
+<p class="source">Source: <a href="https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy" rel="noopener">Microsoft, privacy policies</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="background_apps_policy"><span>Enabled on my PC</span></label>
+</div>
+<div class="ligne nuire" id="foreground_lock" data-verdict="nuire">
+<details><summary><span class="nom">Let an application take the foreground without delay (ForegroundLockTimeout = 0)</span><span class="verdict">Can cause issues</span></summary>
+<dl><div><dt>For</dt><dd>An app that requests the foreground gets it right away, instead of flashing in the taskbar.</dd></div><div><dt>Against</dt><dd>This delay is what prevents an app from taking over while you're using the keyboard or mouse. At 0, a window can pop up in front of your game mid-match. No effect on input lag.</dd></div></dl>
+<p class="source">Source: <a href="https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow" rel="noopener">Microsoft, SystemParametersInfo</a></p>
+</details>
+<label class="coche"><input type="checkbox" value="foreground_lock"><span>Enabled on my PC</span></label>
+</div>
+</div>
+
+<h2>How these verdicts are made</h2>
+<p>A verdict appears only if a source has been opened and read: Microsoft or manufacturer documentation, a published test, or a measurement made by ONYX and identified as such. If the source is a forum, that's stated. A setting without a reliable source has no verdict.</p>
+<ul>
+<li><strong>Useful</strong>: the effect is documented and helps most affected players.</li>
+<li><strong>Depends on your PC</strong>: good on some computers, bad or useless on others.</li>
+<li><strong>No effect shown</strong>: no convincing measurements found. That doesn’t prove there’s no benefit to be had.</li>
+<li><strong>May cause harm</strong>: a negative effect is documented or measured.</li>
+</ul>
+<p>The same verdicts are available <a href="../../avis-reglages.json">as JSON data</a>. In ONYX, a setting marked "no demonstrated effect" or "may be harmful" is never included in the Recommended or Esports presets.</p>
+  </div>
+</main>
+
+<section class="suite" aria-labelledby="suite">
+  <div class="large">
+    <h2 id="suite">Read next</h2>
+    <ul>
+<li><a href="../optimize-windows-for-gaming/"><b>Complete guide</b><span>Ten steps in the right order for smoother gaming on Windows 10 and 11, with the source for each and a list of settings to leave alone.</span></a></li>
+<li><a href="../gaming-power-plan/"><b>Power plan</b><span>Balanced, High Performance, or Ultimate Performance: the right Windows power plan for gaming based on your CPU, including Ryzen X3D and laptops.</span></a></li>
+<li><a href="../core-isolation-gaming/"><b>Core isolation</b><span>Memory integrity (VBS, HVCI) costs 4 to 5% in games in published tests. What you lose by turning it off, and which anti-cheats require it.</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="large">
+    <span>© ONYX</span>
+    <div>
+      <nav class="plan" aria-label="All pages">
+<div class="groupe"><p>ONYX</p><ul>
+<li><a href="../download/">Download ONYX</a></li>
+<li><a href="../features/">All features</a></li>
+<li><a href="../pricing/">Detailed pricing</a></li>
+<li><a href="../whats-new/">What's New</a></li>
+<li><a href="../trust/">Security and trust</a></li>
+<li><a href="../help/">Help and troubleshooting</a></li>
+</ul></div>
+<div class="groupe"><p>Features</p><ul>
+<li><a href="../gaming-pc-diagnostics/">PC diagnosis</a></li>
+<li><a href="../game-mode/">Game Mode</a></li>
+<li><a href="../fps-counter/">FPS counter</a></li>
+<li><a href="../copilot/">Copilot</a></li>
+<li><a href="../gpu-overclocking/">Overclocking</a></li>
+<li><a href="../pc-temperatures/">Temperatures</a></li>
+<li><a href="../graphics-driver/">Graphics driver</a></li>
+<li><a href="../bios-guide/">BIOS guide</a></li>
+<li><a href="../clean-gaming-pc/">Clean up your PC</a></li>
+<li><a href="../game-drives/">Drives and games</a></li>
+<li><a href="../gaming-software/">Software for gaming</a></li>
+<li><a href="../crosshair-overlay/">On-screen crosshair</a></li>
+<li><a href="../game-color-filter/">Color filter</a></li>
+</ul></div>
+<div class="groupe"><p>Free tools</p><ul>
+<li><a href="../aim-trainer/">Aim training</a></li>
+<li><a href="../monitor-hz-test/">Monitor refresh rate test</a></li>
+<li><a href="../mouse-polling-rate-test/">Mouse test</a></li>
+<li><a href="../sensitivity-converter/">Convert your sensitivity</a></li>
+<li><a href="../cpu-or-gpu-bottleneck/">CPU or graphics card?</a></li>
+<li><a href="../windows-gaming-tweaks/" aria-current="page">Verify a setting</a></li>
+<li><a href="../stutter-diagnosis/">Stutter diagnosis</a></li>
+</ul></div>
+<div class="groupe"><p>Games</p><ul>
+<li><a href="../games/">Your games</a></li>
+<li><a href="../optimize-fortnite/">Optimize Fortnite</a></li>
+<li><a href="../optimize-valorant/">Optimize VALORANT</a></li>
+<li><a href="../optimize-counter-strike-2/">Optimize Counter-Strike 2</a></li>
+<li><a href="../optimize-warzone/">Optimize Warzone</a></li>
+<li><a href="../optimize-apex-legends/">Optimize Apex Legends</a></li>
+<li><a href="../optimize-rocket-league/">Optimize Rocket League</a></li>
+</ul></div>
+<div class="groupe"><p>Guides</p><ul>
+<li><a href="../optimize-windows-for-gaming/">Complete guide</a></li>
+<li><a href="../reduce-input-lag/">Reduce input lag</a></li>
+<li><a href="../gaming-power-plan/">Power plan</a></li>
+<li><a href="../hags-on-or-off/">HAGS</a></li>
+<li><a href="../core-isolation-gaming/">Core isolation</a></li>
+</ul></div>
+<div class="groupe"><p>Comparisons</p><ul>
+<li><a href="../best-windows-optimizers-for-gaming/">Comparison</a></li>
+<li><a href="../fpsdoctor-alternative/">ONYX or FPSDoctor</a></li>
+<li><a href="../razer-cortex-alternative/">ONYX or Razer Cortex</a></li>
+<li><a href="../process-lasso-alternative/">ONYX or Process Lasso</a></li>
+<li><a href="../hone-alternative/">ONYX or Hone</a></li>
+<li><a href="../winutil-alternative/">ONYX or WinUtil</a></li>
+</ul></div>
+<div class="groupe"><p>Blog</p><ul>
+<li><a href="../blog/">The blog</a></li>
+<li><a href="../how-to-measure-fps/">Measure your FPS</a></li>
+<li><a href="../fps-boost-claims/">The promised FPS gains</a></li>
+<li><a href="../useless-windows-tweaks/">Six useless settings</a></li>
+<li><a href="../windows-update-resets-settings/">Settings reverted by Windows</a></li>
+<li><a href="../windows-10-gaming/">Play on Windows 10</a></li>
+</ul></div>
+      </nav>
+      <p><a href="../flux.xml">RSS feed</a> <a href="https://github.com/destingood/onyx-releases/releases" rel="noopener">All versions</a></p>
+      <p>Independent software, not affiliated with Microsoft, NVIDIA, AMD, or Intel. Anything you check on this site stays in your browser.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

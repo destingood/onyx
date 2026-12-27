@@ -36,7 +36,7 @@ namespace BTOptimizer
         public const string UrlGamerPower = "https://www.gamerpower.com/api/giveaways?type=game";
         public const int LotSteam = 50;
 
-        private const string BaseRechercheSteam = "https://store.steampowered.com/search/results/?json=1&cc=fr&l=french&category1=998&count=50&start=";
+        private const string BaseRechercheSteam = "https://store.steampowered.com/search/results/?json=1&cc=fr&category1=998&count=50&start=";
         private static readonly Regex AppDansLogo = new Regex(@"/steam/apps/(\d+)/", RegexOptions.CultureInvariant);
 
         /// <summary>
@@ -55,7 +55,7 @@ namespace BTOptimizer
         /// </summary>
         public static string UrlRechercheSteam(string texte, int tag, int minCts, int plafondCts, bool promos, bool nouveautes, int debut)
         {
-            var sb = new StringBuilder(BaseRechercheSteam);
+            var sb = new StringBuilder(BaseRechercheSteam.Replace("&category1", "&l=" + Langue.Steam + "&category1"));
             sb.Append(Math.Max(0, debut).ToString(CultureInfo.InvariantCulture));
             if (promos) sb.Append("&specials=1");
             if (nouveautes) sb.Append("&sort_by=Released_DESC");
@@ -118,7 +118,7 @@ namespace BTOptimizer
                 n++;
             }
             if (n == 0) return null;
-            sb.Append("],\"context\":{\"language\":\"french\",\"country_code\":\"FR\"},")
+            sb.Append("],\"context\":{\"language\":\"" + Langue.Steam + "\",\"country_code\":\"FR\"},")
               .Append("\"data_request\":{\"include_basic_info\":true,\"include_tag_count\":5,\"include_release\":true,\"include_platforms\":true,\"include_assets\":true}}");
             return "https://api.steampowered.com/IStoreBrowseService/GetItems/v1?input_json=" + Uri.EscapeDataString(sb.ToString());
         }

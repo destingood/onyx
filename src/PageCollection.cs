@@ -169,7 +169,7 @@ namespace BTOptimizer
         private void ExportShowcase()
         {
             if (_s == null) return;
-            using (var dialog = new SaveFileDialog { Title = "Exporter ma collection ONYX", Filter = "Image PNG|*.png", FileName = "ONYX-collection.png", DefaultExt = "png", AddExtension = true })
+            using (var dialog = new SaveFileDialog { Title = Langue.T("Exporter ma collection ONYX"), Filter = Langue.Filtre("Image PNG|*.png"), FileName = "ONYX-collection.png", DefaultExt = "png", AddExtension = true })
             {
                 if (dialog.ShowDialog(FindForm()) != DialogResult.OK) return;
                 try { using (var bmp = RenderShowcase()) bmp.Save(dialog.FileName, System.Drawing.Imaging.ImageFormat.Png); }

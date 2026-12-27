@@ -621,7 +621,7 @@ namespace BTOptimizer
         {
             using (var dlg = new FolderBrowserDialog())
             {
-                dlg.Description = "Dossier où ton logiciel range ses clips (OBS, NVIDIA, Medal…)";
+                dlg.Description = Langue.T("Dossier où ton logiciel range ses clips (OBS, NVIDIA, Medal…)");
                 dlg.ShowNewFolderButton = false;
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 try { Clips.AjouteDossier(dlg.SelectedPath); }

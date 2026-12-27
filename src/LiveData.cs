@@ -62,7 +62,7 @@ namespace BTOptimizer
         private static bool Geocode(string city, out double lat, out double lon, out string name)
         {
             lat = lon = 0; name = city;
-            string json = Get("https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&format=json&name=" + Uri.EscapeDataString(city));
+            string json = Get("https://geocoding-api.open-meteo.com/v1/search?count=1&language=" + (Langue.Traduite ? "en" : "fr") + "&format=json&name=" + Uri.EscapeDataString(city));
             if (string.IsNullOrEmpty(json)) return false;
             using (var d = JsonDocument.Parse(json))
             {

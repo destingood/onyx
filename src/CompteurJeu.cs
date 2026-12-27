@@ -199,7 +199,7 @@ namespace BTOptimizer
         /// <summary>Débit en bits par seconde : « 850 kb/s », « 12,4 Mb/s », « 1,2 Gb/s ».</summary>
         public static string TexteDebit(double bitsParSeconde)
         {
-            var fr = CultureInfo.GetCultureInfo("fr-FR");
+            var fr = Langue.Culture;
             if (double.IsNaN(bitsParSeconde) || bitsParSeconde < 0) return "—";
             if (bitsParSeconde < 1e6) return Math.Round(bitsParSeconde / 1e3).ToString("0", fr) + " kb/s";
             if (bitsParSeconde < 1e9) return (bitsParSeconde / 1e6).ToString(bitsParSeconde < 1e8 ? "0.0" : "0", fr) + " Mb/s";
@@ -219,7 +219,7 @@ namespace BTOptimizer
         /// <summary>« 5,2 / 12 Go ». Total inconnu : « 5,2 Go ».</summary>
         public static string TexteVram(long utiliseMo, long totalMo)
         {
-            var fr = CultureInfo.GetCultureInfo("fr-FR");
+            var fr = Langue.Culture;
             if (utiliseMo <= 0) return "—";
             string u = (utiliseMo / 1024.0).ToString("0.0", fr);
             if (totalMo <= 0) return u + " Go";
@@ -253,7 +253,7 @@ namespace BTOptimizer
         /// <summary>« 4,72 GHz », « 850 MHz », « — ».</summary>
         public static string TexteFrequence(double mhz)
         {
-            var fr = CultureInfo.GetCultureInfo("fr-FR");
+            var fr = Langue.Culture;
             if (double.IsNaN(mhz) || mhz <= 0) return "—";
             return mhz >= 1000 ? (mhz / 1000).ToString("0.00", fr) + " GHz" : Math.Round(mhz).ToString("0", fr) + " MHz";
         }

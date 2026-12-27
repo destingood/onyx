@@ -119,6 +119,7 @@ namespace BTOptimizer
                 bool titre = l.StartsWith("#");
                 if (titre) l = l.TrimStart('#').Trim();
                 if (titre && l.StartsWith("Installation", StringComparison.OrdinalIgnoreCase)) break;
+                bool suite = !vide && !titre && brute.StartsWith("  ") && l.Length > 0 && !l.StartsWith("- ") && !l.StartsWith("* ");
                 if (l.StartsWith("- ") || l.StartsWith("* ")) l = "• " + l.Substring(2).Trim();
                 l = Regex.Replace(l, @"\[([^\]]*)\]\([^)]*\)", "$1");
                 l = l.Replace("**", "").Replace("__", "").Replace("`", "");
@@ -127,6 +128,7 @@ namespace BTOptimizer
                     if (!vide) { sb.Append('\n'); vide = true; }
                     continue;
                 }
+                if (suite && sb.Length > 0) { sb.Length--; sb.Append(' '); }   // phrase coupée à 130 colonnes dans le fichier : la fenêtre la coupe à sa largeur
                 sb.Append(l).Append('\n');
                 vide = false;
             }
@@ -148,7 +150,7 @@ namespace BTOptimizer
         /// <summary>« 12,3 / 55,3 Mo — 22 % », ou « 5,0 Mo » si la taille totale est inconnue.</summary>
         public static string Progression(long fait, long total)
         {
-            var fr = CultureInfo.GetCultureInfo("fr-FR");
+            var fr = Langue.Culture;
             string f = (fait / 1048576.0).ToString("0.0", fr);
             if (total <= 0) return f + " Mo";
             int pct = (int)Math.Min(100, fait * 100 / total);
@@ -212,7 +214,7 @@ namespace BTOptimizer
 
         public static string TexteEspace(long libre, long taille)
         {
-            var fr = CultureInfo.GetCultureInfo("fr-FR");
+            var fr = Langue.Culture;
             return "Pas assez de place sur le disque : il faut " + (EspaceRequis(taille) / 1048576.0).ToString("0", fr)
                  + " Mo libres, il en reste " + (Math.Max(0L, libre) / 1048576.0).ToString("0", fr) + ". Rien n'a été téléchargé.";
         }

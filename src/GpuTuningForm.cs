@@ -217,6 +217,7 @@ namespace BTOptimizer
 
         private void Applique()
         {
+            if (!OffreProMachine.Demande(this, FonctionPro.Overclock)) return;
             bool oc = (_coeur != null && _coeur.Value != _oc.CoeurMhz)
                    || (_memoire != null && _memoire.Value != _oc.MemoireMhz);
 

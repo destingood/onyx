@@ -34,6 +34,20 @@ namespace BTOptimizer.Tests
             Banc.Verifie("un seul emplacement : rien à corriger, rien", true, ConstatsMateriel.SimpleCanal(1, 1, false) == null);
             Banc.Verifie("emplacements inconnus : signalé quand même", true, ConstatsMateriel.SimpleCanal(1, 0, false) != null);
             Banc.Verifie("fixe : pas de mention de mémoire soudée", true, !s.Contains("soudée"));
+
+            // ---- Kits de RAM mélangés : XMP/EXPO n'est validé que pour un kit vendu ensemble.
+            string k = ConstatsMateriel.KitsMelanges(new[] { "CMK16GX5M2B6000C36", "F5-6000J3038F16G" }, new long[] { 16, 16 });
+            Banc.Verifie("deux références différentes : kits mélangés signalés", true, k != null && k.Contains("kit"));
+            Banc.Verifie("même référence (casse et espaces près) : rien", true,
+                ConstatsMateriel.KitsMelanges(new[] { "CMK16GX5M2B6000C36 ", "cmk16gx5m2b6000c36" }, new long[] { 16, 16 }) == null);
+            Banc.Verifie("même référence, capacités différentes : signalé", true,
+                ConstatsMateriel.KitsMelanges(new[] { "ABC", "ABC" }, new long[] { 16, 8 }) != null);
+            Banc.Verifie("une seule barrette : rien", true, ConstatsMateriel.KitsMelanges(new[] { "ABC" }, new long[] { 16 }) == null);
+            Banc.Verifie("référence illisible : on n'affirme rien sur la référence", true,
+                ConstatsMateriel.KitsMelanges(new[] { "", "ABC" }, new long[] { 16, 16 }) == null);
+            Banc.Verifie("référence générique « Undefined » ignorée", true,
+                ConstatsMateriel.KitsMelanges(new[] { "Undefined", "ABC" }, new long[] { 16, 16 }) == null);
+            Banc.Verifie("listes nulles : rien", true, ConstatsMateriel.KitsMelanges(null, null) == null);
             Banc.Verifie("portable : prévient que la mémoire peut être soudée", true,
                 ConstatsMateriel.SimpleCanal(1, 2, true).Contains("soudée"));
 

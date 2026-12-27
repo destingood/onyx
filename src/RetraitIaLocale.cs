@@ -79,7 +79,7 @@ namespace BTOptimizer
         /// <summary>Taille lisible : « 6,2 Go », ou « 500 Mo » sous le gigaoctet.</summary>
         public static string Taille(long octets)
         {
-            var fr = CultureInfo.GetCultureInfo("fr-FR");
+            var fr = Langue.Culture;
             if (octets >= 1L << 30) return (octets / (double)(1L << 30)).ToString("0.#", fr) + " Go";
             return Math.Max(0, octets / (1L << 20)).ToString(fr) + " Mo";
         }

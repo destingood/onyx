@@ -1,0 +1,34 @@
+titre: Quel plan d'alimentation Windows choisir pour jouer ?
+description: Équilibré, Performances élevées ou optimales : le bon plan d'alimentation Windows pour jouer selon ton processeur, dont les Ryzen X3D et les portables.
+h1: Quel plan d'alimentation pour jouer ?
+court: Garde le plan Équilibré sur un portable ou un Ryzen X3D à deux groupes de cœurs, avec le mode « Meilleures performances ». Sur un autre PC de bureau, Performances élevées est sans danger, mais consomme et chauffe plus.
+menu: Plan d'alimentation
+suite: optimiser-windows-pour-jouer, reglages-windows-gaming, diagnostic-saccades
+maj: 2026-12-27
+type: Article
+---
+<h2>Le bon choix selon ton PC</h2>
+<div class="defile"><table class="tableau">
+<thead><tr><th scope="col">Ton PC</th><th scope="col">Plan</th><th scope="col">Pourquoi</th></tr></thead>
+<tbody>
+<tr><th scope="row">Ryzen X3D à deux groupes de cœurs (7900X3D, 7950X3D, 9900X3D, 9950X3D)</th><td>Équilibré</td><td>Il laisse au repos les cœurs sans mémoire V-Cache, pour que le jeu reste sur les bons.</td></tr>
+<tr><th scope="row">PC portable</th><td>Équilibré</td><td>La chaleur et la batterie limitent les performances avant le plan.</td></tr>
+<tr><th scope="row">Autre PC de bureau</th><td>Performances élevées ou optimales, si tu veux essayer</td><td>Les cœurs restent prêts à répondre. Le gain en jeu dépend du PC : mesure-le.</td></tr>
+</tbody></table></div>
+
+<h2>Plan et mode d'alimentation : deux réglages différents</h2>
+<p>Le <strong>plan</strong> est dans l'ancien Panneau de configuration : Équilibré, Performances élevées, Performances optimales. Le <strong>mode</strong> est dans Paramètres, Système, Alimentation : c'est lui qui propose « Meilleures performances ».</p>
+<p>Microsoft précise que le mode n'agit qu'avec le plan Équilibré, ou un plan qui en est tiré. Choisir Performances élevées puis régler le mode ne sert donc à rien.</p>
+<p class="source">Source : <a href="https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/customize-power-slider" rel="noopener">Microsoft, curseur de performances</a></p>
+{{avis:power_mode_max}}
+
+<h2>Ryzen X3D à deux groupes de cœurs</h2>
+<p>Ces processeurs n'ont de V-Cache que sur la moitié des cœurs. Windows essaie d'y garder le jeu et de mettre les autres au repos. Un plan qui garde tous les cœurs éveillés contrarie ce tri.</p>
+{{avis:x3d_plan_equilibre}}
+
+<h2>Performances optimales</h2>
+{{avis:power_ultimate}}
+
+<h2>Le réglage à ne pas ajouter</h2>
+<p>Certains guides conseillent en plus d'interdire tout repos au processeur. C'est le contraire d'un gain sur le PC mesuré :</p>
+{{avis:cpu_idle_disable}}

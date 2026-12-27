@@ -113,7 +113,7 @@ namespace BTOptimizer
 
         private void ChoisirExe(TextBox tb)
         {
-            using (var d = new OpenFileDialog { Title = "Exécutable du jeu", Filter = "Programmes (*.exe)|*.exe", CheckFileExists = true })
+            using (var d = new OpenFileDialog { Title = Langue.T("Exécutable du jeu"), Filter = Langue.Filtre("Programmes (*.exe)|*.exe"), CheckFileExists = true })
             {
                 try { if (!string.IsNullOrEmpty(_g.InstallPath) && Directory.Exists(_g.InstallPath)) d.InitialDirectory = _g.InstallPath; } catch { }
                 if (d.ShowDialog(this) == DialogResult.OK) tb.Text = d.FileName;
@@ -122,7 +122,7 @@ namespace BTOptimizer
 
         private void ChoisirDossier(TextBox tb)
         {
-            using (var d = new FolderBrowserDialog { Description = "Dossier de départ du jeu", UseDescriptionForTitle = true })
+            using (var d = new FolderBrowserDialog { Description = Langue.T("Dossier de départ du jeu"), UseDescriptionForTitle = true })
             {
                 try { if (Directory.Exists(tb.Text)) d.SelectedPath = tb.Text; else if (!string.IsNullOrEmpty(_g.InstallPath)) d.SelectedPath = _g.InstallPath; } catch { }
                 if (d.ShowDialog(this) == DialogResult.OK) tb.Text = d.SelectedPath;
@@ -131,7 +131,7 @@ namespace BTOptimizer
 
         private void ChoisirJaquette()
         {
-            using (var d = new OpenFileDialog { Title = "Image de la jaquette", Filter = "Images|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp|Tous les fichiers|*.*", CheckFileExists = true })
+            using (var d = new OpenFileDialog { Title = Langue.T("Image de la jaquette"), Filter = Langue.Filtre("Images|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp|Tous les fichiers|*.*"), CheckFileExists = true })
             {
                 if (d.ShowDialog(this) != DialogResult.OK) return;
                 try
@@ -155,7 +155,7 @@ namespace BTOptimizer
 
         private void ChoisirFond()
         {
-            using (var d = new OpenFileDialog { Title = "Image de fond de la fiche", Filter = "Images|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp|Tous les fichiers|*.*", CheckFileExists = true })
+            using (var d = new OpenFileDialog { Title = Langue.T("Image de fond de la fiche"), Filter = Langue.Filtre("Images|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp|Tous les fichiers|*.*"), CheckFileExists = true })
             {
                 if (d.ShowDialog(this) != DialogResult.OK) return;
                 try
@@ -171,7 +171,7 @@ namespace BTOptimizer
 
         private void ChoisirIcone()
         {
-            using (var d = new OpenFileDialog { Title = "Icône du jeu (vue liste)", Filter = "Images|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp;*.ico|Tous les fichiers|*.*", CheckFileExists = true })
+            using (var d = new OpenFileDialog { Title = Langue.T("Icône du jeu (vue liste)"), Filter = Langue.Filtre("Images|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp;*.ico|Tous les fichiers|*.*"), CheckFileExists = true })
             {
                 if (d.ShowDialog(this) != DialogResult.OK) return;
                 try

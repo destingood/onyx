@@ -44,7 +44,6 @@ WizardStyle=modern
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
-LicenseFile=LICENSE.txt
 DisableWelcomePage=no
 DisableProgramGroupPage=yes
 DisableReadyPage=no
@@ -59,7 +58,16 @@ AppMutex=BTOptimizer_SingleInstance
 #endif
 
 [Languages]
-Name: "french"; MessagesFile: "compiler:Languages\French.isl"
+Name: "french"; MessagesFile: "compiler:Languages\French.isl"; LicenseFile: "LICENSE.txt"
+Name: "english"; MessagesFile: "compiler:Default.isl"; LicenseFile: "LICENSE-en.txt"
+
+[CustomMessages]
+french.Bureau=Créer un raccourci sur le Bureau
+english.Bureau=Create a desktop shortcut
+french.Raccourcis=Raccourcis :
+english.Raccourcis=Shortcuts:
+french.Lancer=Lancer ONYX
+english.Lancer=Launch ONYX
 
 [Messages]
 french.WelcomeLabel1=Installation d'ONYX
@@ -70,17 +78,31 @@ french.ReadyLabel2b=Clique sur Installer pour télécharger ONYX depuis GitHub, 
 french.FinishedHeadingLabel=ONYX est installé
 french.FinishedLabelNoIcons=ONYX est installé sur ce PC. Tu le retrouves dans le menu Démarrer.
 french.FinishedLabel=ONYX est installé sur ce PC. Tu le retrouves dans le menu Démarrer.
+english.WelcomeLabel1=Install ONYX
+english.WelcomeLabel2=This wizard downloads the latest version of ONYX (about 60 MB) and installs it on this PC.%n%nAn Internet connection is required. Nothing else is installed and no data leaves this PC.%n%nIf ONYX is already installed, it is updated and your settings and log are kept.
+english.ReadyLabel1=Ready to download and install ONYX
+english.ReadyLabel2a=Click Install to download ONYX from GitHub, check the file received, then install it.
+english.ReadyLabel2b=Click Install to download ONYX from GitHub, check the file received, then install it.
+english.FinishedHeadingLabel=ONYX is installed
+english.FinishedLabelNoIcons=ONYX is installed on this PC. You will find it in the Start menu.
+english.FinishedLabel=ONYX is installed on this PC. You will find it in the Start menu.
 
 [Tasks]
-Name: "desktopicon"; Description: "Créer un raccourci sur le Bureau"; GroupDescription: "Raccourcis :"
+Name: "desktopicon"; Description: "{cm:Bureau}"; GroupDescription: "{cm:Raccourcis}"
 
 [Run]
 ; ONYX demande les droits d'administrateur : « runascurrentuser » le lance avec le jeton,
 ; déjà élevé, de cet assistant (sinon le lancement échoue, code 740).
-Filename: "{code:CheminOnyx}"; Description: "Lancer ONYX"; \
+Filename: "{code:CheminOnyx}"; Description: "{cm:Lancer}"; \
   Flags: nowait postinstall skipifsilent runascurrentuser; Check: OnyxPret
 
 [Code]
+// Texte affiché dans la langue de l'assistant.
+function Dit(Fr, En: String): String;
+begin
+  if ActiveLanguage = 'english' then Result := En else Result := Fr;
+end;
+
 const
   Depot = 'https://github.com/destingood/onyx-releases/releases/';
   CleOnyx = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{2B539D2F-3B49-466B-B095-FEB9A1123E65}_is1';
@@ -158,7 +180,7 @@ begin
   try
     DownloadTemporaryFile(UrlManifeste, 'onyx-derniere.ini', '', nil);
   except
-    Erreur := 'Impossible de joindre le serveur de téléchargement d''ONYX. Vérifie la connexion à Internet, puis réessaie.'
+    Erreur := Dit('Impossible de joindre le serveur de téléchargement d''ONYX. Vérifie la connexion à Internet, puis réessaie.', 'The ONYX download server cannot be reached. Check the Internet connection, then try again.')
             + #13#10#13#10 + GetExceptionMessage;
     Exit;
   end;
@@ -168,7 +190,7 @@ begin
   MSha256 := Trim(GetIniString('ONYX', 'Sha256', '', Ini));
   MTaille := StrToInt64Def(Trim(GetIniString('ONYX', 'Taille', '', Ini)), 0);
   if not ManifesteValide then begin
-    Erreur := 'Les informations de version reçues sont illisibles. Réessaie dans quelques minutes.';
+    Erreur := Dit('Les informations de version reçues sont illisibles. Réessaie dans quelques minutes.', 'The version information received cannot be read. Try again in a few minutes.');
     Exit;
   end;
   Log('ONYX ' + MVersion + ' : ' + MFichier + ', ' + IntToStr(MTaille) + ' octets, SHA256 ' + MSha256);
@@ -195,9 +217,9 @@ begin
   Libre := StrToInt64Def(ExpandConstant('{param:LIBRE|}'), Libre);
 #endif
   if Libre >= EspaceRequis then Exit;
-  Erreur := 'Pas assez de place sur le disque ' + ExtractFileDrive(Chemin) + ' : il faut '
-          + IntToStr(EspaceRequis div 1048576) + ' Mo libres, il en reste ' + IntToStr(Libre div 1048576) + '.'
-          + #13#10 + 'Rien n''a été téléchargé. Libère de la place, puis réessaie.';
+  Erreur := Dit('Pas assez de place sur le disque ', 'Not enough space on drive ') + ExtractFileDrive(Chemin) + Dit(' : il faut ', ': ')
+          + IntToStr(EspaceRequis div 1048576) + Dit(' Mo libres, il en reste ', ' MB free needed, ') + IntToStr(Libre div 1048576) + Dit('.', ' MB left.')
+          + #13#10 + Dit('Rien n''a été téléchargé. Libère de la place, puis réessaie.', 'Nothing was downloaded. Free up some space, then try again.');
   Result := True;
 end;
 
@@ -224,7 +246,7 @@ begin
         if PageTelechargement.AbortedByUser then
           Log('Téléchargement annulé.')
         else
-          Erreur := 'Le téléchargement d''ONYX a échoué : rien n''a été installé.' + #13#10#13#10 + GetExceptionMessage;
+          Erreur := Dit('Le téléchargement d''ONYX a échoué : rien n''a été installé.', 'The ONYX download failed: nothing was installed.') + #13#10#13#10 + GetExceptionMessage;
       end;
     finally
       PageTelechargement.Hide;
@@ -234,7 +256,7 @@ begin
       DownloadTemporaryFile(UrlInstallateur, MFichier, MSha256, nil);
       Telecharge := True;
     except
-      Erreur := 'Le téléchargement d''ONYX a échoué : rien n''a été installé.' + #13#10#13#10 + GetExceptionMessage;
+      Erreur := Dit('Le téléchargement d''ONYX a échoué : rien n''a été installé.', 'The ONYX download failed: nothing was installed.') + #13#10#13#10 + GetExceptionMessage;
     end;
   end;
   if Telecharge then Log('Installateur téléchargé et contrôlé : ' + MFichier);
@@ -245,11 +267,11 @@ end;
 
 procedure InitializeWizard;
 begin
-  PageTelechargement := CreateDownloadPage('Téléchargement d''ONYX',
-    'La dernière version est téléchargée depuis GitHub, puis contrôlée.', nil);
+  PageTelechargement := CreateDownloadPage(Dit('Téléchargement d''ONYX', 'Downloading ONYX'),
+    Dit('La dernière version est téléchargée depuis GitHub, puis contrôlée.', 'The latest version is downloaded from GitHub, then checked.'), nil);
   PageTelechargement.ShowBaseNameInsteadOfUrl := True;
-  PageInstallation := CreateOutputMarqueeProgressPage('Installation d''ONYX',
-    'ONYX s''installe. Cela prend environ une minute.');
+  PageInstallation := CreateOutputMarqueeProgressPage(Dit('Installation d''ONYX', 'Installing ONYX'),
+    Dit('ONYX s''installe. Cela prend environ une minute.', 'ONYX is being installed. This takes about a minute.'));
 end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;
@@ -278,9 +300,9 @@ function UpdateReadyMemo(Space, NewLine, MemoUserInfoInfo, MemoDirInfo, MemoType
 begin
   Result := '';
   if ManifesteLu then
-    Result := 'Version à installer :' + NewLine + Space + 'ONYX ' + VersionCourte + NewLine + NewLine
-            + 'Téléchargement :' + NewLine + Space + IntToStr((MTaille + 1048575) div 1048576) + ' Mo, depuis GitHub' + NewLine + NewLine
-            + 'Place nécessaire sur le disque :' + NewLine + Space + IntToStr(EspaceRequis div 1048576) + ' Mo' + NewLine + NewLine;
+    Result := Dit('Version à installer :', 'Version to install:') + NewLine + Space + 'ONYX ' + VersionCourte + NewLine + NewLine
+            + Dit('Téléchargement :', 'Download:') + NewLine + Space + IntToStr((MTaille + 1048575) div 1048576) + Dit(' Mo, depuis GitHub', ' MB, from GitHub') + NewLine + NewLine
+            + Dit('Place nécessaire sur le disque :', 'Disk space needed:') + NewLine + Space + IntToStr(EspaceRequis div 1048576) + Dit(' Mo', ' MB') + NewLine + NewLine;
   Result := Result + MemoTasksInfo;
 end;
 
@@ -295,7 +317,7 @@ begin
   // Repli : installation sans assistant, où la page « Prêt » n'a pas fait le téléchargement.
   if not LitManifeste(Erreur) then begin Result := Erreur; Exit; end;
   if not TelechargeInstallateur(False, Erreur) then begin
-    if Erreur = '' then Erreur := 'Téléchargement annulé : rien n''a été installé.';
+    if Erreur = '' then Erreur := Dit('Téléchargement annulé : rien n''a été installé.', 'Download canceled: nothing was installed.');
     Result := Erreur;
     Exit;
   end;
@@ -313,9 +335,9 @@ begin
   try
     PageInstallation.Animate;
     if not Exec(Fichier, Params, '', SW_SHOWNORMAL, ewWaitUntilTerminated, Code) then
-      Result := 'L''installateur d''ONYX n''a pas pu démarrer : ' + SysErrorMessage(Code)
+      Result := Dit('L''installateur d''ONYX n''a pas pu démarrer : ', 'The ONYX installer could not start: ') + SysErrorMessage(Code)
     else if Code <> 0 then
-      Result := 'L''installation d''ONYX n''a pas abouti (code ' + IntToStr(Code) + '). Tu peux revenir en arrière et réessayer.'
+      Result := Dit('L''installation d''ONYX n''a pas abouti (code ', 'The ONYX installation did not complete (code ') + IntToStr(Code) + Dit('). Tu peux revenir en arrière et réessayer.', '). You can go back and try again.')
     else
       Installe := True;
   finally

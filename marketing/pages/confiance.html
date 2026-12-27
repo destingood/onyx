@@ -1,0 +1,47 @@
+titre: ONYX est-il fiable ? Sécurité, données et retour arrière
+description: ONYX n'est pas signé et demande les droits administrateur. Voici pourquoi, comment vérifier le fichier, ce qui sort de ton PC et comment tout annuler.
+h1: Peux-tu faire confiance à ONYX ?
+court: Tu peux le vérifier toi-même. Le code et l'empreinte de chaque fichier sont publics, chaque réglage peut être remis comme avant, et tes mesures restent sur ton PC. Deux points à connaître : ONYX n'est pas signé et demande les droits administrateur.
+menu: Sécurité et confiance
+suite: comparatif-optimiseurs-windows, nouveautes, isolation-du-noyau-jeux
+maj: 2026-12-27
+type: Article
+---
+<h2>« Éditeur inconnu » : pourquoi ce message ?</h2>
+<p>Windows l'affiche parce que ONYX n'est pas signé par un certificat payant. Ce message ne dit ni que le fichier est sûr, ni qu'il est dangereux : il dit que Windows ne connaît pas son éditeur.</p>
+<p>Si tu préfères ne pas installer un logiciel non signé, c'est un choix raisonnable. Le <a href="../optimiser-windows-pour-jouer/">guide manuel</a> te permet de faire l'essentiel sans rien installer.</p>
+
+<h2>Vérifier le fichier avant de l'ouvrir</h2>
+<ol>
+<li>Télécharge ONYX seulement depuis <a href="https://github.com/destingood/onyx-releases/releases/latest" rel="noopener">la page des versions sur GitHub</a>.</li>
+<li>GitHub affiche une empreinte SHA-256 à côté de chaque fichier.</li>
+<li>Dans PowerShell, calcule celle du fichier téléchargé : <code>Get-FileHash "$HOME\Downloads\ONYX-Installation.exe"</code></li>
+<li>Les deux suites de caractères doivent être identiques. Sinon, supprime le fichier.</li>
+</ol>
+<p>Une empreinte identique prouve que le fichier est bien celui qui a été publié. Pour savoir ce qu'il fait, le <a href="https://github.com/destingood/onyx" rel="noopener">code source est public</a>.</p>
+
+<h2>Pourquoi les droits administrateur ?</h2>
+<p>Les services, les plans d'alimentation et une partie du registre ne peuvent être modifiés qu'avec ces droits. ONYX les demande au lancement.</p>
+
+<h2>Annuler et désinstaller</h2>
+<ul>
+<li>ONYX note l'état d'origine avant d'écrire. Rétablir le remet pour un réglage, pour le dernier lot ou pour tout.</li>
+<li>Rétablir est gratuit et le reste, même sans version Pro ou après la fin de celle-ci.</li>
+<li>La désinstallation demande si tu veux remettre Windows comme avant ONYX.</li>
+<li>Pour quelques réglages, le retour à l'identique n'est pas garanti. Ils sont signalés avant que tu les appliques.</li>
+</ul>
+
+<h2>Anticheats : ce qu'on peut dire, et ce qu'on ne peut pas</h2>
+<p>ONYX n'injecte rien dans les jeux, ne lit pas leur mémoire et n'installe pas de pilote à lui. Il change des réglages de Windows. Aucun éditeur d'anticheat ne l'a certifié pour autant.</p>
+<p>ONYX propose aussi un viseur affiché à l'écran. Certains jeux ou tournois interdisent ce type d'aide : lis leur règlement avant de l'utiliser.</p>
+
+<h2>Tes données</h2>
+<ul>
+<li>Tes mesures et tes diagnostics restent sur ton PC. Aucun compte n'est demandé.</li>
+<li>ONYX se connecte pour chercher ses mises à jour et pour ce que tu ouvres : actualités, prix des jeux, recherche web.</li>
+<li>Si tu saisis une clé Pro, le vendeur reçoit la clé, une date et ton adresse IP.</li>
+<li>Ce site n'a ni publicité ni outil de suivi. Ce que tu coches ici est gardé dans ton navigateur, et seulement si tu coches quelque chose. L'hébergeur, lui, voit ton adresse IP, comme pour tout site.</li>
+</ul>
+
+<h2>Ce qu'ONYX ne promet pas</h2>
+<p>ONYX n'annonce aucun gain chiffré. Il mesure avant et après sur ta machine, et te montre aussi quand un réglage n'apporte rien. Un PC déjà bien réglé peut ne rien y gagner.</p>

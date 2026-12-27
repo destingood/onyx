@@ -114,6 +114,8 @@ namespace BTOptimizer
                              && batterie != System.Windows.Forms.BatteryChargeStatus.Unknown;
                 string canal = ConstatsMateriel.SimpleCanal(ram.Modules, ram.Emplacements, portable);
                 if (canal != null) f.Add(new Finding(1, canal));
+                string kits = ConstatsMateriel.KitsMelanges(ram.References, ram.Capacites);
+                if (kits != null) f.Add(new Finding(1, kits));
             }
             catch { }
             try

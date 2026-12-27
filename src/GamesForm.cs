@@ -414,7 +414,7 @@ namespace BTOptimizer
             if (_busy) return;
             using (var dlg = new FolderBrowserDialog())
             {
-                dlg.Description = "Choisis le dossier d'installation du jeu";
+                dlg.Description = Langue.T("Choisis le dossier d'installation du jeu");
                 dlg.ShowNewFolderButton = false;
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 string path = dlg.SelectedPath;

@@ -1,0 +1,53 @@
+titre: Filtre de couleur pour jeux PC : vibrance et contraste
+description: Essaie sept rendus de couleur sur une image, puis applique-les à ton écran avec ONYX. Sans pilote, sur toutes les cartes, et réversible en un clic.
+h1: Des couleurs qui ressortent
+court: Un adversaire se voit mieux quand il tranche sur le décor. Compare les filtres d'ONYX ici, avec le même calcul que dans l'application.
+menu: Filtre de couleur
+suite: viseur-a-l-ecran, test-hz-ecran, compteur-fps
+maj: 2026-12-27
+type: WebPage
+---
+<figure class="demo" data-demo data-pas="3">
+<div class="fen" aria-hidden="true"><p class="fen-titre"><span>Couleurs de l'écran</span></p><div class="fen-corps vue teinte">
+{{scene}}<div class="panneau"><div class="pile"><b class="s1">Neutre (désactivé)</b><b class="s2">Vif (vibrance)</b><b class="s3">eSport (net &amp; saturé)</b></div><span class="pile"><span class="s1">Intensité : 0 %</span><span class="s2">Intensité : 60 %</span><span class="s3">Intensité : 80 %</span></span><span class="jg" style="--a:0%;--b:60%;--c:80%"><i></i></span><span class="d3 bon">Enregistré, remis au démarrage</span></div>
+</div></div>
+<ol class="demo-pas">
+<li><b>Pars de l'image normale</b><span>Ferme les autres filtres pour comparer juste.</span></li>
+<li><b>Choisis un rendu</b><span>Vif, eSport, chaud, froid, nuit ou contraste.</span></li>
+<li><b>Dose-le</b><span>De 0 à 100 %. ONYX le remet au démarrage de Windows.</span></li>
+</ol>
+<figcaption>Démonstration dessinée, avec des données d'exemple.</figcaption>
+</figure>
+<ul class="atouts">
+<li><h2>Toutes les cartes</h2><p>Le filtre passe par la courbe de couleur de l'écran : NVIDIA, AMD ou Intel, sans pilote à installer.</p></li>
+<li><h2>Rien à toucher dans le jeu</h2><p>Il s'applique à tout l'écran. Aucun fichier du jeu n'est modifié.</p></li>
+<li><h2>Un clic pour l'enlever</h2><p>« Désactiver » remet la courbe d'origine.</p></li>
+</ul>
+<div class="outil" id="filtre" hidden>
+<h2 id="essayer">Compare les filtres</h2>
+<div class="essayer">
+<div class="ecran" id="f-ecran">{{scene}}</div>
+<div>
+<div class="rang" role="group" aria-label="Filtre"><button type="button" class="puce" data-filtre-ecran="0" aria-pressed="false">Neutre (désactivé)</button><button type="button" class="puce" data-filtre-ecran="1" aria-pressed="false">Vif (vibrance)</button><button type="button" class="puce" data-filtre-ecran="2" aria-pressed="true">eSport (net &amp; saturé)</button><button type="button" class="puce" data-filtre-ecran="3" aria-pressed="false">Chaud</button><button type="button" class="puce" data-filtre-ecran="4" aria-pressed="false">Froid</button><button type="button" class="puce" data-filtre-ecran="5" aria-pressed="false">Nuit (moins de bleu)</button><button type="button" class="puce" data-filtre-ecran="6" aria-pressed="false">Contraste +</button></div>
+<label class="regle"><span>Intensité</span><output for="f-force"></output><input type="range" id="f-force" min="0" max="100" value="70"></label>
+<div class="rang"><label class="case"><input type="checkbox" id="f-vivid"> Mode « vivid » (contraste renforcé)</label></div>
+<div class="rang"><button type="button" class="bouton" id="f-avant" aria-pressed="false">Voir l'image d'origine</button></div>
+</div></div>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="rampe" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table"/><feFuncG type="table"/><feFuncB type="table"/></feComponentTransfer></filter></svg>
+</div>
+<noscript><p class="encart">La comparaison des filtres demande JavaScript.</p></noscript>
+<h2 id="dans-onyx">Où le trouver dans ONYX</h2>
+{{outil:couleurs}}
+<h2 id="limites">Les limites</h2>
+<ul>
+<li>Le filtre agit sur le contraste et l'équilibre des couleurs. Il n'augmente pas la saturation comme la vibrance du panneau NVIDIA.</li>
+<li>Windows ou le pilote peut refuser la courbe, surtout avec le HDR. ONYX te le dit.</li>
+<li>Un contraste très fort efface des détails dans les ombres. Commence à 50 %.</li>
+<li>Aucun gain d'images par seconde : c'est du confort visuel.</li>
+</ul>
+<h2 id="questions">Questions</h2>
+<details class="question"><summary>Le filtre fait-il baisser les FPS&nbsp;?</summary><p>Non, il ne demande aucun calcul par image à la carte graphique : la courbe est appliquée au moment d'envoyer l'image à l'écran.</p></details>
+<details class="question"><summary>Est-ce visible sur mes captures et mes streams&nbsp;?</summary><p>En général non. La courbe s'applique à la sortie vers l'écran, après la capture.</p></details>
+<details class="question"><summary>Peut-on l'activer pour un seul jeu&nbsp;?</summary><p>Non, il couvre tout l'écran. Désactive-le quand tu retouches des photos.</p></details>
+<details class="question"><summary>Que vaut le filtre « Nuit »&nbsp;?</summary><p>Il retire du bleu, comme l'éclairage nocturne de Windows. N'active pas les deux ensemble.</p></details>
+<p><a class="bouton plein" href="../telecharger/">Télécharger gratuitement</a></p>

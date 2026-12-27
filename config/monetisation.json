@@ -2,6 +2,14 @@
   "version": 1,
   "enabled": true,
   "supportUrl": null,
+  "pro": {
+    "organizationId": null,
+    "yearlyUrl": null,
+    "lifetimeUrl": null,
+    "portalUrl": null,
+    "referralCode": null,
+    "referralLabel": null
+  },
   "sponsor": null,
   "affiliateRules": [
     {

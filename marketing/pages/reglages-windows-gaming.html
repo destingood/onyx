@@ -1,0 +1,39 @@
+titre: Réglages Windows pour le jeu : lesquels servent vraiment ?
+description: HAGS, VBS, SysMain, Nagle, plan d'alimentation : vérifie si un réglage Windows est utile, sans effet ou risqué pour jouer, avec la source de chaque avis.
+h1: Ce réglage Windows sert-il vraiment en jeu ?
+court: Sur {{nb}} réglages étudiés, {{nb-utile}} sont utiles à la plupart des joueurs, {{nb-selon}} dépendent du PC, {{nb-sans}} n'ont aucun effet montré et {{nb-nuire}} peuvent nuire. Chaque avis donne le pour, le contre et sa source.
+menu: Vérifier un réglage
+suite: optimiser-windows-pour-jouer, plan-alimentation-gaming, isolation-du-noyau-jeux
+maj: 2026-12-27
+type: CollectionPage
+---
+<div class="outil" id="outils" hidden>
+  <label for="cherche"><h2>Cherche un réglage</h2></label>
+  <div class="rang"><input type="search" id="cherche" placeholder="Par exemple : HAGS, souris, réseau, SysMain" autocomplete="off"></div>
+  <div class="rang" role="group" aria-label="Filtrer par avis">
+    <button class="puce" type="button" data-filtre="tous" aria-pressed="true">Tous</button>
+    <button class="puce" type="button" data-filtre="utile" aria-pressed="false">Utile</button>
+    <button class="puce" type="button" data-filtre="selon" aria-pressed="false">Dépend du PC</button>
+    <button class="puce" type="button" data-filtre="sans" aria-pressed="false">Aucun effet montré</button>
+    <button class="puce" type="button" data-filtre="nuire" aria-pressed="false">Peut nuire</button>
+    <button class="puce" type="button" data-filtre="miens" aria-pressed="false" hidden>Activés chez moi</button>
+  </div>
+  <p class="doux" id="resultat" aria-live="polite" style="margin-top:16px"></p>
+</div>
+<div class="outil" id="bilan" hidden>
+  <h2>Ton bilan</h2>
+  <p id="bilan-texte" aria-live="polite" style="margin-top:12px"></p>
+  <div class="rang"><button class="bouton" id="copier" type="button">Copier ma liste</button> <button class="lien" id="oublier" type="button">Tout décocher</button></div>
+</div>
+<p class="doux">Tu as suivi un guide ou lancé un script ? Coche ce qui est activé chez toi pour savoir quoi remettre comme avant.</p>
+{{verificateur}}
+
+<h2>Comment ces avis sont faits</h2>
+<p>Un avis paraît seulement si une source a été ouverte et lue : documentation de Microsoft ou d'un fabricant, essai publié, ou mesure faite par ONYX, signalée comme telle. Quand la source est un forum, c'est écrit. Un réglage sans source fiable n'a pas d'avis.</p>
+<ul>
+<li><strong>Utile</strong> : l'effet est documenté et sert à la plupart des joueurs concernés.</li>
+<li><strong>Dépend du PC</strong> : bon sur certains ordinateurs, mauvais ou inutile sur d'autres.</li>
+<li><strong>Aucun effet montré</strong> : aucune mesure convaincante trouvée. Ce n'est pas la preuve qu'il est impossible d'y gagner.</li>
+<li><strong>Peut nuire</strong> : un effet négatif est documenté ou mesuré.</li>
+</ul>
+<p>Les mêmes avis existent <a href="../avis-reglages.json">en données JSON</a>. Dans ONYX, un réglage « sans effet montré » ou qui « peut nuire » n'entre jamais dans les préréglages Recommandé et eSport.</p>

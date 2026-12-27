@@ -305,6 +305,7 @@ namespace BTOptimizer
             //    sombre du formulaire déjà recoloré et se font prendre pour des bandeaux.
             try { Classify(root); } catch { }
             try { Walk(root, false); } catch { }
+            LangueMachine.Habille(root);
         }
 
         private static void Classify(Control c)

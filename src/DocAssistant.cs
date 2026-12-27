@@ -116,7 +116,7 @@ namespace BTOptimizer
         public static Reply Answer(string q, BadgeCatalog.Stats st, Action<string, int> log, Reply last = null)
         {
             var entries = HelpCatalog.Entries(log);
-            string s = CopiloteTexte.Prepare(q);   // accents à plat, apostrophes, texto développé
+            string s = CopiloteTexte.Prepare(Langue.Recherche(q));   // accents à plat, apostrophes, texto développé
             if (s.Length == 0) return Intro(st);
 
             // --- Suivi de conversation : « oui » / « non » répond à la DERNIÈRE proposition ---
@@ -194,7 +194,7 @@ namespace BTOptimizer
                 if (WebPrefs.WebOff())
                     return new Reply { Text = "Pour la météo j'ai besoin d'internet (actuellement coupé). Dis « active internet », "
                         + "ou ouvre ton appli Météo. (L'heure, je la donne hors-ligne : demande « quelle heure est-il ».)", ShowStarters = true };
-                return new Reply { Text = "Je regarde la météo en direct…", Action = ChatActions.WeatherAction(q, st) };
+                return new Reply { Text = "Je regarde la météo en direct…", Action = ChatActions.WeatherAction(Langue.Recherche(q), st) };
             }
 
             // --- MISE À JOUR D'ONYX LUI-MÊME (avant le bilan Windows : « mets à jour ONYX » est plus précis) ---

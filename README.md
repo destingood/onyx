@@ -5,17 +5,21 @@ Les fichiers techniques gardent leurs noms — `BTOptimizer.exe/.dll`, `Lancer-B
 `bt-*.txt`, sauvegardes — pour que lanceurs, profils et gardien continuent de
 fonctionner sans rien casser.)*
 
-**ONYX est entièrement gratuit.** Il n'y a plus d'édition Pro, de clé de licence ni d'essai
-7 jours : toutes les fonctions sont débloquées pour tout le monde. Les notes de version plus
-bas qui parlent de « Pro », de clés ou de tarifs décrivent l'historique, pas l'état actuel.
+**ONYX est gratuit, avec une option ONYX Pro.** Tant que la vente n'est pas ouverte
+(`config/monetisation.json`, section `pro` vide), toutes les fonctions sont ouvertes à tous. Les
+notes de version plus bas qui parlent de « Pro », de clés ou de tarifs décrivent un ancien système.
 
 Application Windows 10/11 pour le **gaming** : viser les **500 FPS**, réduire l'**input lag**
 et la **latence**, avec **cases à cocher** : chaque optimisation est optionnelle et
 réversible. Rien n'est modifié tant que tu ne cliques pas sur **Appliquer**. Thème
 sombre par défaut (basculable dans le menu ☰).
 
-**Gratuit et complet** : aucune clé, aucun essai, aucune fonction réservée — tout est
-déverrouillé pour tout le monde.
+| ONYX gratuit | ONYX Pro (29 €/an ou 59 € à vie) |
+|---|---|
+| Préréglage Recommandé en un clic | Préréglages eSport et Benchmark |
+| Tous les diagnostics et mesures | Optimisation prouvée, lot par lot |
+| Chaque réglage, un par un | Profil par jeu et mode jeu automatiques |
+| Sauvegarde et « Rétablir », toujours gratuits | Compétition, overclocking, réglages remis après une mise à jour de Windows |
 
 ## En un coup d'œil
 
@@ -33,7 +37,7 @@ déverrouillé pour tout le monde.
 | 🎮 Jeux & écran | 📦 Bibliothèques (winget) · 🎮 Priorité par jeu · 🔐 Exclusions antivirus · 🖥️ Écran · 🖱️ Souris |
 | 💾 Disque & entretien | 💾 Jeux & disques · 🖴 Optimiser lecteurs · 🧹 Nettoyage · 🔁 Points de restauration |
 
-- **Honnête et sûr** : aucune injection (compatible anticheat), tout réversible, sauvegardes
+- **Honnête et sûr** : aucune injection ni lecture de la mémoire d'un jeu, tout réversible, sauvegardes
   .reg + point de restauration, et un panneau qui **annule les dégâts** des mauvais optimiseurs.
 - **Rapport HTML** exportable (audit avant/après) — livrable client.
 
@@ -245,7 +249,7 @@ vers « tout en natif ».
 | CrystalDiskInfo (santé S.M.A.R.T.) | ✅ oui (v14.17-18) |
 | OCCT / Prime95 (stress **CPU**) | ✅ oui (v14.19) |
 | WizTree (espace) · benchmark disque | ✅ espace/benchmark natifs (extras : WizTree/CrystalDiskMark) |
-| Température GPU **AMD/Intel**, ventilos, tensions, undervolt, stress **GPU**, overlay en jeu | ⚠️ **non** — nécessite un **pilote noyau** ou de l'**injection**, que l'app refuse **volontairement** (compatible anticheat, zéro injection). Ces rares cas pointent vers l'outil de bureau. |
+| Température GPU **AMD/Intel**, ventilos, tensions, undervolt, stress **GPU**, overlay en jeu | ⚠️ **non** — nécessite un **pilote noyau** ou de l'**injection**, que l'app refuse **volontairement** (aucune injection). Ces rares cas pointent vers l'outil de bureau. |
 
 C'est la limite honnête : rendre ces derniers points « natifs » transformerait DesTinGOOD en
 logiciel à pilote noyau — et lui ferait perdre son argument n°1 (sûr avec les anticheats).
@@ -273,7 +277,7 @@ manque courant :
 - Les boutons des panneaux qui SONT déjà l'outil (Latence, FPS, disque) sont repositionnés en
   « **Aller plus loin** » : l'outil intégré est la réponse principale, l'appli de bureau reste
   une option pour l'accès matériel bas niveau (température GPU AMD/Intel, undervolt…) — ce que
-  l'app n'imite pas volontairement (compatible anticheat, zéro injection).
+  l'app n'imite pas volontairement (aucune injection).
 
 ### 🧩 Applis unifiées avec l'optimiseur (v14.16)
 

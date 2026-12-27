@@ -1,484 +1,952 @@
-<title>ONYX — Optimiseur PC gamer Windows : FPS et latence mesurés</title>
+<!doctype html>
+<html lang="fr">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="ONYX : 176 optimisations gaming réversibles pour Windows 10/11 + diagnostic complet (santé /100, FPS, latence). Aucune injection, compatible anticheat. 100 % gratuit : ni clé, ni compte, ni abonnement.">
-<meta property="og:title" content="ONYX — l'optimiseur gaming qui mesure au lieu de promettre">
-<meta property="og:description" content="176 optimisations réversibles + diagnostic complet. Zéro injection, compatible anticheat. 100 % gratuit, sans clé ni compte.">
+<title>ONYX : règle Windows pour jouer, et vérifie chaque réglage</title>
+<meta name="description" content="Optimiseur Windows 10 et 11 pour joueurs : plus de 230 réglages relus après écriture, diagnostics et mesures gratuits, et retour en arrière à tout moment.">
+<link rel="canonical" href="https://onyx-optimiseur.pages.dev/">
+<link rel="alternate" hreflang="fr" href="https://onyx-optimiseur.pages.dev/">
+<link rel="alternate" hreflang="en" href="https://onyx-optimiseur.pages.dev/en/">
+<link rel="alternate" hreflang="x-default" href="https://onyx-optimiseur.pages.dev/en/">
+<meta property="og:title" content="ONYX : règle Windows pour jouer, et vérifie chaque réglage">
+<meta property="og:description" content="Gratuit pour régler, mesurer et revenir en arrière. ONYX Pro en option, en un seul paiement.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="app.png">
+<meta property="og:url" content="https://onyx-optimiseur.pages.dev/">
+<meta property="og:site_name" content="ONYX">
+<meta property="og:image" content="https://onyx-optimiseur.pages.dev/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ONYX, optimiseur Windows pour joueurs">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B0E11'/%3E%3Cpath d='M5 17 7.5 10.5 10 22 12.5 13.5 15 18.5 17.5 16 26 16' fill='none' stroke='%23818CF8' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='26' cy='16' r='2' fill='%23818CF8'/%3E%3C/svg%3E">
+<meta property="og:locale" content="fr_FR">
+<meta name="theme-color" content="#0B0A09">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="alternate" type="application/rss+xml" title="ONYX : nouveautés" href="flux.xml">
+<!-- Les prix sont comparés à ceux de l'application par tests/SiteTests.cs : changer l'un sans l'autre fait échouer le banc. -->
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ONYX","operatingSystem":"Windows 10, Windows 11","applicationCategory":"UtilitiesApplication","softwareVersion":"14.86","dateModified":"2026-07-25","inLanguage":"fr","description":"Optimiseur PC gamer pour Windows 10/11 : 176 optimisations réversibles, mesure de FPS et de latence en direct, diagnostic complet (crashs, réseau, disque) et assistant IA local. Aucune injection, compatible anticheat.","featureList":["176 optimisations Windows réversibles","Bilan de santé /100 (crashs, thermique, réseau, disque)","Mesure des FPS en direct (façon PresentMon)","Latence DPC/ISR (façon LatencyMon)","Analyse de la cause exacte des crashs via les journaux Windows","Suite réseau : gigue, traceroute, DNS, réglages TCP/IP","Assistant IA local optionnel (Copilote, 100 % sur la machine via Ollama)","Sauvegarde du registre et point de restauration avant chaque changement"],"author":{"@type":"Organization","name":"ONYX"},"publisher":{"@type":"Organization","name":"ONYX"},"offers":[{"@type":"Offer","name":"Gratuit","price":"0","priceCurrency":"EUR"}]}
-</script>
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"fr","mainEntity":[{"@type":"Question","name":"ONYX est-il compatible avec les anticheats (Valorant, Faceit…) ?","acceptedAnswer":{"@type":"Answer","text":"Oui. ONYX n'utilise aucune injection ni pilote noyau : il applique uniquement des réglages Windows officiels et documentés, et refuse volontairement toute fonction qui exigerait d'injecter du code dans les jeux."}},{"@type":"Question","name":"ONYX est-il vraiment gratuit ?","acceptedAnswer":{"@type":"Answer","text":"Oui, entièrement. Toutes les fonctions sont incluses : les 176 optimisations, le 1-clic adapté au matériel, les presets eSport/Benchmark, le mode jeu automatique, les boosters dynamiques, la surveillance en fond et tout le diagnostic (FPS, latence, crashs, réseau, disque). Aucune clé de licence, aucun compte, aucun abonnement, aucune édition bridée."}},{"@type":"Question","name":"L'assistant IA (Copilote) d'ONYX envoie-t-il mes données ?","acceptedAnswer":{"@type":"Answer","text":"Les mesures et réparations sont 100 % locales. L'assistant IA est optionnel : le modèle tourne sur votre PC (gratuit, via Ollama) et sa mémoire reste dans des fichiers locaux effaçables. Si vous activez la recherche web (facultative et désactivable), seule votre requête est envoyée à DuckDuckGo pour l'actualité."}},{"@type":"Question","name":"Pourquoi Windows affiche « éditeur inconnu » à l'installation d'ONYX ?","acceptedAnswer":{"@type":"Answer","text":"L'application est éditée par un développeur indépendant et n'est pas encore signée (la signature de code est en cours). Cliquez « Informations complémentaires » puis « Exécuter quand même ». Tout est réversible, avec sauvegarde automatique avant chaque modification."}},{"@type":"Question","name":"Peut-on annuler les réglages appliqués par ONYX ?","acceptedAnswer":{"@type":"Answer","text":"Oui : chaque réglage se rétablit d'un clic, y compris « tout rétablir » d'un coup, et l'application se désinstalle proprement."}}]}
+{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://onyx-optimiseur.pages.dev/#onyx","name":"ONYX","url":"https://onyx-optimiseur.pages.dev/","logo":"https://onyx-optimiseur.pages.dev/icone.png","sameAs":["https://github.com/destingood/onyx"]},{"@type":"WebSite","@id":"https://onyx-optimiseur.pages.dev/#site","url":"https://onyx-optimiseur.pages.dev/","name":"ONYX","inLanguage":"fr","publisher":{"@id":"https://onyx-optimiseur.pages.dev/#onyx"}},{"@type":"SoftwareApplication","@id":"https://onyx-optimiseur.pages.dev/#logiciel","name":"ONYX","url":"https://onyx-optimiseur.pages.dev/","image":"https://onyx-optimiseur.pages.dev/partage.png","screenshot":"https://onyx-optimiseur.pages.dev/app.png","publisher":{"@id":"https://onyx-optimiseur.pages.dev/#onyx"},"applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10, Windows 11","inLanguage":"fr","description":"Optimiseur et diagnostic Windows pour joueurs. Chaque réglage est relu après écriture et peut être rétabli.","downloadUrl":"https://github.com/destingood/onyx-releases/releases/latest","offers":[{"@type":"Offer","name":"Gratuit","price":"0","priceCurrency":"EUR","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"ONYX Pro, un an","price":"29","priceCurrency":"EUR","availability":"https://schema.org/PreOrder"},{"@type":"Offer","name":"ONYX Pro, à vie","price":"59","priceCurrency":"EUR","availability":"https://schema.org/PreOrder"}]}]}
 </script>
 <style>
   :root {
-    --bg: #0B0A09;
-    --panel: #16130F;
-    --panel-2: #1C1712;
-    --line: rgba(255,255,255,0.08);
-    --line-strong: rgba(255,255,255,0.14);
-    --ink: #E7DFCE;
-    --ink-dim: #AFA694;
-    --ink-faint: #837B6B;
-    --signal: #E3B75C;
-    --signal-deep: #B08B46;
-    --before: #8FA0C0;
-    --grid: rgba(227,183,92,0.06);
-    --scale: clamp(1rem, 0.9rem + 0.4vw, 1.125rem);
-    --h1: clamp(2.5rem, 1.4rem + 5vw, 5rem);
-    --h2: clamp(1.7rem, 1.1rem + 2.4vw, 2.7rem);
-    --sans: "Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
-    --mono: "Cascadia Code","SFMono-Regular","SF Mono",Consolas,"Liberation Mono",monospace;
-    --maxw: 1120px;
+    color-scheme: dark;
+    --fond: #0B0A09; --carte: #15120E; --carte2: #1B1712; --trait: rgba(255,255,255,.09); --trait2: rgba(255,255,255,.16);
+    --texte: #EFE8D9; --doux: #B5AC9A; --or: #E3B75C; --or2: #F2CF85; --vert: #58C592;
+    --police: "Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --chiffres: "Cascadia Code","SF Mono",Consolas,"Liberation Mono",monospace;
+    --sortie: cubic-bezier(.16,1,.3,1);
   }
-  @media (prefers-color-scheme: light) {
-    :root {
-      --bg: #F5F2EB; --panel: #FFFFFF; --panel-2: #FAF8F3;
-      --line: rgba(28,22,14,0.10); --line-strong: rgba(28,22,14,0.16);
-      --ink: #1D1812; --ink-dim: #5E5649; --ink-faint: #8D8476;
-      --signal: #9E7431; --signal-deep: #7A5A26; --before: #5C6E96;
-      --grid: rgba(158,116,49,0.08);
-    }
-  }
-  :root[data-theme="dark"] {
-    --bg:#0B0A09;--panel:#16130F;--panel-2:#1C1712;--line:rgba(255,255,255,0.08);--line-strong:rgba(255,255,255,0.14);
-    --ink:#E7DFCE;--ink-dim:#AFA694;--ink-faint:#837B6B;--signal:#E3B75C;--signal-deep:#B08B46;--before:#8FA0C0;--grid:rgba(227,183,92,0.06);
-  }
-  :root[data-theme="light"] {
-    --bg:#F5F2EB;--panel:#FFFFFF;--panel-2:#FAF8F3;--line:rgba(28,22,14,0.10);--line-strong:rgba(28,22,14,0.16);
-    --ink:#1D1812;--ink-dim:#5E5649;--ink-faint:#8D8476;--signal:#9E7431;--signal-deep:#7A5A26;--before:#5C6E96;--grid:rgba(158,116,49,0.08);
-  }
-
   * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font-family: var(--sans); font-size: var(--scale); line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-  }
-  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; scroll-padding-top: 84px; background: var(--fond); }
+  body { margin: 0; background: var(--fond); color: var(--texte); font: 400 1.0625rem/1.6 var(--police); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  .large { width: min(1160px, 100% - 48px); margin-inline: auto; }
+  h1, h2, h3, p { margin: 0; }
+  h1, h2, h3 { text-wrap: balance; letter-spacing: -.025em; line-height: 1.08; }
+  h1 { font-size: clamp(2.6rem, 1.2rem + 5.6vw, 5.4rem); font-weight: 700; }
+  h2 { font-size: clamp(1.9rem, 1.2rem + 2.7vw, 3.1rem); font-weight: 700; }
+  h3 { font-size: 1.2rem; font-weight: 650; line-height: 1.25; letter-spacing: -.01em; }
+  p { text-wrap: pretty; }
   a { color: inherit; }
-  h1,h2,h3 { text-wrap: balance; letter-spacing: -0.02em; margin: 0; }
-  .mono { font-family: var(--mono); }
-  .eyebrow {
-    font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.22em;
-    text-transform: uppercase; color: var(--signal); margin: 0 0 18px;
-  }
-  .tnum { font-variant-numeric: tabular-nums; }
+  .doux { color: var(--doux); }
+  .or { color: var(--or); }
+  section { padding: clamp(72px, 10vw, 136px) 0; }
+  .tete { max-width: 46rem; margin-bottom: clamp(36px, 5vw, 60px); }
+  .tete p { margin-top: 18px; color: var(--doux); max-width: 38rem; }
+  :focus-visible { outline: 2px solid var(--or); outline-offset: 4px; border-radius: 8px; }
 
-  /* nav */
-  nav {
-    position: sticky; top: 0; z-index: 20;
-    backdrop-filter: blur(10px); background: color-mix(in srgb, var(--bg) 78%, transparent);
-    border-bottom: 1px solid var(--line);
-  }
-  .nav-in { display: flex; align-items: center; justify-content: space-between; height: 62px; }
-  .brand { display: flex; align-items: center; gap: 11px; font-weight: 700; letter-spacing: -0.01em; }
-  .glyph {
-    width: 26px; height: 26px; border: 1.5px solid var(--signal); border-radius: 7px;
-    display: grid; place-items: center; color: var(--signal); font-family: var(--mono); font-size: 15px;
-  }
-  .nav-links { display: flex; align-items: center; gap: 26px; }
-  .nav-links a { color: var(--ink-dim); text-decoration: none; font-size: 0.92rem; }
-  .nav-links a:hover { color: var(--ink); }
-  .btn {
-    display: inline-flex; align-items: center; gap: 8px; justify-content: center;
-    font-family: var(--sans); font-weight: 600; font-size: 0.95rem;
-    padding: 11px 20px; border-radius: 9px; text-decoration: none; cursor: pointer;
-    border: 1px solid transparent; transition: transform .12s ease, background .15s ease, border-color .15s ease;
-  }
-  .btn-primary { background: var(--signal); color: #0B0B14; }
-  .btn-primary:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--signal) 88%, white); }
-  .btn-ghost { border-color: var(--line-strong); color: var(--ink); background: transparent; }
-  .btn-ghost:hover { border-color: var(--signal); color: var(--signal); }
-  :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; border-radius: 6px; }
+  .bouton { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 11px; border: 1px solid var(--trait2);
+    background: transparent; color: var(--texte); font: 600 1rem var(--police); text-decoration: none; cursor: pointer; transition: background .2s, border-color .2s, color .2s, transform .14s; }
+  .bouton:hover { border-color: var(--or); color: var(--or2); }
+  .bouton:active { transform: scale(.975); }
+  .bouton.plein { background: var(--or); border-color: var(--or); color: #17110A; }
+  .bouton.plein:hover { background: var(--or2); border-color: var(--or2); color: #17110A; }
+  .bouton[aria-disabled=true], .bouton[aria-disabled=true]:hover { background: transparent; border: 1px dashed var(--trait2); color: var(--doux); cursor: default; }
+  .bouton[aria-disabled=true]:active { transform: none; }
 
-  /* hero */
-  .hero { padding: 70px 0 40px; position: relative; }
-  .hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
-  h1 { font-size: var(--h1); font-weight: 800; line-height: 1.02; }
-  h1 .accent { color: var(--signal); }
-  .lede { color: var(--ink-dim); max-width: 46ch; margin: 22px 0 30px; font-size: 1.08rem; }
-  .cta-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
-  .cta-note { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-faint); }
+  .barre { position: sticky; top: 0; z-index: 10; background: rgba(11,10,9,.82); backdrop-filter: blur(14px); border-bottom: 1px solid transparent; transition: border-color .3s; }
+  .barre.posee { border-color: var(--trait); }
+  .barre > div { height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .marque { display: flex; align-items: center; gap: 11px; font-weight: 700; letter-spacing: .06em; text-decoration: none; }
+  .liens { display: flex; align-items: center; gap: 30px; margin-left: auto; }
+  .liens a:not(.bouton) { text-decoration: none; color: var(--doux); font-size: .97rem; background: linear-gradient(var(--or),var(--or)) 0 100%/0 1px no-repeat; padding: 6px 0; transition: color .2s, background-size .32s var(--sortie); }
+  .liens a:not(.bouton):hover { color: var(--texte); background-size: 100% 1px; }
+  .liens .bouton { min-height: 42px; padding: 0 18px; font-size: .95rem; }
 
-  /* scope */
-  .scope {
-    position: relative; border: 1px solid var(--line-strong); border-radius: 16px; overflow: hidden;
-    background:
-      linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% 28px,
-      linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 34px 100%,
-      var(--panel);
-    box-shadow: 0 30px 80px -40px rgba(0,0,0,0.6);
-  }
-  .scope canvas { display: block; width: 100%; height: 300px; }
-  .scope-tag {
-    position: absolute; top: 14px; left: 16px; font-family: var(--mono); font-size: 0.7rem;
-    letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-faint);
-  }
-  .scope-legend { position: absolute; top: 14px; right: 16px; display: flex; gap: 16px; font-family: var(--mono); font-size: 0.7rem; }
-  .lg { display: flex; align-items: center; gap: 6px; color: var(--ink-dim); }
-  .lg i { width: 16px; height: 3px; border-radius: 2px; display: inline-block; }
-  .scope.shot { padding: 0; }
-  .scope.shot img { display: block; width: 100%; height: auto; }
+  .heros { position: relative; padding: clamp(56px, 8vw, 104px) 0 clamp(56px, 7vw, 96px); }
+  .heros h1 { max-width: 13ch; }
+  .heros .intro { margin-top: 26px; max-width: 35rem; font-size: 1.18rem; color: var(--doux); }
+  .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+  #trace { position: absolute; inset: clamp(40px, 7vw, 90px) 0 auto; width: 100%; height: 420px; pointer-events: none; opacity: .5; -webkit-mask-image: linear-gradient(90deg, transparent 40%, #000 66%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent 40%, #000 66%, #000 92%, transparent); }
+  .heros .large { position: relative; }
+  .ecran { border-radius: 14px; border: 1px solid var(--trait2); overflow: hidden; background: var(--carte); box-shadow: 0 50px 120px -50px rgba(227,183,92,.28), 0 40px 80px -40px #000; }
+  .ecran img { display: block; width: 100%; height: auto; }
+  .heros .ecran { margin-top: clamp(48px, 7vw, 84px); }
 
-  /* faq */
-  .faq { max-width: 760px; display: flex; flex-direction: column; gap: 10px; }
-  .faq details { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 0 20px; }
-  .faq summary { cursor: pointer; padding: 16px 0; font-weight: 600; list-style: none; }
+  .cycle { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; position: relative; }
+  .cycle::before, .cycle::after { content: ""; position: absolute; top: 25px; left: 26px; right: calc(25% - 50px); height: 2px; background: var(--trait2); }
+  .cycle::after { background: linear-gradient(90deg, transparent, var(--or2), transparent); width: 130px; right: auto; opacity: 0; }
+  .cycle li { position: relative; z-index: 1; }
+  .cycle i { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 15px; background: var(--carte2); border: 1px solid var(--trait2); margin-bottom: 24px; color: var(--or); transition: border-color .4s, background .4s; }
+  .cycle li:hover i { border-color: var(--or); }
+  .cycle svg { width: 24px; height: 24px; }
+  .cycle p { margin-top: 10px; color: var(--doux); font-size: 1rem; }
+
+  .vues .choix { display: inline-flex; gap: 6px; padding: 5px; border: 1px solid var(--trait2); border-radius: 13px; margin-bottom: 26px; }
+  .vues .choix button { min-height: 42px; padding: 0 22px; border: 0; border-radius: 9px; background: transparent; color: var(--doux); font: 600 1rem var(--police); cursor: pointer; transition: background .2s, color .2s; }
+  .vues .choix button[aria-selected=true] { background: var(--or); color: #17110A; }
+  .vues .choix button:not([aria-selected=true]):hover { color: var(--texte); }
+  .heros figure { margin: 0; } .heros figcaption { margin-top: 18px; max-width: 46rem; color: var(--doux); font-size: 1rem; }
+  .duel { position: relative; }
+  .films { position: relative; aspect-ratio: 16/9; }
+  .films img, .films video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .films [data-film="240"] { clip-path: inset(0 100% 0 0); transition: clip-path .8s var(--sortie); } .duel.vif [data-film="240"] { clip-path: inset(0 0 0 0); }
+  .duel-panne { position: absolute; left: 22px; bottom: 22px; margin: 0; padding: 12px 18px; border-radius: 12px; background: rgba(16,13,10,.9); border: 1px solid var(--trait2); font-size: 1rem; } .duel-panne[hidden] { display: none; }
+  .commandes { display: contents; } .commandes[hidden] { display: none; }
+  .rythme, .duel .bascule, .duel-pause { position: absolute; background: rgba(16,13,10,.86); border: 1px solid var(--trait2); }
+  .rythme { top: 22px; left: 22px; width: 212px; padding: 16px 18px 14px; border-radius: 14px; }
+  .rythme p { margin: 0; color: var(--doux); font-size: .95rem; line-height: 1.35; }
+  .rythme b { display: block; margin: 2px 0; color: var(--or2); font: 600 2rem/1.15 var(--chiffres); font-variant-numeric: tabular-nums; } .duel.vif .rythme b { color: var(--vert); }
+  .rythme canvas { display: block; width: 176px; height: 48px; margin-top: 12px; }
+  .duel .bascule { top: 22px; right: 22px; width: auto; min-height: 60px; }
+  .duel-pause { right: 22px; bottom: 22px; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; color: var(--texte); cursor: pointer; transition: border-color .2s, transform .14s; }
+  .duel-pause:hover { border-color: var(--or); } .duel-pause:active { transform: scale(.94); }
+  .duel-pause svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; } .duel-pause .l, .duel.arret .duel-pause .p { display: none; } .duel.arret .duel-pause .l { display: block; }
+  .vues .ecran { display: grid; }
+  .vues .ecran img { grid-area: 1/1; transition: opacity .45s; }
+  .vues .ecran img.cache { opacity: 0; }
+
+  .duo { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
+  .points { list-style: none; margin: 32px 0 0; padding: 0; }
+  .points li { padding: 20px 0; border-top: 1px solid var(--trait); }
+  .points p { margin-top: 6px; color: var(--doux); }
+
+  .offres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .offre { display: flex; flex-direction: column; padding: 32px; border: 1px solid var(--trait); border-radius: 20px; background: var(--carte); transition: transform .35s var(--sortie), border-color .2s; }
+  .offre:hover { transform: translateY(-3px); border-color: var(--trait2); }
+  .offre.vie { border-color: rgba(227,183,92,.55); background: linear-gradient(180deg, #241C10, var(--carte) 62%); }
+  .montant { font-size: 3.4rem; font-weight: 700; letter-spacing: -.045em; line-height: 1; margin: 22px 0 10px; font-variant-numeric: tabular-nums; }
+  .offre > p { color: var(--doux); font-size: 1rem; }
+  .offre ul { list-style: none; margin: 26px 0 32px; padding: 0; display: grid; gap: 12px; }
+  .offre li { position: relative; padding-left: 28px; font-size: 1rem; line-height: 1.45; }
+  .offre li::before { content: ""; position: absolute; left: 2px; top: .32em; width: 13px; height: 7px; border: solid var(--or); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+  .offre .bouton { margin-top: auto; }
+  .etat { margin-top: 26px; padding: 20px 24px; border-radius: 14px; background: var(--carte2); color: var(--doux); }
+  .etat b { color: var(--texte); font-weight: 600; }
+
+  .compare { margin-top: 56px; width: 100%; border-collapse: collapse; }
+  .compare caption { text-align: left; font-size: 1.2rem; font-weight: 650; padding-bottom: 14px; }
+  .compare th, .compare td { padding: 15px 12px; border-top: 1px solid var(--trait); text-align: center; }
+  .compare th:first-child { text-align: left; font-weight: 400; padding-left: 0; }
+  .compare thead th { border: 0; color: var(--doux); font-weight: 600; }
+  .compare td { width: 130px; color: var(--or); font-weight: 600; }
+  .compare td.non { color: #8A8172; font-weight: 400; }
+  .compare tbody tr { transition: background .2s; }
+  .compare tbody tr:hover { background: rgba(227,183,92,.045); }
+
+  .installer { padding: clamp(32px, 5vw, 64px); border: 1px solid rgba(227,183,92,.35); border-radius: 24px; background: radial-gradient(120% 140% at 100% 0, rgba(227,183,92,.16), transparent 55%), var(--carte); display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(32px, 5vw, 72px); }
+  .installer p { color: var(--doux); margin-top: 16px; }
+  .installer dl { margin: 0; display: grid; gap: 18px; align-content: center; }
+  .installer dt { font-weight: 600; } .installer dd { margin: 2px 0 0; color: var(--doux); }
+
+  .faq { max-width: 52rem; }
+  .faq details { border-top: 1px solid var(--trait); }
+  .faq details:last-child { border-bottom: 1px solid var(--trait); }
+  .faq summary { display: flex; justify-content: space-between; gap: 24px; align-items: center; padding: 22px 0; cursor: pointer; list-style: none; font-size: 1.12rem; font-weight: 600; transition: color .2s; }
+  .faq summary:hover { color: var(--or2); }
   .faq summary::-webkit-details-marker { display: none; }
-  .faq summary::before { content: "▸ "; color: var(--signal); }
-  .faq details[open] summary::before { content: "▾ "; }
-  .faq details p { color: var(--ink-dim); margin: 0 0 16px; font-size: 0.94rem; }
+  .faq summary::after { content: "+"; color: var(--or); font-size: 1.6rem; font-weight: 400; line-height: 1; transition: transform .3s var(--sortie); }
+  .faq details[open] summary::after { transform: rotate(45deg); }
+  .faq details p { padding: 0 48px 24px 0; color: var(--doux); }
+  .faq a, .installer p a { color: var(--or); text-underline-offset: 3px; }
 
-  .statbar {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin-top: 26px;
-    border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--line);
+  .preuves { padding: 0 0 clamp(24px, 4vw, 48px); }
+  .preuves ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-block: 1px solid var(--trait); }
+  .preuves a { display: block; height: 100%; padding: 30px 28px 32px 0; text-decoration: none; color: var(--doux); transition: color .2s; }
+  .preuves li + li a { padding-left: 28px; border-left: 1px solid var(--trait); }
+  .preuves b { display: block; margin-bottom: 8px; color: var(--texte); font-size: clamp(2.1rem, 1.4rem + 2.2vw, 3.2rem); font-weight: 700; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; transition: color .2s; }
+  .preuves a:hover { color: var(--texte); } .preuves a:hover b { color: var(--or2); }
+
+  .essai { margin-top: clamp(56px, 7vw, 96px); padding: clamp(24px, 4vw, 48px); border: 1px solid var(--trait2); border-radius: 24px; background: var(--carte); display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
+  .essai > div > p { margin-top: 14px; color: var(--doux); }
+  .essai .note { font-size: .97rem; }
+  .bascule { display: flex; align-items: center; justify-content: space-between; gap: 20px; width: 100%; min-height: 64px; padding: 14px 20px; border: 1px solid var(--trait2); border-radius: 14px; background: var(--carte2); color: var(--texte); font: 600 1.05rem/1.3 var(--police); text-align: left; cursor: pointer; transition: border-color .2s, transform .14s; }
+  .bascule:hover { border-color: var(--or); } .bascule:active { transform: scale(.99); }
+  .bascule i { flex: none; position: relative; width: 52px; height: 30px; border-radius: 15px; background: #3A342B; transition: background .24s; }
+  .bascule i::after { content: ""; position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--texte); transition: transform .3s var(--sortie), background .24s; }
+  .bascule[aria-checked=true] i { background: var(--or); } .bascule[aria-checked=true] i::after { transform: translateX(22px); background: #17110A; }
+  .valeur { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 22px 0 6px; font-family: var(--chiffres); font-size: 1rem; color: var(--doux); overflow-wrap: anywhere; }
+  .valeur b { color: var(--or2); font-size: 2.2rem; line-height: 1; font-weight: 600; }
+  .journal { list-style: none; margin: 0; padding: 0; min-height: 13.2rem; }
+  .journal li { display: grid; grid-template-columns: 5.6rem 1fr; gap: 12px; padding: 11px 0; border-top: 1px solid var(--trait); font-size: 1rem; color: var(--doux); transition: opacity .4s var(--sortie), transform .4s var(--sortie); }
+  .journal b { color: var(--texte); font-weight: 600; }
+  .journal .bon b { color: var(--vert); }
+  .journal .avenir b { color: var(--doux); }
+  .journal li.attend { opacity: 0; transform: translateY(8px); }
+
+  .jeux { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--trait); }
+  .jeux a { display: grid; grid-template-columns: 1.15fr 1fr auto; gap: 8px 32px; align-items: center; padding: clamp(22px, 3vw, 34px) 0; border-top: 1px solid var(--trait); text-decoration: none; transition: padding .35s var(--sortie), color .2s; }
+  .jeux h3 { font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.4rem); letter-spacing: -.03em; line-height: 1.1; }
+  .jeux p { color: var(--doux); }
+  .jeux svg { width: 26px; height: 26px; color: var(--or); transition: transform .35s var(--sortie); }
+  .jeux a:hover { color: var(--or2); padding-left: 14px; } .jeux a:hover svg { transform: translateX(6px); }
+
+  .copilote { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(32px, 5vw, 72px); align-items: start; }
+  .copilote .tete { margin-bottom: 30px; }
+  .demandes { display: grid; gap: 10px; }
+  .demandes button { min-height: 52px; padding: 12px 20px; border: 1px solid var(--trait2); border-radius: 14px; background: transparent; color: var(--texte); font: 600 1.02rem/1.35 var(--police); text-align: left; cursor: pointer; transition: border-color .2s, background .2s, color .2s, transform .14s; }
+  .demandes button:hover { border-color: var(--or); } .demandes button:active { transform: scale(.99); }
+  .demandes button[aria-pressed=true] { background: rgba(227,183,92,.12); border-color: var(--or); color: var(--or2); }
+  .reponses { display: grid; gap: 28px; }
+  .reponse { padding: clamp(22px, 3vw, 34px); border: 1px solid var(--trait); border-radius: 22px; background: var(--carte); }
+  .reponse .dit { width: fit-content; max-width: 90%; margin-left: auto; padding: 11px 18px; border-radius: 16px 16px 4px 16px; background: #33270F; color: var(--or2); font-weight: 600; }
+  .reponse ul { list-style: none; margin: 22px 0 0; padding: 0; }
+  .reponse li { display: flex; justify-content: space-between; gap: 20px; padding: 10px 0; border-top: 1px solid var(--trait); }
+  .reponse li span { color: var(--doux); } .reponse li b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; } .reponse .alerte { color: var(--or2); }
+  .reponse > p:not(.dit) { margin-top: 18px; }
+  .copilote .note { margin-top: 18px; color: var(--doux); font-size: .97rem; }
+  .suivre.apres { margin-top: 30px; }
+
+  .fin { padding-top: 0; text-align: center; }
+  .fin h2 { max-width: 18ch; margin-inline: auto; } .fin p { margin-top: 18px; color: var(--doux); } .fin .actions { justify-content: center; }
+
+  footer { border-top: 1px solid var(--trait); padding: 44px 0 64px; color: var(--doux); font-size: .95rem; }
+  footer .large { display: grid; grid-template-columns: auto 1fr; gap: 20px 56px; align-items: start; }
+  footer p { max-width: 46rem; }
+
+  .liens a[data-nouveau]::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 7px; border-radius: 50%; background: var(--or); vertical-align: .18em; }
+  .langue { margin-left: 26px; padding: 8px 12px; border: 1px solid var(--trait2); border-radius: 9px; color: var(--doux); font-size: .93rem; text-decoration: none; transition: color .2s, border-color .2s; }
+  .langue:hover { color: var(--or2); border-color: var(--or); }
+  .menu { display: none; position: relative; }
+  .menu summary { min-height: 44px; display: flex; align-items: center; padding: 0 6px; cursor: pointer; list-style: none; font-weight: 600; }
+  .menu summary::-webkit-details-marker { display: none; }
+  .menu ul { position: absolute; right: 0; top: 54px; width: min(19rem, calc(100vw - 40px)); max-height: calc(100vh - 90px); overflow-y: auto; margin: 0; padding: 10px; list-style: none; background: var(--carte2); border: 1px solid var(--trait2); border-radius: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.5); }
+  .menu li a { display: block; padding: 11px 14px; border-radius: 9px; text-decoration: none; }
+  .menu li a:hover, .menu li a[aria-current] { background: var(--carte); color: var(--or2); }
+  .menu .choix-langue { display: none; } .menu .langue { margin: 0; border: 0; color: inherit; font-size: inherit; }
+  @media (max-width: 640px) { .barre > div > .langue { display: none; } .menu .choix-langue { display: block; } }
+  .reprendre { margin-top: 22px; }
+  .reprendre a, .suivre a, .autres a { color: var(--or); text-underline-offset: 4px; transition: color .2s; }
+  .reprendre a:hover, .suivre a:hover, .autres a:hover { color: var(--or2); }
+  .suivre { margin-top: 26px; }
+  .guides { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--trait); }
+  .guides li { border-top: 1px solid var(--trait); }
+  .guides a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 48px; align-items: baseline; padding: 28px 0; text-decoration: none; transition: transform .35s var(--sortie); }
+  .guides h3 { font-size: clamp(1.25rem, 1.05rem + .8vw, 1.65rem); transition: color .2s; }
+  .guides p { color: var(--doux); }
+  .guides a:hover { transform: translateX(10px); }
+  .guides a:hover h3 { color: var(--or2); }
+  .part { padding: 16px 14px 4px; color: var(--or); font-size: .9rem; font-weight: 650; } .part:first-child { padding-top: 6px; }
+  .tests { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px 64px; }
+  .mesure { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(26px, 3.4vw, 44px); border: 1px solid var(--trait2); border-radius: 22px; background: var(--carte); }
+  .mesure .grand { margin: 6px 0 14px; font-size: clamp(4rem, 2.6rem + 6vw, 7.5rem); font-weight: 700; line-height: 1; letter-spacing: -.05em; color: var(--or2); font-variant-numeric: tabular-nums; }
+  .mesure .grand small { font-size: .32em; letter-spacing: -.02em; color: var(--doux); }
+  .mesure p { max-width: 30rem; } .mesure p + .bouton { margin-top: auto; } .mesure .dit { margin-bottom: 28px; color: var(--doux); }
+  .tests .guides { align-self: center; } .tests .guides a { grid-template-columns: 1fr; padding: 22px 0; } .tests .guides li:first-child { border-top: 0; }
+  .parcours { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px clamp(24px, 3vw, 48px); }
+  .etape-parcours { position: relative; padding-top: 30px; }
+  .etape-parcours::before { content: ""; position: absolute; left: 0; top: 0; width: 13px; height: 13px; border-radius: 50%; background: var(--or); }
+  .etape-parcours::after { content: ""; position: absolute; left: 24px; right: calc(-1 * clamp(24px, 3vw, 48px) + 11px); top: 6px; height: 1px; background: var(--trait2); }
+  .etape-parcours:last-child::after { right: 0; background: linear-gradient(90deg, var(--trait2), transparent); }
+  .etape-parcours h3 { font-size: clamp(1.4rem, 1.2rem + .8vw, 1.85rem); letter-spacing: -.02em; }
+  .etape-parcours > p { margin-top: 8px; color: var(--doux); min-height: 4.6em; }
+  .etape-parcours ul { list-style: none; margin: 14px 0 0; padding: 0; }
+  .etape-parcours a { display: block; padding: 11px 0; border-top: 1px solid var(--trait); text-decoration: none; transition: color .18s, transform .35s var(--sortie); }
+  .etape-parcours a:hover { color: var(--or2); transform: translateX(6px); }
+  .autres { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 12px 26px; }
+  footer .plan { margin: 0 0 34px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px 28px; }
+  footer .plan ul { list-style: none; margin: 10px 0 0; padding: 0; } footer .groupe p { color: var(--texte); font-weight: 650; }
+  footer .plan + p { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-bottom: 10px; } footer .plan + p a { color: var(--doux); }
+  footer .plan a { display: inline-block; padding: 6px 0; color: var(--doux); text-decoration: none; }
+  footer .plan a:hover, footer .plan a[aria-current] { color: var(--or2); }
+
+  @media (max-width: 900px) {
+    .duo, .offres, .installer { grid-template-columns: 1fr; }
+    .cycle { grid-template-columns: 1fr; gap: 0; }
+    .cycle li { padding: 0 0 34px 76px; } .cycle li:last-child { padding-bottom: 0; }
+    .cycle i { position: absolute; left: 0; top: 0; }
+    .cycle::before { top: 26px; bottom: 60px; left: 25px; right: auto; width: 2px; height: auto; }
+    .cycle::after { display: none; }
+    .liens a:not(.bouton) { display: none; }
+    .liens { margin-left: auto; }
+    .menu { display: block; }
+    .guides a { grid-template-columns: 1fr; padding: 22px 0; }
+    #trace { opacity: .2; }
+    .preuves ul { grid-template-columns: 1fr; }
+    .preuves a, .preuves li + li a { padding: 22px 0; border-left: 0; }
+    .preuves li + li { border-top: 1px solid var(--trait); }
+    .essai, .copilote { grid-template-columns: 1fr; }
+    .parcours { grid-template-columns: repeat(2, minmax(0, 1fr)); } .etape-parcours > p { min-height: 0; } .etape-parcours:nth-child(2)::after { right: 0; }
+    .jeux a { grid-template-columns: 1fr auto; }
+    .jeux p { grid-row: 2; } .jeux svg { grid-row: 1 / 3; grid-column: 2; }
+    .offre.vie { order: -1; }
+    footer .large, .tests { grid-template-columns: 1fr; }
+    footer .plan { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  .stat { background: var(--panel); padding: 18px 18px; }
-  .stat .k { font-family: var(--mono); font-size: 1.7rem; font-weight: 600; letter-spacing: -0.02em; }
-  .stat .k b { color: var(--signal); font-weight: 600; }
-  .stat .l { color: var(--ink-dim); font-size: 0.82rem; margin-top: 4px; }
-
-  section { padding: 72px 0; border-top: 1px solid var(--line); }
-  .sec-head { max-width: 60ch; margin-bottom: 40px; }
-  h2 { font-size: var(--h2); font-weight: 700; }
-  .sub { color: var(--ink-dim); margin-top: 14px; }
-
-  /* before/after */
-  .ba { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .ba-card { border: 1px solid var(--line); border-radius: 14px; padding: 24px; background: var(--panel); }
-  .ba-card h3 { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); font-weight: 500; }
-  .ba-row { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0; border-bottom: 1px dashed var(--line); }
-  .ba-row:last-child { border-bottom: 0; }
-  .ba-row .name { color: var(--ink-dim); font-size: 0.9rem; }
-  .ba-row .val { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 1.05rem; }
-  .ba-card.after { border-color: color-mix(in srgb, var(--signal) 40%, var(--line)); }
-  .ba-card.after .val { color: var(--signal); }
-
-  /* features */
-  .feat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-  .card {
-    border: 1px solid var(--line); border-radius: 14px; padding: 24px; background: var(--panel);
-    transition: border-color .15s ease, transform .15s ease;
+  @media (max-width: 720px) {
+    .commandes:not([hidden]) { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 14px; }
+    .rythme, .duel .bascule, .duel-pause { position: static; background: none; }
+    .rythme { grid-column: 1 / -1; width: auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 4px 4px 0; border: 0; }
+    .rythme canvas { margin: 0; width: 132px; height: 36px; } .rythme b { font-size: 1.7rem; }
+    .duel .bascule { padding: 12px 16px; font-size: 1rem; }
+    .duel-pause { width: 60px; height: auto; min-height: 60px; border-radius: 14px; }
   }
-  .card:hover { border-color: var(--line-strong); transform: translateY(-2px); }
-  .card .ix { font-family: var(--mono); font-size: 0.72rem; color: var(--signal); letter-spacing: 0.12em; }
-  .card h3 { font-size: 1.12rem; font-weight: 700; margin: 12px 0 8px; }
-  .card p { color: var(--ink-dim); font-size: 0.94rem; margin: 0; }
-
-  /* gratuit */
-  .price { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; max-width: 900px; }
-  .plan { border: 1px solid var(--line); border-radius: 16px; padding: 30px; background: var(--panel); display: flex; flex-direction: column; }
-  .plan.hl { border-color: color-mix(in srgb, var(--signal) 46%, var(--line)); background: linear-gradient(180deg, color-mix(in srgb, var(--signal) 7%, var(--panel)), var(--panel)); }
-  .plan .tier { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.16em; font-size: 0.72rem; color: var(--ink-dim); }
-  .plan.hl .tier { color: var(--signal); }
-  .plan .amt { font-size: 2.4rem; font-weight: 800; letter-spacing: -0.03em; margin: 10px 0 2px; }
-  .plan .amt small { font-size: 0.9rem; font-weight: 500; color: var(--ink-faint); letter-spacing: 0; }
-  .plan ul { list-style: none; padding: 0; margin: 20px 0 26px; display: flex; flex-direction: column; gap: 11px; }
-  .plan li { display: flex; gap: 10px; font-size: 0.92rem; color: var(--ink-dim); }
-  .plan li::before { content: "▸"; color: var(--signal); }
-  .plan p { color: var(--ink-dim); font-size: 0.94rem; margin: 20px 0 26px; }
-  .plan .btn { margin-top: auto; }
-
-  /* download */
-  .dl { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; max-width: 900px; }
-  .dl-main, .dl-side { border: 1px solid var(--line); border-radius: 16px; padding: 30px; background: var(--panel); }
-  .dl-main { border-color: color-mix(in srgb, var(--signal) 46%, var(--line)); background: linear-gradient(180deg, color-mix(in srgb, var(--signal) 8%, var(--panel)), var(--panel)); }
-  .dl-tier { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.16em; font-size: 0.72rem; color: var(--signal); }
-  .dl-title { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; margin: 10px 0 6px; }
-  .dl-main > p { color: var(--ink-dim); font-size: 0.95rem; margin: 0 0 22px; }
-  .dl-main .btn { width: fit-content; }
-  .dl-alt { font-size: 0.86rem; color: var(--ink-faint); margin: 16px 0 0; }
-  .dl-alt a { color: var(--signal); text-decoration: none; }
-  .dl-alt a:hover { text-decoration: underline; }
-  .dl-req { list-style: none; padding: 0; margin: 0 0 18px; display: flex; flex-direction: column; gap: 10px; }
-  .dl-req li { display: flex; gap: 10px; font-size: 0.9rem; color: var(--ink-dim); }
-  .dl-req li::before { content: "▸"; color: var(--signal); }
-  .dl-note { font-size: 0.74rem; color: var(--ink-faint); line-height: 1.55; border-top: 1px solid var(--line); padding-top: 14px; margin: 0; }
-
-  /* disclaimer */
-  .note { border: 1px solid var(--line); border-left: 3px solid var(--signal); border-radius: 12px; padding: 22px 24px; background: var(--panel-2); color: var(--ink-dim); font-size: 0.9rem; }
-  .note b { color: var(--ink); }
-
-  footer { padding: 40px 0 60px; border-top: 1px solid var(--line); color: var(--ink-faint); font-size: 0.84rem; }
-  .foot-in { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
-
-  @media (max-width: 860px) {
-    .hero-grid { grid-template-columns: 1fr; gap: 34px; }
-    .statbar { grid-template-columns: repeat(2,1fr); }
-    .ba, .feat, .price, .dl { grid-template-columns: 1fr; }
-    .nav-links a:not(.btn) { display: none; }
+  @media (max-width: 520px) {
+    .parcours { grid-template-columns: minmax(0, 1fr); } .etape-parcours::after { right: 0 !important; }
+    .large { width: calc(100% - 36px); }
+    .actions .bouton, .offre .bouton, .installer .bouton { width: 100%; }
+    .compare td { width: 64px; padding-inline: 4px; }
+    .offre { padding: 26px 22px; }
+    .faq details p { padding-right: 0; }
   }
-  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+  @media (max-width: 370px) { .barre > div { gap: 10px; } .liens { gap: 12px; } .liens .bouton { padding: 0 12px; } .menu summary { padding-inline: 10px; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .anime [data-vue] { opacity: 0; transform: translateY(26px); }
+    .anime [data-vue].vu { opacity: 1; transform: none; transition: opacity .8s var(--sortie) calc(var(--rang, 0) * 80ms), transform .8s var(--sortie) calc(var(--rang, 0) * 80ms); }
+    .anime .heros .ecran[data-vue] { clip-path: inset(0 0 60% 0 round 14px); }
+    .anime .heros .ecran[data-vue].vu { clip-path: inset(0 0 0 0 round 14px); transition: opacity .8s var(--sortie) .32s, transform 1.2s var(--sortie) .32s, clip-path 1.2s var(--sortie) .32s; }
+    .anime .cycle.vu::after { animation: parcours 4s cubic-bezier(.4,0,.2,1) infinite; }
+    .anime .cycle.vu i { animation: allume 4s ease-out infinite; animation-delay: calc(var(--n) * .92s); }
+    @keyframes parcours { 0% { left: 0; opacity: 0; } 8% { opacity: 1; } 72% { opacity: 1; } 80%, 100% { left: 72%; opacity: 0; } }
+    @keyframes allume { 0% { border-color: var(--or); background: #33270F; } 32%, 100% { border-color: var(--trait2); background: var(--carte2); } }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
 </style>
+<script>document.documentElement.classList.add('anime');</script>
+</head>
+<body data-version="16.28">
 
-<nav>
-  <div class="wrap nav-in">
-    <div class="brand"><span class="glyph"><svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M7 17 9.5 11.5 12 21 14.5 13.5 16.5 18 18.5 16 24 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="16" r="2" fill="currentColor"/></svg></span> ONYX</div>
-    <div class="nav-links">
-      <a href="#mesure">Mesure</a>
-      <a href="#fonctions">Fonctions</a>
-      <a href="#gratuit">Gratuit</a>
-      <a href="#faq">FAQ</a>
-      <a class="btn btn-primary" href="#telecharger">Télécharger</a>
-    </div>
+<div class="barre">
+  <div class="large">
+    <a class="marque" href="#haut" aria-label="ONYX, haut de page">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 2h12l8 8v12l-8 8H10l-8-8V10z" fill="none" stroke="#E3B75C" stroke-width="2.6" stroke-linejoin="round"/><path d="M7 17h4l3-7 4 12 3-5h4" fill="none" stroke="#E3B75C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ONYX
+    </a>
+    <nav class="liens" aria-label="Principal">
+      <a href="fonctionnalites/">Fonctions</a>
+      <a href="jeux/">Jeux</a>
+      <a href="#tests">Tests</a>
+      <a href="#guides">Guides</a>
+      <a href="#tarifs">Tarifs</a>
+      <a href="nouveautes/" data-suivi>Nouveautés</a>
+      <a class="bouton plein" href="#telecharger">Télécharger</a>
+    </nav>
+    <a class="langue" href="en/" hreflang="en" lang="en">English</a>
+    <details class="menu"><summary>Menu</summary><ul>
+      <li class="choix-langue"><a class="langue" href="en/" hreflang="en" lang="en">English</a></li>
+      <li class="part">ONYX</li>
+      <li><a href="telecharger/">Télécharger ONYX</a></li>
+      <li><a href="fonctionnalites/">Toutes les fonctions</a></li>
+      <li><a href="tarifs/">Tarifs détaillés</a></li>
+      <li><a href="nouveautes/">Nouveautés</a></li>
+      <li><a href="confiance/">Sécurité et confiance</a></li>
+      <li><a href="aide/">Aide et dépannage</a></li>
+      <li class="part">Outils gratuits</li>
+      <li><a href="test-hz-ecran/">Test des Hz de l'écran</a></li>
+      <li><a href="test-souris-hz/">Test de la souris</a></li>
+      <li><a href="convertisseur-sensibilite/">Convertir sa sensibilité</a></li>
+      <li><a href="processeur-ou-carte-graphique/">Processeur ou carte ?</a></li>
+      <li><a href="reglages-windows-gaming/">Vérifier un réglage</a></li>
+      <li><a href="diagnostic-saccades/">Trouver pourquoi ça saccade</a></li>
+      <li class="part">Jeux</li>
+      <li><a href="jeux/">Tes jeux</a></li>
+      <li><a href="optimiser-fortnite/">Optimiser Fortnite</a></li>
+      <li><a href="optimiser-valorant/">Optimiser VALORANT</a></li>
+      <li><a href="optimiser-counter-strike-2/">Optimiser Counter-Strike 2</a></li>
+      <li class="part">Guides</li>
+      <li><a href="optimiser-windows-pour-jouer/">Optimiser Windows, étape par étape</a></li>
+      <li><a href="reduire-input-lag/">Réduire l'input lag</a></li>
+      <li><a href="plan-alimentation-gaming/">Quel plan d'alimentation</a></li>
+      <li><a href="hags-activer-ou-desactiver/">HAGS : activer ou non</a></li>
+      <li><a href="isolation-du-noyau-jeux/">Isolation du noyau et jeux</a></li>
+      <li class="part">Comparatifs et blog</li>
+      <li><a href="comparatif-optimiseurs-windows/">Comparatif des optimiseurs</a></li>
+      <li><a href="blog/">Le blog</a></li>
+    </ul></details>
   </div>
-</nav>
+</div>
 
-<header class="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <p class="eyebrow">Mesuré, pas promis</p>
-      <h1>Ton PC de jeu, <span class="accent">optimisé</span> — et surtout <span class="accent">diagnostiqué</span>.</h1>
-      <p class="lede">176 optimisations réversibles <em>plus</em> une suite de diagnostic complète : pourquoi ça crashe, ça rame ou ça lag — avec un verdict et le bon outil pour chaque symptôme. Bouton <b>⚡ TOUT OPTIMISER</b> en un clic, et la preuve chiffrée avant/après.</p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="#telecharger">Télécharger gratuitement</a>
-        <a class="btn btn-ghost" href="#fonctions">Voir la suite</a>
-        <span class="cta-note">Windows 10/11 · réversible · aucune injection · sauvegarde auto</span>
+<main id="haut">
+<header class="heros">
+  <canvas id="trace" aria-hidden="true"></canvas>
+  <div class="large">
+    <h1 data-vue>Windows réglé pour jouer. <span class="or">Et vérifié.</span></h1>
+    <p class="intro" data-vue style="--rang:1">ONYX choisit les réglages qui conviennent à ton PC, les applique, puis relit chacun d'eux. Si l'un te gêne, tu reviens en arrière.</p>
+    <div class="actions" data-vue style="--rang:2">
+      <a class="bouton plein" href="#telecharger">Télécharger gratuitement</a>
+      <a class="bouton" href="#tarifs">Voir les tarifs</a>
+    </div>
+    <p class="reprendre" id="reprendre" hidden></p>
+    <figure>
+      <div class="ecran duel" id="duel" data-vue>
+        <div class="films">
+          <img src="video/ecran.jpg" width="1280" height="720" fetchpriority="high" alt="Stand de tir vu à la première personne : le même mouvement est montré à 60 puis à 240 images par seconde.">
+          <video data-film="60" src="video/ecran-60.mp4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+          <video data-film="240" src="video/ecran-240.mp4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+        </div>
+        <p class="duel-panne" id="duel-panne" role="status" hidden>La vidéo ne peut pas être lue ici.</p>
+        <div class="commandes" hidden>
+          <div class="rythme" aria-live="polite">
+            <p data-etat="60">Écran à 60&nbsp;Hz<b>16,7&nbsp;ms</b>par image</p>
+            <p data-etat="240" hidden>Écran à 240&nbsp;Hz<b>4,2&nbsp;ms</b>par image</p>
+            <canvas width="352" height="96" aria-hidden="true"></canvas>
+          </div>
+          <button class="bascule" type="button" role="switch" aria-checked="false" id="duel-bascule">Régler l'écran à 240&nbsp;Hz<i></i></button>
+          <button class="duel-pause" type="button" id="duel-pause" aria-label="Mettre la séquence en pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M8 5v14M16 5v14"/><path class="l" d="M8 5l11 7-11 7z"/></svg></button>
+        </div>
       </div>
-    </div>
-
-    <div class="scope shot">
-      <!-- Capture réelle générée par le harnais (BT_UITEST + BT_UISHOT) — à rafraîchir à chaque
-           évolution visuelle : copier shots/p0-Dashboard-1280x800.png vers app.png (landing + site). -->
-      <img src="app.png" width="1296" height="839" loading="eager" fetchpriority="high"
-           alt="Le QG ONYX : santé du PC sur 100, 176 optimisations, utilisation système en direct">
-    </div>
-  </div>
-
-  <div class="wrap">
-    <div class="statbar tnum">
-      <div class="stat"><div class="k">176</div><div class="l">optimisations réversibles</div></div>
-      <div class="stat"><div class="k">30<b>+</b></div><div class="l">panneaux de diagnostic</div></div>
-      <div class="stat"><div class="k">39</div><div class="l">outils reliés, en 1 clic</div></div>
-      <div class="stat"><div class="k"><b>1</b>-clic</div><div class="l">tout optimiser · tout rétablir</div></div>
-    </div>
+      <figcaption>Séquence calculée, la même des deux côtés, ralentie quatre fois. ONYX repère un écran laissé sous sa fréquence maximale et te propose de l'y remettre. S'il y est déjà, rien ne change. <a href="test-hz-ecran/">Tester mon écran</a></figcaption>
+    </figure>
   </div>
 </header>
 
-<section id="mesure">
-  <div class="wrap">
-    <div class="sec-head">
-      <p class="eyebrow">Avant / Après</p>
-      <h2>Le seul optimiseur qui te montre ses preuves.</h2>
-      <p class="sub">Capture ETW intégrée (WPR + xperf) et test de gigue temps réel. Applique un profil, relance la mesure, compare. Exemple relevé sur une machine de test — tes chiffres dépendent de ton matériel.</p>
+<section class="preuves" aria-label="ONYX en chiffres">
+  <div class="large">
+    <ul data-vue>
+      <li><a href="fonctionnalites/"><b>230+</b>réglages Windows au catalogue</a></li>
+      <li><a href="reglages-windows-gaming/"><b><span data-compte="avis">37</span></b>réglages jugés, sources à l'appui</a></li>
+      <li><a href="fonctionnalites/"><b><span data-compte="outils">82</span></b>outils pour régler, mesurer et réparer</a></li>
+    </ul>
+  </div>
+</section>
+
+<section id="methode">
+  <div class="large">
+    <div class="tete">
+      <h2 data-vue>Un réglage compte quand Windows l'a gardé.</h2>
+      <p data-vue style="--rang:1">Un réglage que ta version de Windows ignore n'est ni coché, ni compté, et ONYX te dit pourquoi.</p>
     </div>
-    <div class="ba">
-      <div class="ba-card before">
-        <h3>Avant réglages</h3>
-        <div class="ba-row"><span class="name">Résolution du timer</span><span class="val">15.6 ms</span></div>
-        <div class="ba-row"><span class="name">Gigue Sleep(1) — pire cas</span><span class="val">3.9 ms</span></div>
-        <div class="ba-row"><span class="name">Pire latence DPC pilote</span><span class="val">512 µs</span></div>
-        <div class="ba-row"><span class="name">Verdict</span><span class="val">à surveiller</span></div>
+    <ol class="cycle" data-vue>
+      <li style="--n:0"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h5"/></svg></i><h3>Noter</h3><p>L'état d'avant est enregistré, avec une sauvegarde du registre.</p></li>
+      <li style="--n:1"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/></svg></i><h3>Écrire</h3><p>Un réglage à la fois. Si la sauvegarde échoue, rien n'est modifié.</p></li>
+      <li style="--n:2"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></i><h3>Relire</h3><p>ONYX relit la valeur en place. « Appliqué » vient de là, pas de l'intention.</p></li>
+      <li style="--n:3"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h10a5 5 0 010 10H9M4 9l4-4M4 9l4 4"/></svg></i><h3>Rétablir</h3><p>Un réglage, le dernier lot ou tout. Gratuit, avec ou sans Pro.</p></li>
+    </ol>
+    <div class="essai" id="essai" data-vue>
+      <div>
+        <h3>Essaie sur un vrai réglage</h3>
+        <p>La capture vidéo en arrière-plan de Windows peut coûter des images par seconde sur certains PC. Coupe-la et regarde ce qu'ONYX fait.</p>
+        <p class="note">C'est une démonstration : rien ne change sur ton PC.</p>
       </div>
-      <div class="ba-card after">
-        <h3>Après réglages</h3>
-        <div class="ba-row"><span class="name">Résolution du timer</span><span class="val">0.5 ms</span></div>
-        <div class="ba-row"><span class="name">Gigue Sleep(1) — pire cas</span><span class="val">1.7 ms</span></div>
-        <div class="ba-row"><span class="name">Pire latence DPC pilote</span><span class="val">128 µs</span></div>
-        <div class="ba-row"><span class="name">Verdict</span><span class="val">excellent</span></div>
+      <div>
+        <button type="button" class="bascule" id="bascule" role="switch" aria-checked="false">Désactiver Game DVR<i aria-hidden="true"></i></button>
+        <p class="valeur"><span>GameDVR_Enabled</span><b id="valeur">1</b></p>
+        <ul class="journal" id="journal" aria-live="polite">
+          <li><b>Noter</b><span>valeur d'avant : 1</span></li>
+          <li><b>Écrire</b><span>nouvelle valeur : 0</span></li>
+          <li><b>Relire</b><span>Windows a gardé 0</span></li>
+          <li class="bon"><b>Appliqué</b><span>« Rétablir » remettra 1</span></li>
+        </ul>
       </div>
     </div>
   </div>
 </section>
 
-<section id="fonctions">
-  <div class="wrap">
-    <div class="sec-head">
-      <p class="eyebrow">Ce qu'il fait</p>
-      <h2>Un atelier de réglage <em>et</em> de diagnostic complet.</h2>
-      <p class="sub">Deux portes d'entrée — un bilan santé /100 et un assistant « J'ai un problème… » — puis 30+ panneaux rangés par thème. Chaque symptôme a son verdict <em>et</em> le bon outil, installable en un clic depuis le panneau.</p>
+<section class="vues">
+  <div class="large">
+    <div class="tete"><h2 data-vue>Simple pour commencer. Expert pour tout voir.</h2></div>
+    <div class="choix" role="tablist" aria-label="Vue d'ONYX" data-vue>
+      <button role="tab" id="t-simple" aria-controls="ecrans" aria-selected="true" data-image="simple">Simple</button>
+      <button role="tab" id="t-expert" aria-controls="ecrans" aria-selected="false" tabindex="-1" data-image="expert">Expert</button>
     </div>
-    <div class="feat">
-      <div class="card"><div class="ix">01 · EN 1 CLIC</div><h3>⚡ Tout optimiser</h3><p>176 optimisations réversibles ; le bouton unique détecte ton matériel (SSD/HDD, GPU, RAM, écran) et coche la meilleure sélection — sauvegarde .reg + point de restauration automatiques.</p></div>
-      <div class="card"><div class="ix">02 · DIAGNOSTIC</div><h3>🏥 Santé /100</h3><p>Un bilan global agrégeant crashs, thermique, réseau, disque et réglages néfastes, avec graphique de tendance et accès direct au panneau qui corrige chaque point.</p></div>
-      <div class="card"><div class="ix">03 · CRASHS</div><h3>🩺 Pourquoi ça plante</h3><p>Lit les journaux Windows (crashs, pilote GPU, écrans bleus), détecte le throttling thermique et le « dispositif de rendu perdu », et annule les réglages néfastes laissés par d'autres « optimiseurs ».</p></div>
-      <div class="card"><div class="ix">04 · RÉSEAU</div><h3>📡 Suite complète</h3><p>Qualité (gigue/perte, chez toi ou le FAI ?), traceroute, réglages TCP/IP qui débloquent les téléchargements, carte réseau basse latence et DNS benchmarké.</p></div>
-      <div class="card"><div class="ix">05 · MESURE</div><h3>📈 La preuve chiffrée</h3><p>FPS en direct façon PresentMon, latence DPC/ISR façon LatencyMon, benchmark CPU/mémoire/disque. Et les outils de référence (HWiNFO, GPU-Z, OCCT, CapFrameX, Process Lasso…) s'installent en un clic depuis le panneau concerné.</p></div>
-      <div class="card"><div class="ix">06 · SÛR</div><h3>🔒 Honnête par conception</h3><p>Aucune injection (compatible anticheat), tout réversible, aucun « faux tweak » dangereux. Un panneau annule même les dégâts des mauvais outils.</p></div>
+    <div class="ecran" id="ecrans" role="tabpanel" aria-labelledby="t-simple" data-vue style="--rang:1">
+      <img data-ecran="expert" class="cache" src="expert.png" width="1280" height="830" loading="lazy" alt="Vue Expert : chaque réglage avec son identifiant, sa clé de registre, sa contrepartie et sa commande.">
+      <img data-ecran="simple" src="simple.png" width="1280" height="830" loading="lazy" alt="Vue Simple : le bouton Optimiser mon PC et six objectifs, avec le nombre de réglages déjà en place pour chacun.">
     </div>
+  </div>
+</section>
+
+<section id="jeux">
+  <div class="large">
+    <div class="tete">
+      <h2 data-vue>Tes jeux, réglés valeur par valeur.</h2>
+      <p data-vue style="--rang:1">Quatre modes, de Compétition à Qualité. Tu vois chaque ligne avant qu'ONYX l'écrive, et tu peux tout remettre.</p>
+    </div>
+    <ul class="jeux">
+      <li data-vue style="--rang:0"><a href="jeux/#fortnite"><h3>Fortnite</h3><p><span data-compte="fortnite">14</span> options réglées, et une alerte si Reflex est coupé</p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+      <li data-vue style="--rang:1"><a href="jeux/#black-ops-6"><h3>Black Ops 6</h3><p><span data-compte="black-ops-6">13</span> options réglées, sans toucher à DLSS ni à FSR</p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+      <li data-vue style="--rang:2"><a href="jeux/#cyberpunk-2077"><h3>Cyberpunk 2077</h3><p><span data-compte="cyberpunk-2077">25</span> options réglées, ray tracing compris</p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+    </ul>
+    <p class="autres" data-vue><a href="optimiser-fortnite/">Guide Fortnite</a> <a href="optimiser-valorant/">Guide VALORANT</a> <a href="optimiser-counter-strike-2/">Guide Counter-Strike 2</a> <a href="optimiser-warzone/">Guide Warzone</a> <a href="optimiser-apex-legends/">Guide Apex Legends</a> <a href="optimiser-rocket-league/">Guide Rocket League</a> <a href="jeux/">Tous les jeux</a></p>
+  </div>
+</section>
+
+<section id="parcours">
+  <div class="large">
+    <div class="tete">
+      <h2 data-vue>Du premier bilan à la partie.</h2>
+      <p data-vue style="--rang:1">Chaque fonction a sa page, avec une démonstration, ses limites et les réponses aux questions courantes.</p>
+    </div>
+    <ol class="parcours">
+      <li class="etape-parcours" data-vue style="--rang:0"><h3>Bilan</h3><p>Savoir ce qui ne va pas, avant de toucher à quoi que ce soit.</p><ul><li><a href="diagnostic-pc-gaming/">Le bilan sur 100</a></li><li><a href="temperatures-pc/">Températures et bridage</a></li><li><a href="disques-jeux/">Disques et jeux</a></li><li><a href="pilote-graphique/">Erreurs du pilote graphique</a></li></ul></li>
+      <li class="etape-parcours" data-vue style="--rang:1"><h3>Réglages</h3><p>Corriger ce qui compte sur ce PC, et rien d'autre.</p><ul><li><a href="logiciels-pour-jouer/">Bibliothèques manquantes</a></li><li><a href="nettoyer-pc-gaming/">Nettoyage</a></li><li><a href="guide-bios/">BIOS : XMP, Resizable BAR</a></li><li><a href="overclocking-carte-graphique/">Overclocking de la carte</a></li></ul></li>
+      <li class="etape-parcours" data-vue style="--rang:2"><h3>Partie</h3><p>Mettre le reste du PC en retrait, et voir ce qui se passe.</p><ul><li><a href="mode-jeu/">Mode jeu</a></li><li><a href="compteur-fps/">Compteur FPS</a></li><li><a href="viseur-a-l-ecran/">Viseur à l'écran</a></li><li><a href="filtre-couleur-jeu/">Filtre de couleur</a></li></ul></li>
+      <li class="etape-parcours" data-vue style="--rang:3"><h3>Suivi</h3><p>Comparer, revenir en arrière, demander.</p><ul><li><a href="copilote/">Poser une question au Copilote</a></li><li><a href="nouveautes/">Suivre les nouveautés</a></li><li><a href="aide/">Chercher dans l'aide</a></li><li><a href="tarifs/">Remise en place automatique, avec la Pro</a></li></ul></li>
+    </ol>
+  </div>
+</section>
+
+<section id="copilote">
+  <div class="large copilote">
+    <div>
+      <div class="tete">
+        <h2 data-vue>Demande. Il mesure, puis répond.</h2>
+        <p data-vue style="--rang:1">Le Copilote regarde ton PC avant de parler. Il ne modifie rien sans ton accord.</p>
+      </div>
+      <div class="demandes" id="demandes" role="group" aria-label="Exemples de questions" hidden data-vue style="--rang:2">
+        <button type="button" data-demande="ecran" aria-pressed="true">Mon écran est à combien de Hz ?</button>
+        <button type="button" data-demande="reseau" aria-pressed="false">Pourquoi mon ping est instable ?</button>
+        <button type="button" data-demande="fond" aria-pressed="false">Qui ralentit mon PC ?</button>
+      </div>
+      <p class="note" data-vue style="--rang:3">Exemples : les chiffres viendront de ton PC.</p>
+    </div>
+    <div class="reponses" id="reponses" aria-live="polite" data-vue style="--rang:1">
+      <div class="reponse" data-reponse="ecran">
+        <p class="dit">Mon écran est à combien de Hz ?</p>
+        <ul><li><span>Écran principal</span><b>60 Hz</b></li><li><span class="alerte">⚠ il peut monter à</span><b class="alerte">144 Hz</b></li></ul>
+        <p>Tu perds de la fluidité sans le savoir — je peux corriger ça tout de suite.</p>
+      </div>
+      <div class="reponse" data-reponse="reseau">
+        <p class="dit">Pourquoi mon ping est instable ?</p>
+        <ul><li><span>Ping moyen</span><b>38 ms</b></li><li><span>Gigue (variation)</span><b>12 ms</b></li><li><span>Perte de paquets</span><b class="alerte">3 %</b></li><li><span>Connexion</span><b>Wi-Fi (un câble ferait mieux pour jouer)</b></li></ul>
+        <p>⚠ De la perte de paquets — c'est elle qui « téléporte » les joueurs et annule des tirs.</p>
+      </div>
+      <div class="reponse" data-reponse="fond">
+        <p class="dit">Qui ralentit mon PC ?</p>
+        <p>Voilà ce qui travaille en ce moment (hors Windows et hors jeu) :</p>
+        <ul><li><span>navigateur (×14)</span><b class="alerte">18 % CPU · 2 100 Mo</b></li><li><span>lanceur de jeux (×3)</span><b>4 % CPU · 420 Mo</b></li></ul>
+        <p>⚠ « navigateur » pèse lourd — je peux le fermer proprement (jamais un processus système).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="diagnostic">
+  <div class="large duo">
+    <div class="ecran" data-vue><img src="bilan.png" width="1280" height="910" loading="lazy" alt="Bilan de santé d'ONYX : une note sur 100, les contrôles prioritaires en premier."></div>
+    <div>
+      <h2 data-vue>Pourquoi ça plante, pourquoi ça saccade.</h2>
+      <ul class="points">
+        <li data-vue style="--rang:1"><h3>Plantages</h3><p>ONYX lit les journaux de Windows et cherche ce qui a fait tomber le jeu.</p></li>
+        <li data-vue style="--rang:2"><h3>Images par seconde et latence</h3><p>Mesurées avec les traces de Windows, sans rien injecter dans le jeu.</p></li>
+        <li data-vue style="--rang:3"><h3>Réseau et stockage</h3><p>Perte, gigue, DNS, santé des disques : tu sais d'où vient le problème.</p></li>
+      </ul>
+      <p class="suivre" data-vue><a href="diagnostic-saccades/">Trouver une piste en trois questions, sans rien installer</a></p>
+    </div>
+  </div>
+</section>
+
+<section id="tests">
+  <div class="large">
+    <div class="tete">
+      <h2 data-vue>Teste ton matériel, ici.</h2>
+      <p data-vue style="--rang:1">Un écran à 240 Hz peut rester réglé sur 60 sans que rien ne le signale. Ces tests tournent dans ton navigateur et n'envoient rien.</p>
+    </div>
+    <div class="tests">
+      <div class="mesure" data-vue>
+        <p id="ecran-titre">La fréquence de ton écran</p>
+        <p class="grand" id="ecran-hz" aria-live="polite" hidden></p>
+        <p class="dit" id="ecran-dit">Compare-la à celle écrite sur la boîte. Si elle est plus basse, le test t'indique où la changer dans Windows.</p>
+        <a class="bouton" href="test-hz-ecran/">Tester mon écran</a>
+      </div>
+      <ul class="guides">
+        <li data-vue style="--rang:0"><a href="entrainement-visee/"><h3>Entraîne ta visée, avec ta sensibilité</h3><p>Six exercices courts. Tes records restent sur ton appareil.</p></a></li>
+        <li data-vue style="--rang:0"><a href="test-souris-hz/"><h3>Combien de fois par seconde répond ta souris ?</h3><p>Bouge-la quelques secondes, le test compte.</p></a></li>
+        <li data-vue style="--rang:1"><a href="convertisseur-sensibilite/"><h3>Garde la même visée d'un jeu à l'autre</h3><p>Fortnite, VALORANT, Counter-Strike 2, Apex, Overwatch, Call of Duty.</p></a></li>
+        <li data-vue style="--rang:2"><a href="processeur-ou-carte-graphique/"><h3>Processeur ou carte graphique ?</h3><p>Deux chiffres suffisent pour savoir ce qui te limite, avant d'acheter.</p></a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="guides">
+  <div class="large">
+    <div class="tete">
+      <h2 data-vue>Commence sans rien installer.</h2>
+      <p data-vue style="--rang:1">Les guides disent aussi quand un réglage ne sert à rien. Tu peux t'en servir sans ONYX.</p>
+    </div>
+    <ul class="guides">
+      <li data-vue style="--rang:0"><a href="optimiser-windows-pour-jouer/"><h3>Optimiser Windows, étape par étape</h3><p>Dix étapes à cocher, dans le bon ordre. Ta progression reste sur ton navigateur.</p></a></li>
+      <li data-vue style="--rang:1"><a href="reglages-windows-gaming/"><h3>Vérifier un réglage</h3><p>37 réglages passés au crible : utile, sans effet ou risqué, avec la source.</p></a></li>
+      <li data-vue style="--rang:2"><a href="diagnostic-saccades/"><h3>Trouver pourquoi ça saccade</h3><p>Trois questions classent les neuf causes courantes.</p></a></li>
+      <li data-vue style="--rang:3"><a href="reduire-input-lag/"><h3>Réduire l'input lag</h3><p>Avec le calcul du plafond d'images pour ton écran.</p></a></li>
+    </ul>
+    <p class="autres" data-vue><a href="plan-alimentation-gaming/">Quel plan d'alimentation</a> <a href="hags-activer-ou-desactiver/">HAGS : activer ou non</a> <a href="isolation-du-noyau-jeux/">Isolation du noyau et jeux</a> <a href="comparatif-optimiseurs-windows/">Comparatif des optimiseurs</a> <a href="alternative-fpsdoctor/">ONYX ou FPSDoctor</a> <a href="confiance/">Sécurité et confiance</a> <a href="nouveautes/">Nouveautés</a></p>
+  </div>
+</section>
+
+<section id="tarifs">
+  <div class="large">
+    <div class="tete">
+      <h2 data-vue>Gratuit pour régler et mesurer. Pro pour aller plus loin.</h2>
+      <p data-vue style="--rang:1">La Pro se paie en une fois. Aucun renouvellement automatique.</p>
+    </div>
+    <div class="offres">
+      <div class="offre" data-vue>
+        <h3>Gratuit</h3>
+        <div class="montant">0&nbsp;€</div>
+        <p>Sans compte et sans limite de durée.</p>
+        <ul>
+          <li>Le préréglage Recommandé, en un clic</li>
+          <li>Chaque réglage, un par un</li>
+          <li>Tous les diagnostics et toutes les mesures</li>
+          <li>Sauvegarde et « Rétablir »</li>
+        </ul>
+        <a class="bouton" href="#telecharger">Télécharger</a>
+      </div>
+      <div class="offre" data-vue style="--rang:1">
+        <h3>Pro, un an</h3>
+        <div class="montant">29&nbsp;€</div>
+        <p>Toutes les fonctions Pro pendant un an.</p>
+        <ul>
+          <li>Tout le gratuit</li>
+          <li>Les huit fonctions Pro</li>
+          <li>À la fin, tes réglages restent en place</li>
+        </ul>
+        <!-- data-lien reste vide tant que la vente est fermée. Même adresse que yearlyUrl dans config/monetisation.json. -->
+        <a class="bouton" data-achat="an" data-lien="" role="link" aria-disabled="true">Bientôt en vente</a>
+      </div>
+      <div class="offre vie" data-vue style="--rang:2">
+        <h3>Pro, à vie</h3>
+        <div class="montant">59&nbsp;€</div>
+        <p>Une fois payée, la Pro ne prend pas fin.</p>
+        <ul>
+          <li>Tout le gratuit</li>
+          <li>Les huit fonctions Pro</li>
+          <li>Les prochaines versions d'ONYX comprises</li>
+        </ul>
+        <a class="bouton plein" data-achat="vie" data-lien="" role="link" aria-disabled="true">Bientôt en vente</a>
+      </div>
+    </div>
+    <p class="etat" id="etat-vente" data-vue><b>La vente n'est pas encore ouverte.</b> D'ici là, toutes les fonctions sont accessibles à tous.</p>
+
+    <table class="compare" data-vue>
+      <caption>Ce que chaque version contient</caption>
+      <thead><tr><th scope="col"><span class="doux">Fonction</span></th><th scope="col">Gratuit</th><th scope="col">Pro</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Le préréglage Recommandé</th><td>Oui</td><td>Oui</td></tr>
+        <tr><th scope="row">Chaque réglage du catalogue, un par un</th><td>Oui</td><td>Oui</td></tr>
+        <tr><th scope="row">Les diagnostics et les mesures</th><td>Oui</td><td>Oui</td></tr>
+        <tr><th scope="row">Sauvegarde et « Rétablir »</th><td>Oui</td><td>Oui</td></tr>
+        <tr><th scope="row">Le préréglage eSport</th><td class="non">Non</td><td>Oui</td></tr>
+        <tr><th scope="row">Le préréglage Benchmark</th><td class="non">Non</td><td>Oui</td></tr>
+        <tr><th scope="row">L'optimisation prouvée, lot par lot</th><td class="non">Non</td><td>Oui</td></tr>
+        <tr><th scope="row">Le profil automatique par jeu</th><td class="non">Non</td><td>Oui</td></tr>
+        <tr><th scope="row">Le mode jeu automatique</th><td class="non">Non</td><td>Oui</td></tr>
+        <tr><th scope="row">Le mode Compétition</th><td class="non">Non</td><td>Oui</td></tr>
+        <tr><th scope="row">L'overclocking</th><td class="non">Non</td><td>Oui</td></tr>
+        <tr><th scope="row">La remise en place des réglages annulés par Windows</th><td class="non">Non</td><td>Oui</td></tr>
+      </tbody>
+    </table>
+    <p class="suivre apres" data-vue><a href="tarifs/">Un an ou à vie : comment choisir</a></p>
   </div>
 </section>
 
 <section id="telecharger">
-  <div class="wrap">
-    <div class="sec-head">
-      <p class="eyebrow">Téléchargement</p>
-      <h2>Prête à installer — <em>sans aucun prérequis</em>.</h2>
-      <p class="sub">Un seul fichier, Windows 10 ou 11 (64 bits). Tout est réversible : une sauvegarde du registre et un point de restauration sont créés avant toute modification.</p>
-    </div>
-    <div class="dl">
-      <div class="dl-main">
-        <div class="dl-tier">Édition autonome · recommandée</div>
-        <!-- Garder synchronisé avec la version de l'assembly (src/Program.cs) et le nom
-             de l'installateur — 2 occurrences dans cette page (ici + pied de page). -->
-        <div class="dl-title">ONYX Setup <span class="mono">v14.57</span></div>
-        <p>Runtime .NET inclus : s'installe et démarre sans rien installer d'autre. Environ 37 Mo.</p>
-        <!-- Produit Gumroad « gratuit » (0 €) : héberge l'installateur ET capture l'email des
-             utilisateurs. Permaliens à créer tels quels — voir marketing/PLAN-LANCEMENT.md, étape 2. -->
-        <a class="btn btn-primary" href="https://fluide.gumroad.com/l/gratuit">⬇ Télécharger (.exe · 64 bits)</a>
-        <p class="dl-alt">PC déjà équipé du .NET Desktop 10 ? <a href="https://fluide.gumroad.com/l/gratuit">Version légère (~6 Mo)</a> — jointe au même téléchargement.</p>
+  <div class="large">
+    <div class="installer" data-vue>
+      <div>
+        <h2>Installe ONYX.</h2>
+        <p>L'installateur pèse 2 Mo et récupère la dernière version. Tu peux aussi prendre <a href="https://github.com/destingood/onyx-releases/releases/latest">le fichier complet ou l'archive</a>. <a href="telecharger/#video">Voir l'installation en vidéo</a>.</p>
+        <div class="actions"><a class="bouton plein" href="https://github.com/destingood/onyx-releases/releases/latest/download/ONYX-Installation.exe">Télécharger pour Windows</a></div>
       </div>
-      <div class="dl-side">
-        <ul class="dl-req">
-          <li>Windows 10 / 11 · x64</li>
-          <li>Droits administrateur (pour appliquer les réglages)</li>
-          <li>~120 Mo une fois installé · désinstallation propre</li>
-          <li>Aucune injection · compatible anticheat</li>
-        </ul>
-        <p class="dl-note">Au 1<sup>er</sup> lancement, Windows peut afficher « éditeur inconnu » → « Informations complémentaires » → « Exécuter quand même ». La signature de code est en cours.</p>
-      </div>
+      <dl>
+        <div><dt>Windows 10 ou 11, 64 bits</dt><dd>Rien d'autre à installer.</dd></div>
+        <div><dt>Droits administrateur</dt><dd>Nécessaires pour modifier les réglages de Windows.</dd></div>
+        <div><dt>« Éditeur inconnu » peut s'afficher</dt><dd>ONYX n'est pas signé par un certificat payant. Ouvre « Informations complémentaires », puis « Exécuter quand même ».</dd></div>
+      </dl>
     </div>
   </div>
 </section>
 
-<section id="gratuit">
-  <div class="wrap">
-    <div class="sec-head">
-      <p class="eyebrow">Prix</p>
-      <h2>Gratuit. <em>Tout</em>, pour tout le monde.</h2>
-      <p class="sub">Pas de clé à coller, pas de compte, pas d'abonnement, pas d'édition bridée : tu télécharges, tout est là.</p>
-    </div>
-    <div class="price">
-      <div class="plan hl">
-        <span class="tier">Tout inclus</span>
-        <div class="amt">0 €</div>
-        <ul>
-          <li>Les 176 optimisations, en manuel ou en 1 clic</li>
-          <li>⚡ TOUT OPTIMISER : auto-tune adapté au matériel</li>
-          <li>Presets eSport &amp; Benchmark · MODE JEU auto</li>
-          <li>Overclock GPU + profil pilote NVIDIA</li>
-          <li>Gardien de démarrage &amp; surveillance en fond</li>
-          <li>DNS rapide &amp; réglages réseau avancés</li>
-          <li>Bilan santé /100 &amp; toute la suite de diagnostic</li>
-          <li>Sauvegarde .reg + point de restauration · tout rétablir</li>
-        </ul>
-        <a class="btn btn-primary" href="#telecharger">Télécharger</a>
-      </div>
-      <div class="plan">
-        <span class="tier">Soutenir ONYX</span>
-        <div class="amt">Libre</div>
-        <p>ONYX est développé par un indépendant. Si l'app t'a servi, tu peux soutenir son
-        développement — ça ne débloque rien : tout est déjà inclus.</p>
-        <a class="btn btn-ghost" href="https://fluide.gumroad.com">Soutenir le projet</a>
-      </div>
+<section id="questions">
+  <div class="large">
+    <div class="tete"><h2 data-vue>Avant de l'installer</h2></div>
+    <div class="faq" data-vue>
+      <details><summary>Combien d'images par seconde vais-je gagner ?</summary><p>Personne ne peut le dire à l'avance : cela dépend de ton PC et du jeu. ONYX n'annonce aucun chiffre. Il mesure avant et après sur ta machine, et te montre aussi quand un réglage n'apporte rien.</p></details>
+      <details><summary>Que se passe-t-il à la fin de mon année de Pro ?</summary><p>ONYX redevient la version gratuite. Les réglages déjà posés restent en place et « Rétablir » fonctionne toujours. Rien n'est débité.</p></details>
+      <details><summary>Puis-je être remboursé ?</summary><p>Les conditions de vente et de rétractation seront affichées ici et au moment du paiement, avant l'ouverture de la vente.</p></details>
+      <details><summary>Est-ce risqué avec un anticheat ?</summary><p>ONYX n'injecte rien dans les jeux, ne lit pas leur mémoire et n'installe pas de pilote à lui. Il change des réglages de Windows. Aucun éditeur d'anticheat ne l'a certifié pour autant. <a href="confiance/">Tout sur la sécurité d'ONYX</a></p></details>
+      <details><summary>Et si un réglage me gêne ?</summary><p>Rétablis-le seul, annule le dernier lot ou défais tout. Les rares réglages dont le retour à l'identique n'est pas garanti sont signalés avant que tu les appliques.</p></details>
+      <details><summary>Quelles données quittent mon PC ?</summary><p>Tes mesures et tes diagnostics restent sur ton PC. ONYX se connecte pour chercher ses mises à jour et pour ce que tu ouvres : actualités, prix des jeux, recherche web. Si tu saisis une clé Pro, le vendeur reçoit la clé, une date et ton adresse IP.</p></details>
     </div>
   </div>
 </section>
-
-<section id="faq">
-  <div class="wrap">
-    <div class="sec-head">
-      <p class="eyebrow">FAQ</p>
-      <h2>Les questions qu'on me pose vraiment.</h2>
-    </div>
-    <div class="faq">
-      <details>
-        <summary>Windows affiche « éditeur inconnu » — c'est normal ?</summary>
-        <p>Oui : je suis un développeur indépendant et l'application n'est pas encore signée
-        (la signature de code est en cours). Clique « Informations complémentaires »
-        puis « Exécuter quand même ». Tout ce que fait l'app est réversible, avec sauvegarde
-        automatique avant chaque modification.</p>
-      </details>
-      <details>
-        <summary>C'est compatible avec les anticheats (Valorant, Faceit…) ?</summary>
-        <p>L'app n'utilise aucune injection ni pilote noyau : elle applique des réglages Windows
-        officiels et documentés — c'est un choix de conception. Elle refuse volontairement les
-        fonctions qui exigeraient d'injecter du code dans les jeux.</p>
-      </details>
-      <details>
-        <summary>C'est vraiment gratuit ? Où est le piège ?</summary>
-        <p>Il n'y en a pas. Toutes les fonctions sont incluses : les 176 optimisations, le
-        1-clic adapté au matériel, les presets eSport/Benchmark, le MODE JEU auto, les boosters
-        dynamiques, la surveillance en fond et tout le diagnostic. Pas de clé, pas de compte,
-        pas d'abonnement. Le bouton « Soutenir ONYX » de l'app est facultatif et ne débloque
-        rien.</p>
-      </details>
-      <details>
-        <summary>L'assistant IA (Copilote) envoie-t-il mes données ?</summary>
-        <p>Les mesures et réparations sont 100 % locales. L'assistant IA est optionnel : le modèle
-        tourne sur ton PC (gratuit, via Ollama) et la mémoire reste dans des fichiers locaux,
-        effaçables. Si tu actives la recherche web (facultative, désactivable), seule ta requête
-        est envoyée à un moteur de recherche (DuckDuckGo) pour l'actualité — évite d'y taper des
-        infos sensibles.</p>
-      </details>
-      <details>
-        <summary>Et si je change d'avis ?</summary>
-        <p>Chaque réglage se rétablit d'un clic — y compris « tout rétablir » d'un coup — et
-        l'app se désinstalle proprement.</p>
-      </details>
-    </div>
+<section class="fin">
+  <div class="large">
+    <h2 data-vue>Commence par le gratuit.</h2>
+    <p data-vue style="--rang:1">Sans compte à créer. Si le résultat ne te convient pas, « Rétablir » remet l'état d'avant.</p>
+    <div class="actions" data-vue style="--rang:2"><a class="bouton plein" href="#telecharger">Télécharger gratuitement</a> <a class="bouton" href="fonctionnalites/">Voir toutes les fonctions</a></div>
   </div>
 </section>
-
-<section>
-  <div class="wrap">
-    <div class="note">
-      <b>Transparence.</b> Chaque modification est réversible et une sauvegarde du registre est créée avant application. Les options qui réduisent une protection de sécurité (mitigations Spectre/Meltdown, intégrité de la mémoire) ou qui overclockent le matériel ne sont <b>jamais</b> appliquées automatiquement — elles restent un choix explicite. Logiciel fourni sans garantie, à utiliser à vos risques. <b>Non affilié</b> à Microsoft, NVIDIA, AMD ou Intel ; les marques citées appartiennent à leurs propriétaires.
-    </div>
-  </div>
-</section>
+</main>
 
 <footer>
-  <div class="wrap foot-in">
-    <div>© ONYX — Optimiseur &amp; diagnostic gaming pour Windows.</div>
-    <div class="mono">v14.57 · Windows 10/11 · x64</div>
+  <div class="large">
+    <span>© ONYX</span>
+    <div>
+      <nav class="plan" aria-label="Toutes les pages">
+        <div class="groupe"><p>ONYX</p><ul>
+          <li><a href="telecharger/">Télécharger ONYX</a></li>
+          <li><a href="fonctionnalites/">Toutes les fonctions</a></li>
+          <li><a href="tarifs/">Tarifs détaillés</a></li>
+          <li><a href="nouveautes/">Nouveautés</a></li>
+          <li><a href="confiance/">Sécurité et confiance</a></li>
+          <li><a href="aide/">Aide et dépannage</a></li>
+        </ul></div>
+        <div class="groupe"><p>Fonctions</p><ul>
+          <li><a href="diagnostic-pc-gaming/">Diagnostic du PC</a></li>
+          <li><a href="mode-jeu/">Mode jeu</a></li>
+          <li><a href="compteur-fps/">Compteur FPS</a></li>
+          <li><a href="copilote/">Copilote</a></li>
+          <li><a href="overclocking-carte-graphique/">Overclocking</a></li>
+          <li><a href="temperatures-pc/">Températures</a></li>
+          <li><a href="pilote-graphique/">Pilote graphique</a></li>
+          <li><a href="guide-bios/">Guide du BIOS</a></li>
+          <li><a href="nettoyer-pc-gaming/">Nettoyer le PC</a></li>
+          <li><a href="disques-jeux/">Disques et jeux</a></li>
+          <li><a href="logiciels-pour-jouer/">Logiciels pour jouer</a></li>
+          <li><a href="viseur-a-l-ecran/">Viseur à l'écran</a></li>
+          <li><a href="filtre-couleur-jeu/">Filtre de couleur</a></li>
+        </ul></div>
+        <div class="groupe"><p>Outils gratuits</p><ul>
+          <li><a href="entrainement-visee/">Entraînement à la visée</a></li>
+          <li><a href="test-hz-ecran/">Test des Hz de l'écran</a></li>
+          <li><a href="test-souris-hz/">Test de la souris</a></li>
+          <li><a href="convertisseur-sensibilite/">Convertir sa sensibilité</a></li>
+          <li><a href="processeur-ou-carte-graphique/">Processeur ou carte ?</a></li>
+          <li><a href="reglages-windows-gaming/">Vérifier un réglage</a></li>
+          <li><a href="diagnostic-saccades/">Trouver pourquoi ça saccade</a></li>
+        </ul></div>
+        <div class="groupe"><p>Jeux</p><ul>
+          <li><a href="jeux/">Tes jeux</a></li>
+          <li><a href="optimiser-fortnite/">Optimiser Fortnite</a></li>
+          <li><a href="optimiser-valorant/">Optimiser VALORANT</a></li>
+          <li><a href="optimiser-counter-strike-2/">Optimiser Counter-Strike 2</a></li>
+          <li><a href="optimiser-warzone/">Optimiser Warzone</a></li>
+          <li><a href="optimiser-apex-legends/">Optimiser Apex Legends</a></li>
+          <li><a href="optimiser-rocket-league/">Optimiser Rocket League</a></li>
+        </ul></div>
+        <div class="groupe"><p>Guides</p><ul>
+          <li><a href="optimiser-windows-pour-jouer/">Optimiser Windows, étape par étape</a></li>
+          <li><a href="reduire-input-lag/">Réduire l'input lag</a></li>
+          <li><a href="plan-alimentation-gaming/">Quel plan d'alimentation</a></li>
+          <li><a href="hags-activer-ou-desactiver/">HAGS : activer ou non</a></li>
+          <li><a href="isolation-du-noyau-jeux/">Isolation du noyau et jeux</a></li>
+        </ul></div>
+        <div class="groupe"><p>Comparatifs</p><ul>
+          <li><a href="comparatif-optimiseurs-windows/">Comparatif</a></li>
+          <li><a href="alternative-fpsdoctor/">ONYX ou FPSDoctor</a></li>
+          <li><a href="alternative-razer-cortex/">ONYX ou Razer Cortex</a></li>
+          <li><a href="alternative-process-lasso/">ONYX ou Process Lasso</a></li>
+          <li><a href="alternative-hone/">ONYX ou Hone</a></li>
+          <li><a href="alternative-winutil/">ONYX ou WinUtil</a></li>
+        </ul></div>
+        <div class="groupe"><p>Blog</p><ul>
+          <li><a href="blog/">Le blog</a></li>
+          <li><a href="mesurer-ses-fps/">Mesurer ses FPS</a></li>
+          <li><a href="gain-fps-promis/">Les gains de FPS promis</a></li>
+          <li><a href="reglages-inutiles-windows/">Six réglages inutiles</a></li>
+          <li><a href="reglages-annules-mise-a-jour-windows/">Réglages annulés par Windows</a></li>
+          <li><a href="windows-10-pour-jouer/">Jouer sur Windows 10</a></li>
+        </ul></div>
+      </nav>
+      <p><a href="flux.xml">Flux RSS</a> <a href="https://github.com/destingood/onyx-releases/releases">Toutes les versions</a></p>
+      <p>Logiciel indépendant, sans lien avec Microsoft, NVIDIA, AMD ou Intel. Les réglages qui réduisent la sécurité de Windows ne sont jamais appliqués d'office.</p>
+    </div>
   </div>
 </footer>
 
 <script>
 (function () {
-  var c = document.getElementById('scope');
-  if (!c || !c.getContext) return;
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var ctx = c.getContext('2d');
-  function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+  // Boutons d'achat : inactifs tant que l'adresse du vendeur est vide.
+  var ouverts = 0;
+  document.querySelectorAll('[data-achat]').forEach(function (b) {
+    if (!b.dataset.lien) return;
+    b.href = b.dataset.lien; b.removeAttribute('aria-disabled'); b.removeAttribute('role');
+    b.textContent = b.dataset.achat === 'an' ? 'Prendre un an' : 'Prendre à vie';
+    ouverts++;
+  });
+  if (ouverts) document.getElementById('etat-vente').hidden = true;
 
-  function resize() {
-    var r = c.getBoundingClientRect();
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    c.width = Math.max(320, r.width) * dpr;
-    c.height = 300 * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // Reprise : lue dans ce navigateur, et seulement si le visiteur a déjà coché quelque chose dans un guide.
+  var m = {};
+  try { m = JSON.parse(localStorage.getItem('onyx')) || {}; } catch (e) { /* mémoire du navigateur fermée : rien à reprendre */ }
+  function nb(x) { return Array.isArray(x) ? x.length : 0; }
+  var suite = nb(m.guide) && nb(m.guide) < 10 ? ['optimiser-windows-pour-jouer/', 'Reprendre le guide : ' + nb(m.guide) + ' sur 10']
+    : nb(m.reglages) ? ['reglages-windows-gaming/#bilan', 'Revoir ton bilan : ' + nb(m.reglages) + (nb(m.reglages) > 1 ? ' réglages cochés' : ' réglage coché')]
+    : m.saccades ? ['diagnostic-saccades/#pistes', 'Retrouver tes pistes de saccades'] : null;
+  if (suite) { var zr = document.getElementById('reprendre'), lr = document.createElement('a'); lr.href = suite[0]; lr.textContent = suite[1]; zr.appendChild(lr); zr.hidden = false; }
+  if (m.suivi && m.suivi !== document.body.dataset.version) document.querySelectorAll('[data-suivi]').forEach(function (a) { a.setAttribute('data-nouveau', ''); a.setAttribute('aria-label', 'Nouveautés, une nouvelle version'); });
+
+  // Le menu du téléphone se referme après un choix, un appui à côté ou Échap.
+  var menu = document.querySelector('.menu');
+  if (menu) {
+    document.addEventListener('click', function (e) { if (menu.open && (e.target.closest('.menu a') || !menu.contains(e.target))) menu.open = false; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
   }
-  resize();
-  window.addEventListener('resize', resize);
 
-  // pseudo-random but deterministic jitter
-  function noise(i, s){ return Math.sin(i*12.9898 + s)*43758.5453 % 1; }
+  // Fréquence de l'écran : mesurée une fois, quand la partie arrive à l'écran.
+  (function () {
+    var grand = document.getElementById('ecran-hz');
+    if (!('IntersectionObserver' in window)) return;
+    var vu = new IntersectionObserver(function (l) {
+      if (!l[0].isIntersecting) return;
+      vu.disconnect();
+      var t = [];
+      requestAnimationFrame(function image(x) {
+        t.push(x);
+        if (t.length < 90 && x - t[0] < 1500) return requestAnimationFrame(image);
+        var e = t.slice(1).map(function (v, i) { return v - t[i]; }).sort(function (a, b) { return a - b; }), milieu = e[e.length >> 1];
+        var bons = e.filter(function (v) { return v < milieu * 1.5 && v > milieu * .5; });
+        var hz = Math.round(1000 * bons.length / bons.reduce(function (a, b) { return a + b; }, 0));
+        if (!hz || bons.length < 20) return;
+        grand.innerHTML = hz + ' <small>Hz</small>'; grand.hidden = false;
+        document.getElementById('ecran-titre').textContent = 'En ce moment, ton navigateur affiche';
+      });
+    }, { threshold: .4 });
+    vu.observe(grand.parentNode);
+  })();
 
-  var t = 0;
-  function trace(amp, spike, color, width, phase, smooth) {
-    var w = c.clientWidth || 600, h = 300, mid = h * 0.52;
-    ctx.beginPath();
-    ctx.lineWidth = width;
-    ctx.strokeStyle = color;
-    ctx.globalAlpha = 0.95;
-    for (var x = 0; x <= w; x += 3) {
-      var i = x * 0.05 + phase;
-      var base = Math.sin(i*0.7 + t*0.6) * amp * 0.4;
-      var j = (noise(Math.floor(i*2), phase) - 0.5) * amp * smooth;
-      var sp = 0;
-      var spk = Math.sin(i*0.13 + t*0.3 + phase);
-      if (spike > 0 && spk > 0.86) sp = -(spk-0.86) * spike * 7;
-      var y = mid + base + j + sp;
-      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  // Duel 60 / 240 Hz : un seul film tourne à la fois, l'autre reprend au même instant quand on bascule.
+  (function () {
+    var boite = document.getElementById('duel'), inter = document.getElementById('duel-bascule'), pause = document.getElementById('duel-pause');
+    var lent = boite.querySelector('[data-film="60"]'), vite = boite.querySelector('[data-film="240"]'), toile = boite.querySelector('canvas'), x = toile.getContext('2d');
+    var reseau = navigator.connection || {}, joue = !matchMedia('(prefers-reduced-motion: reduce)').matches && !reseau.saveData;
+    var visible = false, rapide = false, touche = false, boucle = 0;
+    function film() { return rapide ? vite : lent; }
+    function lance(v) { var p = v.play(); if (p) p.catch(function (e) { if (e.name === 'NotAllowedError') { joue = false; etat(); } }); }
+    // Position affichée au fil du temps : elle ne bouge qu'à chaque nouvelle image, d'où les marches.
+    function trace() {
+      var L = toile.width, H = toile.height, pas = rapide ? 1 / 240 : 1 / 60, fin = film().currentTime / 4, i, t;
+      function y(s) { return H / 2 - Math.sin(s * Math.PI * 8) * (H / 2 - 6); }
+      x.clearRect(0, 0, L, H); x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = rapide ? '#58C592' : '#F2CF85'; x.beginPath();
+      for (i = 0; i <= L; i++) { t = fin - .16 + i / L * .16; x.lineTo(i, y(Math.floor(t / pas + 1e-6) * pas)); }
+      x.stroke();
     }
-    ctx.stroke();
-    ctx.globalAlpha = 1;
+    function image() {
+      trace(); boucle = 0;
+      if (!joue || !visible) return;
+      if (!touche && !rapide && lent.currentTime > 4.5) bascule(true);   // une seule fois, pour montrer la différence à qui ne touche à rien
+      boucle = requestAnimationFrame(image);
+    }
+    function etat() {
+      if (joue && visible) { lance(film()); if (!boucle) boucle = requestAnimationFrame(image); } else { lent.pause(); vite.pause(); }
+      boite.classList.toggle('arret', !joue); pause.setAttribute('aria-label', joue ? 'Mettre la séquence en pause' : 'Lire la séquence');
+    }
+    function bascule(oui) {
+      var avant = film(), apres, fait = false; touche = true; rapide = oui; apres = film();
+      inter.setAttribute('aria-checked', oui);
+      boite.querySelectorAll('[data-etat]').forEach(function (p) { p.hidden = (p.dataset.etat === '240') !== oui; });
+      function cale() { if (apres.seekable.length && apres.seekable.end(0) > avant.currentTime) apres.currentTime = avant.currentTime; }
+      function montre() {
+        if (fait || film() !== apres) return;
+        fait = true; boite.classList.toggle('vif', oui);
+        setTimeout(function () { if (film() === apres) avant.pause(); }, 850);
+      }
+      if (apres.readyState) cale(); else { apres.addEventListener('loadeddata', cale, { once: true }); apres.preload = 'auto'; }
+      apres.addEventListener('seeked', montre, { once: true }); setTimeout(montre, 400);
+      if (joue && visible) lance(apres);
+      trace();
+    }
+    // Vidéo bloquée ou illisible : l'image reste, et l'interrupteur qui ne ferait rien s'en va.
+    function panne() { joue = false; etat(); boite.querySelector('.commandes').hidden = true; document.getElementById('duel-panne').hidden = false; }
+    lent.addEventListener('error', panne); vite.addEventListener('error', panne);
+    lent.addEventListener('playing', function () { vite.preload = 'auto'; }, { once: true });
+    inter.addEventListener('click', function () { bascule(!rapide); });
+    pause.addEventListener('click', function () { joue = !joue; visible = true; etat(); });
+    boite.querySelector('.commandes').hidden = false; trace(); etat();
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (l) { visible = l[l.length - 1].isIntersecting; etat(); }, { threshold: .3 }).observe(boite);
+  })();
+
+  // Vue Simple / Expert
+  var onglets = [].slice.call(document.querySelectorAll('[role=tab]'));
+  function choisit(o) {
+    onglets.forEach(function (x) { var oui = x === o; x.setAttribute('aria-selected', oui); x.tabIndex = oui ? 0 : -1; });
+    document.querySelectorAll('[data-ecran]').forEach(function (i) { var non = i.dataset.ecran !== o.dataset.image; i.classList.toggle('cache', non); i.setAttribute('aria-hidden', non); });
+    document.getElementById('ecrans').setAttribute('aria-labelledby', o.id);
+  }
+  onglets.forEach(function (o, i) {
+    o.addEventListener('click', function () { choisit(o); });
+    o.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var autre = onglets[(i + 1) % onglets.length]; choisit(autre); autre.focus();
+    });
+  });
+
+  var barre = document.querySelector('.barre');
+  addEventListener('scroll', function () { barre.classList.toggle('posee', scrollY > 8); }, { passive: true });
+
+  // Démonstration : les mêmes étapes que dans l'application, sans toucher au PC du visiteur.
+  (function () {
+    var bouton = document.getElementById('bascule'), valeur = document.getElementById('valeur'), journal = document.getElementById('journal');
+    var calme = matchMedia('(prefers-reduced-motion: reduce)').matches, attente = [];
+    var aller = [['Noter', "valeur d'avant : 1"], ['Écrire', 'nouvelle valeur : 0', '0'], ['Relire', 'Windows a gardé 0'], ['Appliqué', '« Rétablir » remettra 1', null, 1]];
+    var retour = [['Écrire', "la valeur notée : 1", '1'], ['Relire', 'Windows a gardé 1'], ['Rétabli', "comme avant l'essai", null, 1]];
+    function joue(etapes) {
+      attente.forEach(clearTimeout); attente = []; journal.textContent = '';
+      etapes.forEach(function (e, i) {
+        attente.push(setTimeout(function () {
+          var li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span');
+          b.textContent = e[0]; s.textContent = e[1]; li.appendChild(b); li.appendChild(s);
+          if (e[3]) li.className = 'bon';
+          if (e[2]) valeur.textContent = e[2];
+          li.classList.add('attend'); journal.appendChild(li); li.offsetWidth; li.classList.remove('attend');
+        }, calme ? 0 : i * 420));
+      });
+    }
+    // Avant l'essai : les quatre étapes à venir, sinon le cadre paraît vide.
+    [].forEach.call(journal.children, function (li) { li.className = 'avenir'; li.lastElementChild.textContent = 'en attente'; });
+    bouton.addEventListener('click', function () { var oui = bouton.getAttribute('aria-checked') !== 'true'; bouton.setAttribute('aria-checked', oui); joue(oui ? aller : retour); });
+  })();
+
+  // Copilote : une question, une réponse. Sans script, les trois réponses restent affichées.
+  (function () {
+    var questions = [].slice.call(document.querySelectorAll('[data-demande]'));
+    function montre(q) {
+      questions.forEach(function (x) { x.setAttribute('aria-pressed', x === q); });
+      document.querySelectorAll('[data-reponse]').forEach(function (r) { r.hidden = r.dataset.reponse !== q.dataset.demande; });
+    }
+    questions.forEach(function (q) { q.addEventListener('click', function () { montre(q); }); });
+    document.getElementById('demandes').hidden = false; montre(questions[0]);
+  })();
+
+  // Entrées : une seule fois, à l'approche de l'écran.
+  var vus = document.querySelectorAll('[data-vue]');
+  if (!('IntersectionObserver' in window)) vus.forEach(function (e) { e.classList.add('vu'); });
+  else {
+    var io = new IntersectionObserver(function (l) { l.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('vu'); io.unobserve(x.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+    vus.forEach(function (e) { io.observe(e); });
   }
 
-  function frame() {
-    var w = c.clientWidth || 600, h = 300;
-    ctx.clearRect(0, 0, w, h);
-    trace(26, 34, css('--before'), 1.6, 10, 0.9);   // avant : jagged + spikes
-    trace(16, 0, css('--signal'), 2, 40, 0.15);      // apres : smooth
-    if (!reduce) { t += 0.05; requestAnimationFrame(frame); }
+  // Tracé du logo : une courbe qui se calme. Décor, pas une mesure.
+  var c = document.getElementById('trace'), g = c.getContext('2d'), L, H, t = 0, visible = true, tourne = false;
+  var fixe = matchMedia('(prefers-reduced-motion: reduce)');
+  function taille() { var d = Math.min(devicePixelRatio || 1, 2); L = c.clientWidth; H = c.clientHeight; c.width = L * d; c.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); dessine(); }
+  function dessine() {
+    g.clearRect(0, 0, L, H);
+    var debut = L * .3, fin = L * .8;
+    for (var k = 0; k < 3; k++) {
+      g.beginPath(); g.lineWidth = k ? 1 : 2.2; g.strokeStyle = k ? 'rgba(227,183,92,' + (.34 - k * .1) + ')' : '#E3B75C'; g.lineJoin = 'round';
+      for (var x = debut; x <= L; x += 4) {
+        var calme = Math.min(1, Math.max(0, (x - debut) / (fin - debut))); calme = Math.pow(1 - calme, 1.6);
+        var u = x * .02 - t * (1 + k * .16) + k * 1.7;
+        var y = H * .46 + k * 16 + calme * H * .5 * (Math.sin(u * 2.1) * .36 + Math.sin(u * 5.3 + 1) * .3 + Math.sin(u * 11.7 + 2) * .2);
+        x === debut ? g.moveTo(x, y) : g.lineTo(x, y);
+      }
+      g.stroke();
+    }
   }
-  frame();
+  function image() { if (!visible || fixe.matches || document.hidden) { tourne = false; return; } t += .016; dessine(); requestAnimationFrame(image); }
+  function lance() { if (!tourne && visible && !fixe.matches) { tourne = true; requestAnimationFrame(image); } }
+  addEventListener('resize', taille); document.addEventListener('visibilitychange', lance);
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (l) { visible = l[0].isIntersecting; lance(); }).observe(c);
+  taille(); lance();
 })();
 </script>
+</body>
+</html>

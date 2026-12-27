@@ -5,6 +5,44 @@ celles qui ne le garantissent pas sont signalées (voir plus bas). Aucune n'util
 d'injection (compatible anticheat), et rien n'est modifié sans ton action. Les versions suivent
 l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche automatiquement.
 
+## v16.28 — ONYX veille sur tes réglages, et ONYX Pro en option
+
+- **ONYX reste gratuit** : préréglage Recommandé, tous les diagnostics, toutes les mesures, chaque réglage un par un, et « Rétablir ».
+- **ONYX Pro** ajoute les préréglages eSport et Benchmark, l'optimisation prouvée lot par lot, le profil par jeu et le mode jeu
+  automatiques, le mode Compétition, l'overclocking et la remise en place après une mise à jour de Windows. 29 € pour un an ou 59 € à vie,
+  en un seul paiement. **Tant que la vente n'est pas ouverte, tout reste accessible à tous.**
+- **Rien ne se casse sans la Pro** : les réglages déjà posés restent en place, et « Rétablir » n'est jamais réservé.
+- **Vie privée** : ONYX ne contacte le vendeur que si tu saisis une clé. Il reçoit la clé, une date et ton adresse IP, rien d'autre.
+- **ONYX te prévient quand un réglage n'est plus en place.** Un contrôle par jour, jamais pendant une partie, tant qu'ONYX est ouvert.
+  La notification nomme les réglages et ne cite Windows Update que si Windows a vraiment changé de version. Elle ne se répète pas.
+- **Un résumé de ta semaine** : temps de jeu, jeu principal et état des réglages, tous les sept jours. Il est calculé sur ton PC, et une
+  semaine sans partie ne donne aucune notification.
+- Les deux se coupent dans la fenêtre « Notifications ».
+- **L'adresse de téléchargement** est maintenant sur l'image du bilan de jeu et sous le texte à coller.
+- **ONYX parle anglais.** Le choix « Français / English » est en bas de la barre de gauche, et dans la fenêtre des conditions au premier
+  lancement. Au départ, ONYX suit la langue de Windows. La recherche et le Copilote comprennent les deux langues, et l'installateur aussi.
+- **Inviter un ami** : « Mon compte » propose un message prêt à copier. ONYX n'envoie rien à ta place.
+- **L'accueil parle de tes parties.** Ta dernière partie s'affiche en premier : durée, FPS mesurés, et l'écart avec tes parties d'avant sur
+  le même jeu. Juste en dessous : « Prêt pour le match ? », l'entraînement à la visée et le bilan de tes parties.
+- **Convertir ta sensibilité** entre dix-neuf jeux, de CS2, Valorant et Fortnite à Marvel Rivals, Deadlock et Tarkov : même distance de souris pour un
+  tour complet, même si tu changes de DPI. Ton jeu n'y est pas ? Mesure un tour à la règle, ONYX calcule le reste.
+- **ONYX tient sur les petits écrans.** Sur un portable en 1366×768, les fenêtres les plus hautes perdaient leurs boutons du bas : elles
+  s'adaptent maintenant à l'écran et défilent si besoin. La « Chaîne d'entrée » montre aussi tous ses leviers.
+- **Ton DPI est-il le bon ?** Glisse la souris le long d'une règle : ONYX compte les pas et donne le DPI réel, à utiliser pour convertir.
+- **Entraînement à la visée** : dix exercices (cibles fixes ou mobiles, suivi, petits gestes, réflexes…) avec la sensibilité de ton jeu,
+  dont un que tu composes : nombre de cibles, taille, zone, mobiles ou non, durée.
+  Tes records et ta progression restent sur ton PC.
+- **Ton viseur se partage** : un code d'une ligne à copier ou à coller, six modèles prêts et un aperçu sur fond clair et sombre.
+- **Corrigé** : enregistrer le viseur pouvait le rendre presque noir. Sa couleur est maintenant gardée et visible dans la fenêtre.
+- **Combien de temps met Windows à démarrer ?** La fenêtre « Programmes au démarrage » affiche la durée mesurée par Windows, signale les
+  programmes qui l'ont retardé et dit lesquels peuvent attendre.
+- **Surcouches de jeu** : ONYX montre celles de Steam, Xbox, Discord et NVIDIA. Il peut couper celles de Steam et de Xbox, et les remettre.
+- **Partager un profil de jeu par code** : un texte à coller, sans serveur. Un code reçu est montré en entier avant d'être accepté, et tout
+  argument qui lancerait un programme ou toucherait à l'anticheat est refusé.
+- **Restes d'applications** : après une désinstallation depuis ONYX, il montre les dossiers et les clés oubliés. Rien n'est coché d'avance,
+  les dossiers vont à la Corbeille et les clés sont sauvegardées avant.
+- **Barrettes de RAM dépareillées** : le diagnostic les signale, avec le test à faire si ton PC plante.
+
 ## v16.27 — Recommandé et eSport revus réglage par réglage
 
 - **Neuf réglages sans effet montré sortent des deux préréglages** : Nagle, minuteur global, SystemResponsiveness, profil « Games »,

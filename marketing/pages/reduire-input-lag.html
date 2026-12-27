@@ -1,0 +1,52 @@
+titre: Réduire l'input lag sous Windows : ce qui marche vraiment
+description: Réduire l'input lag sur PC : fréquence d'écran, plafond d'images, Reflex, souris à 1000 Hz. Calcule ton plafond et évite les réglages sans effet montré.
+h1: Réduire l'input lag : ce qui compte, et ce qui ne change rien
+court: Règle l'écran sur sa fréquence maximale, active Reflex si le jeu le propose, passe la souris à 1000 Hz et, avec G-SYNC ou FreeSync, plafonne les images à au moins 3 sous la fréquence de l'écran.
+menu: Réduire l'input lag
+suite: diagnostic-saccades, optimiser-windows-pour-jouer, reglages-windows-gaming
+maj: 2026-12-27
+type: Article
+---
+<p>L'input lag est le temps entre ton geste et son effet à l'écran. Il additionne la souris, le processeur, la carte graphique et l'écran. Windows n'en est qu'une partie : les réglages du jeu et de l'écran pèsent en général plus que le registre.</p>
+
+<h2 id="calcul-du-plafond">Calcule ton plafond d'images</h2>
+<p>Blur Busters a mesuré qu'un plafond d'au moins 3 images par seconde sous la fréquence maximale évite l'attente de la synchronisation verticale sur un écran à fréquence variable.</p>
+<div class="outil" id="calcul" hidden>
+  <label for="hz"><h3>Fréquence de ton écran, en Hz</h3></label>
+  <div class="rang"><input type="number" id="hz" min="30" max="1000" step="1" inputmode="numeric">
+    <button class="puce" type="button" data-hz="60">60</button><button class="puce" type="button" data-hz="144">144</button><button class="puce" type="button" data-hz="165">165</button><button class="puce" type="button" data-hz="240">240</button><button class="puce" type="button" data-hz="360">360</button></div>
+  <p style="margin-top:20px">Plafond à ne pas dépasser</p>
+  <p class="nombre" id="plafond" aria-live="polite"></p>
+  <p class="doux" id="duree"></p>
+</div>
+<div class="defile"><table class="tableau">
+<caption>Plafond maximal avec G-SYNC ou FreeSync</caption>
+<thead><tr><th scope="col">Écran</th><th scope="col">Plafond</th><th scope="col">Durée d'une image</th></tr></thead>
+<tbody>
+<tr><th scope="row" class="nb">60 Hz</th><td class="nb">57</td><td class="nb">16,7 ms</td></tr>
+<tr><th scope="row" class="nb">120 Hz</th><td class="nb">117</td><td class="nb">8,3 ms</td></tr>
+<tr><th scope="row" class="nb">144 Hz</th><td class="nb">141</td><td class="nb">6,9 ms</td></tr>
+<tr><th scope="row" class="nb">165 Hz</th><td class="nb">162</td><td class="nb">6,1 ms</td></tr>
+<tr><th scope="row" class="nb">240 Hz</th><td class="nb">237</td><td class="nb">4,2 ms</td></tr>
+<tr><th scope="row" class="nb">360 Hz</th><td class="nb">357</td><td class="nb">2,8 ms</td></tr>
+</tbody></table></div>
+<p class="source">Source : <a href="https://blurbusters.com/gsync/gsync101-input-lag-tests-and-settings/" rel="noopener">Blur Busters, essais et réglages G-SYNC</a></p>
+{{avis:frame_cap}}
+
+<h2>Reflex dans le jeu, sinon le pilote</h2>
+<p>NVIDIA Reflex se règle dans le jeu : il évite que des images attendent leur tour devant la carte graphique. NVIDIA conseille son mode à latence ultra faible, dans le panneau de configuration, seulement quand le jeu n'a pas Reflex.</p>
+<p class="source">Sources : <a href="https://www.nvidia.com/en-us/geforce/news/reflex-low-latency-platform/" rel="noopener">NVIDIA, présentation de Reflex</a> et <a href="https://www.nvidia.com/en-us/geforce/guides/gfecnt/202010/system-latency-optimization-guide/" rel="noopener">guide de la latence</a></p>
+
+<h2>La fréquence de l'écran et celle de la souris</h2>
+<p>Vérifie d'abord que Windows utilise bien la fréquence maximale de l'écran : Paramètres, Système, Affichage, Affichage avancé. <a href="../test-hz-ecran/">Mesure la tienne en trois secondes</a>. Côté souris, NVIDIA indique qu'un appareil à 125 Hz peut ajouter jusqu'à 3 ms de plus qu'un appareil à 1000 Hz. <a href="../test-souris-hz/">Tester ta souris</a></p>
+
+<h2>Les jeux en fenêtre sous Windows 11</h2>
+{{avis:windowed_flip}}
+
+<h2>Ce qui ne réduit pas l'input lag, d'après les sources lues</h2>
+{{avis:input_queues}}
+{{avis:dynamic_tick}}
+{{avis:fso_disable}}
+
+<h2>Comment vérifier chez toi</h2>
+<p>Un ressenti change d'une partie à l'autre. Compare plutôt la même scène avant et après, trois fois de chaque. ONYX mesure la fluidité et les retards causés par les pilotes, gratuitement. La latence complète, du clic à l'image, demande un appareil qui filme ou capte l'écran.</p>

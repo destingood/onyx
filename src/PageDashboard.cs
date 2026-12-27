@@ -10,7 +10,6 @@ namespace BTOptimizer
     // Centre de contrôle : actions Windows, mesures réelles et profil gaming.
     internal class PageDashboard : FpsPage
     {
-        internal const string SupportUrl = "https://fluide.gumroad.com";
         private static readonly Font HeroFont = FpsUi.F(30f, true);
         private readonly HwMonitor _monitor = new HwMonitor();
         private readonly Timer _timer = new Timer { Interval = 1500 };
@@ -22,7 +21,8 @@ namespace BTOptimizer
         private readonly string[] _names = { "PROCESSEUR", "CARTE GRAPHIQUE", "MÉMOIRE RAM" };
         private readonly double[] _values = { double.NaN, double.NaN, double.NaN };
         private readonly Button _optimize, _gaming, _settings;
-        private readonly DashboardShortcut[] _shortcuts;
+        private readonly DashboardShortcut[] _shortcuts, _jouer;
+        private AccueilJeu.Carte _partie;   // null : aucune partie enregistrée, l'accueil garde son accroche
         // Encart « Mes jeux suivis » : caché tant qu'aucun jeu suivi n'est gratuit, en promo ou à paraître.
         private readonly BufferedPanel _suivis = new BufferedPanel { Name = "dashboard-suivis", Visible = false };
         private readonly Button _voirSuivis;
@@ -69,7 +69,15 @@ namespace BTOptimizer
                 new DashboardShortcut(NavIcons.Optimisations, "Réduire la latence", "Souris, écran et chaîne d'entrée", () => Host.OpenDialog(new ChaineEntreeForm(Host.Log))),
                 new DashboardShortcut(NavIcons.Laboratoire, "Mesurer les performances", "FPS, benchmarks et stabilité", () => Host.Goto(4))
             };
+            _jouer = new[]
+            {
+                new DashboardShortcut(NavIcons.CheckUp, "Prêt pour le match ?", "Vérifie ton PC avant de jouer", () => Host.OpenDialog(new TournamentForm(Host.Log))),
+                new DashboardShortcut(NavIcons.Souris, "M'entraîner à la visée", "Dix exercices, tes records", () => Host.OpenDialog(new ViseeForm(Host.Log))),
+                new DashboardShortcut(NavIcons.Jeux, "Bilan de mes parties", "Temps de jeu et FPS mesurés", () => Host.OpenDialog(new BilanJeuForm(JournalJeu.Parties, DateTime.Now)))
+            };
+            foreach (var shortcut in _jouer) _content.Controls.Add(shortcut);
             foreach (var shortcut in _shortcuts) _content.Controls.Add(shortcut);
+            JournalJeu.Change += RelitPartie;   // une partie vient de se terminer
             _suivis.BackColor = FpsUi.BgMain; _suivis.Paint += PaintSuivis;
             _voirSuivis = OnyxDesign.Button("Voir les bons plans  →");
             _voirSuivis.AccessibleName = "Ouvrir les jeux suivis dans Bons plans";
@@ -81,7 +89,7 @@ namespace BTOptimizer
 
         public override void OnShown()
         {
-            RafraichitSuivis();
+            RafraichitSuivis(); RelitPartie();
             DoLayout(); _hero.Invalidate(); _configuration.Invalidate();
             AppStats.Get(stats =>
             {
@@ -105,28 +113,52 @@ namespace BTOptimizer
         {
             if (disposing && !_disposed)
             {
-                _disposed = true; _timer.Dispose();
+                _disposed = true; _timer.Dispose(); JournalJeu.Change -= RelitPartie;
                 if (_wheel != null) { Application.RemoveMessageFilter(_wheel); _wheel = null; }
                 // Si une lecture est en cours, son worker libère le moniteur à sa sortie.
                 lock (_monitor) { if (!_sampling) _monitor.Dispose(); }
             }
             base.Dispose(disposing);
         }
+        /// <summary>Le journal est sur le disque : lu hors du fil graphique.</summary>
+        private void RelitPartie()
+        {
+            Task.Run(() =>
+            {
+                AccueilJeu.Carte c = AccueilJeu.De(Parties(), DateTime.Now);
+                try { BeginInvoke((Action)(() => { if (_disposed) return; _partie = c; _hero.Invalidate(); })); }
+                catch (InvalidOperationException) { }   // page pas encore affichée ou déjà fermée : relue au prochain affichage
+            });
+        }
+        private static List<JournalJeu.Partie> Parties()
+        {
+#if BTTEST
+            // Captures d'écran : une partie inventée, le journal du PC reste intact.
+            if (Environment.GetEnvironmentVariable("BT_ACCUEIL_DEMO") == "1")
+            {
+                var l = new List<JournalJeu.Partie>();
+                for (int i = 0; i < 5; i++)
+                    l.Add(new JournalJeu.Partie { Jeu = "Fortnite", Debut = DateTime.Now.AddDays(-i).AddHours(-2), Secondes = 4320, FpsMoyen = i == 0 ? 198 : 238, FpsBas = 121 });
+                return l;
+            }
+#endif
+            return JournalJeu.Parties;
+        }
         private void DoLayout()
         {
             _scroll.SetBounds(30, 92, Math.Max(300, Width - 46), Math.Max(120, Height - 108));
             int width = Math.Max(300, _scroll.Width - SystemInformation.VerticalScrollBarWidth - 1);
-            int height = Math.Max(692, _scroll.Height - (_suivis.Visible ? HauteurSuivis + 16 : 0));
+            int height = Math.Max(816, _scroll.Height - (_suivis.Visible ? HauteurSuivis + 16 : 0));
             _content.Size = new Size(width, height + (_suivis.Visible ? HauteurSuivis + 16 : 0));
             _suivis.SetBounds(0, height + 16, width, HauteurSuivis);
             _voirSuivis.SetBounds(width - 236, 18, 216, 32);
             _hero.SetBounds(0, 0, width, 234);
             _optimize.SetBounds(28, 172, 202, 42); _gaming.SetBounds(242, 172, 242, 42);
             int cell = (width - 32) / 3;
-            for (int i = 0; i < 3; i++) _metrics[i].SetBounds(i * (cell + 16), 250, cell, 96);
-            int side = 280, chartHeight = height - 462;
-            _graph.SetBounds(0, 362, width - side - 16, chartHeight);
-            _configuration.SetBounds(width - side, 362, side, chartHeight);
+            for (int i = 0; i < 3; i++) { _jouer[i].SetBounds(i * (cell + 16), 250, cell, 84); _metrics[i].SetBounds(i * (cell + 16), 350, cell, 96); }
+            int side = 280, chartHeight = height - 562;
+            _graph.SetBounds(0, 462, width - side - 16, chartHeight);
+            _configuration.SetBounds(width - side, 462, side, chartHeight);
             _settings.SetBounds(20, chartHeight - 52, side - 40, 32);
             for (int i = 0; i < 3; i++) _shortcuts[i].SetBounds(i * (cell + 16), height - 84, cell, 84);
         }
@@ -148,9 +180,19 @@ namespace BTOptimizer
                 for (int x = split - 80; x < r.Width + r.Height; x += 14) g.DrawLine(pen, x, 0, x - r.Height, r.Height);
             using (var pen = new Pen(Color.FromArgb(48, FpsUi.Gold))) g.DrawLine(pen, 28, 1, r.Width - 28, 1);
             g.Restore(state);
-            Draw(g, "ONYX  /  WINDOWS & GAMING", FpsUi.Small, FpsUi.Gold, new Rectangle(28, 20, split - 40, 22));
-            Draw(g, "La performance,", HeroFont, FpsUi.Ink, new Rectangle(25, 47, split - 12, 54));
-            Draw(g, "sous ton contrôle.", HeroFont, FpsUi.Gold, new Rectangle(25, 94, split - 12, 54));
+            if (_partie != null)
+            {
+                Draw(g, "MA DERNIÈRE PARTIE  ·  " + _partie.Quand, FpsUi.Small, FpsUi.Gold, new Rectangle(28, 20, split - 40, 22));
+                Draw(g, _partie.Jeu, HeroFont, FpsUi.Ink, new Rectangle(25, 40, split - 12, 54));
+                Draw(g, _partie.Bilan, FpsUi.H3, FpsUi.Ink, new Rectangle(28, 100, split - 40, 26));
+                Draw(g, _partie.Comparaison, FpsUi.Body, _partie.Sens < 0 ? FpsUi.Gold : _partie.Sens > 0 ? FpsUi.Ok : FpsUi.Dim, new Rectangle(28, 130, split - 40, 24));
+            }
+            else
+            {
+                Draw(g, "ONYX  /  WINDOWS & GAMING", FpsUi.Small, FpsUi.Gold, new Rectangle(28, 20, split - 40, 22));
+                Draw(g, "La performance,", HeroFont, FpsUi.Ink, new Rectangle(25, 47, split - 12, 54));
+                Draw(g, "sous ton contrôle.", HeroFont, FpsUi.Gold, new Rectangle(25, 94, split - 12, 54));
+            }
             DrawChip(g, new Rectangle(split + (r.Width - split) / 2 - 55, 42, 110, 110));
             Draw(g, "MODE JEU", FpsUi.Small, FpsUi.Dim, new Rectangle(split, 174, r.Width - split - 12, 20));
             Draw(g, GameBoost.IsActive ? "Activé pour ta session" : "Prêt à configurer", FpsUi.H3,

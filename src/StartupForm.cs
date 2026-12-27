@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace BTOptimizer
@@ -12,6 +13,8 @@ namespace BTOptimizer
         private ListView _list;
         private List<Sys.StartupEntry> _entries = new List<Sys.StartupEntry>();
         private bool _loading;
+        private Label _duree;
+        private List<DemarrageWindows.Lent> _lents;
 
         public StartupForm(Action<string, int> log)
         {
@@ -21,10 +24,24 @@ namespace BTOptimizer
             Theme.Apply(this);
         }
 
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            Task.Run(() =>
+            {
+                List<DemarrageWindows.Mesure> mesures; List<DemarrageWindows.Lent> lents;
+                bool lu = DemarrageWindowsMachine.Lit(out mesures, out lents);
+                string texte = DemarrageWindows.Resume(mesures)
+                    ?? (lu ? "Windows n'a pas encore noté la durée de ses démarrages." : "Durée de démarrage illisible : Windows refuse l'accès à ce journal.");
+                try { BeginInvoke((Action)(() => { _duree.Text = texte; _lents = lents; Reload(); })); }
+                catch (InvalidOperationException) { }   // fenêtre fermée pendant la lecture
+            });
+        }
+
         private void Build()
         {
             Text = "ONYX — Programmes au démarrage";
-            ClientSize = new Size(680, 440);
+            ClientSize = new Size(940, 480);
             StartPosition = FormStartPosition.CenterParent;
             MinimumSize = new Size(560, 360);
             BackColor = Color.FromArgb(245, 246, 248);
@@ -46,11 +63,15 @@ namespace BTOptimizer
             };
             _list.Columns.Add("Programme", 190);
             _list.Columns.Add("Portée", 130);
-            _list.Columns.Add("Commande", 340);
+            _list.Columns.Add("Conseil", 330);
+            _list.Columns.Add("Commande", 260);
             _list.ItemChecked += OnItemChecked;
             var host = new Panel { Dock = DockStyle.Fill, Padding = new Padding(12, 10, 12, 6) };
             host.Controls.Add(_list);
             Controls.Add(host);
+            _duree = new Label { Dock = DockStyle.Top, Height = 44, Padding = new Padding(12, 6, 12, 0), Text = "Lecture de la durée de démarrage…" };
+            Controls.Add(_duree);
+            Controls.SetChildIndex(_duree, Controls.GetChildIndex(banner));   // sous le bandeau, au-dessus de la liste
 
             var bottom = new Panel { Dock = DockStyle.Bottom, Height = 46, Padding = new Padding(12, 7, 12, 7) };
             var hint = new Label
@@ -83,6 +104,7 @@ namespace BTOptimizer
             {
                 var it = new ListViewItem(e.Name);
                 it.SubItems.Add(e.Scope);
+                it.SubItems.Add(DemarrageWindows.Conseil(e.Name, e.Command, _lents));
                 it.SubItems.Add(e.Command);
                 it.Checked = e.Enabled;
                 it.Tag = e;

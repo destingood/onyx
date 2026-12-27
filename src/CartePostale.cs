@@ -8,13 +8,13 @@ namespace BTOptimizer
     /// <summary>
     /// CARTE POSTALE DU BILAN (logique PURE) : le bilan de jeu de la période en texte à coller
     /// (texte simple, code HTML pour un site, BBCode pour un forum). Temps total, faits, jeux les
-    /// plus joués, succès et jeux favoris. Aucune image ni adresse externe : rien ne sort du PC
-    /// tant que l'utilisateur ne colle pas le texte lui-même.
+    /// plus joués, succès et jeux favoris. Aucune image externe ; la seule adresse est celle du
+    /// téléchargement d'ONYX. Rien ne sort du PC tant que l'utilisateur ne colle pas le texte lui-même.
     /// </summary>
     internal static class CartePostale
     {
         public const int MaxJeux = 5, MaxFavoris = 8;
-        public const string Signature = "Fait avec ONYX";
+        public const string Signature = "Fait avec ONYX", Adresse = "github.com/destingood/onyx-releases";
 
         public sealed class Contenu
         {
@@ -65,7 +65,7 @@ namespace BTOptimizer
                 for (int i = 0; i < c.Jeux.Count; i++) sb.Append(i + 1).Append(". ").Append(c.Jeux[i]).Append("\r\n");
             }
             if (c.Favoris.Count > 0) sb.Append("\r\nJeux favoris : ").Append(string.Join(", ", c.Favoris)).Append("\r\n");
-            sb.Append("\r\n").Append(Signature);
+            sb.Append("\r\n").Append(Signature).Append(" : https://").Append(Adresse);
             return sb.ToString();
         }
 
@@ -92,7 +92,7 @@ namespace BTOptimizer
             }
             if (c.Favoris.Count > 0)
                 sb.Append("<p style=\"margin:0 0 10px\"><b>Jeux favoris :</b> ").Append(H(string.Join(", ", c.Favoris))).Append("</p>\n");
-            sb.Append("<div style=\"font-size:12px;color:#999999\">").Append(H(Signature)).Append("</div>\n</div>");
+            sb.Append("<div style=\"font-size:12px;color:#999999\">").Append(H(Signature)).Append(" : <a style=\"color:#e8b44a\" href=\"https://").Append(Adresse).Append("\">").Append(Adresse).Append("</a></div>\n</div>");
             return sb.ToString();
         }
 
@@ -115,7 +115,7 @@ namespace BTOptimizer
                 sb.Append("[/list]\n");
             }
             if (c.Favoris.Count > 0) sb.Append("[b]Jeux favoris :[/b] ").Append(B(string.Join(", ", c.Favoris))).Append('\n');
-            sb.Append("[i]").Append(Signature).Append("[/i]");
+            sb.Append("[i]").Append(Signature).Append("[/i] : [url]https://").Append(Adresse).Append("[/url]");
             return sb.ToString();
         }
 

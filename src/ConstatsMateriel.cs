@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text.RegularExpressions;
 
 namespace BTOptimizer
@@ -38,6 +39,39 @@ namespace BTOptimizer
                  + "publiés, une seconde barrette identique rend de 0 à 20 % de FPS selon le jeu, surtout "
                  + "sur les creux (1 % low)."
                  + (portable ? " Sur un portable, vérifie d'abord qu'une partie de la mémoire n'est pas soudée." : "");
+        }
+
+        /// <summary>Barrettes de références ou de capacités différentes. Corsair ne valide la vitesse
+        /// annoncée que pour les barrettes d'un même kit (« Can I mix CORSAIR memory kits? », lu le
+        /// 27/12/2026). Deux kits de même référence ne se distinguent pas depuis Windows : rien n'en est dit.</summary>
+        public static string KitsMelanges(IList<string> references, IList<long> capacites)
+        {
+            string refA = null, refB = null;
+            if (references != null)
+                foreach (string brute in references)
+                {
+                    string r = (brute ?? "").Trim();
+                    if (!ReferenceLisible(r)) continue;
+                    if (refA == null) refA = r;
+                    else if (refB == null && !string.Equals(r, refA, StringComparison.OrdinalIgnoreCase)) refB = r;
+                }
+            bool tailles = false;
+            if (capacites != null)
+                for (int i = 1; i < capacites.Count; i++)
+                    if (capacites[i] > 0 && capacites[0] > 0 && capacites[i] != capacites[0]) tailles = true;
+            if (refB == null && !tailles) return null;
+            return (refB != null ? "Barrettes de RAM de références différentes (" + refA + " et " + refB + ")"
+                                 : "Barrettes de RAM de capacités différentes")
+                 + " : leur vitesse annoncée n'est validée par le fabricant qu'au sein d'un même kit. Si tu as des plantages "
+                 + "ou si XMP/EXPO refuse de s'activer, teste avec un seul kit. Si le PC est stable, il n'y a rien à changer.";
+        }
+
+        // Valeurs de remplissage laissées par certaines cartes mères à la place de la référence.
+        private static bool ReferenceLisible(string r)
+        {
+            return r.Length > 0 && r.IndexOf("undefined", StringComparison.OrdinalIgnoreCase) < 0
+                && r.IndexOf("unknown", StringComparison.OrdinalIgnoreCase) < 0
+                && r.IndexOf("not specified", StringComparison.OrdinalIgnoreCase) < 0 && r.Trim('0').Length > 0;
         }
 
         // GeForce RTX 40 et 50 (4050 à 4090, 5050 à 5090, portables compris). Les cartes de station

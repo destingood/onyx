@@ -1,0 +1,40 @@
+titre: Test Hz souris : mesure le polling rate dans ton navigateur
+description: Bouge ta souris et vois combien de fois par seconde elle envoie sa position : 125, 500, 1000 Hz ou plus. Gratuit, sans rien installer ni envoyer.
+h1: Combien de fois par seconde ta souris répond-elle ?
+court: Bouge ta souris en cercles rapides dans la zone. Vise 1000 Hz : c'est le palier qui compte. Au-delà, le gain se réduit et le processeur travaille davantage.
+menu: Test de la souris
+suite: convertisseur-sensibilite, reduire-input-lag, test-hz-ecran
+maj: 2026-12-27
+type: Article
+---
+<h2 id="test">Mesurer</h2>
+<div class="outil" id="mesure-souris" hidden>
+  <div class="zone" id="zone-souris"><p class="nombre geant" id="souris-resultat">– Hz</p><p class="doux" id="souris-verdict">Fais des cercles rapides ici, pendant cinq secondes.</p></div>
+  <div class="rang"><button class="bouton" type="button" id="souris-efface">Recommencer</button> <span class="doux" id="souris-detail"></span></div>
+</div>
+<noscript><p>Ce test a besoin de JavaScript.</p></noscript>
+<p>Ce chiffre est une estimation. Le navigateur peut regrouper ou perdre des points, surtout au-dessus de 1000&nbsp;Hz : la vraie fréquence est au moins aussi élevée. Pour une mesure faite directement dans Windows, ONYX a un outil <a href="../fonctionnalites/#outil-souris">Fréquence de la souris</a>, gratuit.</p>
+<p class="source">Source : <a href="https://developer.mozilla.org/en-US/docs/Web/API/PointerEvent/getCoalescedEvents" rel="noopener">Mozilla, points regroupés par le navigateur</a></p>
+
+<h2 id="paliers">Lire le résultat</h2>
+<div class="defile"><table class="tableau">
+<caption>Temps entre deux positions envoyées</caption>
+<thead><tr><th scope="col">Fréquence</th><th scope="col">Intervalle</th><th scope="col">Ce que ça veut dire</th></tr></thead>
+<tbody>
+<tr><th scope="row">125 Hz</th><td class="nb">8 ms</td><td>Palier de base. À changer si ta souris le permet.</td></tr>
+<tr><th scope="row">500 Hz</th><td class="nb">2 ms</td><td>Correct.</td></tr>
+<tr><th scope="row">1000 Hz</th><td class="nb">1 ms</td><td>Le bon choix pour presque tout le monde.</td></tr>
+<tr><th scope="row">4000 Hz</th><td class="nb">0,25 ms</td><td>0,75 ms de moins au mieux, et bien plus d'interruptions à traiter.</td></tr>
+<tr><th scope="row">8000 Hz</th><td class="nb">0,125 ms</td><td>À garder seulement si le jeu reste fluide quand tu bouges vite.</td></tr>
+</tbody></table></div>
+
+<h2 id="changer">Changer la fréquence</h2>
+<ol>
+<li>Ouvre le logiciel de ta souris et cherche « polling rate » ou « taux de rapport ».</li>
+<li>Pas de logiciel ? Certaines souris ont un bouton dessous, ou une page de réglage sur le site de la marque.</li>
+<li>Sans fil, branche le récepteur près de la souris. En Bluetooth, la fréquence est en général plus basse.</li>
+<li>Refais le test, puis joue dix minutes. Si le jeu saccade quand tu bouges, redescends d'un palier.</li>
+</ol>
+
+<h2 id="acceleration">Et l'accélération de la souris ?</h2>
+<p>C'est un autre réglage : « Améliorer la précision du pointeur », dans les paramètres de Windows. Beaucoup de jeux lisent la souris directement et l'ignorent. Si le tien ne le fait pas, coupe-le pour que le même geste donne toujours le même mouvement.</p>

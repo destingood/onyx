@@ -1,0 +1,57 @@
+# ONYX
+telecharger
+fonctionnalites
+tarifs
+nouveautes
+confiance
+aide
+# Fonctions
+diagnostic-pc-gaming
+mode-jeu
+compteur-fps
+copilote
+overclocking-carte-graphique
+temperatures-pc
+pilote-graphique
+guide-bios
+nettoyer-pc-gaming
+disques-jeux
+logiciels-pour-jouer
+viseur-a-l-ecran
+filtre-couleur-jeu
+# Outils gratuits
+entrainement-visee
+test-hz-ecran
+test-souris-hz
+convertisseur-sensibilite
+processeur-ou-carte-graphique
+reglages-windows-gaming
+diagnostic-saccades
+# Jeux
+jeux
+optimiser-fortnite
+optimiser-valorant
+optimiser-counter-strike-2
+optimiser-warzone
+optimiser-apex-legends
+optimiser-rocket-league
+# Guides
+optimiser-windows-pour-jouer
+reduire-input-lag
+plan-alimentation-gaming
+hags-activer-ou-desactiver
+isolation-du-noyau-jeux
+# Comparatifs
+comparatif-optimiseurs-windows
+alternative-fpsdoctor
+alternative-razer-cortex
+alternative-process-lasso
+alternative-hone
+alternative-winutil
+# Blog
+blog
+mesurer-ses-fps
+gain-fps-promis
+reglages-inutiles-windows
+reglages-annules-mise-a-jour-windows
+windows-10-pour-jouer

@@ -48,6 +48,7 @@ namespace BTOptimizer.Tests
             Banc.Verifie("pas de lignes vides en série", true, !n.Contains("\n\n\n") && !n.EndsWith("\n"));
             string court = MajLogique.NotesLisibles(md, 30);
             Banc.Verifie("coupé à la ligne, avec points de suspension", true, court.Length <= 31 && court.EndsWith("…") && court.StartsWith("Rapidité et fluidité"));
+            Banc.Egal("phrase coupée dans le fichier : recollée", "• Un réglage qui tient sur deux lignes.\n• Suite", MajLogique.NotesLisibles("- Un réglage qui\n  tient sur deux lignes.\n- Suite", 500));
             Banc.Verifie("notes absentes", true, MajLogique.NotesLisibles(null, 100) == "" && MajLogique.NotesLisibles("\r\n", 100) == "");
 
             Banc.Verifie("nouvelle version : notifier", true, MajLogique.ANotifier("15.98", null) && MajLogique.ANotifier("15.98", "15.97"));

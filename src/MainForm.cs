@@ -422,6 +422,7 @@ namespace BTOptimizer
             _chkAutoBoost.SetBounds(16, 592, 868, 22);
             // Reflète le réglage PERSISTÉ : la case repartait à zéro à chaque lancement, donc
             // « MODE JEU AUTO » se re-décochait tout seul entre deux sessions.
+            _chkAutoBoost.Click += (s, e) => { if (_chkAutoBoost.Checked && !OffreProMachine.Demande(this, FonctionPro.ModeJeuAuto)) _chkAutoBoost.Checked = false; };
             _chkAutoBoost.Checked = AutoJeu.Actif;   // opt-in : il suspend des services de fond
 
             // Boutons d'action
@@ -457,8 +458,8 @@ namespace BTOptimizer
             logCard.Controls.Add(_log);
 
             _btnReco.Click += (s, e) => ApplyPreset(t => t.Recommended);
-            _btnEsport.Click += (s, e) => ApplyPreset(t => t.Esport);
-            _btnAll.Click += (s, e) => ApplyPreset(t => true);
+            _btnEsport.Click += (s, e) => { if (OffreProMachine.Demande(this, FonctionPro.PresetEsport)) ApplyPreset(t => t.Esport); };
+            _btnAll.Click += (s, e) => { if (OffreProMachine.Demande(this, FonctionPro.PresetBenchmark)) ApplyPreset(t => true); };
             _btnNone.Click += (s, e) => ApplyPreset(t => false);
             _btnAuto.Click += (s, e) =>
             {
@@ -482,6 +483,7 @@ namespace BTOptimizer
             };
             _btnBench.Click += (s, e) =>
             {
+                if (!OffreProMachine.Demande(this, FonctionPro.PresetBenchmark)) return;
                 if (_hw == null) _hw = Hardware.Detect();
                 var ids = Hardware.BenchmarkIds(_tweaks, _hw);
                 ApplyPreset(t => ids.Contains(t.Id));
@@ -576,7 +578,7 @@ namespace BTOptimizer
                 OnBoostToggle(this, EventArgs.Empty);
                 if (!Visible && _tray != null && _tray.Visible)
                     _tray.ShowBalloonTip(1500, "ONYX",
-                        GameBoost.IsActive ? "MODE JEU activé (Ctrl+Alt+G)" : "MODE JEU désactivé (Ctrl+Alt+G)",
+                        Langue.T(GameBoost.IsActive ? "MODE JEU activé (Ctrl+Alt+G)" : "MODE JEU désactivé (Ctrl+Alt+G)"),
                         ToolTipIcon.Info);
             }
             base.WndProc(ref m);
@@ -593,7 +595,7 @@ namespace BTOptimizer
                 string tip = Native.TimerActive
                     ? "Toujours actif — le timer 1 ms reste maintenu. Double-clic pour rouvrir."
                     : "Toujours actif en arrière-plan. Double-clic pour rouvrir.";
-                _tray.ShowBalloonTip(2500, "ONYX", tip, ToolTipIcon.Info);
+                _tray.ShowBalloonTip(2500, "ONYX", Langue.T(tip), ToolTipIcon.Info);
             }
         }
 
@@ -758,6 +760,7 @@ namespace BTOptimizer
         /// <summary>Pack phare : coche l'ensemble latence/perf (eSport), force le timer 1 ms et applique.</summary>
         private void OnLatencyMinimal(object sender, EventArgs e)
         {
+            if (!OffreProMachine.Demande(this, FonctionPro.PresetEsport)) return;
             ApplyPreset(t => t.Esport);
             if (!_chkTimer.Checked) _chkTimer.Checked = true;   // déclenche le timer 1 ms immédiat
             List<Tweak> sel = Selection();
@@ -790,6 +793,7 @@ namespace BTOptimizer
         /// <summary>Pack 500 FPS : lève tous les freins Windows aux très hauts FPS (sélection eSport + timer 1 ms) et applique.</summary>
         private void ApplyFps500Pack()
         {
+            if (!OffreProMachine.Demande(this, FonctionPro.PresetEsport)) return;
             ApplyPreset(t => t.Esport);
             if (!_chkTimer.Checked) _chkTimer.Checked = true;   // timer 1 ms immédiat
             List<Tweak> sel = Selection();
@@ -809,17 +813,24 @@ namespace BTOptimizer
             RunOperation(sel, true);
         }
 
+        private void DitVersionGratuite()
+        {
+            if (!OffreProMachine.Permis(FonctionPro.PresetEsport))
+                Log("Version gratuite : seuls les réglages recommandés sont retenus. ONYX Pro ajoute les réglages eSport.", 0);
+        }
+
         private void OnAutoTune(int level)
         {
             Sys.SaveAutoLevel(level);
             if (_hw == null) _hw = Hardware.Detect();
-            var ids = Hardware.AutoTuneIds(_tweaks, _hw, level);
+            var ids = OffreProMachine.Ouverts(Hardware.AutoTuneIds(_tweaks, _hw, level), _tweaks);
             ApplyPreset(t => ids.Contains(t.Id));
 
             string niveau = level == Hardware.LevelPrudent ? "Prudent (sûr, sans redémarrage)"
                           : level == Hardware.LevelAggressive ? "Agressif (max sûr)"
                           : "Équilibré (latence/perf)";
             Log("Auto-tune — niveau " + niveau, 1);
+            DitVersionGratuite();
             Log("Adapté à ton matériel : " + _hw.Summary(), 0);
             // Explique les décisions prises d'après le matériel détecté.
             Log("  • Disque : " + (_hw.AllSsd
@@ -883,12 +894,13 @@ namespace BTOptimizer
             if (_hw == null) _hw = Hardware.Detect();
             int level = _hw.IsLaptop ? Hardware.LevelBalanced : Hardware.LevelAggressive;
             Sys.SaveAutoLevel(level);
-            var ids = Hardware.OneClickIds(_tweaks, _hw, level);
+            var ids = OffreProMachine.Ouverts(Hardware.OneClickIds(_tweaks, _hw, level), _tweaks);
             ApplyPreset(t => ids.Contains(t.Id));
 
             string niveau = _hw.IsLaptop ? "Équilibré (portable : batterie/chaleur préservées)"
                                          : "Agressif (PC fixe : max sûr)";
             Log("⚡ TOUT OPTIMISER — niveau " + niveau + " choisi automatiquement.", 1);
+            DitVersionGratuite();
             Log("Matériel : " + _hw.Summary(), 0);
             Log("Écartés d'office (retours crashs/boutiques) : HAGS, applis UWP en fond, tunnels IPv6"
                 + " — cochables à la main. Sécurité (Spectre/VBS) et OC jamais inclus.", 2);
@@ -950,7 +962,7 @@ namespace BTOptimizer
                             + "(mise à jour Windows ?) — menu ☰ → « Mon profil a-t-il été annulé ? » pour les ré-appliquer.", 2);
                         if (_tray != null)
                             _tray.ShowBalloonTip(4000, "ONYX",
-                                drifted.Count + " optimisation(s) annulée(s) par Windows — ré-application possible (menu ☰).",
+                                Langue.T(drifted.Count + " optimisation(s) annulée(s) par Windows — ré-application possible (menu ☰)."),
                                 ToolTipIcon.Warning);
                     }));
                 }
@@ -1000,8 +1012,8 @@ namespace BTOptimizer
             }
             using (var d = new SaveFileDialog
             {
-                Filter = "Profil ONYX (*.txt)|*.txt", FileName = "fluide-profil.txt",
-                Title = "Exporter le profil (" + sel.Count + " optimisations cochées)"
+                Filter = Langue.Filtre("Profil ONYX (*.txt)|*.txt"), FileName = "fluide-profil.txt",
+                Title = Langue.T("Exporter le profil (" + sel.Count + " optimisations cochées)")
             })
             {
                 if (d.ShowDialog(this) != DialogResult.OK) return;
@@ -1018,8 +1030,8 @@ namespace BTOptimizer
         {
             using (var d = new OpenFileDialog
             {
-                Filter = "Profil ONYX (*.txt)|*.txt|Tous les fichiers (*.*)|*.*",
-                Title = "Importer un profil d'optimisations"
+                Filter = Langue.Filtre("Profil ONYX (*.txt)|*.txt|Tous les fichiers (*.*)|*.*"),
+                Title = Langue.T("Importer un profil d'optimisations")
             })
             {
                 if (d.ShowDialog(this) != DialogResult.OK) return;
@@ -1053,9 +1065,9 @@ namespace BTOptimizer
                     if (cb == null) continue;
                     var t = (Tweak)cb.Tag;
                     bool match = q.Length == 0
-                        || (t.Name != null && t.Name.ToLowerInvariant().Contains(q))
-                        || (t.Category != null && t.Category.ToLowerInvariant().Contains(q))
-                        || (t.Desc != null && t.Desc.ToLowerInvariant().Contains(q));
+                        || (t.Name != null && Langue.Deux(t.Name).ToLowerInvariant().Contains(q))
+                        || (t.Category != null && Langue.Deux(t.Category).ToLowerInvariant().Contains(q))
+                        || (t.Desc != null && Langue.Deux(t.Desc).ToLowerInvariant().Contains(q));
                     cb.Visible = match;
                     if (match) { cb.Top = cy; cy += 24; visible++; }
                 }
@@ -1247,7 +1259,7 @@ namespace BTOptimizer
         {
             using (var dlg = new OpenFileDialog())
             {
-                dlg.Filter = "Rapports DPC/ISR xperf (*.txt)|*.txt|Tous les fichiers|*.*";
+                dlg.Filter = Langue.Filtre("Rapports DPC/ISR xperf (*.txt)|*.txt|Tous les fichiers|*.*");
                 string tools = System.IO.Path.Combine(Application.StartupPath, "tools");
                 if (System.IO.Directory.Exists(tools))
                 {
@@ -1300,7 +1312,7 @@ namespace BTOptimizer
         {
             using (var dlg = new FolderBrowserDialog())
             {
-                dlg.Description = "Choisissez un dossier de sauvegarde bt-optimizer-backup-...";
+                dlg.Description = Langue.T("Choisissez un dossier de sauvegarde bt-optimizer-backup-...");
                 try { System.IO.Directory.CreateDirectory(Sys.BackupDir); dlg.SelectedPath = Sys.BackupDir; }
                 catch { dlg.SelectedPath = Sys.BackupDesktop; }
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
@@ -1587,7 +1599,7 @@ namespace BTOptimizer
             {
                 BeginInvoke((Action)(() =>
                 {
-                    try { if (_tray != null) _tray.ShowBalloonTip(5000, "ONYX — surveillance", msg, ToolTipIcon.Warning); }
+                    try { if (_tray != null) _tray.ShowBalloonTip(5000, Langue.T("ONYX — surveillance"), Langue.T(msg), ToolTipIcon.Warning); }
                     catch { }
                 }));
             }
@@ -1599,6 +1611,11 @@ namespace BTOptimizer
             if (_guardEventSuppressed) return;
             if (_chkGuard.Checked)
             {
+                if (!OffreProMachine.Demande(this, FonctionPro.Reapplication))
+                {
+                    _guardEventSuppressed = true; _chkGuard.Checked = false; _guardEventSuppressed = false;
+                    return;
+                }
                 List<Tweak> sel = Selection();
                 if (sel.Count == 0)
                 {

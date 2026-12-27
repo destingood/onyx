@@ -91,12 +91,12 @@ namespace BTOptimizer
             return true;
         }
 
-        /// <summary>Texte traduit d'un bloc { english, french… } : français, sinon anglais, sinon le premier.</summary>
+        /// <summary>Texte traduit d'un bloc { english, french… } : langue de l'interface, sinon anglais, sinon le premier.</summary>
         public static string Traduit(Noeud n)
         {
             if (n == null) return "";
             if (n.Texte != null) return n.Texte;
-            foreach (string l in new[] { "french", "english" })
+            foreach (string l in new[] { Langue.Steam, "english" })
             {
                 Noeud x = n.Enfant(l);
                 if (x != null && !string.IsNullOrEmpty(x.Texte)) return x.Texte;

@@ -153,6 +153,9 @@ namespace BTOptimizer
             string detecte = JeuAProfiler(profils, GameScan.ExesFor, PourTous, JournalJeu.Index,
                 noms ?? (IEnumerable<string>)NomsProcessus(), pleinEcran, enCours ?? (fichier == null ? null : fichier.Jeu));
 
+            // Une partie commencée garde son profil ; sans la Pro, aucun nouveau n'est posé.
+            if (detecte != null && detecte != (enCours ?? (fichier == null ? null : fichier.Jeu)) && !OffreProMachine.Permis(FonctionPro.ProfilsJeu)) detecte = null;
+
             if (!_repris) { _repris = true; Reprend(fichier, detecte, log); }
             lock (_verrou) enCours = _etat == null ? null : _etat.Jeu;
 

@@ -613,6 +613,7 @@ namespace BTOptimizer
                 return;
             }
 
+            if (!OffreProMachine.Demande(this, FonctionPro.Reapplication)) return;
             bool reboot = false;
             foreach (var d in drift) if (d.Reboot) reboot = true;
             if (MessageBox.Show(this,

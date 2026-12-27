@@ -21,11 +21,13 @@ namespace BTOptimizer.Tests
             foreach (string id in NotifCategories.Toutes)
                 libelles &= NotifCategories.Libelle(id) != id && NotifCategories.Detail(id).Length > 0;
             Banc.Verifie("chaque catégorie a un libellé et une précision", true, libelles);
-            Banc.Verifie("les quatre sources sont branchées", true,
+            Banc.Verifie("les six sources sont branchées", true,
                 CatalogueTests.Source("DashboardForm.cs").Contains("NotifReglages.Active(NotifCategories.Gardien)")
                 && CatalogueTests.Source("DashboardForm.cs").Contains("NotifReglages.Active(NotifCategories.MiseAJour)")
                 && CatalogueTests.Source("SuiviVeille.cs").Contains("NotifReglages.Active(NotifCategories.JeuxSuivis)")
-                && CatalogueTests.Source("RappelNettoyageMachine.cs").Contains("NotifReglages.Active(NotifCategories.Nettoyage)"));
+                && CatalogueTests.Source("RappelNettoyageMachine.cs").Contains("NotifReglages.Active(NotifCategories.Nettoyage)")
+                && (CatalogueTests.Source("RendezVousMachine.cs") ?? "").Contains("NotifReglages.Active(NotifCategories.ReglagesAnnules)")
+                && (CatalogueTests.Source("RendezVousMachine.cs") ?? "").Contains("NotifReglages.Active(NotifCategories.Resume)"));
         }
     }
 }

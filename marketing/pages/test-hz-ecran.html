@@ -1,0 +1,49 @@
+titre: Test Hz écran : vérifie la fréquence réelle de ton écran
+description: Mesure en trois secondes la fréquence de ton écran dans ton navigateur, compare 30, 60 et ta fréquence à l'œil, et règle Windows si le chiffre est trop bas.
+h1: Ton écran tourne-t-il vraiment à sa fréquence maximale ?
+court: Lance la mesure. Si le chiffre est plus bas que celui de la boîte, Windows ou le câble bride sans doute ton écran, et ça se règle en une minute.
+menu: Test des Hz de l'écran
+suite: reduire-input-lag, test-souris-hz, processeur-ou-carte-graphique
+maj: 2026-12-27
+type: Article
+---
+<h2 id="test">Mesurer</h2>
+<div class="outil" id="mesure-ecran" hidden>
+  <p class="doux">Laisse cette page sur l'écran à tester.</p>
+  <p class="nombre geant" id="ecran-resultat" aria-live="polite">– Hz</p>
+  <div class="rang"><button class="bouton plein" type="button" id="ecran-lance">Mesurer mon écran</button>
+    <label for="ecran-attendu">Annoncé sur la boîte</label> <input type="number" id="ecran-attendu" min="30" max="1000" step="1" inputmode="numeric" placeholder="144"></div>
+  <p class="doux" id="ecran-verdict" aria-live="polite">La mesure dure trois secondes.</p>
+</div>
+<noscript><p>Ce test a besoin de JavaScript. Les réglages de Windows ci-dessous marchent sans lui.</p></noscript>
+
+<h2 id="difference">Voir la différence</h2>
+<p>Les trois repères avancent à la même vitesse. Seul le nombre d'images change : plus il est bas, plus le mouvement saute.</p>
+<div class="outil" id="voies" hidden>
+  <div class="voie"><span>30 images</span><b><i data-ips="30"></i></b></div>
+  <div class="voie"><span>60 images</span><b><i data-ips="60"></i></b></div>
+  <div class="voie"><span>Ton écran</span><b><i data-ips="0"></i></b></div>
+  <div class="rang"><button class="bouton" type="button" id="voies-lance">Lancer la comparaison</button></div>
+</div>
+<p>Si les deux dernières lignes se ressemblent, ton écran tourne sans doute à 60&nbsp;Hz.</p>
+
+<h2 id="regler">Changer la fréquence dans Windows</h2>
+<ol>
+<li>Ouvre <strong>Paramètres &gt; Système &gt; Affichage &gt; Affichage avancé</strong>.</li>
+<li>Choisis le bon écran en haut de la page si tu en as plusieurs.</li>
+<li>Dans « Choisir une fréquence de rafraîchissement », prends la plus élevée.</li>
+<li>Reviens ici et relance la mesure.</li>
+</ol>
+<p class="source">Source : <a href="https://support.microsoft.com/en-us/windows/hardware/display-graphics/change-the-refresh-rate-on-your-monitor-in-windows" rel="noopener">Microsoft, changer la fréquence d'actualisation</a></p>
+
+<h2 id="pas-dans-la-liste">La bonne fréquence n'est pas dans la liste</h2>
+<ul>
+<li><strong>Le câble ou la prise</strong> : essaie le câble livré avec l'écran, puis le DisplayPort. Toutes les prises HDMI n'acceptent pas les fréquences élevées en haute définition.</li>
+<li><strong>Le menu de l'écran</strong> : certains modèles demandent d'activer leur fréquence maximale dans leurs propres réglages.</li>
+<li><strong>La définition</strong> : un écran peut n'atteindre son maximum qu'à une définition précise.</li>
+<li><strong>Le pilote graphique</strong> : sans le pilote de la marque, Windows peut proposer moins de choix.</li>
+</ul>
+
+<h2 id="limites">Ce que ce test ne voit pas</h2>
+<p>Le navigateur compte les images qu'il affiche. Un mode économie d'énergie, un PC très chargé ou certains navigateurs peuvent les limiter sous la fréquence réelle. En cas de doute, le chiffre d'Affichage avancé fait foi.</p>
+<p>Le jeu peut aussi avoir sa propre fréquence en plein écran : vérifie son menu vidéo. ONYX regroupe ces contrôles dans son outil <a href="../fonctionnalites/#outil-ecran">Réglages de l'écran</a>.</p>

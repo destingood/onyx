@@ -1,0 +1,52 @@
+titre: Mesurer ses FPS avant et après un réglage, sans se tromper
+description: La méthode pour savoir si un réglage change vraiment tes FPS : même scène, plusieurs essais, moyenne et 1 % low, et la taille d'écart à partir de laquelle y croire.
+h1: Comment mesurer ses FPS avant et après un réglage
+court: Joue la même scène trois fois avant, change une seule chose, puis joue-la trois fois après. Compare la moyenne et le 1 % low. Si l'écart est plus petit que la différence entre deux essais identiques, le réglage n'a rien montré.
+menu: Mesurer ses FPS
+suite: compteur-fps, gain-fps-promis, diagnostic-saccades
+maj: 2026-12-27
+type: Article
+---
+<h2 id="outil">Avec quoi mesurer</h2>
+<p>Il faut un outil qui enregistre la durée de chaque image, pas seulement un nombre dans un coin de l'écran. PresentMon, publié par Intel, le fait gratuitement en écoutant les événements de Windows. Il ne modifie pas le jeu. ONYX mesure de la même façon, avec ces mêmes événements.</p>
+<p class="source">Source : <a href="https://github.com/GameTechDev/PresentMon" rel="noopener">PresentMon, dépôt officiel</a></p>
+
+<h2 id="chiffres">Les deux chiffres à regarder</h2>
+<ul>
+<li><strong>La moyenne</strong> dit si le jeu est rapide.</li>
+<li><strong>Le 1 % low</strong> décrit les images les plus lentes. C'est lui qui baisse quand le jeu saccade.</li>
+</ul>
+<p>Un jeu à 200 images par seconde de moyenne peut paraître moins fluide qu'un autre à 120, si ses moments lents tombent à 40. Regarde toujours les deux.</p>
+
+<h2 id="methode">La méthode, pas à pas</h2>
+<ol>
+<li>Choisis une scène que tu peux refaire à l'identique&nbsp;: un test intégré au jeu, une rediffusion, un trajet dans un mode sans adversaire.</li>
+<li>Lance le jeu et joue cinq minutes avant de mesurer, le temps que le PC chauffe et que le jeu finisse de préparer ses effets.</li>
+<li>Mesure trois fois la même scène, une minute à chaque fois. Note la moyenne et le 1 % low.</li>
+<li>Change <strong>une seule chose</strong>. Redémarre si le réglage le demande.</li>
+<li>Mesure trois fois de plus, dans les mêmes conditions.</li>
+<li>Remets le réglage d'avant et mesure encore&nbsp;: si le gain ne disparaît pas, il ne venait pas du réglage.</li>
+</ol>
+
+<h2 id="exemple">Lire le résultat</h2>
+<div class="defile"><table class="tableau">
+<caption>Exemple inventé, pour montrer le calcul</caption>
+<thead><tr><th scope="col">Essai</th><th scope="col">Avant</th><th scope="col">Après</th></tr></thead>
+<tbody>
+<tr><th scope="row">1</th><td class="nb">141</td><td class="nb">144</td></tr>
+<tr><th scope="row">2</th><td class="nb">146</td><td class="nb">143</td></tr>
+<tr><th scope="row">3</th><td class="nb">143</td><td class="nb">146</td></tr>
+<tr><th scope="row">Moyenne</th><td class="nb">143,3</td><td class="nb">144,3</td></tr>
+</tbody></table></div>
+<p>L'écart entre les moyennes est de 1. Mais deux essais identiques, avant tout changement, diffèrent déjà de 5. Ce réglage n'a donc rien montré&nbsp;: garde la valeur d'origine.</p>
+
+<h2 id="pieges">Les pièges fréquents</h2>
+<ul>
+<li>Un limiteur d'images ou la synchronisation verticale&nbsp;: la moyenne reste bloquée au même chiffre, quoi que tu changes.</li>
+<li>Une mise à jour du jeu ou du pilote entre les deux mesures.</li>
+<li>Un téléchargement en cours pendant l'un des essais.</li>
+<li>Une partie en ligne&nbsp;: les adversaires et la carte changent, la comparaison ne vaut plus rien.</li>
+</ul>
+
+<h2 id="onyx">Le faire avec ONYX</h2>
+<p>ONYX enregistre la partie, garde les mesures sur ton PC et compare deux séries. Il indique aussi quand l'écart est trop petit pour conclure. <a href="../compteur-fps/">Voir la mesure en jeu</a></p>

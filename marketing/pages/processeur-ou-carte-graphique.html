@@ -1,0 +1,61 @@
+titre: Processeur ou carte graphique : qu'est-ce qui te limite ?
+description: Note deux chiffres pendant une partie et sache si ton processeur ou ta carte graphique bride tes images par seconde, et quoi régler avant d'acheter.
+h1: Processeur ou carte graphique : lequel te limite ?
+court: Relève l'utilisation des deux en pleine partie. Carte au-dessus de 93 % : elle limite, et c'est normal. Processeur chargé et carte en attente : c'est lui.
+menu: Processeur ou carte ?
+suite: diagnostic-saccades, test-hz-ecran, optimiser-windows-pour-jouer
+maj: 2026-12-27
+type: Article
+---
+<h2 id="verdict">Trouver la réponse</h2>
+<p>Joue une minute, en pleine action et pas dans un menu. Puis ouvre le Gestionnaire des tâches (<strong>Ctrl + Maj + Échap</strong>), onglet Performance, et lis les dernières valeurs.</p>
+<div class="outil" id="limite" data-carte="93" data-basse="85" data-processeur="70" hidden>
+  <div class="champs">
+    <label>Carte graphique, en % <input type="number" id="pc-carte" min="0" max="100" step="1" inputmode="numeric" placeholder="97"></label>
+    <label>Processeur, en % <input type="number" id="pc-processeur" min="0" max="100" step="1" inputmode="numeric" placeholder="45"></label>
+  </div>
+  <div id="pc-reponse" aria-live="polite" hidden><h3 id="pc-titre"></h3><p id="pc-pourquoi"></p><p><b>À faire :</b> <span id="pc-quoi"></span></p></div>
+</div>
+<noscript><p>L'outil a besoin de JavaScript. Le tableau donne les mêmes réponses.</p></noscript>
+<div class="defile"><table class="tableau">
+<caption>Les seuils utilisés par ONYX</caption>
+<thead><tr><th scope="col">Carte graphique</th><th scope="col">Processeur</th><th scope="col">Ce qui limite</th></tr></thead>
+<tbody>
+<tr><td class="nb">93 % ou plus</td><td>Peu importe</td><td>La carte graphique. C'est la situation normale.</td></tr>
+<tr><td class="nb">Moins de 85 %</td><td class="nb">70 % ou plus</td><td>Le processeur : la carte l'attend.</td></tr>
+<tr><td class="nb">Moins de 85 %</td><td class="nb">Moins de 70 %</td><td>Autre chose, le plus souvent une limite d'images.</td></tr>
+<tr><td class="nb">85 à 92 %</td><td>Peu importe</td><td>Rien de net : le PC est équilibré.</td></tr>
+</tbody></table></div>
+<p>Ces seuils sont des repères, pas une norme. ONYX fait la même lecture tout seul pendant que tu joues.</p>
+
+<h2 id="piege">Le piège du processeur à 30 %</h2>
+<p>Le Gestionnaire des tâches affiche la moyenne de tous les cœurs. Un jeu qui en sature un ou deux peut être bridé par le processeur alors que la moyenne reste basse. Pour trancher :</p>
+<ol>
+<li>Note tes images par seconde dans une scène facile à rejouer.</li>
+<li>Baisse nettement la définition du jeu, sans rien changer d'autre.</li>
+<li>Rejoue la même scène. Si le chiffre monte franchement, la carte limitait. S'il ne bouge pas, c'est le processeur, ou une limite d'images.</li>
+</ol>
+<p class="source">Source : <a href="https://www.intel.com/content/www/us/en/gaming/resources/what-is-bottlenecking-my-pc.html" rel="noopener">Intel, équilibre entre processeur et carte graphique</a></p>
+
+<h2 id="carte">Si c'est la carte graphique</h2>
+<ul>
+<li>Baisse d'abord les ombres et les réflexions, puis active DLSS, FSR ou XeSS si le jeu le propose.</li>
+<li>Active Reflex ou Anti-Lag : c'est dans ce cas que ces options servent le plus.</li>
+<li>Changer de processeur n'apporterait presque rien.</li>
+</ul>
+
+<h2 id="processeur">Si c'est le processeur</h2>
+<ul>
+<li>Ferme ce qui tourne en fond : navigateur, enregistrement, superpositions.</li>
+<li>Vérifie que la mémoire tourne à sa vitesse, avec XMP ou EXPO dans le BIOS. C'est une forme d'overclocking : reviens en arrière si le PC devient instable.</li>
+<li>Baisse la distance d'affichage, la foule et le ray tracing.</li>
+<li>Monter la définition ne fait pas perdre d'images tant que la carte a de la marge.</li>
+</ul>
+
+<h2 id="autre">Si ce n'est ni l'un ni l'autre</h2>
+<ul>
+<li>Cherche une limite d'images : V-Sync, menu du jeu, panneau du pilote.</li>
+<li>Regarde les températures. Un composant trop chaud ralentit tout seul.</li>
+<li>Vérifie que le jeu est sur un SSD qui n'est pas presque plein.</li>
+</ul>
+<p>Avant d'acheter une pièce, fais ces contrôles : ils sont gratuits, et la réponse peut changer d'un jeu à l'autre.</p>

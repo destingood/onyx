@@ -210,7 +210,7 @@ namespace BTOptimizer
             VisibleChanged += (s, e) => MajEcouteManette();
             HandleCreated += (s, e) =>
             {
-                Form f = FindForm();
+                System.Windows.Forms.Form f = FindForm();
                 if (f == null) return;
                 f.Activated += (s2, e2) => { _fenetreActive = true; MajEcouteManette(); };
                 f.Deactivate += (s2, e2) => { _fenetreActive = false; MajEcouteManette(); };
@@ -227,7 +227,7 @@ namespace BTOptimizer
         /// <summary>La manette n'est lue que si ONYX est au premier plan sur Mes jeux : jamais en jeu.</summary>
         private void MajEcouteManette()
         {
-            Form f = FindForm();
+            System.Windows.Forms.Form f = FindForm();
             ManetteVeille.Ecoute = Visible && _fenetreActive && f != null && f.Visible && f.WindowState != FormWindowState.Minimized;
         }
 
@@ -300,7 +300,7 @@ namespace BTOptimizer
         {
             foreach (Control c in racine.Controls)
             {
-                if (c is Button b && b.Text.StartsWith("Lancer le jeu", StringComparison.Ordinal)) return b;
+                if (c is Button b && LangueMachine.Origine(b).StartsWith("Lancer le jeu", StringComparison.Ordinal)) return b;
                 Button d = BoutonLancer(c);
                 if (d != null) return d;
             }
@@ -713,7 +713,7 @@ namespace BTOptimizer
             {
                 _tagFilter = null; _storeFilter = "Toutes les plateformes"; _platform.Text = _storeFilter + "  ⌄";
                 foreach (ToolStripItem choice in _platformMenu.Items)
-                    if (choice is ToolStripMenuItem m) m.Checked = m.Text == _storeFilter;
+                    if (choice is ToolStripMenuItem m) m.Checked = LangueMachine.Origine(m) == _storeFilter;
             }
             if (tags.Count > 0)
             {

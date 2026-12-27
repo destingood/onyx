@@ -85,20 +85,34 @@ PrivilegesRequired=admin
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
-LicenseFile=LICENSE.txt
 DisableProgramGroupPage=yes
 ; Empêche l'installation/désinstallation pendant que l'app tourne (mutex du Program.cs).
 AppMutex=BTOptimizer_SingleInstance
 
 [Languages]
-Name: "french"; MessagesFile: "compiler:Languages\French.isl"
+Name: "french"; MessagesFile: "compiler:Languages\French.isl"; LicenseFile: "LICENSE.txt"
+Name: "english"; MessagesFile: "compiler:Default.isl"; LicenseFile: "LICENSE-en.txt"
+
+[CustomMessages]
+french.Bureau=Créer un raccourci sur le Bureau
+english.Bureau=Create a desktop shortcut
+french.Raccourcis=Raccourcis :
+english.Raccourcis=Shortcuts:
+french.Lancer=Lancer ONYX
+english.Lancer=Launch ONYX
+french.AppliOnyx=Application ONYX
+english.AppliOnyx=ONYX application
+french.ProfilNvidia=Profil pilote NVIDIA faible latence (nvidiaProfileInspector)
+english.ProfilNvidia=Low-latency NVIDIA driver profile (nvidiaProfileInspector)
+french.Desinstaller=Désinstaller ONYX
+english.Desinstaller=Uninstall ONYX
 
 [Tasks]
-Name: "desktopicon"; Description: "Créer un raccourci sur le Bureau"; GroupDescription: "Raccourcis :"
+Name: "desktopicon"; Description: "{cm:Bureau}"; GroupDescription: "{cm:Raccourcis}"
 
 [Components]
-Name: "app";    Description: "Application ONYX";                                        Types: full compact custom; Flags: fixed
-Name: "nvidia"; Description: "Profil pilote NVIDIA faible latence (nvidiaProfileInspector)";     Types: full
+Name: "app";    Description: "{cm:AppliOnyx}";                                        Types: full compact custom; Flags: fixed
+Name: "nvidia"; Description: "{cm:ProfilNvidia}";     Types: full
 
 [InstallDelete]
 ; ON NE POSE JAMAIS UNE VERSION SUR LES RESTES DE LA PRÉCÉDENTE.
@@ -161,14 +175,14 @@ Source: "..\tools\npi\*"; DestDir: "{app}\tools\npi"; Excludes: "*.pdb"; \
 
 [Icons]
 Name: "{group}\{#AppName}";              Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"
-Name: "{group}\Désinstaller {#AppName}"; Filename: "{uninstallexe}"
+Name: "{group}\{cm:Desinstaller}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppName}";        Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Run]
 ; L'app a un manifeste requireAdministrator. Une entree postinstall s'execute par
 ; defaut avec le jeton NON eleve de l'utilisateur d'origine -> CreateProcess echoue
 ; (code 740). runascurrentuser la lance avec le jeton (deja eleve) de l'installateur.
-Filename: "{app}\{#AppExe}"; Description: "Lancer {#AppName}"; WorkingDir: "{app}"; \
+Filename: "{app}\{#AppExe}"; Description: "{cm:Lancer}"; WorkingDir: "{app}"; \
   Flags: nowait postinstall skipifsilent runascurrentuser
 ; Mise a jour lancee PAR ONYX (/SILENT /RELANCE=1) : pas d'assistant, donc pas de case a cocher ;
 ; ONYX est rouvert tout seul a la fin. winget (silencieux mais sans RELANCE) n'ouvre rien.
@@ -248,11 +262,16 @@ begin
   // coûte rien : si le runtime manque VRAIMENT, Windows le dira lui-même au premier lancement,
   // avec un message exact et un lien de téléchargement. « Continuer » est donc le bouton par
   // défaut — appuyer sur Entrée installe.
-  if MsgBox('ONYX a besoin du .NET Desktop Runtime 10 (x64), et n''a pas réussi à le trouver sur ce PC.' + #13#10#13#10 +
+  if MsgBox(Dit('ONYX a besoin du .NET Desktop Runtime 10 (x64), et n''a pas réussi à le trouver sur ce PC.' + #13#10#13#10 +
             'Ce n''est pas une certitude : si tu l''as installé ailleurs que dans « Program Files »,' + #13#10 +
             'il est probablement là et tout ira bien.' + #13#10#13#10 +
             '« Oui »  : continuer l''installation (recommandé).' + #13#10 +
             '« Non »  : ouvrir la page de téléchargement et arrêter là.',
+            'ONYX needs the .NET Desktop Runtime 10 (x64) and could not find it on this PC.' + #13#10#13#10 +
+            'This is not certain: if you installed it somewhere other than "Program Files",' + #13#10 +
+            'it is probably there and everything will work.' + #13#10#13#10 +
+            '"Yes": continue the installation (recommended).' + #13#10 +
+            '"No": open the download page and stop here.'),
             mbInformation, MB_YESNO) = IDNO then
   begin
     ShellExec('open', 'https://dotnet.microsoft.com/download/dotnet/10.0',

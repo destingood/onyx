@@ -1,0 +1,37 @@
+titre: HAGS : faut-il l'activer ou la désactiver pour jouer ?
+description: HAGS, la planification GPU à accélération matérielle : obligatoire pour DLSS Frame Generation, presque neutre ailleurs. Quand l'activer et où la trouver.
+h1: HAGS : faut-il l'activer ou la désactiver ?
+court: Active HAGS si tu utilises la génération d'images DLSS : elle est obligatoire. Sinon, laisse le réglage tel qu'il est, car les essais montrent des écarts minimes dans les deux sens. Désactive-la seulement si un jeu précis plante avec.
+menu: HAGS
+suite: reglages-windows-gaming, reduire-input-lag, isolation-du-noyau-jeux
+maj: 2026-12-27
+type: Article
+---
+<h2>Quoi faire selon ton cas</h2>
+<div class="defile"><table class="tableau">
+<thead><tr><th scope="col">Ton cas</th><th scope="col">HAGS</th><th scope="col">Pourquoi</th></tr></thead>
+<tbody>
+<tr><th scope="row">Tu utilises DLSS Frame Generation</th><td>Activée</td><td>NVIDIA l'exige : sans elle, l'option du jeu ne marche pas.</td></tr>
+<tr><th scope="row">Tu ne l'utilises pas</th><td>Laisse tel quel</td><td>Écarts minimes dans les essais, dans un sens ou dans l'autre.</td></tr>
+<tr><th scope="row">Un jeu plante ou saccade depuis que tu l'as activée</th><td>Désactivée, pour essayer</td><td>Des plantages ont été signalés dans certains jeux.</td></tr>
+</tbody></table></div>
+
+<h2>Ce que fait HAGS</h2>
+<p>HAGS signifie « planification de processeur graphique à accélération matérielle ». Une partie de l'organisation du travail de la carte graphique, faite jusque-là par Windows sur le processeur, passe à la carte elle-même. À son lancement, l'équipe DirectX de Microsoft la présentait comme un changement de fondation que le joueur ne devait pas remarquer.</p>
+<p class="source">Source : <a href="https://devblogs.microsoft.com/directx/hardware-accelerated-gpu-scheduling/" rel="noopener">Microsoft, blog DirectX</a></p>
+
+<h2>Où trouver le réglage</h2>
+<ol>
+<li>Ouvre Paramètres, Système, Affichage, puis Graphiques.</li>
+<li>Entre dans les paramètres graphiques avancés ou par défaut, selon ta version de Windows.</li>
+<li>Change la planification de processeur graphique à accélération matérielle.</li>
+<li>Redémarre le PC : sans redémarrage, rien ne change.</li>
+</ol>
+<p>L'option est absente ? Ta carte graphique ou son pilote ne la propose pas.</p>
+<p class="source">Source : <a href="https://github.com/NVIDIA-RTX/Streamline/blob/main/docs/ProgrammingGuideDLSS_G.md" rel="noopener">NVIDIA, guide de DLSS Frame Generation</a></p>
+
+<h2>Le pour et le contre</h2>
+{{avis:hags}}
+
+<h2>L'essayer proprement</h2>
+<p>Joue la même scène trois fois avec, redémarre, puis trois fois sans. Compare la moyenne et les images les plus lentes. Si l'écart est plus petit que la différence entre deux essais identiques, il ne veut rien dire : garde le réglage d'origine.</p>

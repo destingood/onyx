@@ -16,6 +16,8 @@ namespace BTOptimizer
             public bool Enabled { get; set; }
             public string SupportUrl { get; set; }
             public Campaign Sponsor { get; set; }
+            /// <summary>Vente d'ONYX Pro. Absente ou incomplète : rien n'est réservé.</summary>
+            public OffrePro.Vente Pro { get; set; }
             public List<AffiliateRule> AffiliateRules { get; set; } = new List<AffiliateRule>();
         }
         public sealed class Campaign

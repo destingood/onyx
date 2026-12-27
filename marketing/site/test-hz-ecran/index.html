@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test Hz écran : vérifie la fréquence réelle de ton écran</title>
+<meta name="description" content="Mesure en trois secondes la fréquence de ton écran dans ton navigateur, compare 30, 60 et ta fréquence à l'œil, et règle Windows si le chiffre est trop bas.">
+<link rel="canonical" href="https://onyx-optimiseur.pages.dev/test-hz-ecran/">
+<link rel="alternate" hreflang="fr" href="https://onyx-optimiseur.pages.dev/test-hz-ecran/">
+<link rel="alternate" hreflang="en" href="https://onyx-optimiseur.pages.dev/en/monitor-hz-test/">
+<link rel="alternate" hreflang="x-default" href="https://onyx-optimiseur.pages.dev/en/monitor-hz-test/">
+<meta property="og:title" content="Test Hz écran : vérifie la fréquence réelle de ton écran">
+<meta property="og:description" content="Mesure en trois secondes la fréquence de ton écran dans ton navigateur, compare 30, 60 et ta fréquence à l'œil, et règle Windows si le chiffre est trop bas.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://onyx-optimiseur.pages.dev/test-hz-ecran/">
+<meta property="og:site_name" content="ONYX">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:image" content="https://onyx-optimiseur.pages.dev/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ONYX, optimiseur Windows pour joueurs">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B0A09">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icone.png">
+<link rel="alternate" type="application/rss+xml" title="ONYX : nouveautés" href="../flux.xml">
+<link rel="stylesheet" href="../site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://onyx-optimiseur.pages.dev/#onyx","name":"ONYX","url":"https://onyx-optimiseur.pages.dev/","logo":"https://onyx-optimiseur.pages.dev/icone.png"},{"@type":"Article","@id":"https://onyx-optimiseur.pages.dev/test-hz-ecran/#page","url":"https://onyx-optimiseur.pages.dev/test-hz-ecran/","headline":"Ton écran tourne-t-il vraiment à sa fréquence maximale ?","description":"Mesure en trois secondes la fréquence de ton écran dans ton navigateur, compare 30, 60 et ta fréquence à l\u0027œil, et règle Windows si le chiffre est trop bas.","inLanguage":"fr","dateModified":"2026-12-27","image":"https://onyx-optimiseur.pages.dev/partage.png","publisher":{"@id":"https://onyx-optimiseur.pages.dev/#onyx"},"author":{"@id":"https://onyx-optimiseur.pages.dev/#onyx"},"datePublished":"2026-12-27","mainEntityOfPage":"https://onyx-optimiseur.pages.dev/test-hz-ecran/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ONYX","item":"https://onyx-optimiseur.pages.dev/"},{"@type":"ListItem","position":2,"name":"Test des Hz de l\u0027écran","item":"https://onyx-optimiseur.pages.dev/test-hz-ecran/"}]}]}</script>
+<script>document.documentElement.classList.add('anime');</script>
+<script src="../site.js" defer></script>
+</head>
+<body data-page="test-hz-ecran" data-version="16.28">
+<a class="saut" href="#contenu">Aller au contenu</a>
+
+<div class="barre">
+  <div class="large">
+    <a class="marque" href="../" aria-label="ONYX, accueil">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 2h12l8 8v12l-8 8H10l-8-8V10z" fill="none" stroke="#E3B75C" stroke-width="2.6" stroke-linejoin="round"/><path d="M7 17h4l3-7 4 12 3-5h4" fill="none" stroke="#E3B75C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ONYX
+    </a>
+    <nav class="liens" aria-label="Principal">
+      <a href="../fonctionnalites/">Fonctions</a>
+      <a href="../jeux/">Jeux</a>
+      <a href="../#tests">Tests</a>
+      <a href="../#guides">Guides</a>
+      <a href="../tarifs/">Tarifs</a>
+      <a href="../nouveautes/" data-suivi>Nouveautés</a>
+      <a class="bouton plein" href="../telecharger/">Télécharger</a>
+    </nav>
+    <a class="langue" href="../en/monitor-hz-test/" hreflang="en" lang="en">English</a>
+    <details class="menu"><summary>Menu</summary><ul>
+<li class="choix-langue"><a class="langue" href="../en/monitor-hz-test/" hreflang="en" lang="en">English</a></li>
+<li><a href="../">Accueil</a></li>
+<li class="part">ONYX</li>
+<li><a href="../telecharger/">Télécharger ONYX</a></li>
+<li><a href="../fonctionnalites/">Toutes les fonctions</a></li>
+<li><a href="../tarifs/">Tarifs détaillés</a></li>
+<li><a href="../nouveautes/">Nouveautés</a></li>
+<li><a href="../confiance/">Sécurité et confiance</a></li>
+<li><a href="../aide/">Aide et dépannage</a></li>
+<li class="part">Fonctions</li>
+<li><a href="../diagnostic-pc-gaming/">Diagnostic du PC</a></li>
+<li><a href="../mode-jeu/">Mode jeu</a></li>
+<li><a href="../compteur-fps/">Compteur FPS</a></li>
+<li><a href="../copilote/">Copilote</a></li>
+<li><a href="../overclocking-carte-graphique/">Overclocking</a></li>
+<li><a href="../temperatures-pc/">Températures</a></li>
+<li><a href="../pilote-graphique/">Pilote graphique</a></li>
+<li><a href="../guide-bios/">Guide du BIOS</a></li>
+<li><a href="../nettoyer-pc-gaming/">Nettoyer le PC</a></li>
+<li><a href="../disques-jeux/">Disques et jeux</a></li>
+<li><a href="../logiciels-pour-jouer/">Logiciels pour jouer</a></li>
+<li><a href="../viseur-a-l-ecran/">Viseur à l'écran</a></li>
+<li><a href="../filtre-couleur-jeu/">Filtre de couleur</a></li>
+<li class="part">Outils gratuits</li>
+<li><a href="../entrainement-visee/">Entraînement à la visée</a></li>
+<li><a href="../test-hz-ecran/" aria-current="page">Test des Hz de l'écran</a></li>
+<li><a href="../test-souris-hz/">Test de la souris</a></li>
+<li><a href="../convertisseur-sensibilite/">Convertir sa sensibilité</a></li>
+<li><a href="../processeur-ou-carte-graphique/">Processeur ou carte ?</a></li>
+<li><a href="../reglages-windows-gaming/">Vérifier un réglage</a></li>
+<li><a href="../diagnostic-saccades/">Diagnostic des saccades</a></li>
+<li class="part">Jeux</li>
+<li><a href="../jeux/">Tes jeux</a></li>
+<li><a href="../optimiser-fortnite/">Optimiser Fortnite</a></li>
+<li><a href="../optimiser-valorant/">Optimiser VALORANT</a></li>
+<li><a href="../optimiser-counter-strike-2/">Optimiser Counter-Strike 2</a></li>
+<li><a href="../optimiser-warzone/">Optimiser Warzone</a></li>
+<li><a href="../optimiser-apex-legends/">Optimiser Apex Legends</a></li>
+<li><a href="../optimiser-rocket-league/">Optimiser Rocket League</a></li>
+<li class="part">Guides</li>
+<li><a href="../optimiser-windows-pour-jouer/">Guide complet</a></li>
+<li><a href="../reduire-input-lag/">Réduire l'input lag</a></li>
+<li><a href="../plan-alimentation-gaming/">Plan d'alimentation</a></li>
+<li><a href="../hags-activer-ou-desactiver/">HAGS</a></li>
+<li><a href="../isolation-du-noyau-jeux/">Isolation du noyau</a></li>
+<li class="part">Comparatifs</li>
+<li><a href="../comparatif-optimiseurs-windows/">Comparatif</a></li>
+<li><a href="../alternative-fpsdoctor/">ONYX ou FPSDoctor</a></li>
+<li><a href="../alternative-razer-cortex/">ONYX ou Razer Cortex</a></li>
+<li><a href="../alternative-process-lasso/">ONYX ou Process Lasso</a></li>
+<li><a href="../alternative-hone/">ONYX ou Hone</a></li>
+<li><a href="../alternative-winutil/">ONYX ou WinUtil</a></li>
+<li class="part">Blog</li>
+<li><a href="../blog/">Le blog</a></li>
+<li><a href="../mesurer-ses-fps/">Mesurer ses FPS</a></li>
+<li><a href="../gain-fps-promis/">Les gains de FPS promis</a></li>
+<li><a href="../reglages-inutiles-windows/">Six réglages inutiles</a></li>
+<li><a href="../reglages-annules-mise-a-jour-windows/">Réglages annulés par Windows</a></li>
+<li><a href="../windows-10-pour-jouer/">Jouer sur Windows 10</a></li>
+</ul></details>
+  </div>
+</div>
+
+<main id="contenu" class="page large texte">
+  <header class="entete">
+    <nav class="fil" aria-label="Fil d'Ariane"><a href="../">Accueil</a> <span aria-hidden="true">/</span> <span aria-current="page">Test des Hz de l'écran</span></nav>
+    <h1 data-vue>Ton écran tourne-t-il vraiment à sa fréquence maximale ?</h1>
+    <p class="court" data-vue style="--rang:1">Lance la mesure. Si le chiffre est plus bas que celui de la boîte, Windows ou le câble bride sans doute ton écran, et ça se règle en une minute.</p>
+    <p class="date">Vérifié le <time datetime="2026-12-27">27 décembre 2026</time></p>
+  </header>
+<nav class="sommaire" aria-label="Sommaire"><p>Dans cette page</p><ol>
+<li><a href="#test">Mesurer</a></li>
+<li><a href="#difference">Voir la différence</a></li>
+<li><a href="#regler">Changer la fréquence dans Windows</a></li>
+<li><a href="#pas-dans-la-liste">La bonne fréquence n'est pas dans la liste</a></li>
+<li><a href="#limites">Ce que ce test ne voit pas</a></li>
+</ol></nav>
+  <div class="corps">
+<h2 id="test">Mesurer</h2>
+<div class="outil" id="mesure-ecran" hidden>
+  <p class="doux">Laisse cette page sur l'écran à tester.</p>
+  <p class="nombre geant" id="ecran-resultat" aria-live="polite">– Hz</p>
+  <div class="rang"><button class="bouton plein" type="button" id="ecran-lance">Mesurer mon écran</button>
+    <label for="ecran-attendu">Annoncé sur la boîte</label> <input type="number" id="ecran-attendu" min="30" max="1000" step="1" inputmode="numeric" placeholder="144"></div>
+  <p class="doux" id="ecran-verdict" aria-live="polite">La mesure dure trois secondes.</p>
+</div>
+<noscript><p>Ce test a besoin de JavaScript. Les réglages de Windows ci-dessous marchent sans lui.</p></noscript>
+
+<h2 id="difference">Voir la différence</h2>
+<p>Les trois repères avancent à la même vitesse. Seul le nombre d'images change : plus il est bas, plus le mouvement saute.</p>
+<div class="outil" id="voies" hidden>
+  <div class="voie"><span>30 images</span><b><i data-ips="30"></i></b></div>
+  <div class="voie"><span>60 images</span><b><i data-ips="60"></i></b></div>
+  <div class="voie"><span>Ton écran</span><b><i data-ips="0"></i></b></div>
+  <div class="rang"><button class="bouton" type="button" id="voies-lance">Lancer la comparaison</button></div>
+</div>
+<p>Si les deux dernières lignes se ressemblent, ton écran tourne sans doute à 60&nbsp;Hz.</p>
+
+<h2 id="regler">Changer la fréquence dans Windows</h2>
+<ol>
+<li>Ouvre <strong>Paramètres &gt; Système &gt; Affichage &gt; Affichage avancé</strong>.</li>
+<li>Choisis le bon écran en haut de la page si tu en as plusieurs.</li>
+<li>Dans « Choisir une fréquence de rafraîchissement », prends la plus élevée.</li>
+<li>Reviens ici et relance la mesure.</li>
+</ol>
+<p class="source">Source : <a href="https://support.microsoft.com/en-us/windows/hardware/display-graphics/change-the-refresh-rate-on-your-monitor-in-windows" rel="noopener">Microsoft, changer la fréquence d'actualisation</a></p>
+
+<h2 id="pas-dans-la-liste">La bonne fréquence n'est pas dans la liste</h2>
+<ul>
+<li><strong>Le câble ou la prise</strong> : essaie le câble livré avec l'écran, puis le DisplayPort. Toutes les prises HDMI n'acceptent pas les fréquences élevées en haute définition.</li>
+<li><strong>Le menu de l'écran</strong> : certains modèles demandent d'activer leur fréquence maximale dans leurs propres réglages.</li>
+<li><strong>La définition</strong> : un écran peut n'atteindre son maximum qu'à une définition précise.</li>
+<li><strong>Le pilote graphique</strong> : sans le pilote de la marque, Windows peut proposer moins de choix.</li>
+</ul>
+
+<h2 id="limites">Ce que ce test ne voit pas</h2>
+<p>Le navigateur compte les images qu'il affiche. Un mode économie d'énergie, un PC très chargé ou certains navigateurs peuvent les limiter sous la fréquence réelle. En cas de doute, le chiffre d'Affichage avancé fait foi.</p>
+<p>Le jeu peut aussi avoir sa propre fréquence en plein écran : vérifie son menu vidéo. ONYX regroupe ces contrôles dans son outil <a href="../fonctionnalites/#outil-ecran">Réglages de l'écran</a>.</p>
+  </div>
+</main>
+
+<section class="suite" aria-labelledby="suite">
+  <div class="large">
+    <h2 id="suite">À lire ensuite</h2>
+    <ul>
+<li><a href="../reduire-input-lag/"><b>Réduire l'input lag</b><span>Réduire l'input lag sur PC : fréquence d'écran, plafond d'images, Reflex, souris à 1000 Hz. Calcule ton plafond et évite les réglages sans effet montré.</span></a></li>
+<li><a href="../test-souris-hz/"><b>Test de la souris</b><span>Bouge ta souris et vois combien de fois par seconde elle envoie sa position : 125, 500, 1000 Hz ou plus. Gratuit, sans rien installer ni envoyer.</span></a></li>
+<li><a href="../processeur-ou-carte-graphique/"><b>Processeur ou carte ?</b><span>Note deux chiffres pendant une partie et sache si ton processeur ou ta carte graphique bride tes images par seconde, et quoi régler avant d'acheter.</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="large">
+    <span>© ONYX</span>
+    <div>
+      <nav class="plan" aria-label="Toutes les pages">
+<div class="groupe"><p>ONYX</p><ul>
+<li><a href="../telecharger/">Télécharger ONYX</a></li>
+<li><a href="../fonctionnalites/">Toutes les fonctions</a></li>
+<li><a href="../tarifs/">Tarifs détaillés</a></li>
+<li><a href="../nouveautes/">Nouveautés</a></li>
+<li><a href="../confiance/">Sécurité et confiance</a></li>
+<li><a href="../aide/">Aide et dépannage</a></li>
+</ul></div>
+<div class="groupe"><p>Fonctions</p><ul>
+<li><a href="../diagnostic-pc-gaming/">Diagnostic du PC</a></li>
+<li><a href="../mode-jeu/">Mode jeu</a></li>
+<li><a href="../compteur-fps/">Compteur FPS</a></li>
+<li><a href="../copilote/">Copilote</a></li>
+<li><a href="../overclocking-carte-graphique/">Overclocking</a></li>
+<li><a href="../temperatures-pc/">Températures</a></li>
+<li><a href="../pilote-graphique/">Pilote graphique</a></li>
+<li><a href="../guide-bios/">Guide du BIOS</a></li>
+<li><a href="../nettoyer-pc-gaming/">Nettoyer le PC</a></li>
+<li><a href="../disques-jeux/">Disques et jeux</a></li>
+<li><a href="../logiciels-pour-jouer/">Logiciels pour jouer</a></li>
+<li><a href="../viseur-a-l-ecran/">Viseur à l'écran</a></li>
+<li><a href="../filtre-couleur-jeu/">Filtre de couleur</a></li>
+</ul></div>
+<div class="groupe"><p>Outils gratuits</p><ul>
+<li><a href="../entrainement-visee/">Entraînement à la visée</a></li>
+<li><a href="../test-hz-ecran/" aria-current="page">Test des Hz de l'écran</a></li>
+<li><a href="../test-souris-hz/">Test de la souris</a></li>
+<li><a href="../convertisseur-sensibilite/">Convertir sa sensibilité</a></li>
+<li><a href="../processeur-ou-carte-graphique/">Processeur ou carte ?</a></li>
+<li><a href="../reglages-windows-gaming/">Vérifier un réglage</a></li>
+<li><a href="../diagnostic-saccades/">Diagnostic des saccades</a></li>
+</ul></div>
+<div class="groupe"><p>Jeux</p><ul>
+<li><a href="../jeux/">Tes jeux</a></li>
+<li><a href="../optimiser-fortnite/">Optimiser Fortnite</a></li>
+<li><a href="../optimiser-valorant/">Optimiser VALORANT</a></li>
+<li><a href="../optimiser-counter-strike-2/">Optimiser Counter-Strike 2</a></li>
+<li><a href="../optimiser-warzone/">Optimiser Warzone</a></li>
+<li><a href="../optimiser-apex-legends/">Optimiser Apex Legends</a></li>
+<li><a href="../optimiser-rocket-league/">Optimiser Rocket League</a></li>
+</ul></div>
+<div class="groupe"><p>Guides</p><ul>
+<li><a href="../optimiser-windows-pour-jouer/">Guide complet</a></li>
+<li><a href="../reduire-input-lag/">Réduire l'input lag</a></li>
+<li><a href="../plan-alimentation-gaming/">Plan d'alimentation</a></li>
+<li><a href="../hags-activer-ou-desactiver/">HAGS</a></li>
+<li><a href="../isolation-du-noyau-jeux/">Isolation du noyau</a></li>
+</ul></div>
+<div class="groupe"><p>Comparatifs</p><ul>
+<li><a href="../comparatif-optimiseurs-windows/">Comparatif</a></li>
+<li><a href="../alternative-fpsdoctor/">ONYX ou FPSDoctor</a></li>
+<li><a href="../alternative-razer-cortex/">ONYX ou Razer Cortex</a></li>
+<li><a href="../alternative-process-lasso/">ONYX ou Process Lasso</a></li>
+<li><a href="../alternative-hone/">ONYX ou Hone</a></li>
+<li><a href="../alternative-winutil/">ONYX ou WinUtil</a></li>
+</ul></div>
+<div class="groupe"><p>Blog</p><ul>
+<li><a href="../blog/">Le blog</a></li>
+<li><a href="../mesurer-ses-fps/">Mesurer ses FPS</a></li>
+<li><a href="../gain-fps-promis/">Les gains de FPS promis</a></li>
+<li><a href="../reglages-inutiles-windows/">Six réglages inutiles</a></li>
+<li><a href="../reglages-annules-mise-a-jour-windows/">Réglages annulés par Windows</a></li>
+<li><a href="../windows-10-pour-jouer/">Jouer sur Windows 10</a></li>
+</ul></div>
+      </nav>
+      <p><a href="../flux.xml">Flux RSS</a> <a href="https://github.com/destingood/onyx-releases/releases" rel="noopener">Toutes les versions</a></p>
+      <p>Logiciel indépendant, sans lien avec Microsoft, NVIDIA, AMD ou Intel. Ce que tu coches sur ce site reste dans ton navigateur.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

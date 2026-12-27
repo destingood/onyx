@@ -1,0 +1,49 @@
+titre: Mode jeu pour PC : libère ton PC pendant la partie
+description: Ctrl + Alt + G : ONYX calme les applications de fond, suspend des services inutiles en jeu, puis remet tout en place quand tu as fini.
+h1: Un raccourci avant la partie, tout revient après
+court: Le mode jeu met le reste du PC en retrait pendant que tu joues. Il ne ferme pas tes applications et rend chaque priorité à la fin.
+menu: Mode jeu
+suite: diagnostic-pc-gaming, compteur-fps, reduire-input-lag
+maj: 2026-12-27
+type: WebPage
+---
+<figure class="demo" data-demo data-pas="3">
+<div class="fen" aria-hidden="true"><p class="fen-titre"><span>Mode jeu</span><i>Ctrl + Alt + G</i></p><div class="fen-corps">
+<div class="rg" style="--r:0"><span>Navigateur</span><span class="pile"><b class="s1 ">normal</b><b class="s2 moyen">Efficacité</b><b class="s3 ">normal</b></span></div><div class="rg" style="--r:1"><span>Lanceur de jeux</span><span class="pile"><b class="s1 ">normal</b><b class="s2 moyen">Efficacité</b><b class="s3 ">normal</b></span></div><div class="rg" style="--r:2"><span>Indexation de Windows</span><span class="pile"><b class="s1 ">active</b><b class="s2 moyen">suspendue</b><b class="s3 bon">relancée</b></span></div><div class="rg" style="--r:3"><span>Touche Windows</span><span class="pile"><b class="s1 ">active</b><b class="s2 moyen">bloquée</b><b class="s3 ">active</b></span></div><div class="pile"><p class="s1">Avant la partie</p><p class="s2 moyen">Pendant la partie</p><p class="s3 bon">Après : 4 changements, 4 remis en place</p></div>
+</div></div>
+<ol class="demo-pas">
+<li><b>Appuie sur Ctrl + Alt + G</b><span>ONYX note d'abord l'état de ton PC.</span></li>
+<li><b>Joue</b><span>Les applications de fond passent en mode Efficacité, des services sont suspendus.</span></li>
+<li><b>Quitte le jeu</b><span>Priorités rendues, services relancés, partie mesurée.</span></li>
+</ol>
+<figcaption>Démonstration dessinée, avec des données d'exemple.</figcaption>
+</figure>
+<ul class="atouts">
+<li><h2>Rien n'est fermé</h2><p>Discord, ta musique et ton navigateur restent ouverts. Ils laissent la place, c'est tout.</p></li>
+<li><h2>Plus d'interruption bête</h2><p>La touche Windows et les touches rémanentes ne te sortent plus du jeu.</p></li>
+<li><h2>Chaque partie est mesurée</h2><p>Tu retrouves tes mesures dans une liste, que tu peux exporter.</p></li>
+</ul>
+<h2 id="detail">Ce qui change pendant la partie</h2>
+<div class="defile"><table class="tableau"><thead><tr><th scope="col">Action</th><th scope="col">Quand ça sert</th></tr></thead><tbody>
+<tr><th scope="row">Applications de fond en mode Efficacité</th><td>Quand <a href="../processeur-ou-carte-graphique/">le processeur te limite</a></td></tr>
+<tr><th scope="row">Services suspendus, puis relancés</th><td>Quand Windows indexe ou synchronise pendant que tu joues</td></tr>
+<tr><th scope="row">Mémoire libérée</th><td>Seulement si elle manque : la vider sans raison ralentirait le PC</td></tr>
+<tr><th scope="row">Minuterie de Windows à 1 ms</th><td>Pour les jeux qui ne la demandent pas eux-mêmes</td></tr>
+<tr><th scope="row">Profil NVIDIA à faible latence</th><td>Cartes NVIDIA, jeux sans Reflex</td></tr>
+</tbody></table></div>
+<h2 id="dans-onyx">Où le trouver dans ONYX</h2>
+{{outil:mode-jeu}}
+{{outil:match}}
+{{outil:mes-jeux}}
+<h2 id="limites">Les limites</h2>
+<ul>
+<li>Sur un PC récent avec peu de programmes ouverts, la différence peut être nulle. La mesure de ta partie te le dira.</li>
+<li>Le mode jeu ne remplace pas une carte graphique : si elle est à 100 %, baisse plutôt la qualité.</li>
+<li>Si un anticheat refuse un changement de priorité, ONYX te le dit et continue.</li>
+</ul>
+<h2 id="questions">Questions</h2>
+<details class="question"><summary>Quelle différence avec le mode jeu de Windows&nbsp;?</summary><p>Celui de Windows favorise le jeu ouvert et retarde certaines tâches. Celui d'ONYX s'ajoute : applications de fond, services, touches et mesure de la partie.</p></details>
+<details class="question"><summary>Que se passe-t-il si le PC s'éteint en pleine partie&nbsp;?</summary><p>ONYX garde la liste de ce qu'il a changé et le remet en place à son prochain lancement.</p></details>
+<details class="question"><summary>Peut-il se lancer tout seul&nbsp;?</summary><p>Oui, avec la Pro : il démarre avec le jeu et s'arrête avec lui. Le raccourci est gratuit.</p></details>
+<details class="question"><summary>Va-t-il couper Discord&nbsp;?</summary><p>Non. Dans les réglages du mode jeu, tu peux aussi exclure un service ou une famille d'applications.</p></details>
+<p><a class="bouton plein" href="../telecharger/">Télécharger gratuitement</a></p>

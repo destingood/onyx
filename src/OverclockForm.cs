@@ -100,11 +100,11 @@ namespace BTOptimizer
             y += 48;
 
             // Presets GPU — power limit uniquement (aucun verrou de fréquence : sûr par conception)
-            var pSafe = MakePreset("Défaut", "Power limit constructeur (100 %). État d'origine.", 20, y);
+            var pSafe = MakePreset("Défaut", "Limite d'origine (100 %)", 20, y);
             pSafe.Click += (s, e) => ApplyPreset(100);
-            var pBal = MakePreset("Équilibré", "Power limit relevé à mi-chemin. Boost plus soutenu, sans risque.", 220, y);
+            var pBal = MakePreset("Équilibré", "À mi-chemin du maximum", 220, y);
             pBal.Click += (s, e) => ApplyBalanced();
-            var pMax = MakePreset("Performance", "Power limit au maximum autorisé par le pilote. Le GPU booste seul, aucun verrou.", 420, y);
+            var pMax = MakePreset("Performance", "Maximum permis par le pilote", 420, y);
             pMax.Click += (s, e) => ApplyMax();
             Controls.Add(pSafe); Controls.Add(pBal); Controls.Add(pMax);
             y += 78;
@@ -188,7 +188,7 @@ namespace BTOptimizer
                 Text = "CPU : " + cpu.Name + "  (" + cpu.Cores + " cœurs / " + cpu.Threads + " threads, base "
                     + (cpu.MaxMhz / 1000.0).ToString("0.0") + " GHz).\n"
                     + (unlocked
-                        ? "CPU débloqué : le vrai overclock (multiplicateur, PBO, Curve Optimizer) se règle au BIOS — Windows ne peut pas le faire."
+                        ? "CPU débloqué : l'overclock (PBO, Curve Optimizer) se règle au BIOS, pas dans Windows."
                         : "CPU non débloqué : pas d'overclock multiplicateur possible. Soigne le refroidissement pour tenir le turbo."),
                 Location = new Point(20, y), Size = new Size(620, 42), ForeColor = Color.FromArgb(60, 64, 72)
             });
@@ -389,6 +389,7 @@ namespace BTOptimizer
 
         private void OnBoostCpu(object sender, EventArgs e)
         {
+            if (!OffreProMachine.Demande(this, FonctionPro.Overclock)) return;
             if (MessageBox.Show(this,
                     "Appliquer le BOOST CPU MAXIMAL ?\n\n"
                     + "• Plan d'alimentation " + NomPlan + "\n"
@@ -493,6 +494,7 @@ namespace BTOptimizer
 
         private void OnApplyGpu(object sender, EventArgs e)
         {
+            if (!OffreProMachine.Demande(this, FonctionPro.Overclock)) return;
             int watts = _gpu.PowerDefault > 0 ? (int)Math.Round(_gpu.PowerDefault * _plBar.Value / 100.0) : 0;
             if (MessageBox.Show(this,
                     "Appliquer un power limit de " + watts + " W (" + _plBar.Value + " %) ?\n\n"

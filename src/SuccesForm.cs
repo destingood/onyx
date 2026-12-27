@@ -118,6 +118,6 @@ namespace BTOptimizer
 
         /// <summary>Pour le test d'interface : nombre de lignes affichées.</summary>
         internal int Lignes { get { return _liste.Items.Count; } }
-        internal bool ChargeFini { get { return _bilan != null || !_etat.Text.StartsWith("Lecture", StringComparison.Ordinal); } }
+        internal bool ChargeFini { get { return _bilan != null || !LangueMachine.Origine(_etat).StartsWith("Lecture", StringComparison.Ordinal); } }
     }
 }

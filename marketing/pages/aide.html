@@ -1,0 +1,75 @@
+titre: Aide ONYX : installation, retour en arrière, pannes courantes
+description: Windows bloque ONYX, un réglage te gêne, un jeu refuse de démarrer, un réglage a disparu après une mise à jour : quoi faire, dans l'ordre, et où demander.
+h1: Un souci ? Pars de ce que tu vois
+court: En cas de doute, annule d'abord le dernier lot. C'est gratuit, et ça dit tout de suite si ONYX est en cause.
+menu: Aide et dépannage
+suite: confiance, telecharger, diagnostic-saccades
+maj: 2026-12-27
+type: Article
+---
+<div id="cherche-aide" class="champs" hidden><label>Chercher dans l'aide <input type="search" placeholder="compteur, antivirus, DLL…" autocomplete="off"></label><p class="doux" aria-live="polite"></p></div>
+
+<h2 id="annuler">Mon PC va moins bien depuis que j'ai appliqué des réglages</h2>
+<ol>
+<li>Page Optimisations, clique sur <strong>Annuler le dernier lot</strong>. ONYX remet ce que ce lot a changé, sans toucher au reste.</li>
+<li>Redémarre : certains réglages n'agissent qu'à ce moment-là, dans les deux sens.</li>
+<li>Si le souci reste, utilise <strong>Tout rétablir</strong>. Ce bouton défait tout ce qu'ONYX a changé, et rien d'autre.</li>
+<li>Toujours là&nbsp;? La cause est sans doute ailleurs. Le <a href="../diagnostic-saccades/">diagnostic des saccades</a> classe les pistes.</li>
+</ol>
+
+<h2 id="installation">Windows bloque l'installation</h2>
+<p>« Windows a protégé votre ordinateur » s'affiche parce qu'ONYX n'est pas signé. La page <a href="../telecharger/#installer">Télécharger</a> montre les deux clics à faire et la façon de vérifier le fichier. Si Smart App Control bloque sans proposer d'exception, garde-le actif et suis plutôt le <a href="../optimiser-windows-pour-jouer/">guide manuel</a>.</p>
+
+<h2 id="non-confirme">Un réglage est « non confirmé » ou « sans objet »</h2>
+<ul>
+<li><strong>Non confirmé</strong> : ONYX l'a écrit, mais ne le voit pas encore à la relecture. C'est normal avant un redémarrage.</li>
+<li><strong>Sans objet</strong> : ta version de Windows l'ignore, ou le service visé n'existe pas chez toi. ONYX ne l'écrit pas et ne le compte pas.</li>
+</ul>
+
+<h2 id="mise-a-jour">Un réglage a disparu après une mise à jour de Windows</h2>
+<p>Les grosses mises à jour remettent parfois des valeurs d'origine. ONYX garde la liste de ce qu'il a posé et te signale ce qui a été annulé. Tu peux le remettre à la main. Le faire automatiquement fait partie de la <a href="../tarifs/">Pro</a>.</p>
+
+<h2 id="anticheat">Un jeu ou son anticheat ne démarre plus</h2>
+<ol>
+<li>Annule le dernier lot, redémarre, puis réessaie.</li>
+<li>VALORANT&nbsp;: vérifie TPM 2.0 et le démarrage sécurisé avec le <a href="../optimiser-valorant/">guide VALORANT</a>.</li>
+<li>Counter-Strike 2&nbsp;: une superposition qui s'injecte dans le jeu peut être bloquée. Voir le <a href="../optimiser-counter-strike-2/">guide Counter-Strike 2</a>.</li>
+<li>Vérifie les fichiers du jeu depuis Steam ou le lanceur Epic.</li>
+</ol>
+
+<h2 id="aucun-gain">Je ne vois aucune différence</h2>
+<p>C'est possible, et ONYX te le dira aussi. Un PC déjà bien réglé a peu à gagner, et un jeu limité par sa carte graphique ne va pas plus vite grâce à Windows. Commence par <a href="../processeur-ou-carte-graphique/">savoir ce qui te limite</a>, puis vérifie que <a href="../test-hz-ecran/">ton écran tourne à sa vraie fréquence</a>.</p>
+
+<h2 id="desinstaller">Désinstaller sans rien laisser</h2>
+<p>Passe par les applications installées de Windows. La désinstallation demande si tu veux remettre Windows comme avant ONYX. Pour quelques réglages, le retour à l'identique n'est pas garanti : ils étaient signalés avant que tu les appliques.</p>
+
+<h2 id="questions">Questions rapides</h2>
+<h3>Installer</h3>
+<details class="question"><summary>ONYX fonctionne-t-il sur Windows 10&nbsp;?</summary><p>Oui, à partir de la version 1809, et sur Windows 11. Windows 7 et 8.1 ne sont pas pris en charge.</p></details>
+<details class="question"><summary>Pourquoi ONYX demande-t-il les droits d'administrateur&nbsp;?</summary><p>Régler un service, un plan d'alimentation ou une clé de Windows l'exige. Sans ces droits, ONYX ne pourrait que lire.</p></details>
+<details class="question"><summary>Mon antivirus signale ONYX, que faire&nbsp;?</summary><p>Ne force rien. Compare d'abord l'empreinte du fichier avec celle de la <a href="../telecharger/#installer">page Télécharger</a>. Si elle diffère, supprime le fichier et reprends-le là.</p></details>
+<details class="question"><summary>Comment mettre ONYX à jour&nbsp;?</summary><p>ONYX te prévient quand une version sort. Tes réglages et l'état d'origine sont conservés.</p></details>
+<h3>Réglages</h3>
+<details class="question"><summary>Par quoi commencer&nbsp;?</summary><p>Lance le <a href="../diagnostic-pc-gaming/">diagnostic</a>, corrige ce qui est grave, puis applique « Recommandé ».</p></details>
+<details class="question"><summary>Recommandé, eSport ou Benchmark&nbsp;?</summary><p>Recommandé convient à presque tout le monde. eSport vise la latence et accepte plus de contreparties. Benchmark sert à mesurer, pas à jouer tous les jours.</p></details>
+<details class="question"><summary>Pourquoi un réglage est-il grisé&nbsp;?</summary><p>Ta version ou ton édition de Windows l'ignore. ONYX te dit pourquoi au lieu de faire semblant.</p></details>
+<details class="question"><summary>Faut-il redémarrer&nbsp;?</summary><p>Seulement quand ONYX l'indique. Certains réglages n'agissent qu'après un redémarrage.</p></details>
+<h3>En jeu</h3>
+<details class="question"><summary>Le compteur ne s'affiche pas</summary><p>Ton jeu est sans doute en plein écran exclusif. Passe-le en plein écran sans bordure. <a href="../compteur-fps/">Tout sur le compteur</a></p></details>
+<details class="question"><summary>Mon viseur est invisible</summary><p>Même cause : il ne peut pas passer au-dessus d'un plein écran exclusif. <a href="../viseur-a-l-ecran/">Tout sur le viseur</a></p></details>
+<details class="question"><summary>Mon jeu saccade après quelques minutes</summary><p>Pense à la chaleur ou à la mémoire. Le <a href="../temperatures-pc/">guide des températures</a> montre comment trancher.</p></details>
+<details class="question"><summary>Il manque une DLL au lancement</summary><p>Ne la télécharge pas sur un site. <a href="../logiciels-pour-jouer/">Installe la bibliothèque complète</a>.</p></details>
+<details class="question"><summary>Les couleurs sont bizarres depuis un filtre</summary><p>Ouvre Couleurs dans ONYX et choisis « Désactiver ». L'écran reprend sa courbe d'origine.</p></details>
+<h3>ONYX Pro</h3>
+<details class="question"><summary>Puis-je avoir un remboursement&nbsp;?</summary><p>Les conditions de vente et de rétractation seront affichées sur le site et au moment du paiement, avant l'ouverture de la vente.</p></details>
+<details class="question"><summary>Qu'est-ce qui reste gratuit&nbsp;?</summary><p>Recommandé, les diagnostics, les mesures, les réglages à l'unité et « Rétablir ». <a href="../tarifs/">Le partage exact</a></p></details>
+<details class="question"><summary>Puis-je rétablir mon PC si ma Pro se termine&nbsp;?</summary><p>Oui. « Rétablir » n'est jamais réservé, avec ou sans Pro.</p></details>
+<details class="question"><summary>J'ai perdu ma clé, que faire&nbsp;?</summary><p>Reprends la confirmation d'achat envoyée par Polar, le vendeur : elle mène à ta commande. Ne publie jamais ta clé dans un ticket.</p></details>
+
+<h2 id="demander">Signaler un problème</h2>
+<p>Ouvre un ticket sur <a href="https://github.com/destingood/onyx-releases/issues" rel="noopener">la page GitHub d'ONYX</a>. Il faut un compte GitHub, et le ticket est public : n'y mets ni nom, ni clé Pro, ni fichier personnel. Indique :</p>
+<ul>
+<li>ta version de Windows et celle d'ONYX ;</li>
+<li>le réglage ou l'outil concerné ;</li>
+<li>ce que tu attendais, et ce que tu as vu.</li>
+</ul>

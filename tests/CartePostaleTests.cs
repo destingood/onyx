@@ -26,15 +26,18 @@ namespace BTOptimizer.Tests
 
             string html = CartePostale.Html(c);
             Banc.Verifie("HTML : caractères spéciaux échappés", true, html.Contains("Tom &amp; Jerry &lt;Arena&gt;") && !html.Contains("<Arena>"));
-            Banc.Verifie("HTML : aucune image ni adresse externe", true, !html.Contains("<img") && !html.Contains("http") && !html.Contains("url("));
+            Banc.Verifie("HTML : aucune image, seule adresse : le téléchargement", true, !html.Contains("<img") && Compte(html, "http") == 1 && html.Contains("href=\"https://" + CartePostale.Adresse + "\"") && !html.Contains("url("));
             Banc.Verifie("HTML : liste ordonnée des jeux", true, html.Contains("<ol") && html.Contains("</ol>"));
 
             string bb = CartePostale.BBCode(c);
             Banc.Verifie("BBCode : crochets d'un nom neutralisés", true, bb.Contains("Tom & Jerry <Arena> (Beta)") && !bb.Contains("[Beta]"));
             Banc.Verifie("BBCode : balises équilibrées", true, Compte(bb, "[list") == Compte(bb, "[/list]") && Compte(bb, "[b]") == Compte(bb, "[/b]"));
-            Banc.Verifie("BBCode : signature", true, bb.EndsWith("[i]" + CartePostale.Signature + "[/i]"));
+            Banc.Verifie("BBCode : signature", true, bb.EndsWith("[i]" + CartePostale.Signature + "[/i] : [url]https://" + CartePostale.Adresse + "[/url]"));
 
             string t = CartePostale.Texte(c);
+            Banc.Verifie("texte : signature et adresse de téléchargement", true, t.EndsWith(CartePostale.Signature + " : https://" + CartePostale.Adresse));
+            Banc.Verifie("adresse : celle où ONYX cherche ses mises à jour", true, CatalogueTests.Source("Updater.cs").Contains("\"" + CartePostale.Adresse.Replace("github.com/", "") + "\""));
+            Banc.Verifie("image du bilan : même adresse", true, CatalogueTests.Source("BilanCarte.cs").Contains("CartePostale.Adresse"));
             Banc.Verifie("texte : titre, total et classement", true, t.StartsWith(BilanJeu.CarteTitre(r)) && t.Contains("1. Fortnite") && t.Contains("Jeux favoris : Hades II, Cyberpunk 2077"));
 
             CartePostale.Contenu vide = CartePostale.Prepare(BilanJeu.Calcule(new List<JournalJeu.Partie>(), maintenant, 7), null, null);

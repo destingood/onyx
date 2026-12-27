@@ -58,7 +58,7 @@ namespace BTOptimizer
                 n++;
             }
             if (n == 0) return null;
-            sb.Append("],\"context\":{\"language\":\"french\",\"country_code\":\"FR\"},")
+            sb.Append("],\"context\":{\"language\":\"" + Langue.Steam + "\",\"country_code\":\"FR\"},")
               .Append("\"data_request\":{\"include_basic_info\":true,\"include_tag_count\":20,\"include_release\":true,\"include_reviews\":true}}");
             return "https://api.steampowered.com/IStoreBrowseService/GetItems/v1?input_json=" + Uri.EscapeDataString(sb.ToString());
         }
@@ -173,7 +173,7 @@ namespace BTOptimizer
             return e.ValueKind == JsonValueKind.Object && e.TryGetProperty(nom, out x) && x.ValueKind == JsonValueKind.Number && x.TryGetInt32(out v);
         }
 
-        private static readonly CultureInfo Fr = CultureInfo.GetCultureInfo("fr-FR");
+        private static CultureInfo Fr { get { return Langue.Culture; } }
 
         /// <summary>« 10 décembre 2020 », ou null si la date est inconnue.</summary>
         public static string TexteSortie(long unix)

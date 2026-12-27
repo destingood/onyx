@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test Hz souris : mesure le polling rate dans ton navigateur</title>
+<meta name="description" content="Bouge ta souris et vois combien de fois par seconde elle envoie sa position : 125, 500, 1000 Hz ou plus. Gratuit, sans rien installer ni envoyer.">
+<link rel="canonical" href="https://onyx-optimiseur.pages.dev/test-souris-hz/">
+<link rel="alternate" hreflang="fr" href="https://onyx-optimiseur.pages.dev/test-souris-hz/">
+<link rel="alternate" hreflang="en" href="https://onyx-optimiseur.pages.dev/en/mouse-polling-rate-test/">
+<link rel="alternate" hreflang="x-default" href="https://onyx-optimiseur.pages.dev/en/mouse-polling-rate-test/">
+<meta property="og:title" content="Test Hz souris : mesure le polling rate dans ton navigateur">
+<meta property="og:description" content="Bouge ta souris et vois combien de fois par seconde elle envoie sa position : 125, 500, 1000 Hz ou plus. Gratuit, sans rien installer ni envoyer.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://onyx-optimiseur.pages.dev/test-souris-hz/">
+<meta property="og:site_name" content="ONYX">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:image" content="https://onyx-optimiseur.pages.dev/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ONYX, optimiseur Windows pour joueurs">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B0A09">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icone.png">
+<link rel="alternate" type="application/rss+xml" title="ONYX : nouveautés" href="../flux.xml">
+<link rel="stylesheet" href="../site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://onyx-optimiseur.pages.dev/#onyx","name":"ONYX","url":"https://onyx-optimiseur.pages.dev/","logo":"https://onyx-optimiseur.pages.dev/icone.png"},{"@type":"Article","@id":"https://onyx-optimiseur.pages.dev/test-souris-hz/#page","url":"https://onyx-optimiseur.pages.dev/test-souris-hz/","headline":"Combien de fois par seconde ta souris répond-elle ?","description":"Bouge ta souris et vois combien de fois par seconde elle envoie sa position : 125, 500, 1000 Hz ou plus. Gratuit, sans rien installer ni envoyer.","inLanguage":"fr","dateModified":"2026-12-27","image":"https://onyx-optimiseur.pages.dev/partage.png","publisher":{"@id":"https://onyx-optimiseur.pages.dev/#onyx"},"author":{"@id":"https://onyx-optimiseur.pages.dev/#onyx"},"datePublished":"2026-12-27","mainEntityOfPage":"https://onyx-optimiseur.pages.dev/test-souris-hz/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ONYX","item":"https://onyx-optimiseur.pages.dev/"},{"@type":"ListItem","position":2,"name":"Test de la souris","item":"https://onyx-optimiseur.pages.dev/test-souris-hz/"}]}]}</script>
+<script>document.documentElement.classList.add('anime');</script>
+<script src="../site.js" defer></script>
+</head>
+<body data-page="test-souris-hz" data-version="16.28">
+<a class="saut" href="#contenu">Aller au contenu</a>
+
+<div class="barre">
+  <div class="large">
+    <a class="marque" href="../" aria-label="ONYX, accueil">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 2h12l8 8v12l-8 8H10l-8-8V10z" fill="none" stroke="#E3B75C" stroke-width="2.6" stroke-linejoin="round"/><path d="M7 17h4l3-7 4 12 3-5h4" fill="none" stroke="#E3B75C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ONYX
+    </a>
+    <nav class="liens" aria-label="Principal">
+      <a href="../fonctionnalites/">Fonctions</a>
+      <a href="../jeux/">Jeux</a>
+      <a href="../#tests">Tests</a>
+      <a href="../#guides">Guides</a>
+      <a href="../tarifs/">Tarifs</a>
+      <a href="../nouveautes/" data-suivi>Nouveautés</a>
+      <a class="bouton plein" href="../telecharger/">Télécharger</a>
+    </nav>
+    <a class="langue" href="../en/mouse-polling-rate-test/" hreflang="en" lang="en">English</a>
+    <details class="menu"><summary>Menu</summary><ul>
+<li class="choix-langue"><a class="langue" href="../en/mouse-polling-rate-test/" hreflang="en" lang="en">English</a></li>
+<li><a href="../">Accueil</a></li>
+<li class="part">ONYX</li>
+<li><a href="../telecharger/">Télécharger ONYX</a></li>
+<li><a href="../fonctionnalites/">Toutes les fonctions</a></li>
+<li><a href="../tarifs/">Tarifs détaillés</a></li>
+<li><a href="../nouveautes/">Nouveautés</a></li>
+<li><a href="../confiance/">Sécurité et confiance</a></li>
+<li><a href="../aide/">Aide et dépannage</a></li>
+<li class="part">Fonctions</li>
+<li><a href="../diagnostic-pc-gaming/">Diagnostic du PC</a></li>
+<li><a href="../mode-jeu/">Mode jeu</a></li>
+<li><a href="../compteur-fps/">Compteur FPS</a></li>
+<li><a href="../copilote/">Copilote</a></li>
+<li><a href="../overclocking-carte-graphique/">Overclocking</a></li>
+<li><a href="../temperatures-pc/">Températures</a></li>
+<li><a href="../pilote-graphique/">Pilote graphique</a></li>
+<li><a href="../guide-bios/">Guide du BIOS</a></li>
+<li><a href="../nettoyer-pc-gaming/">Nettoyer le PC</a></li>
+<li><a href="../disques-jeux/">Disques et jeux</a></li>
+<li><a href="../logiciels-pour-jouer/">Logiciels pour jouer</a></li>
+<li><a href="../viseur-a-l-ecran/">Viseur à l'écran</a></li>
+<li><a href="../filtre-couleur-jeu/">Filtre de couleur</a></li>
+<li class="part">Outils gratuits</li>
+<li><a href="../entrainement-visee/">Entraînement à la visée</a></li>
+<li><a href="../test-hz-ecran/">Test des Hz de l'écran</a></li>
+<li><a href="../test-souris-hz/" aria-current="page">Test de la souris</a></li>
+<li><a href="../convertisseur-sensibilite/">Convertir sa sensibilité</a></li>
+<li><a href="../processeur-ou-carte-graphique/">Processeur ou carte ?</a></li>
+<li><a href="../reglages-windows-gaming/">Vérifier un réglage</a></li>
+<li><a href="../diagnostic-saccades/">Diagnostic des saccades</a></li>
+<li class="part">Jeux</li>
+<li><a href="../jeux/">Tes jeux</a></li>
+<li><a href="../optimiser-fortnite/">Optimiser Fortnite</a></li>
+<li><a href="../optimiser-valorant/">Optimiser VALORANT</a></li>
+<li><a href="../optimiser-counter-strike-2/">Optimiser Counter-Strike 2</a></li>
+<li><a href="../optimiser-warzone/">Optimiser Warzone</a></li>
+<li><a href="../optimiser-apex-legends/">Optimiser Apex Legends</a></li>
+<li><a href="../optimiser-rocket-league/">Optimiser Rocket League</a></li>
+<li class="part">Guides</li>
+<li><a href="../optimiser-windows-pour-jouer/">Guide complet</a></li>
+<li><a href="../reduire-input-lag/">Réduire l'input lag</a></li>
+<li><a href="../plan-alimentation-gaming/">Plan d'alimentation</a></li>
+<li><a href="../hags-activer-ou-desactiver/">HAGS</a></li>
+<li><a href="../isolation-du-noyau-jeux/">Isolation du noyau</a></li>
+<li class="part">Comparatifs</li>
+<li><a href="../comparatif-optimiseurs-windows/">Comparatif</a></li>
+<li><a href="../alternative-fpsdoctor/">ONYX ou FPSDoctor</a></li>
+<li><a href="../alternative-razer-cortex/">ONYX ou Razer Cortex</a></li>
+<li><a href="../alternative-process-lasso/">ONYX ou Process Lasso</a></li>
+<li><a href="../alternative-hone/">ONYX ou Hone</a></li>
+<li><a href="../alternative-winutil/">ONYX ou WinUtil</a></li>
+<li class="part">Blog</li>
+<li><a href="../blog/">Le blog</a></li>
+<li><a href="../mesurer-ses-fps/">Mesurer ses FPS</a></li>
+<li><a href="../gain-fps-promis/">Les gains de FPS promis</a></li>
+<li><a href="../reglages-inutiles-windows/">Six réglages inutiles</a></li>
+<li><a href="../reglages-annules-mise-a-jour-windows/">Réglages annulés par Windows</a></li>
+<li><a href="../windows-10-pour-jouer/">Jouer sur Windows 10</a></li>
+</ul></details>
+  </div>
+</div>
+
+<main id="contenu" class="page large texte">
+  <header class="entete">
+    <nav class="fil" aria-label="Fil d'Ariane"><a href="../">Accueil</a> <span aria-hidden="true">/</span> <span aria-current="page">Test de la souris</span></nav>
+    <h1 data-vue>Combien de fois par seconde ta souris répond-elle ?</h1>
+    <p class="court" data-vue style="--rang:1">Bouge ta souris en cercles rapides dans la zone. Vise 1000 Hz : c'est le palier qui compte. Au-delà, le gain se réduit et le processeur travaille davantage.</p>
+    <p class="date">Vérifié le <time datetime="2026-12-27">27 décembre 2026</time></p>
+  </header>
+<nav class="sommaire" aria-label="Sommaire"><p>Dans cette page</p><ol>
+<li><a href="#test">Mesurer</a></li>
+<li><a href="#paliers">Lire le résultat</a></li>
+<li><a href="#changer">Changer la fréquence</a></li>
+<li><a href="#acceleration">Et l'accélération de la souris ?</a></li>
+</ol></nav>
+  <div class="corps">
+<h2 id="test">Mesurer</h2>
+<div class="outil" id="mesure-souris" hidden>
+  <div class="zone" id="zone-souris"><p class="nombre geant" id="souris-resultat">– Hz</p><p class="doux" id="souris-verdict">Fais des cercles rapides ici, pendant cinq secondes.</p></div>
+  <div class="rang"><button class="bouton" type="button" id="souris-efface">Recommencer</button> <span class="doux" id="souris-detail"></span></div>
+</div>
+<noscript><p>Ce test a besoin de JavaScript.</p></noscript>
+<p>Ce chiffre est une estimation. Le navigateur peut regrouper ou perdre des points, surtout au-dessus de 1000&nbsp;Hz : la vraie fréquence est au moins aussi élevée. Pour une mesure faite directement dans Windows, ONYX a un outil <a href="../fonctionnalites/#outil-souris">Fréquence de la souris</a>, gratuit.</p>
+<p class="source">Source : <a href="https://developer.mozilla.org/en-US/docs/Web/API/PointerEvent/getCoalescedEvents" rel="noopener">Mozilla, points regroupés par le navigateur</a></p>
+
+<h2 id="paliers">Lire le résultat</h2>
+<div class="defile"><table class="tableau">
+<caption>Temps entre deux positions envoyées</caption>
+<thead><tr><th scope="col">Fréquence</th><th scope="col">Intervalle</th><th scope="col">Ce que ça veut dire</th></tr></thead>
+<tbody>
+<tr><th scope="row">125 Hz</th><td class="nb">8 ms</td><td>Palier de base. À changer si ta souris le permet.</td></tr>
+<tr><th scope="row">500 Hz</th><td class="nb">2 ms</td><td>Correct.</td></tr>
+<tr><th scope="row">1000 Hz</th><td class="nb">1 ms</td><td>Le bon choix pour presque tout le monde.</td></tr>
+<tr><th scope="row">4000 Hz</th><td class="nb">0,25 ms</td><td>0,75 ms de moins au mieux, et bien plus d'interruptions à traiter.</td></tr>
+<tr><th scope="row">8000 Hz</th><td class="nb">0,125 ms</td><td>À garder seulement si le jeu reste fluide quand tu bouges vite.</td></tr>
+</tbody></table></div>
+
+<h2 id="changer">Changer la fréquence</h2>
+<ol>
+<li>Ouvre le logiciel de ta souris et cherche « polling rate » ou « taux de rapport ».</li>
+<li>Pas de logiciel ? Certaines souris ont un bouton dessous, ou une page de réglage sur le site de la marque.</li>
+<li>Sans fil, branche le récepteur près de la souris. En Bluetooth, la fréquence est en général plus basse.</li>
+<li>Refais le test, puis joue dix minutes. Si le jeu saccade quand tu bouges, redescends d'un palier.</li>
+</ol>
+
+<h2 id="acceleration">Et l'accélération de la souris ?</h2>
+<p>C'est un autre réglage : « Améliorer la précision du pointeur », dans les paramètres de Windows. Beaucoup de jeux lisent la souris directement et l'ignorent. Si le tien ne le fait pas, coupe-le pour que le même geste donne toujours le même mouvement.</p>
+  </div>
+</main>
+
+<section class="suite" aria-labelledby="suite">
+  <div class="large">
+    <h2 id="suite">À lire ensuite</h2>
+    <ul>
+<li><a href="../convertisseur-sensibilite/"><b>Convertir sa sensibilité</b><span>Convertis ta sensibilité entre Fortnite, VALORANT, Counter-Strike 2, Apex, Overwatch 2 et Call of Duty en gardant la même distance pour un tour complet.</span></a></li>
+<li><a href="../reduire-input-lag/"><b>Réduire l'input lag</b><span>Réduire l'input lag sur PC : fréquence d'écran, plafond d'images, Reflex, souris à 1000 Hz. Calcule ton plafond et évite les réglages sans effet montré.</span></a></li>
+<li><a href="../test-hz-ecran/"><b>Test des Hz de l'écran</b><span>Mesure en trois secondes la fréquence de ton écran dans ton navigateur, compare 30, 60 et ta fréquence à l'œil, et règle Windows si le chiffre est trop bas.</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="large">
+    <span>© ONYX</span>
+    <div>
+      <nav class="plan" aria-label="Toutes les pages">
+<div class="groupe"><p>ONYX</p><ul>
+<li><a href="../telecharger/">Télécharger ONYX</a></li>
+<li><a href="../fonctionnalites/">Toutes les fonctions</a></li>
+<li><a href="../tarifs/">Tarifs détaillés</a></li>
+<li><a href="../nouveautes/">Nouveautés</a></li>
+<li><a href="../confiance/">Sécurité et confiance</a></li>
+<li><a href="../aide/">Aide et dépannage</a></li>
+</ul></div>
+<div class="groupe"><p>Fonctions</p><ul>
+<li><a href="../diagnostic-pc-gaming/">Diagnostic du PC</a></li>
+<li><a href="../mode-jeu/">Mode jeu</a></li>
+<li><a href="../compteur-fps/">Compteur FPS</a></li>
+<li><a href="../copilote/">Copilote</a></li>
+<li><a href="../overclocking-carte-graphique/">Overclocking</a></li>
+<li><a href="../temperatures-pc/">Températures</a></li>
+<li><a href="../pilote-graphique/">Pilote graphique</a></li>
+<li><a href="../guide-bios/">Guide du BIOS</a></li>
+<li><a href="../nettoyer-pc-gaming/">Nettoyer le PC</a></li>
+<li><a href="../disques-jeux/">Disques et jeux</a></li>
+<li><a href="../logiciels-pour-jouer/">Logiciels pour jouer</a></li>
+<li><a href="../viseur-a-l-ecran/">Viseur à l'écran</a></li>
+<li><a href="../filtre-couleur-jeu/">Filtre de couleur</a></li>
+</ul></div>
+<div class="groupe"><p>Outils gratuits</p><ul>
+<li><a href="../entrainement-visee/">Entraînement à la visée</a></li>
+<li><a href="../test-hz-ecran/">Test des Hz de l'écran</a></li>
+<li><a href="../test-souris-hz/" aria-current="page">Test de la souris</a></li>
+<li><a href="../convertisseur-sensibilite/">Convertir sa sensibilité</a></li>
+<li><a href="../processeur-ou-carte-graphique/">Processeur ou carte ?</a></li>
+<li><a href="../reglages-windows-gaming/">Vérifier un réglage</a></li>
+<li><a href="../diagnostic-saccades/">Diagnostic des saccades</a></li>
+</ul></div>
+<div class="groupe"><p>Jeux</p><ul>
+<li><a href="../jeux/">Tes jeux</a></li>
+<li><a href="../optimiser-fortnite/">Optimiser Fortnite</a></li>
+<li><a href="../optimiser-valorant/">Optimiser VALORANT</a></li>
+<li><a href="../optimiser-counter-strike-2/">Optimiser Counter-Strike 2</a></li>
+<li><a href="../optimiser-warzone/">Optimiser Warzone</a></li>
+<li><a href="../optimiser-apex-legends/">Optimiser Apex Legends</a></li>
+<li><a href="../optimiser-rocket-league/">Optimiser Rocket League</a></li>
+</ul></div>
+<div class="groupe"><p>Guides</p><ul>
+<li><a href="../optimiser-windows-pour-jouer/">Guide complet</a></li>
+<li><a href="../reduire-input-lag/">Réduire l'input lag</a></li>
+<li><a href="../plan-alimentation-gaming/">Plan d'alimentation</a></li>
+<li><a href="../hags-activer-ou-desactiver/">HAGS</a></li>
+<li><a href="../isolation-du-noyau-jeux/">Isolation du noyau</a></li>
+</ul></div>
+<div class="groupe"><p>Comparatifs</p><ul>
+<li><a href="../comparatif-optimiseurs-windows/">Comparatif</a></li>
+<li><a href="../alternative-fpsdoctor/">ONYX ou FPSDoctor</a></li>
+<li><a href="../alternative-razer-cortex/">ONYX ou Razer Cortex</a></li>
+<li><a href="../alternative-process-lasso/">ONYX ou Process Lasso</a></li>
+<li><a href="../alternative-hone/">ONYX ou Hone</a></li>
+<li><a href="../alternative-winutil/">ONYX ou WinUtil</a></li>
+</ul></div>
+<div class="groupe"><p>Blog</p><ul>
+<li><a href="../blog/">Le blog</a></li>
+<li><a href="../mesurer-ses-fps/">Mesurer ses FPS</a></li>
+<li><a href="../gain-fps-promis/">Les gains de FPS promis</a></li>
+<li><a href="../reglages-inutiles-windows/">Six réglages inutiles</a></li>
+<li><a href="../reglages-annules-mise-a-jour-windows/">Réglages annulés par Windows</a></li>
+<li><a href="../windows-10-pour-jouer/">Jouer sur Windows 10</a></li>
+</ul></div>
+      </nav>
+      <p><a href="../flux.xml">Flux RSS</a> <a href="https://github.com/destingood/onyx-releases/releases" rel="noopener">Toutes les versions</a></p>
+      <p>Logiciel indépendant, sans lien avec Microsoft, NVIDIA, AMD ou Intel. Ce que tu coches sur ce site reste dans ton navigateur.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

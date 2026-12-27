@@ -1,0 +1,42 @@
+titre: Optimiser VALORANT : réglages Windows, TPM et Vanguard
+description: TPM et démarrage sécurisé, désormais exigés dès Ascendant, réglages Windows à ne pas couper à cause de Vanguard, et ce qui aide vraiment VALORANT.
+h1: Optimiser VALORANT sans fâcher Vanguard
+court: Vérifie d'abord TPM 2.0 et le démarrage sécurisé, puis l'écran et la souris. Ne coupe pas les protections de Windows pour gagner des images : Vanguard peut les exiger.
+menu: Optimiser VALORANT
+suite: isolation-du-noyau-jeux, convertisseur-sensibilite, jeux
+maj: 2026-12-27
+type: Article
+---
+<h2 id="tpm">1. TPM 2.0 et démarrage sécurisé</h2>
+<p>Sous Windows 11, VALORANT les exige pour tout le monde. Depuis le 11 décembre 2026, Riot les demande aussi sur PC à partir du rang Ascendant, ce qui touche les joueurs restés sous Windows 10. D'autres rangs suivront en 2027.</p>
+<ol>
+<li><strong>TPM</strong> : appuie sur Windows + R, tape <code>tpm.msc</code>. La version indiquée doit être 2.0.</li>
+<li><strong>Démarrage sécurisé</strong> : Windows + R, tape <code>msinfo32</code>, puis lis « État du démarrage sécurisé ».</li>
+<li>L'un des deux est inactif&nbsp;? Suis le guide de Riot avant de toucher au BIOS. Si BitLocker est actif, note d'abord ta clé de récupération.</li>
+</ol>
+<p class="source">Sources : <a href="https://playvalorant.com/fr-fr/news/game-updates/valorant-patch-notes-13-11/" rel="noopener">Riot Games, notes de patch 13.11</a>, <a href="https://support.riotgames.com/fr-fr/riot/client/enable-tpm-20" rel="noopener">activer TPM 2.0</a>, <a href="https://support.riotgames.com/fr-fr/riot/client/secure-boot-guide" rel="noopener">démarrage sécurisé</a></p>
+
+<h2 id="ne-pas-couper">2. Ce qu'il ne faut pas couper</h2>
+<p>Beaucoup de guides conseillent de désactiver l'isolation du noyau (VBS et intégrité de la mémoire). Pour VALORANT, c'est une mauvaise idée : Vanguard peut l'exiger, et tu perds une protection.</p>
+<p>Riot propose même l'inverse. Avec toutes ces protections actives et Windows 11 25H2 ou plus récent, l'option Pre-Check permet à Vanguard de ne démarrer qu'avec le jeu, et plus avec Windows.</p>
+<p class="source">Source : <a href="https://support.riotgames.com/en-us/riot/performance/vanguard-pre-check" rel="noopener">Riot Games, Vanguard Pre-Check</a></p>
+<p>Le mode test de Windows, lui, peut empêcher Vanguard de démarrer. <a href="https://support.riotgames.com/en-us/riot/security/restore-windows-security-to-normal-state" rel="noopener">La marche à suivre de Riot</a></p>
+
+<h2 id="fluidite">3. Ce qui aide vraiment</h2>
+<ul>
+<li><strong>L'écran</strong> : <a href="../test-hz-ecran/">vérifie qu'il tourne à sa fréquence maximale</a>. C'est l'oubli le plus simple à corriger.</li>
+<li><strong>La souris</strong> : <a href="../test-souris-hz/">1000 Hz suffisent</a>. Tu viens d'un autre jeu&nbsp;? <a href="../convertisseur-sensibilite/">Convertis ta sensibilité</a>.</li>
+<li><strong>Les programmes en fond</strong> : si <a href="../processeur-ou-carte-graphique/">le processeur te limite</a>, ils comptent plus que la qualité graphique.</li>
+<li><strong>Reflex</strong> : active-le dans le jeu avec une carte NVIDIA. Il sert surtout quand la carte graphique est saturée.</li>
+</ul>
+
+<h2 id="onyx">Ce qu'ONYX fait pour VALORANT</h2>
+<ul>
+<li>Il repère le mode test de Windows et un service TPM désactivé.</li>
+<li>Il explique plusieurs codes d'erreur VAN, avec la marche à suivre.</li>
+<li>Il laisse l'isolation du noyau tranquille : la couper n'est dans aucun préréglage.</li>
+<li>Il peut donner au jeu sa priorité et ses cœurs (profil par jeu, dans la <a href="../tarifs/">Pro</a>). Si l'anticheat refuse, il te le dit.</li>
+</ul>
+<h2 id="limites">Ce qu'ONYX ne fait pas</h2>
+<p>Il ne modifie aucun fichier de VALORANT, n'injecte rien et ne touche pas à Vanguard. Riot ne l'a ni certifié ni approuvé. Il n'a pas de préréglage graphique pour ce jeu, contrairement à <a href="../jeux/">Fortnite, Black Ops 6 et Cyberpunk 2077</a>.</p>
+<p><a class="bouton plein" href="../telecharger/">Télécharger gratuitement</a></p>

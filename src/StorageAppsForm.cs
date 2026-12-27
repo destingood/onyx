@@ -83,7 +83,10 @@ namespace BTOptimizer
             _btnIgnore.Click += OnIgnore;
             _btnScan = MakeBtn("Analyser à nouveau", 516, 48, 160, 36, false);
             _btnScan.Click += (s, e) => Scan();
-            _btnClose = MakeBtn("Fermer", 760, 48, 96, 36, false);
+            Button restes = MakeBtn("Restes…", 686, 48, 84, 36, false);
+            restes.Click += (s, e) => { using (var f = new RestesForm(_log)) f.ShowDialog(this); };
+            actions.Controls.Add(restes);
+            _btnClose = MakeBtn("Fermer", 780, 48, 84, 36, false);
             _btnClose.Click += (s, e) => Close();
             actions.Controls.Add(_btnUninstall); actions.Controls.Add(_btnFolder);
             actions.Controls.Add(_btnIgnore); actions.Controls.Add(_btnScan); actions.Controls.Add(_btnClose);
@@ -236,7 +239,10 @@ namespace BTOptimizer
                     "Désinstaller une application", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK) return;
 
             if (Storage.Uninstall(a, _log))
-                _summary.Text = "Désinstalleur lancé pour « " + a.Name + " ». Relance l'analyse quand c'est terminé.";
+            {
+                RestesApp.Note(new RestesApp.App { Nom = a.Name, Editeur = a.Publisher, Dossier = a.InstallDir }, _log);
+                _summary.Text = "Désinstalleur lancé pour « " + a.Name + " ». Une fois terminé, « Restes… » montre ce qu'il a laissé.";
+            }
             else
                 MessageBox.Show(this, "Cette application ne déclare pas de commande de désinstallation.\n\n"
                     + "Passe par Paramètres Windows → Applications installées.",

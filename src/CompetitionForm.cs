@@ -134,6 +134,7 @@ namespace BTOptimizer
 
         private void Activer()
         {
+            if (!OffreProMachine.Demande(this, FonctionPro.Competition)) return;
             var c = new Competition.Choix
             {
                 Profils = _cProfils.Checked, ModeJeu = _cModeJeu.Checked,

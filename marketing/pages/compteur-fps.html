@@ -1,0 +1,48 @@
+titre: Compteur de FPS en jeu, avec températures et 1 % low
+description: Affiche les FPS, le 1 % low, les températures et la mémoire vidéo par-dessus ton jeu. Compteur gratuit, sans injection, inclus dans ONYX.
+h1: Vois ce que fait ton PC pendant que tu joues
+court: Une moyenne de FPS cache les à-coups. Le compteur d'ONYX montre aussi le 1 % low, les températures et la mémoire vidéo.
+menu: Compteur FPS
+suite: temperatures-pc, diagnostic-saccades, processeur-ou-carte-graphique
+maj: 2026-12-27
+type: WebPage
+---
+<figure class="demo" data-demo data-pas="3">
+<div class="fen" aria-hidden="true"><p class="fen-titre"><span>Compteur en jeu</span></p><div class="fen-corps vue">
+{{scene}}<div class="panneau" style="right:auto;left:16px;bottom:auto;top:16px;width:210px"><div class="" style="display:flex;justify-content:space-between"><span>FPS</span><b class="bon">141</b></div><div class="" style="display:flex;justify-content:space-between"><span>1 % low</span><b class="moyen">96</b></div><div class="d2" style="display:flex;justify-content:space-between"><span>Carte</span><b class="bon">68 °C</b></div><div class="d2" style="display:flex;justify-content:space-between"><span>Processeur</span><b class="bon">61 °C</b></div><div class="d2" style="display:flex;justify-content:space-between"><span>Mémoire vidéo</span><b class="">6,2 Go</b></div><div class="d3" style="display:flex;justify-content:space-between"><span>Minuteur</span><b class="">12:40</b></div></div>
+</div></div>
+<ol class="demo-pas">
+<li><b>Active le compteur</b><span>FPS et 1 % low s'affichent en haut de l'écran.</span></li>
+<li><b>Ajoute tes lignes</b><span>Températures, mémoire vidéo, puissance, réseau.</span></li>
+<li><b>Joue</b><span>Les couleurs changent quand une valeur mérite ton attention.</span></li>
+</ol>
+<figcaption>Démonstration dessinée, avec des données d'exemple.</figcaption>
+</figure>
+<ul class="atouts">
+<li><h2>Le 1 % low, pas que la moyenne</h2><p>Il montre les images les plus lentes. C'est lui qui baisse quand le jeu accroche.</p></li>
+<li><h2>Aucune injection</h2><p>ONYX lit les événements que Windows publie. Rien n'entre dans le jeu.</p></li>
+<li><h2>Jamais dans tes pattes</h2><p>Le bloc laisse passer les clics. Tu le mets en colonne ou sur une ligne.</p></li>
+</ul>
+<h2 id="lire">Lire les chiffres</h2>
+<div class="defile"><table class="tableau"><thead><tr><th scope="col">Ce que tu vois</th><th scope="col">Ce que ça veut dire</th><th scope="col">Quoi faire</th></tr></thead><tbody>
+<tr><th scope="row">FPS haut, 1 % low très bas</th><td>Le jeu accroche par moments</td><td><a href="../diagnostic-saccades/">Chercher la cause des saccades</a></td></tr>
+<tr><th scope="row">FPS bloqués à 60</th><td>Une limite ou un écran mal réglé</td><td><a href="../test-hz-ecran/">Vérifier les Hz de l'écran</a></td></tr>
+<tr><th scope="row">FPS en baisse après dix minutes</th><td>Un composant chauffe peut-être</td><td><a href="../temperatures-pc/">Regarder les températures</a></td></tr>
+<tr><th scope="row">Mémoire vidéo pleine</th><td>Les textures dépassent la carte</td><td>Baisser la qualité des textures d'un cran</td></tr>
+</tbody></table></div>
+<h2 id="dans-onyx">Où le trouver dans ONYX</h2>
+{{outil:compteur}}
+{{outil:fps-direct}}
+{{outil:bench-fps}}
+<h2 id="limites">Les limites</h2>
+<ul>
+<li>En plein écran exclusif, le compteur est caché par le jeu. Passe en plein écran sans bordure.</li>
+<li>La vitesse des ventilateurs du processeur et du boîtier n'est pas proposée : il faudrait un pilote, et ONYX n'en installe pas.</li>
+<li>Selon ta carte, certaines lignes restent vides. ONYX n'affiche pas une valeur qu'il n'a pas lue.</li>
+</ul>
+<h2 id="questions">Questions</h2>
+<details class="question"><summary>C'est quoi le 1 % low&nbsp;?</summary><p>C'est le débit pendant les 1 % d'images les plus lentes. Deux PC à 140 FPS de moyenne peuvent donner une sensation très différente si l'un tombe à 50 et l'autre à 110.</p></details>
+<details class="question"><summary>Le compteur ralentit-il le jeu&nbsp;?</summary><p>Il a un coût, comme tout programme ouvert. Pour comparer deux réglages au plus juste, utilise « Comparer mes FPS » et laisse les mêmes programmes ouverts.</p></details>
+<details class="question"><summary>Faut-il MSI Afterburner ou RTSS&nbsp;?</summary><p>Non. ONYX n'en dépend pas.</p></details>
+<details class="question"><summary>Peut-on le masquer vite&nbsp;?</summary><p>Oui, avec un raccourci. Le minuteur et le chronomètre ont aussi le leur.</p></details>
+<p><a class="bouton plein" href="../telecharger/">Télécharger gratuitement</a></p>

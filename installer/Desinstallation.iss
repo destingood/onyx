@@ -22,6 +22,12 @@
 #endif
 
 [Code]
+// Texte affiché dans la langue de l'assistant.
+function Dit(Fr, En: String): String;
+begin
+  if ActiveLanguage = 'english' then Result := En else Result := Fr;
+end;
+
 procedure RetireTache(Nom: String);
 var
   Code: Integer;
@@ -100,26 +106,32 @@ begin
     if UninstallSilent then
       Remettre := ExpandConstant('{param:RETABLIR|0}') = '1'
     else
-      Remettre := MsgBox('Remettre Windows comme avant ONYX ?' + #13#10#13#10 +
+      Remettre := MsgBox(Dit('Remettre Windows comme avant ONYX ?' + #13#10#13#10 +
         '« Oui » : ce qu''ONYX a changé est remis (optimisations, pilote NVIDIA, réseau, services, réglages de jeux). Une à deux minutes.' + #13#10 +
         '« Non » : les réglages restent en place. Réinstaller ONYX permettra encore de les annuler.',
+        'Put Windows back the way it was before ONYX?' + #13#10#13#10 +
+        '"Yes": what ONYX changed is restored (optimizations, NVIDIA driver, network, services, game settings). One to two minutes.' + #13#10 +
+        '"No": the settings stay in place. Reinstalling ONYX will still let you undo them.'),
         mbConfirmation, MB_YESNO) = IDYES;
 
     GardeEtat := True;
     if Remettre then
     begin
       if not UninstallSilent then
-        UninstallProgressForm.StatusLabel.Caption := 'Remise en état de Windows…';
+        UninstallProgressForm.StatusLabel.Caption := Dit('Remise en état de Windows…', 'Restoring Windows…');
       if not Exec(App + '\{#AppExe}', '-revert onyx', App, SW_HIDE, ewWaitUntilTerminated, Code) then
         Code := -1;
       // 0 : tout est remis ; 3 : il n'y avait rien à remettre.
       GardeEtat := (Code <> 0) and (Code <> 3);
       if GardeEtat and not UninstallSilent then
-        MsgBox('Une partie des réglages n''a pas pu être remise (code ' + IntToStr(Code) + ').' + #13#10#13#10 +
+        MsgBox(Dit('Une partie des réglages n''a pas pu être remise (code ' + IntToStr(Code) + ').' + #13#10#13#10 +
           'L''état d''origine est gardé dans « ' + App + ' » : réinstalle ONYX puis « Tout rétablir » pour réessayer.',
+          'Some settings could not be restored (code ' + IntToStr(Code) + ').' + #13#10#13#10 +
+          'The original state is kept in "' + App + '": reinstall ONYX, then use "Restore everything" to try again.'),
           mbError, MB_OK)
       else if (Code = 0) and not UninstallSilent then
-        MsgBox('Windows est remis comme avant ONYX.' + #13#10 + 'Certains réglages finissent au prochain redémarrage, quand tu veux.',
+        MsgBox(Dit('Windows est remis comme avant ONYX.' + #13#10 + 'Certains réglages finissent au prochain redémarrage, quand tu veux.',
+          'Windows is back the way it was before ONYX.' + #13#10 + 'Some settings finish at the next restart, whenever you like.'),
           mbInformation, MB_OK);
     end;
   end;

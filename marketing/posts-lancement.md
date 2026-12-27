@@ -1,3 +1,6 @@
+> **Document périmé (27/12/2026).** Il décrit l'ancienne offre « tout gratuit ». L'offre actuelle est dans `marketing/site/index.html`
+> et `docs/MONETISATION.md`. Relire et corriger chaque texte avant de publier : prix, nombre de réglages, « compatible anticheat ».
+
 # Kit de lancement — textes prêts à coller
 
 Tout est écrit pour être copié tel quel, puis ajusté à ta voix. Remplace `LANDING_URL`

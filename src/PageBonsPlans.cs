@@ -312,6 +312,7 @@ namespace BTOptimizer
 
         private static void Lien(LinkLabel l, string mot, string url)
         {
+            l.Text = Langue.T(l.Text);   // avant de situer le lien : sa place dépend de la langue
             int i = l.Text.IndexOf(mot, StringComparison.Ordinal);
             if (i >= 0) l.Links.Add(i, mot.Length, url);
         }
@@ -1027,7 +1028,7 @@ namespace BTOptimizer
 
         private void InfoMasques()
         {
-            if (_masquesRetires <= 0 || _info.Text.Length > 0 && !_info.Text.Contains("masqué")) return;
+            if (_masquesRetires <= 0 || _info.Text.Length > 0 && !LangueMachine.Origine(_info).Contains("masqué")) return;
             _info.Text = _masquesRetires + (_masquesRetires > 1 ? " offres masquées" : " offre masquée")
                        + " (j’ai déjà / pas pour moi). « Boutiques » pour les réafficher.";
         }

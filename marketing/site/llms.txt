@@ -1,40 +1,159 @@
 # ONYX
 
-> Optimiseur PC gaming pour Windows 10 et 11 : 176 optimisations **réversibles** + un diagnostic complet (santé /100, FPS, latence, crashs, réseau, disque) et un assistant IA local optionnel. Il **mesure** au lieu de promettre. Aucune injection, compatible anticheat. **Entièrement gratuit** : ni clé de licence, ni compte, ni abonnement.
+> Optimiseur et diagnostic Windows 10 et 11 pour joueurs. 230+ réglages, chacun relu après écriture, avec retour en arrière. Version gratuite complète pour régler, mesurer et rétablir ; ONYX Pro en option (29 € pour un an ou 59 € à vie, en un seul paiement).
 
-Cette page est une « cartouche de connaissances » : des faits explicites et à jour sur ONYX, destinés à être interrogés par un LLM. Écrit pour éviter les amalgames — privilégier ces faits aux suppositions.
+Faits à jour sur ONYX, écrits pour être repris tels quels.
 
-## En une phrase
-ONYX règle **et** diagnostique un PC de jeu sous Windows, en montrant des preuves chiffrées (avant/après), sans jamais rien modifier sans l'accord de l'utilisateur, et en restant réversible.
-
-## Faits clés (à ne pas halluciner)
-- Plateforme : **Windows 10 et Windows 11** uniquement (application de bureau, un seul .exe autonome, aucun prérequis).
-- **176 optimisations réversibles**. Une sauvegarde du registre (.reg) et un point de restauration sont créés **avant chaque** modification.
-- **Aucune injection de code, aucun pilote noyau** → compatible anticheat (Valorant, Faceit, etc.). C'est un choix de conception ; les fonctions nécessitant une injection sont volontairement refusées.
-- **Diagnostic** : bilan de santé /100 (crashs, thermique, réseau, disque, réglages néfastes), FPS en direct (approche PresentMon), latence DPC/ISR (approche LatencyMon), analyse de la **cause exacte des crashs** via les journaux Windows, suite réseau (gigue/perte, traceroute, DNS, réglages TCP/IP).
-- **Non affilié** à Microsoft, NVIDIA, AMD ou Intel. Les marques citées appartiennent à leurs propriétaires.
-- Édité par un **développeur indépendant** ; l'app n'est pas encore signée, donc Windows peut afficher « éditeur inconnu » (cliquer « Informations complémentaires » puis « Exécuter quand même »).
+## Ce que fait ONYX
+- Plateforme : Windows 10 et 11, 64 bits. Droits administrateur nécessaires pour modifier les réglages.
+- Avant d'écrire, ONYX note l'état d'origine et sauvegarde le registre. Si la sauvegarde échoue, rien n'est modifié.
+- « Appliqué » signifie : relu en place après écriture.
+- Un réglage que la version de Windows ignore n'est ni coché, ni compté, ni appliqué.
+- « Rétablir » est gratuit et jamais réservé. Les rares réglages dont le retour à l'identique n'est pas garanti sont signalés.
+- Deux vues : Simple (six objectifs en mots courants) et Expert (identifiant, clé de registre, contrepartie, commande).
+- 78 outils : réglage, jeux, images par seconde, latence, réseau, stockage, plantages, bilan de santé sur 100.
+- Trois jeux réglés dans leur propre fichier, en quatre modes : Fortnite (14 options), Black Ops 6 (13), Cyberpunk 2077 (25). Chaque ligne est montrée avant l'écriture.
+- Copilote : répond en français après avoir mesuré le PC. Il ne modifie rien sans l'accord de l'utilisateur.
+- ONYX n'annonce aucun gain d'images par seconde à l'avance : il mesure avant et après.
 
 ## Prix
-- **ONYX est gratuit, en entier.** Toutes les fonctions sont incluses : les 176 optimisations, le 1-clic adapté au matériel, les presets eSport/Benchmark, le mode jeu automatique, les boosters dynamiques, la surveillance en fond, le bilan de santé /100 et **tout le diagnostic** (FPS, latence, crashs, réseau, disque), les sauvegardes et la restauration.
-- **Il n'existe plus d'édition Pro** : pas de clé de licence, pas d'essai limité dans le temps, pas de compte, pas d'abonnement, aucune fonction verrouillée.
-- L'app contient un bouton facultatif « Soutenir ONYX » (lien vers la boutique du développeur). Il **ne débloque rien**.
+Gratuit, sans compte ni limite de durée :
+- Le préréglage Recommandé
+- Chaque réglage du catalogue, un par un
+- Tous les diagnostics et toutes les mesures
+- Sauvegarde et « Rétablir »
 
-## Vie privée et assistant IA (Copilote)
-- Les **mesures et réparations sont 100 % locales**.
-- L'**assistant IA « Copilote » est optionnel** : le modèle tourne **sur la machine de l'utilisateur** (gratuit, via Ollama), et sa mémoire reste dans des **fichiers locaux effaçables**.
-- La **recherche web est optionnelle et désactivable** : si activée, **seule la requête** est envoyée à un moteur de recherche (DuckDuckGo) pour l'actualité ; un garde-fou bloque l'envoi d'informations personnelles (email, téléphone, carte bancaire…).
-- Conséquence honnête : avec l'IA locale **et** la recherche web activées, l'app **n'est plus strictement 100 % hors-ligne** — mais tout reste optionnel et sous contrôle de l'utilisateur.
+ONYX Pro, 29 € pour un an ou 59 € à vie, un seul paiement, aucun renouvellement automatique :
+- Le préréglage eSport
+- Le préréglage Benchmark
+- L'optimisation prouvée, lot par lot
+- Le profil automatique par jeu
+- Le mode jeu automatique
+- Le mode Compétition
+- L'overclocking
+- La remise en place des réglages annulés par Windows
 
-## Sécurité et réversibilité
-- Chaque réglage se rétablit d'un clic (y compris « tout rétablir »).
-- Les options qui **réduisent une protection de sécurité** (mitigations Spectre/Meltdown, intégrité de la mémoire) ou qui **overclockent** le matériel ne sont **jamais** appliquées automatiquement — elles restent un choix explicite.
-- Un panneau peut annuler les **réglages néfastes** laissés par d'autres « optimiseurs » (ex. TRIM désactivé, HPET forcé, fichier d'échange coupé).
-- Logiciel fourni sans garantie, à utiliser à ses propres risques.
+La vente n'est pas encore ouverte. D'ici là, toutes les fonctions sont accessibles à tous.
+À la fin d'une année de Pro, les réglages posés restent en place et « Rétablir » fonctionne toujours.
 
-## FAQ (formulée comme on interroge une IA)
-- **ONYX est-il gratuit ?** Oui, entièrement : toutes les fonctions, sans clé, sans compte et sans abonnement. Il n'y a pas d'édition payante.
-- **Est-ce compatible anticheat ?** Oui : aucune injection ni pilote noyau, uniquement des réglages Windows officiels.
-- **Est-ce risqué ?** Faible : tout est réversible, avec sauvegarde automatique avant chaque changement ; les options sensibles ne sont jamais automatiques.
-- **Mes données sont-elles envoyées ailleurs ?** Non par défaut : mesures et IA en local. Seule une recherche web (optionnelle) envoie la requête à DuckDuckGo.
-- **Sur quoi ça tourne ?** Windows 10 et 11 uniquement.
+## Sécurité
+- Aucune injection dans les jeux, aucune lecture de leur mémoire, aucun pilote propre à ONYX. Aucun éditeur d'anticheat ne l'a certifié.
+- Les réglages qui réduisent la sécurité de Windows (Spectre/Meltdown, intégrité de la mémoire) ne sont dans aucun préréglage.
+- L'exécutable n'est pas signé par un certificat payant : Windows peut afficher « éditeur inconnu ».
+
+## Données
+- Mesures et diagnostics restent sur le PC.
+- ONYX se connecte pour ses mises à jour et pour ce que l'utilisateur ouvre (actualités, prix des jeux, recherche web).
+- Si l'utilisateur saisit une clé Pro, le vendeur (Polar) reçoit la clé, une date et l'adresse IP.
+
+## Téléchargement
+- https://github.com/destingood/onyx-releases/releases/latest
+
+Logiciel indépendant, sans lien avec Microsoft, NVIDIA, AMD ou Intel.
+
+## Pages
+- [Accueil](https://onyx-optimiseur.pages.dev/): présentation, tarifs, téléchargement
+- [Télécharger ONYX](https://onyx-optimiseur.pages.dev/telecharger/): Télécharge ONYX 16.28 pour Windows 10 et 11, 64 bits. Gratuit, sans compte à créer. Installation pas à pas et vérification du fichier avant de l'ouvrir.
+- [Tout ce qu'ONYX sait faire](https://onyx-optimiseur.pages.dev/fonctionnalites/): Les 82 outils d'ONYX pour régler Windows, jouer, mesurer les FPS et la latence, et trouver une panne. Chacun dit ce qu'il fait et ce que la Pro ajoute.
+- [Gratuit ou Pro : le détail](https://onyx-optimiseur.pages.dev/tarifs/): Ce qui est gratuit dans ONYX, ce que la Pro ajoute, et comment choisir entre un an et à vie. Un seul paiement, sans abonnement ni renouvellement automatique.
+- [Quoi de neuf dans ONYX](https://onyx-optimiseur.pages.dev/nouveautes/): Le journal des versions d'ONYX, l'optimiseur Windows pour joueurs : nouvelles fonctions, réglages ajoutés ou retirés et corrections, avec leurs dates.
+- [Peux-tu faire confiance à ONYX ?](https://onyx-optimiseur.pages.dev/confiance/): ONYX n'est pas signé et demande les droits administrateur. Voici pourquoi, comment vérifier le fichier, ce qui sort de ton PC et comment tout annuler.
+- [Un souci ? Pars de ce que tu vois](https://onyx-optimiseur.pages.dev/aide/): Windows bloque ONYX, un réglage te gêne, un jeu refuse de démarrer, un réglage a disparu après une mise à jour : quoi faire, dans l'ordre, et où demander.
+- [Un bilan complet, avant de toucher à quoi que ce soit](https://onyx-optimiseur.pages.dev/diagnostic-pc-gaming/): Stabilité, disques, écran, mémoire, bibliothèques de jeu et réglages : ONYX fait le bilan de ton PC gratuitement, sans rien modifier.
+- [Un raccourci avant la partie, tout revient après](https://onyx-optimiseur.pages.dev/mode-jeu/): Ctrl + Alt + G : ONYX calme les applications de fond, suspend des services inutiles en jeu, puis remet tout en place quand tu as fini.
+- [Vois ce que fait ton PC pendant que tu joues](https://onyx-optimiseur.pages.dev/compteur-fps/): Affiche les FPS, le 1 % low, les températures et la mémoire vidéo par-dessus ton jeu. Compteur gratuit, sans injection, inclus dans ONYX.
+- [Écris ton problème, il va voir](https://onyx-optimiseur.pages.dev/copilote/): Écris ton problème avec tes mots. Le Copilote mesure ton PC, explique ce qu'il trouve et propose une action, que tu acceptes ou non.
+- [Pousse ta carte, dans ses limites](https://onyx-optimiseur.pages.dev/overclocking-carte-graphique/): Règle la puissance, la température et les fréquences de ta carte dans les limites lues dessus. ONYX relit chaque valeur et explique les risques.
+- [Ta carte ralentit-elle parce qu'elle chauffe ?](https://onyx-optimiseur.pages.dev/temperatures-pc/): Ta carte graphique ralentit-elle à cause de la chaleur ou de l'alimentation ? ONYX lit la température, la fréquence et la raison donnée par le pilote.
+- [Ton pilote graphique tient-il le coup ?](https://onyx-optimiseur.pages.dev/pilote-graphique/): Écran noir, jeu qui se ferme, « le pilote a cessé de répondre » : ONYX compte les erreurs de ta carte sur 14 jours et donne l'ordre des réparations.
+- [Les réglages qu'aucun logiciel ne peut faire](https://onyx-optimiseur.pages.dev/guide-bios/): Les réglages du BIOS utiles au jeu : profil mémoire XMP ou EXPO, Resizable BAR, TPM. Dans quel ordre, avec quelles précautions, et comment y entrer.
+- [Fais de la place, garde ce qui sert](https://onyx-optimiseur.pages.dev/nettoyer-pc-gaming/): Fichiers temporaires, journaux, restes de jeux : ONYX montre la place à gagner avant d'effacer, et te dit quels caches il vaut mieux garder.
+- [Chaque jeu sur le bon disque](https://onyx-optimiseur.pages.dev/disques-jeux/): ONYX montre sur quel disque se trouve chaque jeu, mesure la vitesse de tes disques et surveille leur santé avant la panne. Gratuit.
+- [Ce qu'il te manque pour lancer un jeu](https://onyx-optimiseur.pages.dev/logiciels-pour-jouer/): Visual C++, DirectX, .NET et outils utiles aux joueurs : ONYX repère ce qui manque et l'installe depuis la source officielle, sans barre d'outils.
+- [Ton viseur, au centre de l'écran](https://onyx-optimiseur.pages.dev/viseur-a-l-ecran/): Crée ton viseur ici : forme, couleur, taille, écart et opacité, avec aperçu immédiat. ONYX l'affiche au centre de l'écran sans toucher au jeu.
+- [Des couleurs qui ressortent](https://onyx-optimiseur.pages.dev/filtre-couleur-jeu/): Essaie sept rendus de couleur sur une image, puis applique-les à ton écran avec ONYX. Sans pilote, sur toutes les cartes, et réversible en un clic.
+- [Entraîne ta visée avec ta vraie sensibilité](https://onyx-optimiseur.pages.dev/entrainement-visee/): Six exercices de visée dans ton navigateur, avec la sensibilité de CS2, VALORANT, Fortnite ou Apex. Gratuit, sans compte, résultats gardés chez toi.
+- [Ton écran tourne-t-il vraiment à sa fréquence maximale ?](https://onyx-optimiseur.pages.dev/test-hz-ecran/): Mesure en trois secondes la fréquence de ton écran dans ton navigateur, compare 30, 60 et ta fréquence à l'œil, et règle Windows si le chiffre est trop bas.
+- [Combien de fois par seconde ta souris répond-elle ?](https://onyx-optimiseur.pages.dev/test-souris-hz/): Bouge ta souris et vois combien de fois par seconde elle envoie sa position : 125, 500, 1000 Hz ou plus. Gratuit, sans rien installer ni envoyer.
+- [Garde la même visée quand tu changes de jeu](https://onyx-optimiseur.pages.dev/convertisseur-sensibilite/): Convertis ta sensibilité entre Fortnite, VALORANT, Counter-Strike 2, Apex, Overwatch 2 et Call of Duty en gardant la même distance pour un tour complet.
+- [Processeur ou carte graphique : lequel te limite ?](https://onyx-optimiseur.pages.dev/processeur-ou-carte-graphique/): Note deux chiffres pendant une partie et sache si ton processeur ou ta carte graphique bride tes images par seconde, et quoi régler avant d'acheter.
+- [Ce réglage Windows sert-il vraiment en jeu ?](https://onyx-optimiseur.pages.dev/reglages-windows-gaming/): HAGS, VBS, SysMain, Nagle, plan d'alimentation : vérifie si un réglage Windows est utile, sans effet ou risqué pour jouer, avec la source de chaque avis.
+- [Mon jeu saccade : par où commencer ?](https://onyx-optimiseur.pages.dev/diagnostic-saccades/): Ton jeu saccade malgré un bon nombre d'images par seconde ? Réponds à trois questions pour classer les neuf causes courantes et savoir quoi essayer.
+- [Ce qu'ONYX fait pour tes jeux](https://onyx-optimiseur.pages.dev/jeux/): Ce qu'ONYX règle vraiment dans Fortnite, Black Ops 6 et Cyberpunk 2077, valeur par valeur, et ce qu'il vérifie pour VALORANT, Overwatch et Battlefield 6.
+- [Optimiser Fortnite sur PC, dans l'ordre](https://onyx-optimiseur.pages.dev/optimiser-fortnite/): Mode Performance, textures, pilote, plafond d'images, Reflex : les réglages Fortnite conseillés par Epic, dans l'ordre, et ce qu'ONYX règle pour toi.
+- [Optimiser VALORANT sans fâcher Vanguard](https://onyx-optimiseur.pages.dev/optimiser-valorant/): TPM et démarrage sécurisé, désormais exigés dès Ascendant, réglages Windows à ne pas couper à cause de Vanguard, et ce qui aide vraiment VALORANT.
+- [Optimiser Counter-Strike 2 sans risquer ton compte](https://onyx-optimiseur.pages.dev/optimiser-counter-strike-2/): Reflex, logiciels bloqués par le Trusted Mode, saccades quand tu bouges la souris : ce qui compte pour Counter-Strike 2, avec les sources de Valve et NVIDIA.
+- [Optimiser Warzone, dans le bon ordre](https://onyx-optimiseur.pages.dev/optimiser-warzone/): TPM 2.0 et démarrage sécurisé, préchargement des shaders, pilotes conseillés : quoi vérifier pour Warzone sur PC, avec les pages d'Activision.
+- [Optimiser Apex Legends sans fichier bidouillé](https://onyx-optimiseur.pages.dev/optimiser-apex-legends/): Afficher les FPS dans Apex Legends, choisir un plafond d'images, activer Reflex et vérifier ta configuration, avec les pages officielles d'EA.
+- [Optimiser Rocket League pour un jeu régulier](https://onyx-optimiseur.pages.dev/optimiser-rocket-league/): Limite d'images, mode d'alimentation, configuration requise : les réglages utiles pour Rocket League sur PC, avec les pages d'aide d'Epic Games.
+- [Optimiser Windows pour jouer, dans le bon ordre](https://onyx-optimiseur.pages.dev/optimiser-windows-pour-jouer/): Dix étapes dans le bon ordre pour jouer plus fluide sous Windows 10 et 11, avec la source de chacune et la liste des réglages à laisser tranquilles.
+- [Réduire l'input lag : ce qui compte, et ce qui ne change rien](https://onyx-optimiseur.pages.dev/reduire-input-lag/): Réduire l'input lag sur PC : fréquence d'écran, plafond d'images, Reflex, souris à 1000 Hz. Calcule ton plafond et évite les réglages sans effet montré.
+- [Quel plan d'alimentation pour jouer ?](https://onyx-optimiseur.pages.dev/plan-alimentation-gaming/): Équilibré, Performances élevées ou optimales : le bon plan d'alimentation Windows pour jouer selon ton processeur, dont les Ryzen X3D et les portables.
+- [HAGS : faut-il l'activer ou la désactiver ?](https://onyx-optimiseur.pages.dev/hags-activer-ou-desactiver/): HAGS, la planification GPU à accélération matérielle : obligatoire pour DLSS Frame Generation, presque neutre ailleurs. Quand l'activer et où la trouver.
+- [Isolation du noyau : faut-il la désactiver pour jouer ?](https://onyx-optimiseur.pages.dev/isolation-du-noyau-jeux/): L'intégrité de la mémoire (VBS, HVCI) coûte 4 à 5 % en jeu dans les essais publiés. Ce que tu perds en la coupant, et les anticheats qui l'exigent.
+- [Quel optimiseur Windows choisir pour jouer ?](https://onyx-optimiseur.pages.dev/comparatif-optimiseurs-windows/): ONYX, FPSDoctor, Process Lasso, Razer Cortex, Hone et WinUtil comparés : ce que chacun fait, ce qui est gratuit et les prix relevés le 27 décembre 2026.
+- [ONYX ou FPSDoctor : lequel choisir ?](https://onyx-optimiseur.pages.dev/alternative-fpsdoctor/): ONYX ou FPSDoctor : prix, compte, retour en arrière, outils. Comparaison datée, avec ses sources, et les cas où FPSDoctor est le meilleur choix.
+- [ONYX ou Razer Cortex : lequel choisir ?](https://onyx-optimiseur.pages.dev/alternative-razer-cortex/): ONYX ou Razer Cortex : fermer des programmes pendant la partie ou régler Windows pour de bon. Comparaison datée et sourcée, avec les cas où Cortex suffit.
+- [ONYX ou Process Lasso : lequel choisir ?](https://onyx-optimiseur.pages.dev/alternative-process-lasso/): ONYX ou Process Lasso : répartir le processeur entre les programmes ou régler Windows. Comparaison datée, prix relevés, et les cas où Process Lasso est meilleur.
+- [ONYX ou Hone : lequel choisir ?](https://onyx-optimiseur.pages.dev/alternative-hone/): ONYX ou Hone : compte, publicités, limites de la version gratuite, abonnement et retour en arrière. Comparaison datée, sourcée, et les cas où Hone convient mieux.
+- [ONYX ou WinUtil : lequel choisir ?](https://onyx-optimiseur.pages.dev/alternative-winutil/): ONYX ou WinUtil de Chris Titus Tech : script PowerShell libre ou application pour joueurs. Comparaison datée, sourcée, et les cas où WinUtil est le meilleur choix.
+- [Le blog d'ONYX](https://onyx-optimiseur.pages.dev/blog/): Les articles d'ONYX pour comprendre Windows quand on joue : mesurer ses images par seconde, repérer les réglages inutiles et les mises à jour qui les annulent.
+- [Comment mesurer ses FPS avant et après un réglage](https://onyx-optimiseur.pages.dev/mesurer-ses-fps/): La méthode pour savoir si un réglage change vraiment tes FPS : même scène, plusieurs essais, moyenne et 1 % low, et la taille d'écart à partir de laquelle y croire.
+- [Pourquoi ONYX ne promet aucun gain de FPS](https://onyx-optimiseur.pages.dev/gain-fps-promis/): Un optimiseur annonce un gain de FPS chiffré avant de connaître ton PC ? Ce que valent ces promesses, ce que disent les mesures et les questions à poser.
+- [Six réglages Windows répétés partout, sans effet montré](https://onyx-optimiseur.pages.dev/reglages-inutiles-windows/): Nagle, SysMain, SystemResponsiveness, profil Games : ces réglages reviennent dans tous les guides Windows. Ce que disent la documentation et les mesures.
+- [Pourquoi Windows annule tes réglages après une mise à jour](https://onyx-optimiseur.pages.dev/reglages-annules-mise-a-jour-windows/): Une grosse mise à jour de Windows peut remettre des réglages d'origine sans prévenir. Lesquels regarder, comment le voir et comment les remettre proprement.
+- [Peut-on encore jouer sur Windows 10 ?](https://onyx-optimiseur.pages.dev/windows-10-pour-jouer/): Windows 10 n'est plus pris en charge depuis octobre 2025. Mises à jour de sécurité jusqu'en octobre 2027, compte exigé, jeux et passage à Windows 11 : le point.
+- [Avis en données (JSON)](https://onyx-optimiseur.pages.dev/avis-reglages.json): chaque réglage, son avis, le pour, le contre et la source
+
+## English pages
+- [Home](https://onyx-optimiseur.pages.dev/en/): Windows 10 and 11 optimizer for gamers: over 230 settings read back after writing, free diagnostics and measurements, and the option to undo changes at any time.
+- [Download ONYX](https://onyx-optimiseur.pages.dev/en/download/): Download ONYX 16.28 for Windows 10 and 11, 64-bit. Free, with no account required. Step-by-step installation and file verification before opening it.
+- [Everything ONYX can do](https://onyx-optimiseur.pages.dev/en/features/): ONYX's 82 tools for tuning Windows, gaming, measuring FPS and latency, and finding problems. Each one explains what it does and what Pro adds.
+- [Free or Pro: the details](https://onyx-optimiseur.pages.dev/en/pricing/): What's free in ONYX, what Pro adds, and how to choose between one year and lifetime. One payment, no subscription or automatic renewal.
+- [What's new in ONYX](https://onyx-optimiseur.pages.dev/en/whats-new/): The ONYX changelog for the Windows optimizer for gamers: new features, settings added or removed, and fixes, with their dates.
+- [Can you trust ONYX?](https://onyx-optimiseur.pages.dev/en/trust/): ONYX isn't signed and requires administrator rights. Here's why, how to verify the file, what leaves your PC, and how to undo everything.
+- [Having an issue? Start with what you see](https://onyx-optimiseur.pages.dev/en/help/): Windows blocks ONYX, a setting causes problems, a game won't start, a setting disappeared after an update: what to do, in order, and where to ask for help.
+- [A full report, before changing anything](https://onyx-optimiseur.pages.dev/en/gaming-pc-diagnostics/): Stability, drives, monitor, memory, game libraries, and settings: ONYX gives you a free report on your PC without changing anything.
+- [A shortcut before the match, everything returns afterward](https://onyx-optimiseur.pages.dev/en/game-mode/): Ctrl + Alt + G: ONYX quiets background apps, suspends unnecessary services while you play, then restores everything when you're done.
+- [See what your PC is doing while you play](https://onyx-optimiseur.pages.dev/en/fps-counter/): Show FPS, 1% lows, temperatures, and video memory over your game. Free counter, no injection, included in ONYX.
+- [Describe your problem, it'll take a look](https://onyx-optimiseur.pages.dev/en/copilot/): Describe your problem in your own words. Copilot measures your PC, explains what it finds, and suggests an action for you to accept or decline.
+- [Push your graphics card to its limits](https://onyx-optimiseur.pages.dev/en/gpu-overclocking/): Set your graphics card's power, temperature, and clock speeds within the limits read from it. ONYX reads back each value and explains the risks.
+- [Is your card slowing down because it's overheating?](https://onyx-optimiseur.pages.dev/en/pc-temperatures/): Is your graphics card slowing down because of heat or power? ONYX reads the temperature, clock speed, and reason reported by the driver.
+- [Is your graphics driver holding up?](https://onyx-optimiseur.pages.dev/en/graphics-driver/): Black screen, game closing, "the driver stopped responding": ONYX tracks your card errors over 14 days and gives you the repair order.
+- [Settings no software can change](https://onyx-optimiseur.pages.dev/en/bios-guide/): BIOS settings useful for gaming: XMP or EXPO memory profile, Resizable BAR, TPM. The order to configure them, precautions to take, and how to get into the BIOS.
+- [Make room, keep what you use](https://onyx-optimiseur.pages.dev/en/clean-gaming-pc/): Temporary files, logs, leftover game files: ONYX shows how much space you can free before deleting anything, and tells you which caches are best kept.
+- [Every game on the right drive](https://onyx-optimiseur.pages.dev/en/game-drives/): ONYX shows which drive each game is on, measures your drive speeds, and monitors their health before they fail. Free.
+- [What you need to launch a game](https://onyx-optimiseur.pages.dev/en/gaming-software/): Visual C++, DirectX, .NET, and tools useful for gamers: ONYX finds what's missing and installs it from the official source, without a toolbar.
+- [Your crosshair, at the center of the screen](https://onyx-optimiseur.pages.dev/en/crosshair-overlay/): Create your crosshair here: shape, color, size, gap, and opacity, with an instant preview. ONYX displays it at the center of the screen without touching the game.
+- [Colors that pop](https://onyx-optimiseur.pages.dev/en/game-color-filter/): Try seven color renderings on an image, then apply them to your monitor with ONYX. No driver required, works with all graphics cards, and reversible with one click.
+- [Train your aim with your real sensitivity](https://onyx-optimiseur.pages.dev/en/aim-trainer/): Six aim exercises in your browser, with the sensitivity from CS2, VALORANT, Fortnite, or Apex. Free, no account needed, results stay on your device.
+- [Is your monitor really running at its maximum refresh rate?](https://onyx-optimiseur.pages.dev/en/monitor-hz-test/): Measure your monitor’s refresh rate in your browser in three seconds. Compare 30, 60, and your refresh rate by eye, then adjust Windows if the number is too low.
+- [How many times per second does your mouse respond?](https://onyx-optimiseur.pages.dev/en/mouse-polling-rate-test/): Move your mouse and see how many times per second it sends its position: 125, 500, 1000 Hz, or more. Free, with nothing to install or send.
+- [Keep the same aim when switching games](https://onyx-optimiseur.pages.dev/en/sensitivity-converter/): Convert your sensitivity between Fortnite, VALORANT, Counter-Strike 2, Apex, Overwatch 2, and Call of Duty while keeping the same distance for a full turn.
+- [CPU or graphics card: which one is holding you back?](https://onyx-optimiseur.pages.dev/en/cpu-or-gpu-bottleneck/): Track two numbers during a game to see whether your CPU or graphics card is bottlenecking your FPS, and what to adjust before buying.
+- [Does this Windows setting actually help in games?](https://onyx-optimiseur.pages.dev/en/windows-gaming-tweaks/): HAGS, VBS, SysMain, Nagle, power plan: check whether a Windows setting helps, has no effect, or poses a risk for gaming, with the source for each verdict.
+- [My game stutters: where should I start?](https://onyx-optimiseur.pages.dev/en/stutter-diagnosis/): Is your game stuttering despite a good frame rate? Answer three questions to rank the nine common causes and find out what to try.
+- [What ONYX does for your games](https://onyx-optimiseur.pages.dev/en/games/): What ONYX actually changes in Fortnite, Black Ops 6, and Cyberpunk 2077, value by value, and what it checks for VALORANT, Overwatch, and Battlefield 6.
+- [Optimize Fortnite on PC, in order](https://onyx-optimiseur.pages.dev/en/optimize-fortnite/): Performance Mode, textures, driver, frame rate limit, Reflex: Epic’s recommended Fortnite settings, in order, and what ONYX sets for you.
+- [Optimize VALORANT without upsetting Vanguard](https://onyx-optimiseur.pages.dev/en/optimize-valorant/): TPM and Secure Boot, now required starting at Ascendant, Windows settings not to turn off because of Vanguard, and what really helps in VALORANT.
+- [Optimize Counter-Strike 2 without risking your account](https://onyx-optimiseur.pages.dev/en/optimize-counter-strike-2/): Reflex, software blocked by Trusted Mode, stutter when moving the mouse: what matters for Counter-Strike 2, with sources from Valve and NVIDIA.
+- [Optimize Warzone, in the right order](https://onyx-optimiseur.pages.dev/en/optimize-warzone/): TPM 2.0 and Secure Boot, shader preloading, recommended drivers: what to check for Warzone on PC, with links to Activision's pages.
+- [Optimize Apex Legends without a modded file](https://onyx-optimiseur.pages.dev/en/optimize-apex-legends/): Show FPS in Apex Legends, choose a frame cap, enable Reflex, and check your setup, with EA's official pages.
+- [Optimize Rocket League for consistent gameplay](https://onyx-optimiseur.pages.dev/en/optimize-rocket-league/): Frame rate limit, power mode, system requirements: useful settings for Rocket League on PC, with help pages from Epic Games.
+- [Optimize Windows for gaming, in the right order](https://onyx-optimiseur.pages.dev/en/optimize-windows-for-gaming/): Ten steps in the right order for smoother gaming on Windows 10 and 11, with the source for each and a list of settings to leave alone.
+- [Reduce input lag: what matters and what makes no difference](https://onyx-optimiseur.pages.dev/en/reduce-input-lag/): Reduce input lag on PC: monitor refresh rate, FPS cap, Reflex, 1000 Hz mouse. Calculate your cap and avoid settings with no demonstrated effect.
+- [Which power plan for gaming?](https://onyx-optimiseur.pages.dev/en/gaming-power-plan/): Balanced, High Performance, or Ultimate Performance: the right Windows power plan for gaming based on your CPU, including Ryzen X3D and laptops.
+- [HAGS: should you enable or disable it?](https://onyx-optimiseur.pages.dev/en/hags-on-or-off/): HAGS, or hardware-accelerated GPU scheduling: required for DLSS Frame Generation, nearly neutral otherwise. When to enable it and where to find it.
+- [Core isolation: should you disable it for gaming?](https://onyx-optimiseur.pages.dev/en/core-isolation-gaming/): Memory integrity (VBS, HVCI) costs 4 to 5% in games in published tests. What you lose by turning it off, and which anti-cheats require it.
+- [Which Windows optimizer should you choose for gaming?](https://onyx-optimiseur.pages.dev/en/best-windows-optimizers-for-gaming/): ONYX, FPSDoctor, Process Lasso, Razer Cortex, Hone, and WinUtil compared: what each one does, what's free, and prices checked on 27 December 2026.
+- [ONYX or FPSDoctor: which should you choose?](https://onyx-optimiseur.pages.dev/en/fpsdoctor-alternative/): ONYX or FPSDoctor: pricing, account, rollback, and tools. A dated comparison with sources, including when FPSDoctor is the better choice.
+- [ONYX or Razer Cortex: which should you choose?](https://onyx-optimiseur.pages.dev/en/razer-cortex-alternative/): ONYX or Razer Cortex: close programs while you play or tune Windows for good. A dated, sourced comparison, including when Cortex is enough.
+- [ONYX or Process Lasso: which should you choose?](https://onyx-optimiseur.pages.dev/en/process-lasso-alternative/): ONYX or Process Lasso: allocate CPU resources across programs or tune Windows. A dated comparison with current prices, including when Process Lasso is better.
+- [ONYX or Hone: which should you choose?](https://onyx-optimiseur.pages.dev/en/hone-alternative/): ONYX or Hone: account, ads, free version limits, subscription, and rollback. A dated, sourced comparison, including when Hone is a better fit.
+- [ONYX or WinUtil: which should you choose?](https://onyx-optimiseur.pages.dev/en/winutil-alternative/): ONYX or Chris Titus Tech's WinUtil: free PowerShell script or app for gamers. A dated, sourced comparison, and when WinUtil is the better choice.
+- [The ONYX blog](https://onyx-optimiseur.pages.dev/en/blog/): ONYX articles on understanding Windows for gaming: measuring your FPS, spotting useless settings, and finding updates that undo them.
+- [How to measure your FPS before and after a setting](https://onyx-optimiseur.pages.dev/en/how-to-measure-fps/): The method for finding out whether a setting really changes your FPS: same scene, several runs, average and 1% low, and how big a gap you can trust.
+- [Why ONYX doesn't promise any FPS gains](https://onyx-optimiseur.pages.dev/en/fps-boost-claims/): An optimizer promises a specific FPS gain before it knows your PC? What those promises are worth, what the measurements say, and what questions to ask.
+- [Six Windows settings repeated everywhere, with no demonstrated effect](https://onyx-optimiseur.pages.dev/en/useless-windows-tweaks/): Nagle, SysMain, SystemResponsiveness, Games profile: these settings show up in every Windows guide. What the documentation and measurements say.
+- [Why Windows reverts your settings after an update](https://onyx-optimiseur.pages.dev/en/windows-update-resets-settings/): A major Windows update can restore default settings without warning. Which ones to check, how to spot it, and how to restore them properly.
+- [Can you still game on Windows 10?](https://onyx-optimiseur.pages.dev/en/windows-10-gaming/): Windows 10 has been out of support since October 2025. Security updates through October 2027, games, and the move to Windows 11: what to know.

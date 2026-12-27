@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game stuttering on PC: find the cause in 3 questions</title>
+<meta name="description" content="Is your game stuttering despite a good frame rate? Answer three questions to rank the nine common causes and find out what to try.">
+<link rel="canonical" href="https://onyx-optimiseur.pages.dev/en/stutter-diagnosis/">
+<link rel="alternate" hreflang="fr" href="https://onyx-optimiseur.pages.dev/diagnostic-saccades/">
+<link rel="alternate" hreflang="en" href="https://onyx-optimiseur.pages.dev/en/stutter-diagnosis/">
+<link rel="alternate" hreflang="x-default" href="https://onyx-optimiseur.pages.dev/en/stutter-diagnosis/">
+<meta property="og:title" content="Game stuttering on PC: find the cause in 3 questions">
+<meta property="og:description" content="Is your game stuttering despite a good frame rate? Answer three questions to rank the nine common causes and find out what to try.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://onyx-optimiseur.pages.dev/en/stutter-diagnosis/">
+<meta property="og:site_name" content="ONYX">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://onyx-optimiseur.pages.dev/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ONYX, Windows optimizer for gamers">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B0A09">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../icone.png">
+<link rel="alternate" type="application/rss+xml" title="ONYX: What's new" href="../flux.xml">
+<link rel="stylesheet" href="../../site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://onyx-optimiseur.pages.dev/#onyx","name":"ONYX","url":"https://onyx-optimiseur.pages.dev/en/","logo":"https://onyx-optimiseur.pages.dev/icone.png"},{"@type":"WebPage","@id":"https://onyx-optimiseur.pages.dev/en/stutter-diagnosis/#page","url":"https://onyx-optimiseur.pages.dev/en/stutter-diagnosis/","name":"My game stutters: where should I start?","description":"Is your game stuttering despite a good frame rate? Answer three questions to rank the nine common causes and find out what to try.","inLanguage":"en","dateModified":"2026-12-27","image":"https://onyx-optimiseur.pages.dev/partage.png","publisher":{"@id":"https://onyx-optimiseur.pages.dev/#onyx"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ONYX","item":"https://onyx-optimiseur.pages.dev/en/"},{"@type":"ListItem","position":2,"name":"Stutter diagnosis","item":"https://onyx-optimiseur.pages.dev/en/stutter-diagnosis/"}]}]}</script>
+<script>document.documentElement.classList.add('anime');</script>
+<script src="../site.js" defer></script>
+</head>
+<body data-page="diagnostic-saccades" data-version="16.28">
+<a class="saut" href="#contenu">Skip to content</a>
+
+<div class="barre">
+  <div class="large">
+    <a class="marque" href="../" aria-label="ONYX, Home">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 2h12l8 8v12l-8 8H10l-8-8V10z" fill="none" stroke="#E3B75C" stroke-width="2.6" stroke-linejoin="round"/><path d="M7 17h4l3-7 4 12 3-5h4" fill="none" stroke="#E3B75C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ONYX
+    </a>
+    <nav class="liens" aria-label="Main">
+      <a href="../features/">Features</a>
+      <a href="../games/">Games</a>
+      <a href="../#tests">Tests</a>
+      <a href="../#guides">Guides</a>
+      <a href="../pricing/">Pricing</a>
+      <a href="../whats-new/" data-suivi>What's New</a>
+      <a class="bouton plein" href="../download/">Download</a>
+    </nav>
+    <a class="langue" href="../../diagnostic-saccades/" hreflang="fr" lang="fr">Français</a>
+    <details class="menu"><summary>Menu</summary><ul>
+<li class="choix-langue"><a class="langue" href="../../diagnostic-saccades/" hreflang="fr" lang="fr">Français</a></li>
+<li><a href="../">Home</a></li>
+<li class="part">ONYX</li>
+<li><a href="../download/">Download ONYX</a></li>
+<li><a href="../features/">All features</a></li>
+<li><a href="../pricing/">Detailed pricing</a></li>
+<li><a href="../whats-new/">What's New</a></li>
+<li><a href="../trust/">Security and trust</a></li>
+<li><a href="../help/">Help and troubleshooting</a></li>
+<li class="part">Features</li>
+<li><a href="../gaming-pc-diagnostics/">PC diagnosis</a></li>
+<li><a href="../game-mode/">Game Mode</a></li>
+<li><a href="../fps-counter/">FPS counter</a></li>
+<li><a href="../copilot/">Copilot</a></li>
+<li><a href="../gpu-overclocking/">Overclocking</a></li>
+<li><a href="../pc-temperatures/">Temperatures</a></li>
+<li><a href="../graphics-driver/">Graphics driver</a></li>
+<li><a href="../bios-guide/">BIOS guide</a></li>
+<li><a href="../clean-gaming-pc/">Clean up your PC</a></li>
+<li><a href="../game-drives/">Drives and games</a></li>
+<li><a href="../gaming-software/">Software for gaming</a></li>
+<li><a href="../crosshair-overlay/">On-screen crosshair</a></li>
+<li><a href="../game-color-filter/">Color filter</a></li>
+<li class="part">Free tools</li>
+<li><a href="../aim-trainer/">Aim training</a></li>
+<li><a href="../monitor-hz-test/">Monitor refresh rate test</a></li>
+<li><a href="../mouse-polling-rate-test/">Mouse test</a></li>
+<li><a href="../sensitivity-converter/">Convert your sensitivity</a></li>
+<li><a href="../cpu-or-gpu-bottleneck/">CPU or graphics card?</a></li>
+<li><a href="../windows-gaming-tweaks/">Verify a setting</a></li>
+<li><a href="../stutter-diagnosis/" aria-current="page">Stutter diagnosis</a></li>
+<li class="part">Games</li>
+<li><a href="../games/">Your games</a></li>
+<li><a href="../optimize-fortnite/">Optimize Fortnite</a></li>
+<li><a href="../optimize-valorant/">Optimize VALORANT</a></li>
+<li><a href="../optimize-counter-strike-2/">Optimize Counter-Strike 2</a></li>
+<li><a href="../optimize-warzone/">Optimize Warzone</a></li>
+<li><a href="../optimize-apex-legends/">Optimize Apex Legends</a></li>
+<li><a href="../optimize-rocket-league/">Optimize Rocket League</a></li>
+<li class="part">Guides</li>
+<li><a href="../optimize-windows-for-gaming/">Complete guide</a></li>
+<li><a href="../reduce-input-lag/">Reduce input lag</a></li>
+<li><a href="../gaming-power-plan/">Power plan</a></li>
+<li><a href="../hags-on-or-off/">HAGS</a></li>
+<li><a href="../core-isolation-gaming/">Core isolation</a></li>
+<li class="part">Comparisons</li>
+<li><a href="../best-windows-optimizers-for-gaming/">Comparison</a></li>
+<li><a href="../fpsdoctor-alternative/">ONYX or FPSDoctor</a></li>
+<li><a href="../razer-cortex-alternative/">ONYX or Razer Cortex</a></li>
+<li><a href="../process-lasso-alternative/">ONYX or Process Lasso</a></li>
+<li><a href="../hone-alternative/">ONYX or Hone</a></li>
+<li><a href="../winutil-alternative/">ONYX or WinUtil</a></li>
+<li class="part">Blog</li>
+<li><a href="../blog/">The blog</a></li>
+<li><a href="../how-to-measure-fps/">Measure your FPS</a></li>
+<li><a href="../fps-boost-claims/">The promised FPS gains</a></li>
+<li><a href="../useless-windows-tweaks/">Six useless settings</a></li>
+<li><a href="../windows-update-resets-settings/">Settings reverted by Windows</a></li>
+<li><a href="../windows-10-gaming/">Play on Windows 10</a></li>
+</ul></details>
+  </div>
+</div>
+
+<main id="contenu" class="page large pleine">
+  <header class="entete">
+    <nav class="fil" aria-label="Breadcrumb"><a href="../">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Stutter diagnosis</span></nav>
+    <h1 data-vue>My game stutters: where should I start?</h1>
+    <p class="court" data-vue style="--rang:1">When the stutter happens is the best clue. On the first run: shaders. After ten minutes: heat or memory. Only online: network. With crackling audio: a driver.</p>
+    <p class="date">Verified on <time datetime="2026-12-27">27 December 2026</time></p>
+  </header>
+
+  <div class="corps">
+<div class="outil" id="questions-saccades" hidden>
+  <fieldset><legend>When does it stutter?</legend><div class="rang">
+    <button class="puce" type="button" data-question="moment" data-reponse="premier">On the first visit to a location</button>
+    <button class="puce" type="button" data-question="moment" data-reponse="duree">After ten minutes of gameplay or more</button>
+    <button class="puce" type="button" data-question="moment" data-reponse="action">When there's a lot of action</button>
+    <button class="puce" type="button" data-question="moment" data-reponse="enligne">Online only</button>
+    <button class="puce" type="button" data-question="moment" data-reponse="hasard">Anytime</button></div></fieldset>
+  <fieldset><legend>Since when?</legend><div class="rang">
+    <button class="puce" type="button" data-question="depuis" data-reponse="pilote">Since an update</button>
+    <button class="puce" type="button" data-question="depuis" data-reponse="reglage">From settings or a script</button>
+    <button class="puce" type="button" data-question="depuis" data-reponse="unjeu">In one game</button>
+    <button class="puce" type="button" data-question="depuis" data-reponse="toujours">Always</button></div></fieldset>
+  <fieldset><legend>Another sign?</legend><div class="rang">
+    <button class="puce" type="button" data-question="signe" data-reponse="son">The audio crackles</button>
+    <button class="puce" type="button" data-question="signe" data-reponse="stable">The FPS counter stays stable</button>
+    <button class="puce" type="button" data-question="signe" data-reponse="ecrans">I have multiple monitors</button>
+    <button class="puce" type="button" data-question="signe" data-reponse="bruit">Fans go into overdrive</button>
+    <button class="puce" type="button" data-question="signe" data-reponse="fond">A recording or overlay is running</button></div></fieldset>
+  <p id="conclusion" aria-live="polite" style="margin-top:26px"></p>
+  <div class="rang"><button class="bouton" id="voir-pistes" type="button">See the leads</button> <button class="lien" id="recommencer" type="button" hidden>Retry</button></div>
+</div>
+
+<section id="pistes">
+<h2>The nine common causes</h2>
+<p class="doux" style="margin:12px 0 24px">These are suggestions, not a verdict: the ranking is based on your answers; nothing is measured on your PC. Try one thing at a time and check off what you've already tried.</p>
+<ol class="pistes">
+<li id="shaders" data-si="premier:4 unjeu:1 pilote:1"><p class="rangpiste"></p><h3>The game is preparing its shaders</h3>
+<p>The first time an effect is displayed, the driver may need to compile it. Epic says this can take 100 milliseconds or more: you'll see a hitch, once per effect.</p>
+<p><b>Try this:</b> let shader preparation finish in the menu, then replay the same section. If the stutter is gone the second time, that was it. It may return after a driver or game update.</p>
+<p class="source">Source: <a href="https://dev.epicgames.com/documentation/unreal-engine/avoiding-runtime-shader-compilation-in-unreal-engine" rel="noopener">Epic Games, shader compilation</a></p>
+<label class="coche"><input type="checkbox"><span>Already tried</span></label></li>
+<li id="chaleur" data-si="duree:3 bruit:3 action:1"><p class="rangpiste"></p><h3>The PC heats up and slows down</h3>
+<p>A CPU or graphics card that's too hot slows down to protect itself. Frames slow down after a few minutes, then come back when the PC cools down.</p>
+<p><b>Try this:</b> check temperatures while playing, clear dust from air intakes, and raise a laptop off the surface. Capping the frame rate also reduces heat.</p>
+<label class="coche"><input type="checkbox"><span>Already tried</span></label></li>
+<li id="memoire" data-si="duree:3 premier:1 unjeu:1 hasard:1"><p class="rangpiste"></p><h3>Memory is full</h3>
+<p>When system memory or graphics card memory runs out, the game has to fetch its data from elsewhere, and each round trip can be noticeable.</p>
+<p><b>Try this:</b> first lower texture quality by one notch. Close your browser, then check the Performance tab in Task Manager while playing.</p>
+<label class="coche"><input type="checkbox"><span>Already tried</span></label></li>
+<li id="processeur" data-si="action:4 toujours:1"><p class="rangpiste"></p><h3>The CPU is at its limit</h3>
+<p>Lots of players or objects on screen put most of the load on the CPU. Typical sign: lowering the resolution barely changes anything.</p>
+<p><b>Try this:</b> lower view distance, crowds, and shadows, then cap your frame rate at a value your PC can maintain everywhere. A lower but steady average feels better.</p>
+<label class="coche"><input type="checkbox"><span>Already tried</span></label></li>
+<li id="fond" data-si="fond:5 hasard:1"><p class="rangpiste"></p><h3>A recording or overlay is running in the background</h3>
+<p>Xbox acknowledges that background recording can reduce a game's performance. Chat and capture overlays add to the image in the same way.</p>
+<p><b>Try this:</b> turn off recording in Settings, Gaming, Captures, then disable overlays one at a time.</p>
+<p class="source">Source: <a href="https://support.xbox.com/en-US/help/games-apps/game-setup-and-play/adjust-capture-settings-windows-10" rel="noopener">Xbox, capture settings</a></p>
+<label class="coche"><input type="checkbox"><span>Already tried</span></label></li>
+<li id="reseau" data-si="enligne:5 stable:2"><p class="rangpiste"></p><h3>It's the connection, not the image</h3>
+<p>If characters teleport while the frame rate stays stable, the problem is with the network or server. No graphics setting will fix it.</p>
+<p><b>Try this:</b> use a wired connection instead of Wi-Fi, stop downloads in your home, and compare with another server or game.</p>
+<label class="coche"><input type="checkbox"><span>Already tried</span></label></li>
+<li id="pilote" data-si="son:5 hasard:2"><p class="rangpiste"></p><h3>A driver intermittently stalls the CPU</h3>
+<p>A network, audio, or device driver can hold a core for too long. Crackling audio at the same time the image freezes is the clearest sign.</p>
+<p><b>Try this:</b> update your network and audio drivers from your motherboard manufacturer's website, then unplug unnecessary USB devices. ONYX measures these delays and identifies the driver responsible, for free.</p>
+<label class="coche"><input type="checkbox"><span>Already tried</span></label></li>
+<li id="affichage" data-si="stable:3 ecrans:3"><p class="rangpiste"></p><h3>The monitor and game are out of sync</h3>
+<p>Without variable refresh rate, a game running at 90 FPS on a 144 Hz monitor looks uneven even if its counter is stable. With multiple monitors, a Windows display issue can also cause flickering.</p>
+<p><b>Try this:</b> enable G-SYNC or FreeSync, then set an appropriate <a href="../reduce-input-lag/#calcul-du-plafond">frame rate cap</a>. If you have multiple monitors, try with only one connected. If that helps, read the verdict on <a href="../windows-gaming-tweaks/#mpo_off">MPO</a>.</p>
+<label class="coche"><input type="checkbox"><span>Already tried</span></label></li>
+<li id="changement" data-si="reglage:5 pilote:4 unjeu:1"><p class="rangpiste"></p><h3>A recent update or setting</h3>
+<p>If everything was fine before, whatever changed is the first suspect: graphics driver, Windows, game, or optimization script.</p>
+<p><b>Try this:</b> roll back to the previous graphics driver. If you ran a script, check its settings with <a href="../windows-gaming-tweaks/">the checker</a> and first restore any that could cause problems.</p>
+<label class="coche"><input type="checkbox"><span>Already tried</span></label></li>
+</ol>
+</section>
+
+<h2>Nothing worked?</h2>
+<p>Note the exact moment it stutters and what else is running. Try another game: if the issue only happens in one game, look at that game and its latest updates. If all games are affected, ONYX can record a session and show slow frames along with what was happening around them. Diagnostics and measurements are free.</p>
+<p><a class="bouton plein" href="../download/">Download ONYX</a></p>
+  </div>
+</main>
+
+<section class="suite" aria-labelledby="suite">
+  <div class="large">
+    <h2 id="suite">Read next</h2>
+    <ul>
+<li><a href="../optimize-windows-for-gaming/"><b>Complete guide</b><span>Ten steps in the right order for smoother gaming on Windows 10 and 11, with the source for each and a list of settings to leave alone.</span></a></li>
+<li><a href="../reduce-input-lag/"><b>Reduce input lag</b><span>Reduce input lag on PC: monitor refresh rate, FPS cap, Reflex, 1000 Hz mouse. Calculate your cap and avoid settings with no demonstrated effect.</span></a></li>
+<li><a href="../hags-on-or-off/"><b>HAGS</b><span>HAGS, or hardware-accelerated GPU scheduling: required for DLSS Frame Generation, nearly neutral otherwise. When to enable it and where to find it.</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="large">
+    <span>© ONYX</span>
+    <div>
+      <nav class="plan" aria-label="All pages">
+<div class="groupe"><p>ONYX</p><ul>
+<li><a href="../download/">Download ONYX</a></li>
+<li><a href="../features/">All features</a></li>
+<li><a href="../pricing/">Detailed pricing</a></li>
+<li><a href="../whats-new/">What's New</a></li>
+<li><a href="../trust/">Security and trust</a></li>
+<li><a href="../help/">Help and troubleshooting</a></li>
+</ul></div>
+<div class="groupe"><p>Features</p><ul>
+<li><a href="../gaming-pc-diagnostics/">PC diagnosis</a></li>
+<li><a href="../game-mode/">Game Mode</a></li>
+<li><a href="../fps-counter/">FPS counter</a></li>
+<li><a href="../copilot/">Copilot</a></li>
+<li><a href="../gpu-overclocking/">Overclocking</a></li>
+<li><a href="../pc-temperatures/">Temperatures</a></li>
+<li><a href="../graphics-driver/">Graphics driver</a></li>
+<li><a href="../bios-guide/">BIOS guide</a></li>
+<li><a href="../clean-gaming-pc/">Clean up your PC</a></li>
+<li><a href="../game-drives/">Drives and games</a></li>
+<li><a href="../gaming-software/">Software for gaming</a></li>
+<li><a href="../crosshair-overlay/">On-screen crosshair</a></li>
+<li><a href="../game-color-filter/">Color filter</a></li>
+</ul></div>
+<div class="groupe"><p>Free tools</p><ul>
+<li><a href="../aim-trainer/">Aim training</a></li>
+<li><a href="../monitor-hz-test/">Monitor refresh rate test</a></li>
+<li><a href="../mouse-polling-rate-test/">Mouse test</a></li>
+<li><a href="../sensitivity-converter/">Convert your sensitivity</a></li>
+<li><a href="../cpu-or-gpu-bottleneck/">CPU or graphics card?</a></li>
+<li><a href="../windows-gaming-tweaks/">Verify a setting</a></li>
+<li><a href="../stutter-diagnosis/" aria-current="page">Stutter diagnosis</a></li>
+</ul></div>
+<div class="groupe"><p>Games</p><ul>
+<li><a href="../games/">Your games</a></li>
+<li><a href="../optimize-fortnite/">Optimize Fortnite</a></li>
+<li><a href="../optimize-valorant/">Optimize VALORANT</a></li>
+<li><a href="../optimize-counter-strike-2/">Optimize Counter-Strike 2</a></li>
+<li><a href="../optimize-warzone/">Optimize Warzone</a></li>
+<li><a href="../optimize-apex-legends/">Optimize Apex Legends</a></li>
+<li><a href="../optimize-rocket-league/">Optimize Rocket League</a></li>
+</ul></div>
+<div class="groupe"><p>Guides</p><ul>
+<li><a href="../optimize-windows-for-gaming/">Complete guide</a></li>
+<li><a href="../reduce-input-lag/">Reduce input lag</a></li>
+<li><a href="../gaming-power-plan/">Power plan</a></li>
+<li><a href="../hags-on-or-off/">HAGS</a></li>
+<li><a href="../core-isolation-gaming/">Core isolation</a></li>
+</ul></div>
+<div class="groupe"><p>Comparisons</p><ul>
+<li><a href="../best-windows-optimizers-for-gaming/">Comparison</a></li>
+<li><a href="../fpsdoctor-alternative/">ONYX or FPSDoctor</a></li>
+<li><a href="../razer-cortex-alternative/">ONYX or Razer Cortex</a></li>
+<li><a href="../process-lasso-alternative/">ONYX or Process Lasso</a></li>
+<li><a href="../hone-alternative/">ONYX or Hone</a></li>
+<li><a href="../winutil-alternative/">ONYX or WinUtil</a></li>
+</ul></div>
+<div class="groupe"><p>Blog</p><ul>
+<li><a href="../blog/">The blog</a></li>
+<li><a href="../how-to-measure-fps/">Measure your FPS</a></li>
+<li><a href="../fps-boost-claims/">The promised FPS gains</a></li>
+<li><a href="../useless-windows-tweaks/">Six useless settings</a></li>
+<li><a href="../windows-update-resets-settings/">Settings reverted by Windows</a></li>
+<li><a href="../windows-10-gaming/">Play on Windows 10</a></li>
+</ul></div>
+      </nav>
+      <p><a href="../flux.xml">RSS feed</a> <a href="https://github.com/destingood/onyx-releases/releases" rel="noopener">All versions</a></p>
+      <p>Independent software, not affiliated with Microsoft, NVIDIA, AMD, or Intel. Anything you check on this site stays in your browser.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
