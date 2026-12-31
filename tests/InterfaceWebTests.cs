@@ -166,6 +166,9 @@ namespace BTOptimizer.Tests
             Banc.Verifie("l'interface n'écrit jamais le registre", false, m.Contains("Registry.") || m.Contains("Sys.Set"));
             Banc.Verifie("aucun autre site que la page d'ONYX", true, m.Contains("NavigationStarting") && m.Contains("NewWindowRequested"));
             Banc.Verifie("rapports de plantage non envoyés", true, m.Contains("IsCustomCrashReportingEnabled = true"));
+            // Vu en 16.30 : ONYX élevé dans Program Files, WebView2 non élevé ne pouvait pas y écrire et la page ne s'ouvrait jamais.
+            Banc.Verifie("données de WebView2 hors du dossier d'ONYX", false, m.Contains("AppPaths.File(\"bt-interface\")"));
+            Banc.Verifie("données de WebView2 chez l'utilisateur de la session", true, m.Contains("CreateAsync(null, DossierWebView2(), o)"));
             Banc.Verifie("sans WebView2, l'interface classique s'ouvre", true, m.Contains("RevientAuClassique("));
         }
 

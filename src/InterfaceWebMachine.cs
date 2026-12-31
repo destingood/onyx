@@ -58,6 +58,48 @@ namespace BTOptimizer
             catch (Exception) { return false; }   // WebView2 absent : l'interface classique suffit
         }
 
+        // ------------------------------------------------------------------ données de WebView2
+        [DllImport("user32.dll")] private static extern IntPtr GetShellWindow();
+        [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+        [DllImport("kernel32.dll")] private static extern IntPtr OpenProcess(uint acces, bool herite, uint pid);
+        [DllImport("kernel32.dll")] private static extern bool CloseHandle(IntPtr h);
+        [DllImport("advapi32.dll")] private static extern bool OpenProcessToken(IntPtr processus, uint acces, out IntPtr jeton);
+        [DllImport("shell32.dll")] private static extern int SHGetKnownFolderPath([MarshalAs(UnmanagedType.LPStruct)] Guid id, uint options, IntPtr jeton, out IntPtr chemin);
+        private static readonly Guid LocalAppData = new Guid("F1B32785-6FBA-4FCF-9D55-7B8E7F157091");
+
+        /// <summary>
+        /// ONYX tourne en administrateur, mais WebView2 lance toujours ses processus avec les droits ordinaires de l'utilisateur de la
+        /// session (MicrosoftEdge/WebView2Feedback, demandes 932 et 5873). Dans Program Files, ou dans le profil d'un autre compte
+        /// administrateur, il ne peut rien écrire et la page ne s'ouvre pas : ses données vont donc dans le profil de cet utilisateur.
+        /// </summary>
+        private static string DossierWebView2()
+        {
+            string local = LocalDeLaSession() ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string d = Path.Combine(local, "ONYX", "bt-interface");
+            Directory.CreateDirectory(d);
+            return d;
+        }
+
+        /// <summary>AppData\Local du compte qui a ouvert le bureau, lu sur l'Explorateur ; null si illisible.</summary>
+        private static string LocalDeLaSession()
+        {
+            IntPtr processus = IntPtr.Zero, jeton = IntPtr.Zero, chemin = IntPtr.Zero;
+            try
+            {
+                uint pid;
+                if (GetWindowThreadProcessId(GetShellWindow(), out pid) == 0) return null;
+                processus = OpenProcess(0x1000, false, pid);                                        // PROCESS_QUERY_LIMITED_INFORMATION
+                if (processus == IntPtr.Zero || !OpenProcessToken(processus, 0x000C, out jeton)) return null;   // TOKEN_QUERY | TOKEN_IMPERSONATE
+                return SHGetKnownFolderPath(LocalAppData, 0, jeton, out chemin) == 0 ? Marshal.PtrToStringUni(chemin) : null;
+            }
+            finally
+            {
+                Marshal.FreeCoTaskMem(chemin);
+                if (jeton != IntPtr.Zero) CloseHandle(jeton);
+                if (processus != IntPtr.Zero) CloseHandle(processus);
+            }
+        }
+
         // ------------------------------------------------------------------ vie de la page web
         /// <summary>Faux : l'appelant ouvre l'interface classique.</summary>
         private bool DemarreInterfaceWeb()
@@ -93,7 +135,7 @@ namespace BTOptimizer
                 {
                     // Réseau d'arrière-plan coupé et rapports de plantage gardés ici : rien ne sort du PC sans un clic.
                     var o = new CoreWebView2EnvironmentOptions("--disable-background-networking --disable-component-update") { IsCustomCrashReportingEnabled = true };
-                    _webEnv = await CoreWebView2Environment.CreateAsync(null, AppPaths.File("bt-interface"), o);
+                    _webEnv = await CoreWebView2Environment.CreateAsync(null, DossierWebView2(), o);
                 }
                 if (_web != web) return;   // refermée pendant l'attente
                 await web.EnsureCoreWebView2Async(_webEnv);

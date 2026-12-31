@@ -5,6 +5,9 @@
 <atom:link href="https://onyx-optimiseur.pages.dev/flux.xml" rel="self" type="application/rss+xml"/>
 <description>Chaque nouvelle version d'ONYX, et ce qu'elle change pour toi.</description>
 <language>fr</language>
+<item><title>ONYX 16.31 : correctif de la nouvelle interface</title><link>https://onyx-optimiseur.pages.dev/nouveautes/#v16-31</link><guid isPermaLink="false">onyx-16.31</guid><pubDate>Thu, 31 Dec 2026 12:00:00 GMT</pubDate><description>&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Correctif pour la nouvelle interface.&lt;/strong&gt; Avec ONYX install&amp;#233; dans Program Files, la 16.30 revenait toujours &amp;#224; l'interface classique : le moteur d'Edge n'avait pas le droit d'&amp;#233;crire dans ce dossier. Ses donn&amp;#233;es vont maintenant dans ton profil Windows.&lt;/li&gt;
+&lt;/ul&gt;</description></item>
 <item><title>ONYX 16.30 : ton QG de joueur</title><link>https://onyx-optimiseur.pages.dev/nouveautes/#v16-30</link><guid isPermaLink="false">onyx-16.30</guid><pubDate>Thu, 31 Dec 2026 12:00:00 GMT</pubDate><description>&lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;Une nouvelle interface&lt;/strong&gt;, aux couleurs d'ONYX : menu rang&amp;#233; par besoin (Optimiser, Jouer, Mesurer, Explorer), plan d'action sur l'accueil et mesures en direct. Chaque bouton passe par le m&amp;#234;me moteur qu'avant : relecture apr&amp;#232;s &amp;#233;criture, sauvegarde et &amp;#171; R&amp;#233;tablir &amp;#187;.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Ctrl + K&lt;/strong&gt; : tape quelques lettres pour ouvrir une page, un outil ou une action.&lt;/li&gt;
@@ -163,12 +166,5 @@
 &lt;li&gt;Ce que toi seul peux faire est &amp;#233;crit en clair : mot de passe Sunshine, code de Moonlight, connexion &amp;#224; Heroic ou Prism Launcher.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Installer ou d&amp;#233;sinstaller se termine par un bilan&lt;/strong&gt; : ce qui a r&amp;#233;ussi, ce qui a &amp;#233;chou&amp;#233; et pourquoi. Avant, un &amp;#233;chec passait inaper&amp;#231;u.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;&amp;#171; Ouvrir &amp;#187; retrouve maintenant Yazi, Krokiet, GlazeWM et PresentMon.&lt;/strong&gt; ONYX les disait introuvables.&lt;/li&gt;
-&lt;/ul&gt;</description></item>
-<item><title>ONYX 16.19 : Biblioth&#232;ques &amp; applis rang&#233;es</title><link>https://onyx-optimiseur.pages.dev/nouveautes/#v16-19</link><guid isPermaLink="false">onyx-16.19</guid><pubDate>Fri, 25 Dec 2026 12:00:00 GMT</pubDate><description>&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;La fen&amp;#234;tre &amp;#171; Biblioth&amp;#232;ques &amp;amp; applis &amp;#187; est rang&amp;#233;e par cat&amp;#233;gories&lt;/strong&gt; : Pour lancer les jeux, Lanceurs de jeux, FPS et r&amp;#233;glages, Surveillance et tests, Vocal, clips et streaming, Fichiers et disque, Confort Windows. Deux vues de plus : &amp;#171; D&amp;#233;j&amp;#224; install&amp;#233;s &amp;#187; et &amp;#171; Tout &amp;#187;.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Recherche&lt;/strong&gt; dans les noms et les descriptions, avec ou sans accents.&lt;/li&gt;
-&lt;li&gt;L'&amp;#233;tat se lit d'un coup d'œil (install&amp;#233;, manquant, conseill&amp;#233;) et les biblioth&amp;#232;ques manquantes passent en t&amp;#234;te.&lt;/li&gt;
-&lt;li&gt;Ce que tu coches reste coch&amp;#233; quand tu changes de cat&amp;#233;gorie, et le bouton d'installation affiche le total.&lt;/li&gt;
-&lt;li&gt;Nouveau bouton &amp;#171; Ouvrir &amp;#187; pour lancer un outil d&amp;#233;j&amp;#224; install&amp;#233;.&lt;/li&gt;
 &lt;/ul&gt;</description></item>
 </channel></rss>

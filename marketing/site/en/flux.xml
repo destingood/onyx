@@ -5,6 +5,9 @@
 <atom:link href="https://onyx-optimiseur.pages.dev/en/flux.xml" rel="self" type="application/rss+xml"/>
 <description>Every new version of ONYX, and what it changes for you.</description>
 <language>en</language>
+<item><title>ONYX 16.31: new interface fix</title><link>https://onyx-optimiseur.pages.dev/en/whats-new/#v16-31</link><guid isPermaLink="false">onyx-16.31</guid><pubDate>Thu, 31 Dec 2026 12:00:00 GMT</pubDate><description>&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;A fix for the new interface.&lt;/strong&gt; With ONYX installed in Program Files, 16.30 always went back to the classic interface: Edge's engine was not allowed to write to that folder. Its data now goes into your Windows profile.&lt;/li&gt;
+&lt;/ul&gt;</description></item>
 <item><title>ONYX 16.30: your gaming HQ</title><link>https://onyx-optimiseur.pages.dev/en/whats-new/#v16-30</link><guid isPermaLink="false">onyx-16.30</guid><pubDate>Thu, 31 Dec 2026 12:00:00 GMT</pubDate><description>&lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;A new interface&lt;/strong&gt; in ONYX colors: a menu sorted by need (Optimize, Play, Measure, Explore), an action plan on the home page and live measurements. Every button goes through the same engine as before: read back after writing, backup and “Restore”.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Ctrl + K&lt;/strong&gt;: type a few letters to open a page, a tool or an action.&lt;/li&gt;
@@ -163,12 +166,5 @@
 &lt;li&gt;Anything only you can do is clearly marked: Sunshine password, Moonlight code, sign-in to Heroic or Prism Launcher.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Installing or uninstalling now ends with a report&lt;/strong&gt;: what succeeded, what failed, and why. Before, failures could go unnoticed.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;"Open" now finds Yazi, Krokiet, GlazeWM, and PresentMon.&lt;/strong&gt; ONYX used to say they couldn't be found.&lt;/li&gt;
-&lt;/ul&gt;</description></item>
-<item><title>ONYX 16.19: Libraries &amp;amp; apps organized</title><link>https://onyx-optimiseur.pages.dev/en/whats-new/#v16-19</link><guid isPermaLink="false">onyx-16.19</guid><pubDate>Fri, 25 Dec 2026 12:00:00 GMT</pubDate><description>&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;The "Libraries &amp;amp; apps" window is organized by category&lt;/strong&gt;: Launch games, Game launchers, FPS and settings, Monitoring and testing, Voice, clips and streaming, Files and disk, Windows comfort. Two more views: "Already installed" and "All".&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Search&lt;/strong&gt; names and descriptions, with or without accents.&lt;/li&gt;
-&lt;li&gt;Status is easy to check at a glance (installed, missing, recommended), and missing libraries move to the top.&lt;/li&gt;
-&lt;li&gt;Your selections stay checked when you switch categories, and the install button shows the total.&lt;/li&gt;
-&lt;li&gt;New "Open" button to launch an already installed tool.&lt;/li&gt;
 &lt;/ul&gt;</description></item>
 </channel></rss>

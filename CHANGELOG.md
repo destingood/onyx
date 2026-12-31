@@ -5,6 +5,11 @@ celles qui ne le garantissent pas sont signalées (voir plus bas). Aucune n'util
 d'injection (compatible anticheat), et rien n'est modifié sans ton action. Les versions suivent
 l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche automatiquement.
 
+## v16.31 — correctif de la nouvelle interface
+
+- **Correctif pour la nouvelle interface.** Avec ONYX installé dans Program Files, la 16.30 revenait toujours à l'interface classique : le
+  moteur d'Edge n'avait pas le droit d'écrire dans ce dossier. Ses données vont maintenant dans ton profil Windows.
+
 ## v16.30 — ton QG de joueur
 
 - **Une nouvelle interface**, aux couleurs d'ONYX : menu rangé par besoin (Optimiser, Jouer, Mesurer, Explorer), plan d'action sur l'accueil et

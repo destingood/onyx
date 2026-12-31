@@ -2861,3 +2861,8 @@ Les messages de niveau et ce bilan se coupent dans la fenêtre « Notifications 
 ONYX 16.30 : ton QG de joueur	ONYX 16.30: your gaming HQ
 Télécharge ONYX 16.30 pour Windows 10 et 11, 64 bits. Gratuit, sans compte à créer. Installation pas à pas et vérification du fichier avant de l'ouvrir.	Download ONYX 16.30 for Windows 10 and 11, 64-bit. Free, no account needed. Step-by-step installation, and how to check the file before opening it.
 Version 16.30	Version 16.30
+16.31 : correctif de la nouvelle interface	16.31: new interface fix
+<1>Correctif pour la nouvelle interface.</1> Avec ONYX installé dans Program Files, la 16.30 revenait toujours à l'interface classique : le moteur d'Edge n'avait pas le droit d'écrire dans ce dossier. Ses données vont maintenant dans ton profil Windows.	<1>A fix for the new interface.</1> With ONYX installed in Program Files, 16.30 always went back to the classic interface: Edge's engine was not allowed to write to that folder. Its data now goes into your Windows profile.
+ONYX 16.31 : correctif de la nouvelle interface	ONYX 16.31: new interface fix
+Télécharge ONYX 16.31 pour Windows 10 et 11, 64 bits. Gratuit, sans compte à créer. Installation pas à pas et vérification du fichier avant de l'ouvrir.	Download ONYX 16.31 for Windows 10 and 11, 64-bit. Free, no account needed. Step-by-step installation, and how to check the file before opening it.
+Version 16.31	Version 16.31
