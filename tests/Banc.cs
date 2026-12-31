@@ -33,6 +33,8 @@ namespace BTOptimizer.Tests
             }
         }
 
+        public static void Egal(string quoi, int attendu, int obtenu) { Egal(quoi, attendu.ToString(), obtenu.ToString()); }
+
         public static void Egal(string quoi, string attendu, string obtenu)
         {
             if (string.Equals(attendu, obtenu, StringComparison.Ordinal))
@@ -219,6 +221,10 @@ namespace BTOptimizer.Tests
             SupportWindowsTests.Tout();
             ApplisWindowsTests.Tout();
             GardeMaterielTests.Tout();
+            ProgressionTests.Tout();
+            InterfaceWebTests.Tout();
+            MonAnneeTests.Tout();
+            BilanAutoTests.Tout();
             return Banc.Bilan();
         }
     }

@@ -129,6 +129,7 @@ namespace BTOptimizer
             d["page-ouverture"] = Deroule(ChoisitPageOuverture);
             d["raccourcis"] = Ouvre(() => new RaccourcisForm(this));
             d["notifications"] = Ouvre(() => new NotificationsForm());
+            d["interface"] = Regle(() => InterfaceWebChoisie, ChoisitInterface);
             d["animations"] = Regle(() => AnimSettings.UserEnabled, v => AnimSettings.UserEnabled = v);
             d["maj"] = Fait(() => ShowUpdateCheck());
             d["maj-auto"] = Regle(() => Updater.Auto, EcritMajAuto);

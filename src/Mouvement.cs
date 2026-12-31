@@ -4,7 +4,8 @@ namespace BTOptimizer
 {
     /// <summary>
     /// Vocabulaire du mouvement dans ONYX : une durée par usage, jamais un nombre écrit dans un écran (vérifié par MouvementTests).
-    /// Un mouvement répond à un geste ou montre un changement ; il ne décore pas.
+    /// Un mouvement répond à un geste ou montre un changement ; il ne décore pas. Seuls l'accueil et « Mon année » ont une
+    /// mise en scène (Compteur, Fete) : jouée une fois, jamais en boucle, et rien n'attend sa fin.
     /// </summary>
     internal static class Mouvement
     {
@@ -18,11 +19,23 @@ namespace BTOptimizer
         public const int Valeur = 450;
         /// <summary>Un objet entier qui change de place.</summary>
         public const int Camera = 560;
+        /// <summary>Les cartes de l'accueil qui se posent, à la première ouverture.</summary>
+        public const int Entree = 600;
+        /// <summary>Une barre d'XP ou un grand chiffre qu'on regarde monter.</summary>
+        public const int Compteur = 900;
+        /// <summary>Passage de niveau.</summary>
+        public const int Fete = 1400;
 
         /// <summary>Vrai s'il faut animer. effets : effets visuels de Windows ; animations : « Effets d'animation » (Accessibilité).</summary>
         public static bool Actif(bool choix, bool effets, bool animations, bool enJeu)
         {
             return choix && effets && animations && !enJeu;
+        }
+
+        /// <summary>Valeur entière à la part p (0..1) du trajet. Départ et arrivée exacts, jamais au-delà.</summary>
+        public static int Entre(int de, int vers, float p)
+        {
+            return p <= 0f ? de : p >= 1f ? vers : (int)Math.Round(de + (vers - de) * p);
         }
 
         // Un écran à 500 Hz rafraîchit toutes les 2 ms : au-delà de 144 images par seconde, dessiner plus ne se voit pas et se paie.

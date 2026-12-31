@@ -22,6 +22,7 @@ namespace BTOptimizer
         private List<int> _history = new List<int>();
         private bool _busy, _recordHistory = true;
         private int _score = -1, _filter;
+        private readonly Glissade _jauge;   // part du score déjà montrée par l'anneau
         private string _message = "Lance un bilan pour examiner ton PC.", _evolution = "";
         private DateTime _completed;
         private static readonly Color Accent = FpsUi.Gold, Warn = FpsUi.Warn, Bad = FpsUi.Err;
@@ -35,6 +36,7 @@ namespace BTOptimizer
             StartPosition = FormStartPosition.CenterParent; MinimizeBox = false;
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+            _jauge = new Glissade(_gauge.Invalidate);
             _gauge.Paint += PaintGauge; _summary.Paint += PaintSummary;
             Controls.Add(_gauge); Controls.Add(_summary);
             string[] labels = { "Tous les contrôles", "À examiner", "Conformes" };
@@ -108,8 +110,8 @@ namespace BTOptimizer
             {
                 try
                 {
-                    int score; var findings = Compute(out score);
-                    try { BeginInvoke((Action)(() => { if (IsDisposed) return; _score = score; Render(findings); })); } catch { }
+                    int score; var findings = Compute(_log, true, out score);
+                    try { BeginInvoke((Action)(() => { if (IsDisposed) return; _score = score; Render(findings); _jauge.Pose(0f); _jauge.Vers(1f, Mouvement.Valeur); })); } catch { }
                 }
                 catch (Exception ex)
                 {
@@ -133,8 +135,8 @@ namespace BTOptimizer
             OnyxDesign.Text(g, "SCORE INDICATIF", FpsUi.Small, FpsUi.Dim, new Rectangle(20, 16, 200, 22));
             var ring = new Rectangle(68, 46, 100, 100);
             using (var pen = new Pen(FpsUi.Border, 6)) g.DrawArc(pen, ring, 135, 270);
-            if (_score > 0) using (var pen = new Pen(ScoreColor, 6) { StartCap = LineCap.Round, EndCap = LineCap.Round }) g.DrawArc(pen, ring, 135, 270f * _score / 100);
-            TextRenderer.DrawText(g, _score < 0 ? "—" : _score.ToString(), OnyxDesign.Number, new Rectangle(68, 69, 100, 44), ScoreColor, TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPadding);
+            if (_score > 0) using (var pen = new Pen(ScoreColor, 6) { StartCap = LineCap.Round, EndCap = LineCap.Round }) g.DrawArc(pen, ring, 135, 270f * _score * _jauge.Valeur / 100);
+            TextRenderer.DrawText(g, _score < 0 ? "—" : Mouvement.Entre(0, _score, _jauge.Valeur).ToString(), OnyxDesign.Number, new Rectangle(68, 69, 100, 44), ScoreColor, TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPadding);
             TextRenderer.DrawText(g, "/ 100", FpsUi.Small, new Rectangle(68, 116, 100, 22), FpsUi.Dim, TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPadding);
             TextRenderer.DrawText(g, Grade, FpsUi.H3, new Rectangle(10, 160, 216, 24), FpsUi.Ink, TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPadding);
         }
@@ -185,7 +187,7 @@ namespace BTOptimizer
             var previous = LoadHistory();
             int delta = previous.Count > 0 ? _score - previous[previous.Count - 1] : 0;
             _evolution = previous.Count == 0 ? "Premier bilan" : delta == 0 ? "Stable depuis le dernier bilan" : (delta > 0 ? "+" : "") + delta + " points depuis le dernier bilan";
-            if (_recordHistory) SaveHistory(_score);
+            if (_recordHistory) { SaveHistory(_score); ProgressionMachine.Note(Progression.Bilan); }
             _history = new List<int>(previous) { _score };
             foreach (var finding in findings)
             {
@@ -237,7 +239,28 @@ namespace BTOptimizer
         }
         internal void PreviewFilter(int filter) { _filters[filter].PerformClick(); }
 #endif
-        private List<Finding> Compute(out int score)
+        /// <summary>Le bilan le plus récent, fait à la main ou tout seul ; null si aucun. Fil de fond.</summary>
+        internal static BilanAuto.Releve DernierBilan()
+        {
+            BilanAuto.Releve auto = RendezVous.DernierBilan(), main = null;
+            string p = AppPaths.File("bt-health-history.txt");
+            if (File.Exists(p))
+                foreach (string ligne in File.ReadAllLines(p))
+                {
+                    BilanAuto.Releve r = BilanAuto.Lit(ligne.Trim().Replace('\t', '|') + "|0");
+                    if (r != null) main = r;
+                }
+            return main == null || (auto != null && auto.Quand > main.Quand) ? auto : main;
+        }
+
+        /// <summary>Bilan sans fenêtre ni réseau, pour le passage hebdomadaire. Fil de fond.</summary>
+        internal static BilanAuto.Releve Passage(DateTime maintenant)
+        {
+            int score; List<Finding> l = Compute(null, false, out score);
+            return new BilanAuto.Releve { Quand = maintenant, Note = score, Graves = l.Count(f => f.Severity == 2) };
+        }
+
+        private static List<Finding> Compute(Action<string, int> log, bool reseau, out int score)
         {
             var f = new List<Finding>();
             int s = 100;
@@ -245,25 +268,25 @@ namespace BTOptimizer
             // 1. Crashs & pilote GPU (14 j)
             int nvl = CrashScan.GpuDriverErrors(14);
             int bsod = CrashScan.Bsod(14), whea = CrashScan.Whea(14), hard = CrashScan.HardResets(14);
-            if (nvl > 0) { s -= 15; f.Add(New(2, "Pilote GPU : " + (nvl >= 200 ? "200+" : nvl.ToString()) + " erreur(s) en 14 j — piste n°1 des crashs de jeux", () => new StabilityForm(_log))); }
-            if (bsod > 0 || whea > 0 || hard > 0) { s -= 15; f.Add(New(2, "Signes matériels : " + bsod + " écran(s) bleu(s), " + whea + " WHEA, " + hard + " coupure(s) brute(s)", () => new StabilityForm(_log))); }
-            if (nvl == 0 && bsod == 0 && whea == 0 && hard == 0) f.Add(New(0, "Stabilité : aucun crash ni signe matériel sur 14 jours", () => new StabilityForm(_log)));
+            if (nvl > 0) { s -= 15; f.Add(New(2, "Pilote GPU : " + (nvl >= 200 ? "200+" : nvl.ToString()) + " erreur(s) en 14 j — piste n°1 des crashs de jeux", () => new StabilityForm(log))); }
+            if (bsod > 0 || whea > 0 || hard > 0) { s -= 15; f.Add(New(2, "Signes matériels : " + bsod + " écran(s) bleu(s), " + whea + " WHEA, " + hard + " coupure(s) brute(s)", () => new StabilityForm(log))); }
+            if (nvl == 0 && bsod == 0 && whea == 0 && hard == 0) f.Add(New(0, "Stabilité : aucun crash ni signe matériel sur 14 jours", () => new StabilityForm(log)));
 
             // 2. Réglages néfastes
             int bad = 0; try { foreach (Checkup.Item it in Checkup.Analyze()) if (it.Problem) bad++; } catch { }
-            if (bad > 0) { s -= Math.Min(25, bad * 10); f.Add(New(2, bad + " réglage(s) néfaste(s) d'un ancien optimiseur (à annuler)", () => new CheckupForm(_log))); }
-            else f.Add(New(0, "Aucun réglage néfaste laissé par un autre outil", () => new CheckupForm(_log)));
+            if (bad > 0) { s -= Math.Min(25, bad * 10); f.Add(New(2, bad + " réglage(s) néfaste(s) d'un ancien optimiseur (à annuler)", () => new CheckupForm(log))); }
+            else f.Add(New(0, "Aucun réglage néfaste laissé par un autre outil", () => new CheckupForm(log)));
 
             // 3. Boutiques / crashs (causes logicielles)
             int shop = 0; try { foreach (ShopFix.Item it in ShopFix.Analyze()) if (it.Problem) shop++; } catch { }
-            if (shop > 0) { s -= Math.Min(12, shop * 3); f.Add(New(1, shop + " cause(s) possible(s) de boutiques infinies / crashs (HAGS, services, OC...)", () => new ShopFixForm(_log))); }
-            else f.Add(New(0, "Boutiques & lancement des jeux : rien à signaler", () => new ShopFixForm(_log)));
+            if (shop > 0) { s -= Math.Min(12, shop * 3); f.Add(New(1, shop + " cause(s) possible(s) de boutiques infinies / crashs (HAGS, services, OC...)", () => new ShopFixForm(log))); }
+            else f.Add(New(0, "Boutiques & lancement des jeux : rien à signaler", () => new ShopFixForm(log)));
 
             // 4. Bibliothèques de jeu essentielles manquantes
             int libMissing = 0;
             try { foreach (LibScan.LibItem it in LibScan.Items()) { if (!it.Essential) continue; bool ok; try { ok = it.Installed(); } catch { ok = false; } if (!ok) libMissing++; } } catch { }
-            if (libMissing > 0) { s -= Math.Min(12, libMissing * 4); f.Add(New(1, Lexique.Compte(libMissing, "bibliothèque manquante") + " (vcruntime, DirectX...) — jeux qui refusent de démarrer", () => new LibsForm(_log))); }
-            else f.Add(New(0, "Bibliothèques de jeu essentielles : toutes présentes", () => new LibsForm(_log)));
+            if (libMissing > 0) { s -= Math.Min(12, libMissing * 4); f.Add(New(1, Lexique.Compte(libMissing, "bibliothèque manquante") + " (vcruntime, DirectX...) — jeux qui refusent de démarrer", () => new LibsForm(log))); }
+            else f.Add(New(0, "Bibliothèques de jeu essentielles : toutes présentes", () => new LibsForm(log)));
 
             // 5. Espace disque système
             bool lowDisk = false; string diskDetail = "";
@@ -275,8 +298,8 @@ namespace BTOptimizer
                 if (pct < 8 || freeGB < 15) { lowDisk = true; diskDetail = sys.Name + " " + freeGB.ToString("0") + " Go libres (" + pct.ToString("0") + " %)"; }
             }
             catch { }
-            if (lowDisk) { s -= 10; f.Add(New(1, "Disque système presque plein : " + diskDetail + " — Windows ralentit", () => new DiskForm(_log))); }
-            else f.Add(New(0, "Espace disque système : suffisant", () => new DiskForm(_log)));
+            if (lowDisk) { s -= 10; f.Add(New(1, "Disque système presque plein : " + diskDetail + " — Windows ralentit", () => new DiskForm(log))); }
+            else f.Add(New(0, "Espace disque système : suffisant", () => new DiskForm(log)));
 
             // 5b. Santé S.M.A.R.T. des disques (natif, sans pilote noyau) : un disque en fin de
             //     vie est un RISQUE DE PERTE DE DONNÉES — la pénalité la plus lourde du bilan.
@@ -284,8 +307,8 @@ namespace BTOptimizer
             {
                 string diskBad;
                 int badDisks = DiskForm.UnhealthyDisks(out diskBad);
-                if (badDisks > 0) { s -= 25; f.Add(New(2, "Disque en fin de vie (S.M.A.R.T. : " + diskBad + ") — SAUVEGARDE tes données et remplace-le", () => new DiskForm(_log))); }
-                else f.Add(New(0, "Santé S.M.A.R.T. des disques : tous sains", () => new DiskForm(_log)));
+                if (badDisks > 0) { s -= 25; f.Add(New(2, "Disque en fin de vie (S.M.A.R.T. : " + diskBad + ") — SAUVEGARDE tes données et remplace-le", () => new DiskForm(log))); }
+                else f.Add(New(0, "Santé S.M.A.R.T. des disques : tous sains", () => new DiskForm(log)));
             }
             catch { }
 
@@ -299,18 +322,22 @@ namespace BTOptimizer
                     s -= 8;
                     DisplayInfo.DisplayMode m0 = below[0];
                     f.Add(New(1, below.Count + " écran(s) sous leur fréquence max (ex. " + m0.CurrentHz + " Hz au lieu de "
-                        + m0.MaxHz + ") — fluidité perdue", () => new DisplayForm(_log)));
+                        + m0.MaxHz + ") — fluidité perdue", () => new DisplayForm(log)));
                 }
                 else if (modes.Count > 0)
-                    f.Add(New(0, "Écran(s) à leur fréquence maximale", () => new DisplayForm(_log)));
+                    f.Add(New(0, "Écran(s) à leur fréquence maximale", () => new DisplayForm(log)));
             }
             catch { }
 
             // 7. Réseau (petit test de gigue/perte)
-            int loss; double jitter, avg;
-            QuickPing("1.1.1.1", out avg, out jitter, out loss);
-            if (loss >= 5 || jitter > 15 || avg < 0) { s -= 10; f.Add(New(1, "Réseau instable : " + (avg < 0 ? "injoignable" : avg.ToString("0") + " ms, gigue " + jitter.ToString("0.#") + " ms, perte " + loss + " %"), () => new NetworkForm(_log))); }
-            else f.Add(New(0, "Réseau : latence stable (gigue " + jitter.ToString("0.#") + " ms, perte " + loss + " %)", () => new NetworkForm(_log)));
+            // Le bilan hebdomadaire s'en passe : aucune connexion sans que l'utilisateur l'ait demandée.
+            if (reseau)
+            {
+                int loss; double jitter, avg;
+                QuickPing("1.1.1.1", out avg, out jitter, out loss);
+                if (loss >= 5 || jitter > 15 || avg < 0) { s -= 10; f.Add(New(1, "Réseau instable : " + (avg < 0 ? "injoignable" : avg.ToString("0") + " ms, gigue " + jitter.ToString("0.#") + " ms, perte " + loss + " %"), () => new NetworkForm(log))); }
+                else f.Add(New(0, "Réseau : latence stable (gigue " + jitter.ToString("0.#") + " ms, perte " + loss + " %)", () => new NetworkForm(log)));
+            }
 
             // 7. Optimisations recommandées appliquées (informatif, léger)
             int reco = 0, recoOn = 0;

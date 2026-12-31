@@ -91,7 +91,7 @@ namespace BTOptimizer
             return bmp;
         }
 
-        private static void Ecrit(Graphics g, string texte, Font f, Color c, RectangleF r, StringAlignment h = StringAlignment.Near)
+        internal static void Ecrit(Graphics g, string texte, Font f, Color c, RectangleF r, StringAlignment h = StringAlignment.Near)
         {
             using (var sf = new StringFormat(StringFormatFlags.NoWrap) { Trimming = StringTrimming.EllipsisCharacter, Alignment = h, LineAlignment = StringAlignment.Near })
             using (var b = new SolidBrush(c))
@@ -99,7 +99,7 @@ namespace BTOptimizer
         }
 
         /// <summary>Polices de la carte, en pixels (l'image ne dépend pas de l'échelle de l'écran).</summary>
-        private sealed class Polices : IDisposable
+        internal sealed class Polices : IDisposable
         {
             public readonly Font Chiffre = new Font("Segoe UI Semibold", 104, FontStyle.Regular, GraphicsUnit.Pixel);
             public readonly Font Etiquette = new Font("Segoe UI Semibold", 20, FontStyle.Regular, GraphicsUnit.Pixel);

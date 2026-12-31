@@ -156,6 +156,7 @@ namespace BTOptimizer
                 O("page-ouverture", "Page d'ouverture", "Choisis la page affichée au lancement d'ONYX.", "accueil"),
                 O("raccourcis", "Raccourcis clavier", "Les touches qui marchent même pendant la partie.", "hotkey"),
                 O("notifications", "Notifications", "Choisis celles que tu veux recevoir.", "alertes"),
+                I("interface", "Nouvelle interface", "Éteinte : la présentation classique d'ONYX revient aussitôt.", "web classique apparence"),
                 I("animations", "Animations", "Les mouvements de l'interface d'ONYX.", "effets"),
                 O("maj", "Vérifier les mises à jour", "Cherche une version plus récente d'ONYX.", "update"),
                 I("maj-auto", "Mises à jour automatiques", "Installées hors partie, quand ONYX est réduit.", "update"),

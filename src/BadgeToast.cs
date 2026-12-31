@@ -11,12 +11,12 @@ namespace BTOptimizer
     {
         private static readonly List<BadgeToast> _active = new List<BadgeToast>();
 
-        public static void Show(BadgeCatalog.Badge b)
+        public static void Show(BadgeCatalog.Badge b, string entete = null)
         {
             if (b == null) return;
             if (_active.Count >= 3) return;   // évite un flot de toasts (ex. premier lancement) — le badge reste gagné
             if (_active.Count == 0) { try { System.Media.SystemSounds.Asterisk.Play(); } catch { } }   // son une fois par salve
-            var t = new BadgeToast(b);
+            var t = new BadgeToast(b, entete);
             t.FormClosed += (s, e) => { _active.Remove(t); Reflow(); };
             _active.Add(t);
             t.ShowToast();
@@ -45,12 +45,14 @@ namespace BTOptimizer
     internal class BadgeToast : Form
     {
         private readonly BadgeCatalog.Badge _b;
+        private readonly string _entete;
         private readonly Timer _timer = new Timer();
         private const int WS_EX_TOOLWINDOW = 0x80, WS_EX_NOACTIVATE = 0x8000000, WS_EX_TOPMOST = 0x8;
 
-        public BadgeToast(BadgeCatalog.Badge b)
+        /// <summary>entete : null pour un badge, sinon la première ligne (niveau, défi).</summary>
+        public BadgeToast(BadgeCatalog.Badge b, string entete = null)
         {
-            _b = b;
+            _b = b; _entete = entete;
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
             TopMost = true;
@@ -114,7 +116,7 @@ namespace BTOptimizer
 
             OnyxDesign.PaintCard(g, r, FpsUi.Card, tier, 12);
             BadgeRender.DrawShape(g, 14, 18, 64, _b.Glyph, true, tier, _b.Shape);
-            OnyxDesign.Text(g, "NOUVEAU BADGE · " + PageCollection.TierName(_b.Tier), FpsUi.Tiny, tier, new Rectangle(92, 14, 282, 18));
+            OnyxDesign.Text(g, _entete ?? "NOUVEAU BADGE · " + PageCollection.TierName(_b.Tier), FpsUi.Tiny, tier, new Rectangle(92, 14, 282, 18));
             OnyxDesign.Text(g, _b.Name, FpsUi.H2, FpsUi.Ink, new Rectangle(92, 35, 282, 28));
             OnyxDesign.Text(g, _b.Crit, FpsUi.Tiny, FpsUi.Dim, new Rectangle(92, 67, 282, 30), true);
         }

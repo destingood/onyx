@@ -15,7 +15,7 @@ namespace BTOptimizer.Tests
     {
         internal const string Chemin = "src/langues/en.txt";
         // Le harnais et la ligne de commande ne s'affichent pas dans l'interface.
-        private static readonly string[] Exclus = { "Program.cs", "Cli.cs", "Langue.cs", "LangueMachine.cs", "Affichage.cs" };
+        private static readonly string[] Exclus = { "Program.cs", "BancMouvement.cs", "BancInterfaceWeb.cs", "Cli.cs", "Langue.cs", "LangueMachine.cs", "Affichage.cs" };
         // Mots cherchés, clés, commandes : jamais montrés.
         private static readonly HashSet<string> Muets = new HashSet<string>(StringComparer.Ordinal)
         {

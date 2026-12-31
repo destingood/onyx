@@ -1,0 +1,47 @@
+<Project>
+  <!--
+    Compile l'interface web (React, npm) et l'inclut dans l'exécutable, sous le nom « interface/… ».
+    Sans Node.js sur la machine : avertissement, et ONYX s'ouvre sur l'interface classique.
+  -->
+  <PropertyGroup>
+    <OnyxWeb>$(MSBuildThisFileDirectory)</OnyxWeb>
+    <OnyxWebPage>$(OnyxWeb)dist\index.html</OnyxWebPage>
+  </PropertyGroup>
+  <ItemGroup>
+    <OnyxWebSource Include="$(OnyxWeb)src\**\*;$(OnyxWeb)public\**\*;$(OnyxWeb)index.html;$(OnyxWeb)package.json;$(OnyxWeb)package-lock.json;$(OnyxWeb)vite.config.ts;$(OnyxWeb)tsconfig.json;$(MSBuildThisFileFullPath)" />
+  </ItemGroup>
+
+  <Target Name="OnyxWebCompile" Inputs="@(OnyxWebSource)" Outputs="$(OnyxWebPage)">
+    <Exec Condition="!Exists('$(OnyxWeb)node_modules')" Command="npm ci --no-audit --no-fund" WorkingDirectory="$(OnyxWeb)" StandardOutputImportance="low" ContinueOnError="true" />
+    <!-- Compilation en échec : l'ancienne page ne doit pas partir à la place de la nouvelle. -->
+    <Exec Command="npm run build" WorkingDirectory="$(OnyxWeb)" StandardOutputImportance="low" ContinueOnError="true">
+      <Output TaskParameter="ExitCode" PropertyName="OnyxWebCode" />
+    </Exec>
+    <Delete Condition="'$(OnyxWebCode)' != '0'" Files="$(OnyxWebPage)" />
+    <Touch Condition="Exists('$(OnyxWebPage)')" Files="$(OnyxWebPage)" />
+  </Target>
+
+  <Target Name="OnyxWebJoint" DependsOnTargets="OnyxWebCompile" BeforeTargets="AssignTargetPaths">
+    <Warning Condition="!Exists('$(OnyxWebPage)')" Text="Interface web absente (Node.js non installé, ou compilation en échec) : ONYX s'ouvrira sur l'interface classique." />
+    <ItemGroup Condition="Exists('$(OnyxWebPage)')">
+      <OnyxWebFichier Include="$(OnyxWeb)dist\**\*" />
+      <EmbeddedResource Include="@(OnyxWebFichier)" LogicalName="interface/$([System.String]::Copy('%(RecursiveDir)').Replace('\','/'))%(Filename)%(Extension)" WithCulture="false" />
+    </ItemGroup>
+  </Target>
+
+  <!-- ONYX est en WinForms : la version WPF du pont tirerait une deuxième WindowsBase. -->
+  <Target Name="OnyxWebSansWpf" AfterTargets="ResolvePackageAssets" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+      <ResolvedCompileFileDefinitions Remove="@(ResolvedCompileFileDefinitions)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+      <RuntimeCopyLocalItems Remove="@(RuntimeCopyLocalItems)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Documentation du paquet : inutile à l'exécution, elle serait copiée à côté de l'exe unique. -->
+  <Target Name="OnyxWebSansDoc" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.xml' And $([System.String]::Copy('%(Filename)').StartsWith('Microsoft.Web.WebView2'))" />
+    </ItemGroup>
+  </Target>
+</Project>

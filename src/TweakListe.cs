@@ -23,6 +23,7 @@ namespace BTOptimizer
         private readonly Dictionary<string, bool> _etats = new Dictionary<string, bool>();
         private readonly HashSet<string> _deplies = new HashSet<string>();
         private readonly HashSet<string> _occupes = new HashSet<string>();
+        private readonly Dictionary<string, Glissade> _glisse = new Dictionary<string, Glissade>();   // interrupteurs en mouvement, et eux seuls
         private readonly Dictionary<string, int[]> _mesures = new Dictionary<string, int[]>();   // id → { hauteur du titre, hauteur pleine de la description }
         private int _largeurMesure = -1;
         private GrilleCartes.Case[] _cases = new GrilleCartes.Case[0];
@@ -103,6 +104,7 @@ namespace BTOptimizer
             bool avant;
             if (_etats.TryGetValue(id, out avant) && avant == actif) return;
             _etats[id] = actif;
+            Glisse(id, actif);
             InvalideCarte(id);
         }
 
@@ -287,7 +289,7 @@ namespace BTOptimizer
                 TextRenderer.DrawText(gr, AvisReglages.Etiquette(t.Id, actif), FpsUi.Small, g.Avis, CouleurAvis(avis, actif), ligne);
             if (avis != null && g.Source.Height > 0)
                 TextRenderer.DrawText(gr, "Source : " + avis.Source + " ↗", FpsUi.Small, g.Source, _survol == index && _survolZone == 3 ? FpsUi.Ink : FpsUi.Gold, ligne);
-            ToggleSwitch.Dessine(gr, g.Interrupteur, actif, occupe || !Enabled, Focused && ShowFocusCues && _focus == index);
+            ToggleSwitch.Dessine(gr, g.Interrupteur, Part(Cle(t), actif), occupe || !Enabled, Focused && ShowFocusCues && _focus == index);
             if (g.ADetails)
             {
                 bool chaud = _survol == index && _survolZone == 2;
@@ -328,6 +330,39 @@ namespace BTOptimizer
             Invalidate(r);
         }
 
+        // Au chargement et hors de vue, l'état se pose sans mouvement : 225 cartes n'ont pas à glisser ensemble.
+        private void Glisse(string id, bool actif)
+        {
+            int i;
+            Glissade g;
+            _glisse.TryGetValue(id, out g);
+            if (!_etatsCharges || !_index.TryGetValue(id, out i) || !RectCarte(i).IntersectsWith(ClientRectangle))
+            {
+                if (g != null) { g.Pose(actif ? 1f : 0f); _glisse.Remove(id); }
+                return;
+            }
+            if (g == null) _glisse[id] = g = new Glissade(() => ImageInterrupteur(id), actif ? 0f : 1f);
+            g.Vers(actif ? 1f : 0f, Mouvement.Survol);
+        }
+
+        private float Part(string id, bool actif)
+        {
+            Glissade g;
+            return _glisse.TryGetValue(id, out g) ? g.Valeur : actif ? 1f : 0f;
+        }
+
+        // Une image : seul l'interrupteur est redessiné, pas les textes de la carte.
+        private void ImageInterrupteur(string id)
+        {
+            Glissade g;
+            if (_glisse.TryGetValue(id, out g) && g.Arrivee) _glisse.Remove(id);
+            int i;
+            if (IsDisposed || !_index.TryGetValue(id, out i)) return;
+            Rectangle r = Geometrie(i).Interrupteur;
+            r.Inflate(1, 1);
+            Invalidate(r);
+        }
+
         // ------------------------------------------------------------------ actions
 
         private void Basculer(int index)
@@ -337,6 +372,7 @@ namespace BTOptimizer
             if (_occupes.Contains(Cle(t))) return;
             bool voulu = !EtatDe(t);
             _etats[Cle(t)] = voulu;
+            Glisse(Cle(t), voulu);
             InvalideCarte(index);
             AccessibilityNotifyClients(AccessibleEvents.StateChange, index);
             var h = Bascule;

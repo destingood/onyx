@@ -5,6 +5,19 @@
 <atom:link href="https://onyx-optimiseur.pages.dev/en/flux.xml" rel="self" type="application/rss+xml"/>
 <description>Every new version of ONYX, and what it changes for you.</description>
 <language>en</language>
+<item><title>ONYX 16.30: your gaming HQ</title><link>https://onyx-optimiseur.pages.dev/en/whats-new/#v16-30</link><guid isPermaLink="false">onyx-16.30</guid><pubDate>Thu, 31 Dec 2026 12:00:00 GMT</pubDate><description>&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;A new interface&lt;/strong&gt; in ONYX colors: a menu sorted by need (Optimize, Play, Measure, Explore), an action plan on the home page and live measurements. Every button goes through the same engine as before: read back after writing, backup and “Restore”.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Ctrl + K&lt;/strong&gt;: type a few letters to open a page, a tool or an action.&lt;/li&gt;
+&lt;li&gt;It uses Edge's engine (WebView2), included in Windows 11. If it is missing, ONYX keeps the classic interface. You can also go back whenever you like: “My account”, then “New interface”. The page is inside the exe and has no access to the Internet.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;New home page&lt;/strong&gt;: your level, your last session, your weekly challenges and the state of your PC on one screen.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Levels and six ranks.&lt;/strong&gt; You earn XP by playing, training your aim, beating a record and looking after your PC. Sessions already recorded count. Ticking more settings never earns any: nobody should optimize for points.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Three challenges a week&lt;/strong&gt;, doable in a few sessions. Click a challenge to open the right tool. Missing a week does not reset your streak.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;“Play again”&lt;/strong&gt; relaunches your last game from the home page, with the options you chose for it.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;“My year”&lt;/strong&gt;: your play time, your game of the year, your longest session and your best FPS, screen by screen, then a picture to keep. Nothing is sent: sharing it is up to you.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;An automatic PC check&lt;/strong&gt; every week, never while you play. ONYX alerts you only if the score drops sharply.&lt;/li&gt;
+&lt;li&gt;Level messages and this check can be turned off in the “Notifications” window. Everything is computed on your PC, with no account.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;An interface that responds to you&lt;/strong&gt;: switches slide, the menu marker follows the page you open, buttons and cards light up smoothly, and the PC health ring climbs to your score. Turn it all off with “Animations”.&lt;/li&gt;
+&lt;/ul&gt;</description></item>
 <item><title>ONYX 16.29: your PC in 3D</title><link>https://onyx-optimiseur.pages.dev/en/whats-new/#v16-29</link><guid isPermaLink="false">onyx-16.29</guid><pubDate>Sun, 27 Dec 2026 12:00:00 GMT</pubDate><description>&lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;“My PC in 3D”&lt;/strong&gt; (Tools, PC health): your detected hardware, part by part. Each part takes the color of its temperature or condition; anything not read stays gray. Rotate the view, click a part for its live details, spread everything apart to see inside.&lt;/li&gt;
 &lt;li&gt;The drawn fans follow the real speed of your graphics card. The shape of the case is indicative: Windows does not know it.&lt;/li&gt;
@@ -157,11 +170,5 @@
 &lt;li&gt;Status is easy to check at a glance (installed, missing, recommended), and missing libraries move to the top.&lt;/li&gt;
 &lt;li&gt;Your selections stay checked when you switch categories, and the install button shows the total.&lt;/li&gt;
 &lt;li&gt;New "Open" button to launch an already installed tool.&lt;/li&gt;
-&lt;/ul&gt;</description></item>
-<item><title>ONYX 16.18: Game Mode options finally accessible</title><link>https://onyx-optimiseur.pages.dev/en/whats-new/#v16-18</link><guid isPermaLink="false">onyx-16.18</guid><pubDate>Fri, 25 Dec 2026 12:00:00 GMT</pubDate><description>&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;Four Game Mode features had no button to open them.&lt;/strong&gt; They're now on the Games page → "Game Mode":&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;background balancing&lt;/strong&gt; and &lt;strong&gt;NVIDIA game profile&lt;/strong&gt; (16.17): when enabled automatically, they can finally be turned off. Unchecking the NVIDIA profile restores the driver's default settings;&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;launcher one notch higher&lt;/strong&gt; (16.12);&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Game Mode list in a file&lt;/strong&gt;: save it, reload it (16.12).&lt;/li&gt;
 &lt;/ul&gt;</description></item>
 </channel></rss>

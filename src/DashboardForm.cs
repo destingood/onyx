@@ -150,8 +150,9 @@ namespace BTOptimizer
 
             Shown += (s, e) =>
             {
-                SetDark(); ShowPage(PageOuverture);
-                if (_rail != null) { _rail.Height = ClientSize.Height; _rail.BringToFront(); }
+                SetDark();
+                if (!DemarreInterfaceWeb()) ShowPage(PageOuverture);
+                if (_rail != null && !_webActif) { _rail.Height = ClientSize.Height; _rail.BringToFront(); }
                 // Rétablit les overlays activés au dernier lancement (le shell remplace MainForm
                 // qui portait ces appels — sans ça le viseur ne réapparaissait plus au démarrage).
                 try { Crosshair.ShowOnStartupIfEnabled(Log); } catch { }
@@ -199,6 +200,8 @@ namespace BTOptimizer
             retraitIa.Start();
 #endif
             JournalJeu.PartieClose += BilanPartie;
+            JournalJeu.Change += ComptePartie;
+            ProgressionMachine.Gagne += OnProgression;
             JournalJeu.PartieClose += FermeLanceur.PartieClose;
             FermeLanceur.Ferme += FinSteam;
             // Mode console quitté d'abord : la position enregistrée est celle de la fenêtre normale.
@@ -217,6 +220,7 @@ namespace BTOptimizer
 
         private void OnResizeShell(object sender, EventArgs e)
         {
+            WebRedimensionne();
             if (WindowState == FormWindowState.Minimized)
             {
                 Hide(); _tray.Visible = true;
@@ -902,6 +906,8 @@ namespace BTOptimizer
 
         private void MonteBandeauMaj(string version)
         {
+            _majWeb = version;
+            if (_webActif) { EvenementWeb("maj", version); return; }   // la page web a son propre rappel
             if (_bandeauMaj != null) return;   // déjà là (détection au lancement puis par le Gardien)
 
             var bandeau = new Panel
@@ -1194,6 +1200,7 @@ namespace BTOptimizer
             System.Threading.Tasks.Task.Run(() =>
             {
                 try { if (GameBoost.IsActive) GameBoost.Deactivate(Log); else GameBoost.Activate(Log); } catch { }
+                EvenementWeb("mode-jeu", GameBoost.IsActive);
             });
         }
 
@@ -1210,6 +1217,36 @@ namespace BTOptimizer
         private void OnNewBadge(string id)
         {
             try { BeginInvoke((Action)(() => { try { BadgeToastManager.Show(BadgeCatalog.ById(id)); } catch { } })); } catch { }
+        }
+
+        private static void ComptePartie() { System.Threading.Tasks.Task.Run(() => ProgressionMachine.Compte()); }
+
+        // Fil de fond. Si l'accueil est à l'écran, il montre lui-même la montée : pas de message en double.
+        private void OnProgression(Progression.Resultat r, bool premier)
+        {
+            string entete, titre, detail;
+            if (r.NiveauApres > r.NiveauAvant)
+            {
+                entete = premier ? "TA PROGRESSION COMMENCE" : "NOUVEAU NIVEAU"; titre = "Niveau " + r.NiveauApres;
+                detail = premier ? "Tes parties déjà jouées comptent." : "Rang : " + Progression.Rang(r.NiveauApres);
+            }
+            else
+            {
+                Progression.Gain d = r.Gains.FindLast(g => g.Defi);
+                if (d == null) return;
+                entete = "DÉFI RÉUSSI"; titre = d.Quoi; detail = "+" + d.Xp + " XP";
+            }
+            if (!NotifReglages.Active(NotifCategories.Progres)) return;
+            try
+            {
+                BeginInvoke((Action)(() =>
+                {
+                    var accueil = PageAt(0) as PageDashboard;
+                    if (accueil != null && accueil.AuPremierPlan) return;
+                    BadgeToastManager.Show(EmblemeRang.Badge(r.NiveauApres, titre, detail), entete);
+                }));
+            }
+            catch (InvalidOperationException) { }   // fenêtre pas encore créée ou déjà fermée : l'accueil le montrera
         }
 
         private void ToggleOverlay()
@@ -1373,6 +1410,7 @@ namespace BTOptimizer
         protected override void SetVisibleCore(bool value)
         {
             base.SetVisibleCore(value);
+            WebVisible(value);
             try { if (_current >= 0 && _current < _pages.Length && _pages[_current] != null) _pages[_current].OnFenetreVisible(value); } catch { }
         }
 
@@ -1385,6 +1423,7 @@ namespace BTOptimizer
             if (m.Msg == WM_HOTKEY && m.WParam.ToInt32() == HotkeyIdMinuteur) BasculeMinuteur();
             if (m.Msg == WM_HOTKEY && m.WParam.ToInt32() == HotkeyIdMinuteur0) { try { StatsOverlayManager.RemetMinuteur(); } catch { } }
             if (m.Msg == 0x007E) DisplayInfo.OublieModes();   // WM_DISPLAYCHANGE : écran changé, modes à relire
+            if (CadreWeb(ref m)) return;
             base.WndProc(ref m);
         }
 
@@ -1402,7 +1441,7 @@ namespace BTOptimizer
 
         private void Cleanup()
         {
-            try { JournalJeu.PartieClose -= BilanPartie; JournalJeu.PartieClose -= FermeLanceur.PartieClose; FermeLanceur.Ferme -= FinSteam; JournalJeu.Termine(); } catch { }
+            try { JournalJeu.PartieClose -= BilanPartie; JournalJeu.Change -= ComptePartie; ProgressionMachine.Gagne -= OnProgression; JournalJeu.PartieClose -= FermeLanceur.PartieClose; FermeLanceur.Ferme -= FinSteam; JournalJeu.Termine(); } catch { }
             try { BadgeStore.OnNewBadge -= OnNewBadge; } catch { }
             try { UnregisterHotKey(Handle, HotkeyId); } catch { }
             try { UnregisterHotKey(Handle, HotkeyIdShow); } catch { }
@@ -1421,10 +1460,11 @@ namespace BTOptimizer
             try { if (_precree != null) _precree.Stop(); } catch { }
             try { if (_rattrapage != null) { _rattrapage.Stop(); _rattrapage.Dispose(); _rattrapage = null; } } catch { }
             try { if (_tray != null) { _tray.Visible = false; _tray.Dispose(); } } catch { }
+            _webActif = false; LibereWeb();
         }
 
         /// <summary>Y maximal utilisable par une page (plus de mascotte : plein cadre).</summary>
-        public int ContentBottom(int margin) { return ClientSize.Height - margin; }
+        public int ContentBottom(int margin) { return (_webActif ? _host.Height : ClientSize.Height) - margin; }
 
         private int _headerToolsH;   // hauteur de la rangée d'outils sous le titre (0 si la page n'en a pas)
 
@@ -1434,7 +1474,7 @@ namespace BTOptimizer
         public int ContentTop(int baseTop) { return baseTop + _headerToolsH; }
 
         /// <summary>X maximal utilisable par du contenu (plus de mascotte : plein cadre).</summary>
-        public int ContentRight(int margin) { return ClientSize.Width - margin; }
+        public int ContentRight(int margin) { return (_webActif ? _host.Width : ClientSize.Width) - margin; }
 
         private void SetDark() { Dwm.Darken(this); }
 
@@ -1459,7 +1499,8 @@ namespace BTOptimizer
             _rail.Dock = DockStyle.None;
             _rail.SetBounds(0, 0, RailNarrow, Math.Max(200, ClientSize.Height));
             _rail.BackColor = FpsUi.RailBg;
-            _rail.Paint += (s, e) => { using (var pen = new Pen(FpsUi.Border)) e.Graphics.DrawLine(pen, _rail.Width - 1, 0, _rail.Width - 1, _rail.Height); };
+            _repere = new Glissade(ImageRepere);
+            _rail.Paint += (s, e) => { DessineRepere(e.Graphics, RepereActuel()); using (var pen = new Pen(FpsUi.Border)) e.Graphics.DrawLine(pen, _rail.Width - 1, 0, _rail.Width - 1, _rail.Height); };
 
             // --- Haut : marque + avatar. Un clic replie/déplie tout le menu. ---
             _railBrand = new BufferedPanel { Dock = DockStyle.Top, Height = BrandH, BackColor = FpsUi.RailBg, Cursor = Cursors.Hand };
@@ -1522,6 +1563,7 @@ namespace BTOptimizer
                 cell.IconId = icones[i];      // icône vectorielle (NavIcons)
                 int idx = i;
                 cell.Click += (s, e) => ShowPage(idx);
+                cell.Repere = RepereActuel;
                 _nav.Add(cell);
                 _rail.Controls.Add(cell);
             }
@@ -1538,11 +1580,58 @@ namespace BTOptimizer
             HookRailHover(_rail);   // ouverture automatique dès que le curseur arrive
         }
 
-        private Timer _railAnim;
-        private int _railFrom, _railTo, _railElapsed;
-        private const int RailAnimMs = 180, RailFrameMs = 15;
+        private Anim.Handle _railAnim;
+
+        // Repère de la page ouverte : un seul, qui glisse d'une cellule à l'autre. Les cellules sont opaques :
+        // chacune dessine la partie du repère qui passe sur elle, et la barre celle qui passe entre deux.
+        private Glissade _repere;
+        private int _repereVers = -1;
+        private Rectangle _repereDe, _repereVu;
+
+        private Rectangle RepereActuel()
+        {
+            if (_repereVers < 0) return Rectangle.Empty;
+            Rectangle a = _nav[_repereVers].Bounds;
+            float p = _repere.Valeur;
+            return new Rectangle(a.X, Mouvement.Entre(_repereDe.Y, a.Y, p), a.Width, Mouvement.Entre(_repereDe.Height, a.Height, p));
+        }
+
+        private void ImageRepere()
+        {
+            Rectangle r = RepereActuel();
+            _rail.Invalidate(_repereVu.IsEmpty ? r : Rectangle.Union(_repereVu, r), true);
+            _repereVu = r;
+        }
+
+        private void PlaceRepere(int idx)
+        {
+            if (idx == _repereVers) return;
+            bool premier = _repereVers < 0;
+            _repereDe = premier ? _nav[idx].Bounds : RepereActuel();   // en plein trajet : repart d'où il est
+            _repereVers = idx;
+            _repere.Pose(0f);
+            if (premier) { _repere.Pose(1f); ImageRepere(); }
+            else _repere.Vers(1f, Mouvement.Apparait);
+        }
+
+        internal static void DessineRepere(Graphics g, Rectangle r)
+        {
+            if (r.IsEmpty) return;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var path = FpsUi.Round(new RectangleF(r.X + 5f, r.Y + 2f, r.Width - 10f, r.Height - 4f), 7f))
+            using (var br = new SolidBrush(FpsUi.Accent(26))) g.FillPath(br, path);
+            using (var pen = new Pen(FpsUi.Gold, 2f)) g.DrawLine(pen, r.X + 6, r.Y + 10, r.X + 6, r.Bottom - 10);
+        }
 
 #if BTTEST
+        internal Panel RailPourTest { get { return _rail; } }
+        internal void RepereA(float p) { _repereDe = _nav[0].Bounds; _repere.Pose(p); ImageRepere(); }
+        internal bool RepereEnPlace(int idx) { return _repereVers == idx && RepereActuel() == _nav[idx].Bounds; }
+        internal bool RailPleinApres(bool ouvert, Action<int> attend)
+        {
+            _railPinned = ouvert; SetRail(ouvert); attend(500);
+            return _rail.Width == (ouvert ? RailWide : RailNarrow);
+        }
         internal void PreviewNavigation(bool open)
         {
             int contentWidth = _host.Width;
@@ -1561,6 +1650,11 @@ namespace BTOptimizer
             if (keyData == Keys.F11 || (keyData == Keys.Escape && _console && !_railOpen))
             {
                 BasculeConsole();
+                return true;
+            }
+            if (_webActif && !_console && (keyData == (Keys.Control | Keys.K) || keyData == (Keys.Control | Keys.B)))
+            {
+                EvenementWeb(keyData == (Keys.Control | Keys.K) ? "palette" : "rail", null);
                 return true;
             }
             if (keyData == (Keys.Control | Keys.B) || (keyData == Keys.Escape && _railOpen))
@@ -1589,38 +1683,16 @@ namespace BTOptimizer
             _railOpen = open;
             foreach (NavCell c in _nav) c.Expanded = _railOpen;
 
-            _railFrom = _rail.Width;
-            _railTo = _railOpen ? RailWide : RailNarrow;
-
-            if (!Anim.On) { if (_railAnim != null) _railAnim.Stop(); _rail.Width = _railTo; LayoutRail(); return; }
-
-            _railElapsed = 0;
-            if (_railAnim == null)
+            int de = _rail.Width, vers = _railOpen ? RailWide : RailNarrow;
+            if (_railAnim != null) _railAnim.Cancelled = true;
+            _railAnim = Anim.Tween(_railOpen ? Mouvement.Apparait : Mouvement.Disparait, p =>
             {
-                _railAnim = new Timer();
-                _railAnim.Interval = RailFrameMs;
-                _railAnim.Tick += RailAnimTick;
-            }
-            _railAnim.Start();
-        }
-
-        private void RailAnimTick(object sender, EventArgs e)
-        {
-            _railElapsed += RailFrameMs;
-            float p = Math.Min(1f, (float)_railElapsed / RailAnimMs);
-            float eased = 1f - (float)Math.Pow(1f - p, 3);      // OutCubic : départ franc, arrivée douce
-
-            _rail.SuspendLayout();
-            _rail.Width = (int)(_railFrom + (_railTo - _railFrom) * eased);
-            LayoutRail();
-            _rail.ResumeLayout(true);
-
-            if (p >= 1f)
-            {
-                _railAnim.Stop();
-                _rail.Width = _railTo;
+                if (IsDisposed) return;
+                _rail.SuspendLayout();
+                _rail.Width = Mouvement.Entre(de, vers, p);
                 LayoutRail();
-            }
+                _rail.ResumeLayout(true);
+            });
         }
 
         // ------------------------------------------------------------------
@@ -1721,7 +1793,8 @@ namespace BTOptimizer
                 Close();
             });
             m.Closed += (s, e) => { try { BeginInvoke((Action)m.Dispose); } catch { } };   // fenêtre déjà fermée : rien à libérer
-            m.Show(_railLangue, new Point(8, 0), ToolStripDropDownDirection.AboveRight);
+            if (_webActif) m.Show(Cursor.Position);
+            else m.Show(_railLangue, new Point(8, 0), ToolStripDropDownDirection.AboveRight);
         }
 
         // Bloc profil : pastille + nom + badge courant (façon « carte de membre »).
@@ -1799,6 +1872,7 @@ namespace BTOptimizer
                 _rail.Visible = true;
                 ResumeLayout(true);
             }
+            ConsoleEtWeb();
             Action h = ConsoleChange;
             if (h != null) h();
         }
@@ -1807,6 +1881,7 @@ namespace BTOptimizer
         {
             if (idx < 0 || idx >= _pages.Length) return;
             if (_console && idx != PageJeuxIdx) BasculeConsole();   // une autre page : retour à la fenêtre normale
+            if (MontreDansLeWeb(idx)) return;
             _dernierePage = Environment.TickCount64;
 
             if (_pages[idx] == null)
@@ -1827,6 +1902,7 @@ namespace BTOptimizer
             // le jouer SOUS un cross-fade quand on passe d'une page à une autre.
             Action commit = delegate
             {
+                if (_webActif && !_console) PlacePageNative();   // la page prend tout de suite sa vraie taille
                 _host.SuspendLayout();
                 if (prev >= 0 && _pages[prev] != null) _pages[prev].Visible = false;
                 if (!_host.Controls.Contains(page))
@@ -1846,6 +1922,8 @@ namespace BTOptimizer
             };
 
             commit();   // échange instantané (le cross-fade par capture flashait en noir sur certains GPU)
+            if (_webActif) { PlacePageNative(); EvenementWeb("vue", InterfaceWeb.VueDe(idx)); return; }
+            PlaceRepere(idx);   // après l'échange : construire la page bloque le fil, le trajet sauterait
         }
 
         // Rebuild la barre d'outils partagée (bas de _host) pour la page courante ; masquée si
@@ -2273,10 +2351,11 @@ namespace BTOptimizer
     /// </summary>
     internal class PillButton : Button
     {
-        private bool _hover;
+        private readonly Glissade _hover;
 
         public PillButton(string text)
         {
+            _hover = new Glissade(Invalidate);
             Text = text;
             Font = FpsUi.Small;
             FlatStyle = FlatStyle.Flat;
@@ -2287,8 +2366,8 @@ namespace BTOptimizer
             AutoSize = false;
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint
                      | ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor, true);
-            MouseEnter += (s, e) => { _hover = true; Invalidate(); };
-            MouseLeave += (s, e) => { _hover = false; Invalidate(); };
+            MouseEnter += (s, e) => _hover.Vers(1f, Mouvement.Survol);
+            MouseLeave += (s, e) => _hover.Vers(0f, Mouvement.Survol);
         }
 
         /// <summary>Ajuste la largeur au texte (pastille compacte).</summary>
@@ -2298,17 +2377,19 @@ namespace BTOptimizer
         {
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.Clear(Parent != null ? Parent.BackColor : FpsUi.BgMain);
+            Color fond = Parent != null ? Parent.BackColor : FpsUi.BgMain;
+            float h = _hover.Valeur;
+            g.Clear(fond);
 
             var rf = new RectangleF(0.5f, 1.5f, Width - 1.5f, Height - 3f);
             using (var path = FpsUi.Round(rf, 6f))
             {
-                using (var fill = new SolidBrush(_hover ? FpsUi.Accent(32) : FpsUi.Card))
+                using (var fill = new SolidBrush(Theme.Blend(FpsUi.Card, FpsUi.BlendGold(fond, 32 / 255f), h)))
                     g.FillPath(fill, path);
-                using (var pen = new Pen(_hover ? FpsUi.Gold : FpsUi.Border, 1f))
+                using (var pen = new Pen(Theme.Blend(FpsUi.Border, FpsUi.Gold, h), 1f))
                     g.DrawPath(pen, path);
             }
-            TextRenderer.DrawText(g, Text, Font, ClientRectangle, _hover ? FpsUi.Ink : FpsUi.Dim,
+            TextRenderer.DrawText(g, Text, Font, ClientRectangle, Theme.Blend(FpsUi.Dim, FpsUi.Ink, h),
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
         }
     }
@@ -2317,7 +2398,8 @@ namespace BTOptimizer
     {
         private static ToolTip _infobulle;
         private readonly string _glyph;
-        private bool _active, _hover, _expanded;
+        private readonly Glissade _hover;
+        private bool _active, _expanded;
         private int _badge;
 
         /// <summary>Libellé affiché quand le rail est déplié (par défaut : l'info-bulle).</summary>
@@ -2343,8 +2425,12 @@ namespace BTOptimizer
         [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
         public int Badge { get { return _badge; } set { _badge = value; Invalidate(); } }
 
+        /// <summary>Repère de la page ouverte, en coordonnées de la barre (il peut être à cheval sur deux cellules).</summary>
+        internal Func<Rectangle> Repere;
+
         public NavCell(string glyph, string tip)
         {
+            _hover = new Glissade(Invalidate);
             _glyph = glyph;
             Label = tip;
             IconId = -1;                 // par défaut : ancien rendu emoji
@@ -2357,8 +2443,8 @@ namespace BTOptimizer
             Cursor = Cursors.Hand;
             // Info-bulle partagée par toutes les cellules : une fenêtre de moins par cellule.
             (_infobulle ?? (_infobulle = new ToolTip())).SetToolTip(this, tip);
-            MouseEnter += (s, e) => { _hover = true; Invalidate(); };
-            MouseLeave += (s, e) => { _hover = false; Invalidate(); };
+            MouseEnter += (s, e) => _hover.Vers(1f, Mouvement.Survol);
+            MouseLeave += (s, e) => _hover.Vers(0f, Mouvement.Survol);
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -2367,23 +2453,21 @@ namespace BTOptimizer
             g.SmoothingMode = SmoothingMode.AntiAlias;
             var rf = new RectangleF(5f, 2f, Width - 10f, Height - 4f);
 
-            if (_active)
+            // Fond teinté et trait or : l'item courant se repère d'un coup d'œil, barre repliée comme dépliée.
+            Rectangle repere = Repere == null ? Rectangle.Empty : Repere();
+            if (!repere.IsEmpty && repere.IntersectsWith(Bounds))
             {
-                // Fond teinté + CONTOUR néon : l'item courant se repère d'un coup d'œil, replié
-                // comme déplié (la barre latérale d'avant disparaissait une fois le rail élargi).
-                using (var path = FpsUi.Round(rf, 7f))
-                {
-                    using (var br = new SolidBrush(FpsUi.Accent(26))) g.FillPath(br, path);
-                    using (var pen = new Pen(FpsUi.Gold, 2f)) g.DrawLine(pen, 6, 10, 6, Height - 10);
-                }
+                repere.Offset(-Left, -Top);
+                DashboardForm.DessineRepere(g, repere);
             }
-            else if (_hover)
+            float survol = _hover.Valeur;
+            if (!_active && survol > 0f)
             {
                 using (var path = FpsUi.Round(rf, 7f))
-                using (var br = new SolidBrush(Color.FromArgb(16, 255, 255, 255))) g.FillPath(br, path);
+                using (var br = new SolidBrush(Color.FromArgb((int)(16 * survol), 255, 255, 255))) g.FillPath(br, path);
             }
 
-            Color fg = _active ? FpsUi.Gold : (_hover ? FpsUi.Ink : FpsUi.Dim);
+            Color fg = _active ? FpsUi.Gold : Theme.Blend(FpsUi.Dim, FpsUi.Ink, survol);
 
             const int IcoSz = 21;
             if (_expanded)

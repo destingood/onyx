@@ -1,0 +1,178 @@
+@import "tailwindcss";
+@import "@fontsource-variable/unbounded";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* Couleurs reprises de src/FpsUi.cs et src/OnyxDesign.cs : l'accent est l'or d'ONYX, le vert ne dit que « en ordre ». */
+@theme {
+  --color-fond: #111110;
+  --color-rail: #161614;
+  --color-carte: #1c1c19;
+  --color-tuile: #252521;
+  --color-trait: #383731;
+  --color-accent: #e3b75c;
+  --color-accent-vif: #f2cf85;
+  --color-encre: #17110a;
+  --color-texte: #f3ede2;
+  --color-doux: #b8b5ab;
+  --color-discret: #98958a;
+  --color-ok: #4cc48c;
+  --color-alerte: #f09436;
+  --color-erreur: #e85a50;
+
+  --font-display: "Unbounded Variable", "Syne", "Arial Black", sans-serif;
+  --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "Cascadia Mono", Consolas, monospace;
+
+  --shadow-accent: 0 0 28px rgb(227 183 92 / 0.28);
+  --ease-sortie: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: var(--color-fond);
+    color: var(--color-texte);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-trait) transparent;
+  }
+}
+
+/* Glisser la fenêtre par la barre du haut (Electron, WebView2 ; Tauri lit data-tauri-drag-region). */
+.zone-glisser {
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+.zone-fixe {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+@utility titre-carte {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+/* Toutes les boucles n'animent que transform et opacity : le compositeur s'en charge, sans repeindre. */
+@keyframes reflet {
+  0%,
+  80% {
+    transform: translateX(-160%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(560%) skewX(-20deg);
+  }
+}
+@keyframes pouls {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  70%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@keyframes respire {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes flotte {
+  0%,
+  100% {
+    transform: translateY(1px);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+@keyframes ken-burns {
+  from {
+    transform: scale(1.04);
+  }
+  to {
+    transform: scale(1.18) translate(-2%, -2.5%);
+  }
+}
+.anime-reflet {
+  animation: reflet 5s linear infinite;
+}
+.anime-pouls {
+  animation: pouls 2.4s ease-out infinite;
+}
+.anime-respire {
+  animation: respire 3.2s ease-in-out infinite;
+}
+.anime-flotte {
+  animation: flotte 3.6s ease-in-out infinite;
+}
+.anime-ken-burns {
+  animation: ken-burns 36s ease-in-out infinite alternate;
+}
+.en-pause {
+  animation-play-state: paused;
+}
+
+/* Boîtes de dialogue natives : piège du focus et touche Échap fournis par le navigateur. */
+.dialogue {
+  opacity: 0;
+  transform: translateY(12px) scale(0.98);
+  transition:
+    opacity 0.2s var(--ease-sortie),
+    transform 0.2s var(--ease-sortie),
+    display 0.2s allow-discrete,
+    overlay 0.2s allow-discrete;
+}
+.dialogue[open] {
+  opacity: 1;
+  transform: none;
+}
+@starting-style {
+  .dialogue[open] {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+.dialogue::backdrop {
+  background: rgb(8 8 7 / 0.72);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}

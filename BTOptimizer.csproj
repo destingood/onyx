@@ -24,6 +24,8 @@
 
     <!-- Seuls les .cs de src\ sont du code applicatif. -->
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- node_modules compte des milliers de fichiers : ne pas les parcourir à chaque compilation. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);interface\**;.claude\**</DefaultItemExcludes>
     <SatelliteResourceLanguages>fr</SatelliteResourceLanguages>
 
     <!-- Projet cible Windows : les APIs Windows-only sont attendues. -->
@@ -79,9 +81,16 @@
 
     <!-- Extraction de texte des PDF pour la base de connaissances (100 % managé, MIT). -->
     <PackageReference Include="PdfPig" Version="0.1.9" />
+
+    <!-- Interface web (dossier interface/). Le moteur est celui d'Edge, déjà dans Windows 11 : seul le pont est embarqué.
+         Absent, ONYX garde l'interface classique. -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
   </ItemGroup>
 
   <!-- Décodage des images en Rust ; voir native/onyx_images. -->
   <Import Project="native\onyx_images\onyx_images.targets" />
+
+  <!-- Interface web : compilée par npm puis incluse dans l'exe ; voir interface/. -->
+  <Import Project="interface\interface.targets" />
 
 </Project>

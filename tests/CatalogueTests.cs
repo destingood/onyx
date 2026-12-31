@@ -374,10 +374,16 @@ namespace BTOptimizer.Tests
 
         internal static string Source(string nom = "Tweaks.cs")
         {
+            string f = Chemin(nom);
+            return f == null ? null : File.ReadAllText(f);
+        }
+
+        internal static string Chemin(string nom)
+        {
             for (DirectoryInfo d = new DirectoryInfo(AppContext.BaseDirectory); d != null; d = d.Parent)
             {
                 string f = Path.Combine(d.FullName, "src", nom);
-                if (File.Exists(f)) return File.ReadAllText(f);
+                if (File.Exists(f)) return f;
             }
             return null;
         }

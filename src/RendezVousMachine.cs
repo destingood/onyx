@@ -7,12 +7,12 @@ using System.Windows.Forms;
 namespace BTOptimizer
 {
     /// <summary>
-    /// Contrôles réguliers d'ONYX ouvert : réglages annulés (un par jour) et résumé de la semaine (un tous les sept
-    /// jours). Reportés tant qu'un jeu tourne. Une catégorie coupée ne calcule plus rien. Aucune connexion.
+    /// Contrôles réguliers d'ONYX ouvert : réglages annulés (un par jour), résumé de la semaine et bilan du PC (un tous
+    /// les sept jours). Reportés tant qu'un jeu tourne. Une catégorie coupée ne calcule plus rien. Aucune connexion.
     /// </summary>
     internal static class RendezVous
     {
-        public const string FichierAnnules = "bt-reglages-annules.txt", FichierResume = "bt-resume-hebdo.txt";
+        public const string FichierAnnules = "bt-reglages-annules.txt", FichierResume = "bt-resume-hebdo.txt", FichierBilan = "bt-bilan-auto.txt";
         private static readonly TimeSpan PremierDelai = TimeSpan.FromMinutes(3), Ensuite = TimeSpan.FromHours(1);
 
         private static readonly object _verrou = new object();
@@ -49,6 +49,7 @@ namespace BTOptimizer
             DateTime maintenant = DateTime.Now;
             if (NotifReglages.Active(NotifCategories.ReglagesAnnules) && !Guardian.AlertsMuted()) Annules(maintenant);
             if (NotifReglages.Active(NotifCategories.Resume)) Resume(maintenant);
+            if (NotifReglages.Active(NotifCategories.BilanPC)) Bilan(maintenant);
             return true;
         }
 
@@ -78,6 +79,18 @@ namespace BTOptimizer
             if (r.Parties == 0) return;   // rien à dire : inutile de relire les réglages
             Previens("ONYX — Ta semaine de jeu", ResumeHebdo.Texte(r, TweakDrift.Detect().Count, TweakDrift.Load().Count));
         }
+
+        private static void Bilan(DateTime maintenant)
+        {
+            BilanAuto.Releve avant = DernierBilan();
+            if (!BilanAuto.Du(avant, maintenant)) return;
+            BilanAuto.Releve apres = HealthForm.Passage(maintenant);
+            EcritureSure.Texte(AppPaths.File(FichierBilan), BilanAuto.Ecrit(apres));
+            Previens("ONYX — Bilan de ton PC", BilanAuto.Alerte(avant, apres));
+        }
+
+        /// <summary>Dernier bilan automatique ; null si aucun. Lit un fichier : fil de fond.</summary>
+        internal static BilanAuto.Releve DernierBilan() { return BilanAuto.Lit(LitFichier(FichierBilan)); }
 
         /// <summary>L'alerte « pilote graphique » du Gardien vient de citer ces réglages : ne pas les annoncer une seconde fois.</summary>
         public static void DejaSignales()

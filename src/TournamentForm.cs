@@ -110,6 +110,7 @@ namespace BTOptimizer
             Task.Run(() =>
             {
                 List<CheckResult> results = RunChecks();
+                ProgressionMachine.Note(Progression.Match);
                 try { BeginInvoke((Action)(() => Populate(results))); } catch { }
             });
         }

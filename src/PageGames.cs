@@ -524,7 +524,7 @@ namespace BTOptimizer
         // Fusionne les jeux RÉELLEMENT installés (toutes plateformes, connus ou pas) détectés par
         // le scanner générique, en plus du catalogue connu. Un jeu Steam hors-catalogue garde son
         // AppID → jaquette officielle quand même. Dédoublonnage par nom normalisé.
-        private static void MergeScanned(List<GameScan.GameInfo> games)
+        internal static void MergeScanned(List<GameScan.GameInfo> games)
         {
             List<GameLibrary.InstalledGame> scanned;
             try { scanned = GameLibrary.ScanAll(); } catch { return; }

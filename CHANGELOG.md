@@ -5,6 +5,26 @@ celles qui ne le garantissent pas sont signalées (voir plus bas). Aucune n'util
 d'injection (compatible anticheat), et rien n'est modifié sans ton action. Les versions suivent
 l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche automatiquement.
 
+## v16.30 — ton QG de joueur
+
+- **Une nouvelle interface**, aux couleurs d'ONYX : menu rangé par besoin (Optimiser, Jouer, Mesurer, Explorer), plan d'action sur l'accueil et
+  mesures en direct. Chaque bouton passe par le même moteur qu'avant : relecture après écriture, sauvegarde et « Rétablir ».
+- **Ctrl + K** : tape quelques lettres pour ouvrir une page, un outil ou une action.
+- Elle utilise le moteur d'Edge (WebView2), présent dans Windows 11. S'il manque, ONYX garde l'interface classique. Tu peux aussi y revenir
+  quand tu veux : « Mon compte », puis « Nouvelle interface ». La page est dans l'exe et n'a pas accès à Internet.
+- **Nouvel accueil** : ton niveau, ta dernière partie, tes défis de la semaine et l'état de ton PC sur un seul écran.
+- **Des niveaux et six rangs.** Tu gagnes de l'XP en jouant, en t'entraînant à la visée, en battant un record et en prenant soin de ton PC.
+  Tes parties déjà enregistrées comptent. Cocher plus de réglages n'en rapporte jamais : on n'optimise pas pour des points.
+- **Trois défis par semaine**, réalisables en quelques parties. Clique un défi pour ouvrir le bon outil. Une semaine manquée ne remet pas ta
+  série à zéro.
+- **« Rejouer »** relance ton dernier jeu depuis l'accueil, avec les options que tu lui as choisies.
+- **« Mon année »** : ton temps de jeu, ton jeu de l'année, ta plus longue partie et tes meilleurs FPS, écran par écran, puis une image à
+  garder. Rien n'est envoyé : c'est toi qui la partages.
+- **Un bilan automatique du PC** par semaine, jamais pendant une partie. ONYX te prévient seulement si la note baisse nettement.
+- Les messages de niveau et ce bilan se coupent dans la fenêtre « Notifications ». Tout est calculé sur ton PC, sans compte.
+- **Une interface qui répond à tes gestes** : les interrupteurs glissent, le repère du menu suit la page que tu ouvres, les boutons et les cartes
+  s'éclairent en douceur, l'anneau de la santé du PC monte jusqu'à ta note. Tout se coupe avec « Animations ».
+
 ## v16.29 — ton PC en 3D
 
 - **« Mon PC en 3D »** (Outils, Santé du PC) : ton matériel détecté, pièce par pièce. Chaque pièce prend la couleur de sa température

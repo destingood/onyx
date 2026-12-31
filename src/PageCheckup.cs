@@ -188,6 +188,7 @@ namespace BTOptimizer
                     try { report.AppendLine("• " + RunOne(routine.Id)); } catch (Exception ex) { report.AppendLine("• Erreur : " + ex.Message); }
                 }
                 try { BadgeStore.IncCheckups(1); BadgeCatalog.EvaluateEvents(); } catch { }
+                ProgressionMachine.Note(Progression.Entretien);
                 try { BeginInvoke((Action)(() => {
                     if (IsDisposed) return;
                     _running = false; UpdateSelection();

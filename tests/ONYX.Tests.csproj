@@ -110,6 +110,11 @@
     <Compile Include="..\src\CodeViseur.cs" />
     <Compile Include="..\src\DemarrageWindows.cs" />
     <Compile Include="..\src\AccueilJeu.cs" />
+    <Compile Include="..\src\Progression.cs" />
+    <!-- Pont avec l'interface web : messages, autorisations, contenu des pages (pur). -->
+    <Compile Include="..\src\InterfaceWeb.cs" />
+    <Compile Include="..\src\MonAnnee.cs" />
+    <Compile Include="..\src\BilanAuto.cs" />
     <Compile Include="..\src\Surcouches.cs" />
     <Compile Include="..\src\RestesApp.cs" />
     <Compile Include="..\src\OffresMasquees.cs" />

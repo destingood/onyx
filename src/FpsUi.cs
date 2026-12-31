@@ -197,10 +197,12 @@ namespace BTOptimizer
     /// avec un rendu commun aux actions des pages. Les couleurs restent personnalisables.</summary>
     internal sealed class SurfaceButton : Button
     {
-        private bool _hover, _pressed;
+        private readonly Glissade _hover;
+        private bool _pressed;
 
         public SurfaceButton()
         {
+            _hover = new Glissade(Invalidate);
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint
                 | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
         }
@@ -215,8 +217,8 @@ namespace BTOptimizer
             if (old != null) old.Dispose();
         }
 
-        protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }
-        protected override void OnMouseLeave(EventArgs e) { _hover = _pressed = false; Invalidate(); base.OnMouseLeave(e); }
+        protected override void OnMouseEnter(EventArgs e) { _hover.Vers(1f, Mouvement.Survol); base.OnMouseEnter(e); }
+        protected override void OnMouseLeave(EventArgs e) { _pressed = false; _hover.Vers(0f, Mouvement.Survol); Invalidate(); base.OnMouseLeave(e); }
         protected override void OnMouseDown(MouseEventArgs e) { _pressed = e.Button == MouseButtons.Left; Invalidate(); base.OnMouseDown(e); }
         protected override void OnMouseUp(MouseEventArgs e) { _pressed = false; Invalidate(); base.OnMouseUp(e); }
         protected override void OnGotFocus(EventArgs e) { Invalidate(); base.OnGotFocus(e); }
@@ -229,8 +231,9 @@ namespace BTOptimizer
             if (Width < 4 || Height < 4) return;
             var g = e.Graphics;
             g.Clear(BackColor);
+            Color survol = FlatAppearance.MouseOverBackColor;
             Color fill = !Enabled ? FpsUi.Card : _pressed ? FlatAppearance.MouseDownBackColor
-                : _hover ? FlatAppearance.MouseOverBackColor : BackColor;
+                : survol.IsEmpty ? BackColor : Theme.Blend(BackColor, survol, _hover.Valeur);
             if (fill.IsEmpty) fill = BackColor;
             Color line = Focused && ShowFocusCues ? FpsUi.Gold
                 : FlatAppearance.BorderSize > 0 ? FlatAppearance.BorderColor : fill;
@@ -248,6 +251,7 @@ namespace BTOptimizer
     // ----------------------------------------------------------------------
     internal class ToggleSwitch : Control
     {
+        private readonly Glissade _part;
         private bool _on;
         private bool _locked;
 
@@ -258,7 +262,7 @@ namespace BTOptimizer
         public bool On
         {
             get { return _on; }
-            set { if (_on != value) { _on = value; Invalidate(); } }
+            set { if (_on != value) { _on = value; Suit(); } }
         }
 
         [Browsable(false)]
@@ -269,8 +273,17 @@ namespace BTOptimizer
             set { _locked = value; Cursor = value ? Cursors.No : Cursors.Hand; Invalidate(); }
         }
 
+        // Avant l'affichage, l'état se pose sans mouvement : ouvrir une page ne fait pas glisser ses interrupteurs.
+        private void Suit()
+        {
+            float cible = _on ? 1f : 0f;
+            if (IsHandleCreated && Visible) _part.Vers(cible, Mouvement.Survol); else _part.Pose(cible);
+            Invalidate();
+        }
+
         public ToggleSwitch()
         {
+            _part = new Glissade(Invalidate);
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
                      | ControlStyles.UserPaint | ControlStyles.ResizeRedraw
                      | ControlStyles.SupportsTransparentBackColor, true);
@@ -301,30 +314,31 @@ namespace BTOptimizer
             if (_locked || !Enabled) return;
             Focus();
             _on = !_on;
-            Invalidate();
+            Suit();
             if (Toggled != null) Toggled(this, EventArgs.Empty);
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            Dessine(e.Graphics, new Rectangle(0, 0, Width, Height), _on, _locked || !Enabled, Focused && ShowFocusCues);
+            Dessine(e.Graphics, new Rectangle(0, 0, Width, Height), _part.Valeur, _locked || !Enabled, Focused && ShowFocusCues);
         }
 
         /// <summary>Dessin de l'interrupteur dans « zone » (46 × 24 en usage normal). Partagé avec
-        /// les listes peintes (Optimisations) pour un rendu identique sans un contrôle par carte.</summary>
-        internal static void Dessine(Graphics g, Rectangle zone, bool on, bool grise, bool focus)
+        /// les listes peintes (Optimisations) pour un rendu identique sans un contrôle par carte.
+        /// part : position du curseur, de 0 (coupé) à 1 (actif).</summary>
+        internal static void Dessine(Graphics g, Rectangle zone, float part, bool grise, bool focus)
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
             var r = new RectangleF(zone.X + 1, zone.Y + 1, zone.Width - 2, zone.Height - 2);
-            Color track = on ? FpsUi.Gold : FpsUi.Border;
+            Color track = Theme.Blend(FpsUi.Border, FpsUi.Gold, part);
             if (grise) track = FpsUi.CardHi;
             using (var path = FpsUi.Round(r, r.Height / 2f))
             using (var br = new SolidBrush(track))
                 g.FillPath(br, path);
 
             int d = zone.Height - 8;
-            int kx = on ? zone.Width - d - 4 : 4;
-            Color knob = on ? FpsUi.BgMain : FpsUi.Dim;
+            float kx = 4 + (zone.Width - d - 8) * part;
+            Color knob = Theme.Blend(FpsUi.Dim, FpsUi.BgMain, part);
             using (var br = new SolidBrush(knob))
                 g.FillEllipse(br, zone.X + kx, zone.Y + 4, d, d);
             if (focus)

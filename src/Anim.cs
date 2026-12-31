@@ -141,6 +141,39 @@ namespace BTOptimizer
     }
 
     /// <summary>
+    /// Une valeur de 0 à 1 qui glisse vers sa cible, pour le survol, un interrupteur ou une jauge. Un geste contraire en
+    /// plein mouvement repart de la position visible : ni saut, ni animations empilées. Animations coupées : arrivée immédiate.
+    /// </summary>
+    internal sealed class Glissade
+    {
+        private readonly Action _redessine;
+        private Anim.Handle _h;
+        private float _cible;
+
+        public float Valeur { get; private set; }
+        public bool Arrivee { get { return Valeur == _cible; } }
+
+        public Glissade(Action redessine, float depart = 0f) { _redessine = redessine; Valeur = _cible = depart; }
+
+        public void Vers(float cible, int ms)
+        {
+            if (cible == _cible) return;
+            Pose(Valeur);
+            _cible = cible;
+            float de = Valeur;
+            _h = Anim.Tween(ms, p => { Valeur = p >= 1f ? cible : de + (cible - de) * p; _redessine(); });
+        }
+
+        /// <summary>Place la valeur sans mouvement ni dessin.</summary>
+        public void Pose(float valeur)
+        {
+            if (_h != null) _h.Cancelled = true;
+            _h = null;
+            Valeur = _cible = valeur;
+        }
+    }
+
+    /// <summary>
     /// État global de l'interrupteur « Animations » (Réglages système). Activé par défaut ;
     /// se coupe automatiquement quand un jeu tourne ; respecte le réglage Windows
     /// « Effets d'animation » (Accessibilité). Choix persisté dans bt-anim.txt.

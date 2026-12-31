@@ -5,6 +5,19 @@
 <atom:link href="https://onyx-optimiseur.pages.dev/flux.xml" rel="self" type="application/rss+xml"/>
 <description>Chaque nouvelle version d'ONYX, et ce qu'elle change pour toi.</description>
 <language>fr</language>
+<item><title>ONYX 16.30 : ton QG de joueur</title><link>https://onyx-optimiseur.pages.dev/nouveautes/#v16-30</link><guid isPermaLink="false">onyx-16.30</guid><pubDate>Thu, 31 Dec 2026 12:00:00 GMT</pubDate><description>&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Une nouvelle interface&lt;/strong&gt;, aux couleurs d'ONYX : menu rang&amp;#233; par besoin (Optimiser, Jouer, Mesurer, Explorer), plan d'action sur l'accueil et mesures en direct. Chaque bouton passe par le m&amp;#234;me moteur qu'avant : relecture apr&amp;#232;s &amp;#233;criture, sauvegarde et &amp;#171; R&amp;#233;tablir &amp;#187;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Ctrl + K&lt;/strong&gt; : tape quelques lettres pour ouvrir une page, un outil ou une action.&lt;/li&gt;
+&lt;li&gt;Elle utilise le moteur d'Edge (WebView2), pr&amp;#233;sent dans Windows 11. S'il manque, ONYX garde l'interface classique. Tu peux aussi y revenir quand tu veux : &amp;#171; Mon compte &amp;#187;, puis &amp;#171; Nouvelle interface &amp;#187;. La page est dans l'exe et n'a pas acc&amp;#232;s &amp;#224; Internet.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Nouvel accueil&lt;/strong&gt; : ton niveau, ta derni&amp;#232;re partie, tes d&amp;#233;fis de la semaine et l'&amp;#233;tat de ton PC sur un seul &amp;#233;cran.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Des niveaux et six rangs.&lt;/strong&gt; Tu gagnes de l'XP en jouant, en t'entra&amp;#238;nant &amp;#224; la vis&amp;#233;e, en battant un record et en prenant soin de ton PC. Tes parties d&amp;#233;j&amp;#224; enregistr&amp;#233;es comptent. Cocher plus de r&amp;#233;glages n'en rapporte jamais : on n'optimise pas pour des points.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Trois d&amp;#233;fis par semaine&lt;/strong&gt;, r&amp;#233;alisables en quelques parties. Clique un d&amp;#233;fi pour ouvrir le bon outil. Une semaine manqu&amp;#233;e ne remet pas ta s&amp;#233;rie &amp;#224; z&amp;#233;ro.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&amp;#171; Rejouer &amp;#187;&lt;/strong&gt; relance ton dernier jeu depuis l'accueil, avec les options que tu lui as choisies.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&amp;#171; Mon ann&amp;#233;e &amp;#187;&lt;/strong&gt; : ton temps de jeu, ton jeu de l'ann&amp;#233;e, ta plus longue partie et tes meilleurs FPS, &amp;#233;cran par &amp;#233;cran, puis une image &amp;#224; garder. Rien n'est envoy&amp;#233; : c'est toi qui la partages.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Un bilan automatique du PC&lt;/strong&gt; par semaine, jamais pendant une partie. ONYX te pr&amp;#233;vient seulement si la note baisse nettement.&lt;/li&gt;
+&lt;li&gt;Les messages de niveau et ce bilan se coupent dans la fen&amp;#234;tre &amp;#171; Notifications &amp;#187;. Tout est calcul&amp;#233; sur ton PC, sans compte.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Une interface qui r&amp;#233;pond &amp;#224; tes gestes&lt;/strong&gt; : les interrupteurs glissent, le rep&amp;#232;re du menu suit la page que tu ouvres, les boutons et les cartes s'&amp;#233;clairent en douceur, l'anneau de la sant&amp;#233; du PC monte jusqu'&amp;#224; ta note. Tout se coupe avec &amp;#171; Animations &amp;#187;.&lt;/li&gt;
+&lt;/ul&gt;</description></item>
 <item><title>ONYX 16.29 : ton PC en 3D</title><link>https://onyx-optimiseur.pages.dev/nouveautes/#v16-29</link><guid isPermaLink="false">onyx-16.29</guid><pubDate>Sun, 27 Dec 2026 12:00:00 GMT</pubDate><description>&lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;&amp;#171; Mon PC en 3D &amp;#187;&lt;/strong&gt; (Outils, Sant&amp;#233; du PC) : ton mat&amp;#233;riel d&amp;#233;tect&amp;#233;, pi&amp;#232;ce par pi&amp;#232;ce. Chaque pi&amp;#232;ce prend la couleur de sa temp&amp;#233;rature ou de son &amp;#233;tat ; ce qui n'est pas lu reste gris. Fais tourner la vue, clique une pi&amp;#232;ce pour sa fiche en direct, &amp;#233;carte le tout pour voir l'int&amp;#233;rieur.&lt;/li&gt;
 &lt;li&gt;Les ventilateurs dessin&amp;#233;s suivent le vrai r&amp;#233;gime de ta carte graphique. La forme du bo&amp;#238;tier est indicative : Windows ne la conna&amp;#238;t pas.&lt;/li&gt;
@@ -157,11 +170,5 @@
 &lt;li&gt;L'&amp;#233;tat se lit d'un coup d'œil (install&amp;#233;, manquant, conseill&amp;#233;) et les biblioth&amp;#232;ques manquantes passent en t&amp;#234;te.&lt;/li&gt;
 &lt;li&gt;Ce que tu coches reste coch&amp;#233; quand tu changes de cat&amp;#233;gorie, et le bouton d'installation affiche le total.&lt;/li&gt;
 &lt;li&gt;Nouveau bouton &amp;#171; Ouvrir &amp;#187; pour lancer un outil d&amp;#233;j&amp;#224; install&amp;#233;.&lt;/li&gt;
-&lt;/ul&gt;</description></item>
-<item><title>ONYX 16.18 : Options du Mode Jeu enfin accessibles</title><link>https://onyx-optimiseur.pages.dev/nouveautes/#v16-18</link><guid isPermaLink="false">onyx-16.18</guid><pubDate>Fri, 25 Dec 2026 12:00:00 GMT</pubDate><description>&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;Quatre fonctions du Mode Jeu n'avaient aucun bouton pour les ouvrir.&lt;/strong&gt; Elles sont maintenant dans page Jeux → &amp;#171; Mode Jeu &amp;#187; :&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;&amp;#233;quilibrage du fond&lt;/strong&gt; et &lt;strong&gt;profil NVIDIA du jeu&lt;/strong&gt; (16.17) : actifs d'eux-m&amp;#234;mes, ils peuvent enfin se couper. D&amp;#233;cocher le profil NVIDIA rend les r&amp;#233;glages d'origine du pilote ;&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;lanceur un cran au-dessus&lt;/strong&gt; (16.12) ;&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;liste du Mode Jeu dans un fichier&lt;/strong&gt; : l'enregistrer, la recharger (16.12).&lt;/li&gt;
 &lt;/ul&gt;</description></item>
 </channel></rss>

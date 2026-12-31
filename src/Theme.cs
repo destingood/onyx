@@ -126,7 +126,7 @@ namespace BTOptimizer
             return Math.Abs(c.R - c.G) < 18 && Math.Abs(c.G - c.B) < 18;
         }
 
-        private static Color Blend(Color a, Color b, float t)
+        internal static Color Blend(Color a, Color b, float t)
         {
             return Color.FromArgb(
                 (int)(a.R + (b.R - a.R) * t),
@@ -271,7 +271,7 @@ namespace BTOptimizer
         private static readonly ConditionalWeakTable<Control, RoleInfo> Roles =
             new ConditionalWeakTable<Control, RoleInfo>();
 
-        private sealed class BtnState { public bool Hover; public bool Down; }
+        private sealed class BtnState { public Glissade Hover; public bool Down; }
         private static readonly ConditionalWeakTable<Button, BtnState> Buttons =
             new ConditionalWeakTable<Button, BtnState>();
 
@@ -481,10 +481,10 @@ namespace BTOptimizer
         {
             BtnState st;
             if (Buttons.TryGetValue(b, out st)) return;
-            st = new BtnState();
+            st = new BtnState { Hover = new Glissade(b.Invalidate) };
             Buttons.Add(b, st);
-            b.MouseEnter += delegate { st.Hover = true; b.Invalidate(); };
-            b.MouseLeave += delegate { st.Hover = false; st.Down = false; b.Invalidate(); };
+            b.MouseEnter += delegate { st.Hover.Vers(1f, Mouvement.Survol); };
+            b.MouseLeave += delegate { st.Hover.Vers(0f, Mouvement.Survol); st.Down = false; b.Invalidate(); };
             b.MouseDown += delegate (object s, MouseEventArgs me)
             {
                 if (me.Button == MouseButtons.Left) { st.Down = true; b.Invalidate(); }
@@ -511,7 +511,7 @@ namespace BTOptimizer
             Color back = b.BackColor;
             if (!b.Enabled) back = Blend(back, parentBg, 0.55f);
             else if (st.Down) back = Hover(back, 2);
-            else if (st.Hover) back = Hover(back, 1);
+            else back = Blend(back, Hover(back, 1), st.Hover.Valeur);
 
             float rad = Dpi(b, 8f);
             if (rad > r.Height / 2f - 1f) rad = r.Height / 2f - 1f;

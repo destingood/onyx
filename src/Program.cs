@@ -11,8 +11,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCopyright("Outil local — assistant IA et recherche web optionnels et désactivables")]
 // Une seule source de version : AssemblyFileVersion suit AssemblyVersion (le .iss lit la
 // version de FICHIER du binaire — sans ça, l'installateur affichait une version périmée).
-[assembly: AssemblyVersion("16.29.0.0")]
-[assembly: AssemblyFileVersion("16.29.0.0")]
+[assembly: AssemblyVersion("16.30.0.0")]
+[assembly: AssemblyFileVersion("16.30.0.0")]
 
 namespace BTOptimizer
 {
@@ -1419,6 +1419,15 @@ namespace BTOptimizer
                 Application.EnableVisualStyles();   // comme l'application : sinon les captures montrent les anciennes barres blanches
                 int uiErr = 0;
                 try { Console.WriteLine("  " + Fonts.Diagnostic()); } catch { }
+                if (Environment.GetEnvironmentVariable("BT_WEB_UI") == "1")
+                {
+                    try { BancInterfaceWeb.Capture(Environment.GetEnvironmentVariable("BT_UISHOT"), ref uiErr); }
+                    catch (Exception ex) { uiErr++; Console.WriteLine("Interface web ERREUR : " + ex); }
+                    Console.WriteLine("UITEST INTERFACE WEB — " + uiErr + " erreur(s).");
+                    Environment.Exit(uiErr == 0 ? 0 : 1);
+                }
+                BancMouvement.Verifie(ref uiErr);
+                if (Environment.GetEnvironmentVariable("BT_MOUVEMENT_UI") == "1") { Console.WriteLine("UITEST TERMINÉ — " + uiErr + " erreur(s)."); Environment.Exit(uiErr); }
                 TestHwMonitor(ref uiErr);
                 TestVeilleJeu(ref uiErr);
                 TestRetours(ref uiErr);
@@ -1435,6 +1444,13 @@ namespace BTOptimizer
                     try { CaptureMonetisationUi(Environment.GetEnvironmentVariable("BT_UISHOT")); }
                     catch (Exception ex) { uiErr++; Console.WriteLine("Monétisation ERREUR : " + ex); }
                     Console.WriteLine("UITEST MONÉTISATION — " + uiErr + " erreur(s).");
+                    Environment.Exit(uiErr == 0 ? 0 : 1);
+                }
+                if (Environment.GetEnvironmentVariable("BT_QG_UI") == "1")
+                {
+                    try { CaptureQg(Environment.GetEnvironmentVariable("BT_UISHOT")); }
+                    catch (Exception ex) { uiErr++; Console.WriteLine("QG ERREUR : " + ex); }
+                    Console.WriteLine("UITEST QG — " + uiErr + " erreur(s).");
                     Environment.Exit(uiErr == 0 ? 0 : 1);
                 }
                 if (Environment.GetEnvironmentVariable("BT_PRO_UI") == "1")
@@ -2439,6 +2455,55 @@ namespace BTOptimizer
         /// le contenu peint par des contrôles double-buffered/DWM (DrawToBitmap rend du vide).
         /// Sert à l'inspection visuelle réelle sans afficher de fenêtre à l'utilisateur.</summary>
         /// <summary>ONYX Pro avec une vente SIMULÉE : fenêtre d'offre dans ses quatre états, page des réglages verrouillée, moteur.</summary>
+        /// <summary>Accueil et « Mon année », avec les données inventées de BT_ACCUEIL_DEMO ou, sans elle, un PC neuf.</summary>
+        private static void CaptureQg(string dir)
+        {
+            System.IO.Directory.CreateDirectory(dir);
+            using (var dash = new DashboardForm())
+            {
+                dash.StartPosition = FormStartPosition.Manual; dash.Location = new System.Drawing.Point(-5000, -5000);
+                dash.ClientSize = new System.Drawing.Size(1280, 800);
+                dash.Show(); Pump(300); SaveGamesShot(dash, dir, "qg-arrivee"); Pump(3500);
+                foreach (var size in new[] { new System.Drawing.Size(1280, 800), new System.Drawing.Size(1040, 680), new System.Drawing.Size(1680, 960) })
+                { dash.ClientSize = size; Pump(200); SaveGamesShot(dash, dir, "qg-" + size.Width); }
+                dash.ClientSize = new System.Drawing.Size(1280, 800);
+                foreach (Control c in dash.PageAt(0).Controls.Find("dashboard-niveau", true)) ((BandeNiveau)c).FigePourCapture(.35f);
+                Pump(50); SaveGamesShot(dash, dir, "qg-niveau");
+                var jaquette = new System.Drawing.Bitmap(460, 215);
+                using (var g = System.Drawing.Graphics.FromImage(jaquette))
+                using (var b = new System.Drawing.Drawing2D.LinearGradientBrush(new System.Drawing.Rectangle(0, 0, 460, 215), System.Drawing.Color.FromArgb(60, 30, 140), System.Drawing.Color.FromArgb(230, 120, 60), 35f))
+                { g.FillRectangle(b, 0, 0, 460, 215); g.FillEllipse(System.Drawing.Brushes.Gold, 250, 40, 120, 120); }
+                ((PageDashboard)dash.PageAt(0)).JeuPourCapture(jaquette); Pump(50); SaveGamesShot(dash, dir, "qg-rejouer");
+                MonetisationRuntime.Preview = new Monetisation.Settings { Enabled = true, Pro = new OffrePro.Vente {
+                    OrganizationId = "11111111-2222-4333-8444-555555555555", YearlyUrl = "https://buy.polar.sh/demo-an",
+                    LifetimeUrl = "https://buy.polar.sh/demo-vie", PortalUrl = "https://polar.sh/demo/portal" } };
+                OffreProMachine.Apercu = new OffrePro.Licence();
+                dash.Goto(1); Pump(200); dash.Goto(0); Pump(600);
+                foreach (Control c in dash.PageAt(0).Controls.Find("dashboard-scroll", true)) ((ScrollableControl)c).AutoScrollPosition = new System.Drawing.Point(0, 9999);
+                Pump(200); SaveGamesShot(dash, dir, "qg-pro");
+                OffreProMachine.Apercu = null; MonetisationRuntime.Preview = null;
+            }
+            using (var f = new MonAnneeForm())
+            {
+                f.StartPosition = FormStartPosition.Manual; f.Location = new System.Drawing.Point(-5000, -5000);
+                f.Show(); Pump(1800);
+                for (int i = 0; i < Math.Max(1, f.Ecrans); i++) { f.Va(i); Pump(1300); SaveGamesShot(f, dir, "annee-" + i); }
+            }
+            using (var f = new NotificationsForm())
+            {
+                f.StartPosition = FormStartPosition.Manual; f.Location = new System.Drawing.Point(-5000, -5000);
+                f.Show(); Pump(300); SaveGamesShot(f, dir, "notifications");
+            }
+            using (var f = new BadgeToast(EmblemeRang.Badge(7, "Niveau 7", "Rang : Challenger"), "NOUVEAU NIVEAU"))
+            {
+                f.Location = new System.Drawing.Point(-5000, -5000);
+                f.Show(); Pump(300);
+                // Fenêtre à opacité variable : PrintWindow la rend noire.
+                using (var bmp = new System.Drawing.Bitmap(f.Width, f.Height))
+                { f.DrawToBitmap(bmp, f.ClientRectangle); bmp.Save(System.IO.Path.Combine(dir, "message-niveau.png"), System.Drawing.Imaging.ImageFormat.Png); }
+            }
+        }
+
         private static void CapturePro(string dir)
         {
             System.IO.Directory.CreateDirectory(dir);

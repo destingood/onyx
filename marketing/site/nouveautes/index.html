@@ -30,7 +30,7 @@
 <script>document.documentElement.classList.add('anime');</script>
 <script src="../site.js" defer></script>
 </head>
-<body data-page="nouveautes" data-version="16.29">
+<body data-page="nouveautes" data-version="16.30">
 <a class="saut" href="#contenu">Aller au contenu</a>
 
 <div class="barre">
@@ -128,6 +128,20 @@
   <div class="rang"><button class="bouton" id="suivre" type="button" hidden>Me le signaler à ma prochaine visite</button> <a class="bouton plein" href="../telecharger/">Télécharger la dernière version</a></div>
   <p class="doux" id="suivi-etat" aria-live="polite" style="margin-top:12px"></p>
 </div>
+<article class="version" id="v16-30"><p class="date"><time datetime="2026-12-31">31 décembre 2026</time></p><div><h2>16.30 : ton QG de joueur</h2>
+<ul>
+<li><strong>Une nouvelle interface</strong>, aux couleurs d'ONYX : menu rang&#233; par besoin (Optimiser, Jouer, Mesurer, Explorer), plan d'action sur l'accueil et mesures en direct. Chaque bouton passe par le m&#234;me moteur qu'avant : relecture apr&#232;s &#233;criture, sauvegarde et &#171; R&#233;tablir &#187;.</li>
+<li><strong>Ctrl + K</strong> : tape quelques lettres pour ouvrir une page, un outil ou une action.</li>
+<li>Elle utilise le moteur d'Edge (WebView2), pr&#233;sent dans Windows 11. S'il manque, ONYX garde l'interface classique. Tu peux aussi y revenir quand tu veux : &#171; Mon compte &#187;, puis &#171; Nouvelle interface &#187;. La page est dans l'exe et n'a pas acc&#232;s &#224; Internet.</li>
+<li><strong>Nouvel accueil</strong> : ton niveau, ta derni&#232;re partie, tes d&#233;fis de la semaine et l'&#233;tat de ton PC sur un seul &#233;cran.</li>
+<li><strong>Des niveaux et six rangs.</strong> Tu gagnes de l'XP en jouant, en t'entra&#238;nant &#224; la vis&#233;e, en battant un record et en prenant soin de ton PC. Tes parties d&#233;j&#224; enregistr&#233;es comptent. Cocher plus de r&#233;glages n'en rapporte jamais : on n'optimise pas pour des points.</li>
+<li><strong>Trois d&#233;fis par semaine</strong>, r&#233;alisables en quelques parties. Clique un d&#233;fi pour ouvrir le bon outil. Une semaine manqu&#233;e ne remet pas ta s&#233;rie &#224; z&#233;ro.</li>
+<li><strong>&#171; Rejouer &#187;</strong> relance ton dernier jeu depuis l'accueil, avec les options que tu lui as choisies.</li>
+<li><strong>&#171; Mon ann&#233;e &#187;</strong> : ton temps de jeu, ton jeu de l'ann&#233;e, ta plus longue partie et tes meilleurs FPS, &#233;cran par &#233;cran, puis une image &#224; garder. Rien n'est envoy&#233; : c'est toi qui la partages.</li>
+<li><strong>Un bilan automatique du PC</strong> par semaine, jamais pendant une partie. ONYX te pr&#233;vient seulement si la note baisse nettement.</li>
+<li>Les messages de niveau et ce bilan se coupent dans la fen&#234;tre &#171; Notifications &#187;. Tout est calcul&#233; sur ton PC, sans compte.</li>
+<li><strong>Une interface qui r&#233;pond &#224; tes gestes</strong> : les interrupteurs glissent, le rep&#232;re du menu suit la page que tu ouvres, les boutons et les cartes s'&#233;clairent en douceur, l'anneau de la sant&#233; du PC monte jusqu'&#224; ta note. Tout se coupe avec &#171; Animations &#187;.</li>
+</ul></div></article>
 <article class="version" id="v16-29"><p class="date"><time datetime="2026-12-27">27 décembre 2026</time></p><div><h2>16.29 : ton PC en 3D</h2>
 <ul>
 <li><strong>&#171; Mon PC en 3D &#187;</strong> (Outils, Sant&#233; du PC) : ton mat&#233;riel d&#233;tect&#233;, pi&#232;ce par pi&#232;ce. Chaque pi&#232;ce prend la couleur de sa temp&#233;rature ou de son &#233;tat ; ce qui n'est pas lu reste gris. Fais tourner la vue, clique une pi&#232;ce pour sa fiche en direct, &#233;carte le tout pour voir l'int&#233;rieur.</li>
@@ -162,6 +176,7 @@
 <li><strong>Barrettes de RAM d&#233;pareill&#233;es</strong> : le diagnostic les signale, avec le test &#224; faire si ton PC plante.</li>
 </ul></div></article>
 <article class="version" id="v16-27"><p class="date"><time datetime="2026-12-26">26 décembre 2026</time></p><div><h2>16.27 : Recommand&#233; et eSport revus r&#233;glage par r&#233;glage</h2>
+<details><summary>Voir ce qui change</summary>
 <ul>
 <li><strong>Neuf r&#233;glages sans effet montr&#233; sortent des deux pr&#233;r&#233;glages</strong> : Nagle, minuteur global, SystemResponsiveness, profil &#171; Games &#187;, NoLazyMode, Win32PrioritySeparation, ordre des noms DNS, noyau gard&#233; en m&#233;moire et priorit&#233; &#171; Pro Audio &#187;. Certains r&#233;&#233;crivaient la valeur d'origine de Windows. Ils restent au catalogue, avec un avis et sa source.</li>
 <li><strong>Le filtre de nettet&#233; NVIDIA sort aussi</strong> : c'est un go&#251;t, pas une performance.</li>
@@ -170,7 +185,8 @@
 <li><strong>Les deux s'adaptent au PC, partout dans ONYX.</strong> Sur un portable, ils ne cochent plus Performances ultimes, que Microsoft ne propose pas aux PC sur batterie, ni cinq autres r&#233;glages qui vident la batterie. Sans carte NVIDIA, le profil NVIDIA n'est plus coch&#233;. La fiche du r&#233;glage dit pourquoi, et tu peux toujours l'activer &#224; la main.</li>
 <li><strong>Corrig&#233; : le contr&#244;le avant tournoi</strong> r&#233;clamait des r&#233;glages que ton PC ne doit pas avoir.</li>
 <li>Si tu avais d&#233;j&#224; appliqu&#233; un pr&#233;r&#233;glage, rien ne change tout seul : &#171; R&#233;tablir &#187; retire un r&#233;glage dont tu ne veux plus.</li>
-</ul></div></article>
+</ul>
+</details></div></article>
 <article class="version" id="v16-26"><p class="date"><time datetime="2026-12-26">26 décembre 2026</time></p><div><h2>16.26 : Une vue pour d&#233;buter, une vue pour les experts</h2>
 <details><summary>Voir ce qui change</summary>
 <ul>
@@ -306,15 +322,6 @@
 <li>L'&#233;tat se lit d'un coup d'œil (install&#233;, manquant, conseill&#233;) et les biblioth&#232;ques manquantes passent en t&#234;te.</li>
 <li>Ce que tu coches reste coch&#233; quand tu changes de cat&#233;gorie, et le bouton d'installation affiche le total.</li>
 <li>Nouveau bouton &#171; Ouvrir &#187; pour lancer un outil d&#233;j&#224; install&#233;.</li>
-</ul>
-</details></div></article>
-<article class="version" id="v16-18"><p class="date"><time datetime="2026-12-25">25 décembre 2026</time></p><div><h2>16.18 : Options du Mode Jeu enfin accessibles</h2>
-<details><summary>Voir ce qui change</summary>
-<ul>
-<li><strong>Quatre fonctions du Mode Jeu n'avaient aucun bouton pour les ouvrir.</strong> Elles sont maintenant dans page Jeux → &#171; Mode Jeu &#187; :</li>
-<li><strong>&#233;quilibrage du fond</strong> et <strong>profil NVIDIA du jeu</strong> (16.17) : actifs d'eux-m&#234;mes, ils peuvent enfin se couper. D&#233;cocher le profil NVIDIA rend les r&#233;glages d'origine du pilote ;</li>
-<li><strong>lanceur un cran au-dessus</strong> (16.12) ;</li>
-<li><strong>liste du Mode Jeu dans un fichier</strong> : l'enregistrer, la recharger (16.12).</li>
 </ul>
 </details></div></article>
 <p><a href="https://github.com/destingood/onyx-releases/releases" rel="noopener">Toutes les versions sur GitHub</a></p>

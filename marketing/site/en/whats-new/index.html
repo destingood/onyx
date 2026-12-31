@@ -30,7 +30,7 @@
 <script>document.documentElement.classList.add('anime');</script>
 <script src="../site.js" defer></script>
 </head>
-<body data-page="nouveautes" data-version="16.29">
+<body data-page="nouveautes" data-version="16.30">
 <a class="saut" href="#contenu">Skip to content</a>
 
 <div class="barre">
@@ -128,6 +128,20 @@
   <div class="rang"><button class="bouton" id="suivre" type="button" hidden>Notify me on my next visit</button> <a class="bouton plein" href="../download/">Download the latest version</a></div>
   <p class="doux" id="suivi-etat" aria-live="polite" style="margin-top:12px"></p>
 </div>
+<article class="version" id="v16-30"><p class="date"><time datetime="2026-12-31">31 December 2026</time></p><div><h2>16.30: your gaming HQ</h2>
+<ul>
+<li><strong>A new interface</strong> in ONYX colors: a menu sorted by need (Optimize, Play, Measure, Explore), an action plan on the home page and live measurements. Every button goes through the same engine as before: read back after writing, backup and “Restore”.</li>
+<li><strong>Ctrl + K</strong>: type a few letters to open a page, a tool or an action.</li>
+<li>It uses Edge's engine (WebView2), included in Windows 11. If it is missing, ONYX keeps the classic interface. You can also go back whenever you like: “My account”, then “New interface”. The page is inside the exe and has no access to the Internet.</li>
+<li><strong>New home page</strong>: your level, your last session, your weekly challenges and the state of your PC on one screen.</li>
+<li><strong>Levels and six ranks.</strong> You earn XP by playing, training your aim, beating a record and looking after your PC. Sessions already recorded count. Ticking more settings never earns any: nobody should optimize for points.</li>
+<li><strong>Three challenges a week</strong>, doable in a few sessions. Click a challenge to open the right tool. Missing a week does not reset your streak.</li>
+<li><strong>“Play again”</strong> relaunches your last game from the home page, with the options you chose for it.</li>
+<li><strong>“My year”</strong>: your play time, your game of the year, your longest session and your best FPS, screen by screen, then a picture to keep. Nothing is sent: sharing it is up to you.</li>
+<li><strong>An automatic PC check</strong> every week, never while you play. ONYX alerts you only if the score drops sharply.</li>
+<li>Level messages and this check can be turned off in the “Notifications” window. Everything is computed on your PC, with no account.</li>
+<li><strong>An interface that responds to you</strong>: switches slide, the menu marker follows the page you open, buttons and cards light up smoothly, and the PC health ring climbs to your score. Turn it all off with “Animations”.</li>
+</ul></div></article>
 <article class="version" id="v16-29"><p class="date"><time datetime="2026-12-27">27 December 2026</time></p><div><h2>16.29: your PC in 3D</h2>
 <ul>
 <li><strong>“My PC in 3D”</strong> (Tools, PC health): your detected hardware, part by part. Each part takes the color of its temperature or condition; anything not read stays gray. Rotate the view, click a part for its live details, spread everything apart to see inside.</li>
@@ -162,6 +176,7 @@
 <li><strong>Mismatched RAM sticks</strong>: the diagnosis points them out, with the test to run if your PC crashes.</li>
 </ul></div></article>
 <article class="version" id="v16-27"><p class="date"><time datetime="2026-12-26">26 December 2026</time></p><div><h2>16.27: Recommended and Esports reviewed setting by setting</h2>
+<details><summary>See what changes</summary>
 <ul>
 <li><strong>Nine settings with no demonstrated effect are removed from both presets</strong>: Nagle, global timer, SystemResponsiveness, “Games” profile, NoLazyMode, Win32PrioritySeparation, DNS name order, kernel memory retention, and “Pro Audio” priority. Some overwrote Windows’ default value. They’re still in the catalog, with a verdict and its source.</li>
 <li><strong>NVIDIA sharpening filter is out too</strong>: it's a matter of taste, not performance.</li>
@@ -170,7 +185,8 @@
 <li><strong>Both adapt to your PC, everywhere in ONYX.</strong> On a laptop, they no longer select Ultimate Performance, which Microsoft doesn't offer to PCs on battery, or five other settings that drain the battery. Without an NVIDIA card, the NVIDIA profile is no longer selected. The setting details explain why, and you can still enable it manually.</li>
 <li><strong>Fixed: the pre-tournament check</strong> was asking for settings your PC shouldn't have.</li>
 <li>If you already applied a preset, nothing changes on its own: "Restore" removes a setting you no longer want.</li>
-</ul></div></article>
+</ul>
+</details></div></article>
 <article class="version" id="v16-26"><p class="date"><time datetime="2026-12-26">26 December 2026</time></p><div><h2>16.26: A view for beginners, a view for experts</h2>
 <details><summary>See what changes</summary>
 <ul>
@@ -306,15 +322,6 @@
 <li>Status is easy to check at a glance (installed, missing, recommended), and missing libraries move to the top.</li>
 <li>Your selections stay checked when you switch categories, and the install button shows the total.</li>
 <li>New "Open" button to launch an already installed tool.</li>
-</ul>
-</details></div></article>
-<article class="version" id="v16-18"><p class="date"><time datetime="2026-12-25">25 December 2026</time></p><div><h2>16.18: Game Mode options finally accessible</h2>
-<details><summary>See what changes</summary>
-<ul>
-<li><strong>Four Game Mode features had no button to open them.</strong> They're now on the Games page → "Game Mode":</li>
-<li><strong>background balancing</strong> and <strong>NVIDIA game profile</strong> (16.17): when enabled automatically, they can finally be turned off. Unchecking the NVIDIA profile restores the driver's default settings;</li>
-<li><strong>launcher one notch higher</strong> (16.12);</li>
-<li><strong>Game Mode list in a file</strong>: save it, reload it (16.12).</li>
 </ul>
 </details></div></article>
 <p><a href="https://github.com/destingood/onyx-releases/releases" rel="noopener">All versions on GitHub</a></p>

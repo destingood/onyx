@@ -73,23 +73,24 @@ namespace BTOptimizer
         public static void HoverCard(Control card)
         {
             bool hot = false;
+            var lueur = new Glissade(card.Invalidate);
             Action<Control> wire = null;
             wire = control =>
             {
-                control.MouseEnter += (s, e) => { if (!hot) { hot = true; card.Invalidate(); } };
+                control.MouseEnter += (s, e) => { if (!hot) { hot = true; lueur.Vers(1f, Mouvement.Survol); } };
                 control.MouseLeave += (s, e) =>
                 {
                     if (card.IsDisposed || card.ClientRectangle.Contains(card.PointToClient(Cursor.Position))) return;
-                    hot = false; card.Invalidate();
+                    hot = false; lueur.Vers(0f, Mouvement.Survol);
                 };
                 foreach (Control child in control.Controls) wire(child);
             };
             wire(card);
             card.Paint += (s, e) =>
             {
-                if (!hot || card.Width < 4 || card.Height < 4) return;
+                if (lueur.Valeur <= 0f || card.Width < 4 || card.Height < 4) return;
                 using (var path = FpsUi.Round(new RectangleF(.5f, .5f, card.Width - 1, card.Height - 1), 12))
-                using (var pen = new Pen(FpsUi.GoldDim)) e.Graphics.DrawPath(pen, path);
+                using (var pen = new Pen(Color.FromArgb((int)(255 * lueur.Valeur), FpsUi.GoldDim))) e.Graphics.DrawPath(pen, path);
             };
         }
     }

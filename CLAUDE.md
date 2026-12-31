@@ -97,6 +97,8 @@ Message de fin : `r.Bilan(apply) + r.Details()`, jamais `list.Count` (c'est la d
 - Contrôle visuel : `BT_UITEST=1 BT_AVIS_UI=1 BT_UISHOT=<dossier>` avec la version BTTEST.
 
 - ONYX Pro (vente simulée) : `BT_UITEST=1 BT_PRO_UI=1 BT_UISHOT=<dossier>`.
+- Accueil et « Mon année » : `BT_UITEST=1 BT_QG_UI=1 BT_ACCUEIL_DEMO=1 BT_UISHOT=<dossier>` ; sans `BT_ACCUEIL_DEMO`, l'accueil d'un PC neuf.
+- Interface web : `BT_UITEST=1 BT_WEB_UI=1 BT_UISHOT=<dossier>` (`BancInterfaceWeb.cs`) ouvre chaque page du menu ; attendu `UITEST INTERFACE WEB — 0 erreur(s).`
 - Vues Simple et Expert : `BT_UITEST=1 BT_VUES_UI=1 BT_UISHOT=<dossier>` ; `BT_VUE=simple` ouvre toute l'interface en Simple.
 
 ## Portée Windows (`src/PorteeWindows.cs`)
@@ -138,6 +140,8 @@ Windows 7 et 8.1 sont hors de portée : .NET 10 ne s'y exécute pas.
 | Dernier lot, « Tout rétablir », bilan de fin | `Retour.cs` (pur), `RetourMachine.cs` : tout nouvel état durable posé hors `Tweak` y ajoute son étape |
 | Désinstallation | `installer/Desinstallation.iss` ; toute nouvelle tâche planifiée va aussi dans `Retour.Taches` |
 | Preuve avant/après | `Preuve.cs` (pur), `PreuveRun.cs`, `PreuveForm.cs` |
+| Accueil : niveaux, défis, série | `Progression.cs` (pur : jamais d'XP pour un réglage coché), `ProgressionMachine.cs`, `AccueilProgression.cs`, `PageDashboard.cs` |
+| « Mon année », bilan automatique | `MonAnnee.cs`, `BilanAuto.cs` (purs), `MonAnneeForm.cs`, `RendezVousMachine.cs` |
 | Vues Simple et Expert | `VueReglages.cs`, `FicheReglage.cs`, `Lexique.cs` (purs), `VueMachine.cs`, `PanneauObjectifs.cs`, `PageOptimisations.cs` |
 | ONYX Pro (droits, clé, achat) | `OffrePro.cs` (pur), `OffreProMachine.cs` (`Demande` avant un geste, `Permis` en fond), `OffreProForm.cs` |
 | Réglages annulés et résumé hebdomadaire (notifications) | `ReglagesAnnules.cs`, `ResumeHebdo.cs` (purs), `RendezVousMachine.cs` ; toute notification a sa catégorie dans `NotifCategories.cs` |
@@ -148,6 +152,7 @@ Windows 7 et 8.1 sont hors de portée : .NET 10 ne s'y exécute pas.
 | Profil par jeu (priorité, cœurs, plan) | `ProfilJeu.cs` (pur), `ProfilJeuMachine.cs`, `GameProfileForm.cs`, `Topologie.cs` |
 | FPS et latence (ETW) | `FpsEtw*.cs`, `EtwLive.cs`, `DpcIsr.cs`, `LatenceMesure.cs` |
 | Fenêtre principale, pages, thème | `DashboardForm.cs`, `Page*.cs`, `FpsUi.cs`, `OnyxDesign.cs` |
+| Interface web (React, dossier `interface/`) | `InterfaceWeb.cs` (pur : commandes permises, contenu des pages), `InterfaceWebMachine.cs` (WebView2, réponses), `RangementOutils.cs` : voir « Interface web » |
 | Copilote (actions en langage naturel) | `ChatActions.cs`, `CopiloteReglages.cs` |
 | Outils installables (winget) | `LibsForm.cs` ; outils libres de GitHub : `OutilsLibres.cs` (pur) ; `ToolAdvisor.cs` (Copilote) |
 | NVIDIA | `NvDrs.cs`, `NvProfile.cs` (identifiants en **décimal**), `NvOverclock.cs` |
@@ -165,6 +170,16 @@ Avant d'écrire un nouvel outil de mesure ou de diagnostic, chercher dans `src/`
 - Une comparaison porte sur le texte français : `LangueMachine.Origine(controle)`, jamais `controle.Text`. Ce qui s'affiche hors WinForms
   (bulle, dialogue de fichier, `DrawString`) passe par `Langue.T`. Nombres et dates affichés : `Langue.Culture` ; fichiers : `InvariantCulture`.
 - Harnais en anglais : `BT_LANGUE=en` ; `BT_LANGUE_TRACE=<fichier>` y écrit chaque texte affiché et son rendu, pour trouver le français restant. La ligne de commande et les journaux restent en français.
+
+## Interface web (`interface/`)
+
+- Interface par défaut quand WebView2 est là ; sinon, ou si `bt-interface-web.txt` la coupe, l'interface classique. Les deux restent en état de marche.
+- Mes jeux, Matériel en direct, Bons plans, Assistant et Collection sont les pages WinForms, posées dans la zone de la page web (`NativeZone.tsx`).
+- **La page demande, C# décide** : une commande ou une action absente de `InterfaceWeb.cs` est refusée. La page n'écrit rien, ne calcule aucun gain et
+  n'invente aucune donnée ; les données d'exemple (`DemoProvider`) ne servent que dans un navigateur.
+- CSP stricte, sans réseau ni `eval` : tout est embarqué (`interface.targets` lance `npm run build`, il faut Node.js). Nouveau paquet npm : accord de Lucas.
+- Ouvrir une fenêtre depuis un message : par `Apres(…)`, WebView2 se bloque sinon. Traductions de la page : `interface/src/langues/en.json`.
+- Aspect : skill `ui-fpsdoctor-style`.
 
 ## Rust (`native/onyx_images`)
 

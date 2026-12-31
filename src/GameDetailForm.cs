@@ -290,38 +290,42 @@ namespace BTOptimizer
 
         private void Launch()
         {
-            try
-            {
-                // Options choisies par l'utilisateur : exécutable, ou arguments d'un jeu Steam.
-                OptionsJeu.Options opt = OptionsJeu.De(_g.Name);
-                if (_g.SteamId > 0) FermeLanceur.NoteLancement(_g.Name);   // Steam ouvert avant ? (fermeture en fin de partie)
-                if (OptionsJeu.LanceSiChoisi(_g, opt)) return;
-                string args = opt != null ? opt.Arguments : "";
-                if (_g.SteamId > 0) { Process.Start(new ProcessStartInfo("steam://run/" + _g.SteamId) { UseShellExecute = true }); return; }
-
-                // Jeux Battle.net : passer par l'URI officielle du launcher est bien plus fiable
-                // que de lancer l'exe à la main (Blizzard exige souvent l'agent Battle.net).
-                string bnet = BattleNetUri(_g.Name);
-                if (bnet != null && string.Equals(_g.Store, "BATTLE.NET", StringComparison.OrdinalIgnoreCase))
-                { Process.Start(new ProcessStartInfo(bnet) { UseShellExecute = true }); return; }
-
-                if (_g.InstallPath != null && _exes != null)
-                    foreach (var exe in _exes)
-                    {
-                        string p = Path.Combine(_g.InstallPath, exe);
-                        if (File.Exists(p)) { Process.Start(new ProcessStartInfo(p, args) { UseShellExecute = true, WorkingDirectory = opt != null && opt.Dossier.Length > 0 ? opt.Dossier : _g.InstallPath }); return; }
-                    }
-
-                // Jeu hors catalogue (repéré par le scanner) : on devine l'exécutable principal.
-                string guess = GameLibrary.GuessMainExe(_g.InstallPath);
-                if (guess != null)
-                {
-                    Process.Start(new ProcessStartInfo(guess, args) { UseShellExecute = true, WorkingDirectory = OptionsJeu.DossierDepart(opt != null ? opt.Dossier : "", guess) });
-                    return;
-                }
-                OpenFolder();
-            }
+            try { if (!Demarre(_g)) OpenFolder(); }
             catch (Exception ex) { MessageBox.Show(this, "Impossible de lancer le jeu : " + ex.Message, "ONYX", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        }
+
+        /// <summary>Lance le jeu comme le ferait son lanceur ; faux si aucun exécutable n'a été trouvé. Sert aussi à l'accueil.</summary>
+        internal static bool Demarre(GameScan.GameInfo g)
+        {
+            string[] exes = GameScan.ExesFor(g.Name);
+            // Options choisies par l'utilisateur : exécutable, ou arguments d'un jeu Steam.
+            OptionsJeu.Options opt = OptionsJeu.De(g.Name);
+            if (g.SteamId > 0) FermeLanceur.NoteLancement(g.Name);   // Steam ouvert avant ? (fermeture en fin de partie)
+            if (OptionsJeu.LanceSiChoisi(g, opt)) return true;
+            string args = opt != null ? opt.Arguments : "";
+            if (g.SteamId > 0) { Process.Start(new ProcessStartInfo("steam://run/" + g.SteamId) { UseShellExecute = true }); return true; }
+
+            // Jeux Battle.net : passer par l'URI officielle du launcher est bien plus fiable
+            // que de lancer l'exe à la main (Blizzard exige souvent l'agent Battle.net).
+            string bnet = BattleNetUri(g.Name);
+            if (bnet != null && string.Equals(g.Store, "BATTLE.NET", StringComparison.OrdinalIgnoreCase))
+            { Process.Start(new ProcessStartInfo(bnet) { UseShellExecute = true }); return true; }
+
+            if (g.InstallPath != null && exes != null)
+                foreach (var exe in exes)
+                {
+                    string p = Path.Combine(g.InstallPath, exe);
+                    if (File.Exists(p)) { Process.Start(new ProcessStartInfo(p, args) { UseShellExecute = true, WorkingDirectory = opt != null && opt.Dossier.Length > 0 ? opt.Dossier : g.InstallPath }); return true; }
+                }
+
+            // Jeu hors catalogue (repéré par le scanner) : on devine l'exécutable principal.
+            string guess = GameLibrary.GuessMainExe(g.InstallPath);
+            if (guess != null)
+            {
+                Process.Start(new ProcessStartInfo(guess, args) { UseShellExecute = true, WorkingDirectory = OptionsJeu.DossierDepart(opt != null ? opt.Dossier : "", guess) });
+                return true;
+            }
+            return false;
         }
 
         // URI officielles du launcher Blizzard (codes produits Battle.net).

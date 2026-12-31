@@ -1,0 +1,120 @@
+import type { LucideIcon } from "lucide-react";
+
+export type ViewId =
+  | "accueil"
+  | "optimiser"
+  | "sante"
+  | "stockage"
+  | "jeux"
+  | "visee"
+  | "match"
+  | "performances"
+  | "materiel"
+  | "bons-plans"
+  | "outils"
+  | "assistant"
+  | "collection"
+  | "compte"
+  // Pages d'ONYX sans entrée dans le menu, ouvertes depuis une autre.
+  | "reglages"
+  | "controle"
+  | "labo"
+  | "disques"
+  | "actus"
+  | "tous-outils";
+
+/** Tout ce qu'un bouton, la palette ou l'assistant peut déclencher. */
+export type AppCommand =
+  | { type: "view"; view: ViewId }
+  | { type: "applyNext" }
+  | { type: "revertAll" }
+  | { type: "toggleActive" }
+  | { type: "toggleGameMode" }
+  | { type: "openPro" }
+  | { type: "openPalette" }
+  | { type: "openAssistant" }
+  | { type: "play" }
+  | { type: "notice"; text: string }
+  /** Demande envoyée telle quelle à ONYX. */
+  | { type: "host"; cmd: "action" | "outil" | "page"; nom: string };
+
+export interface CommandButton {
+  label: string;
+  command: AppCommand;
+}
+
+export interface PlanAction {
+  id: string;
+  title: string;
+  description: string;
+  /** Ce qu'il reste à faire, dit par ONYX. */
+  gain?: string;
+  /** Démonstration : points de la note de santé, jamais des FPS. */
+  points?: number;
+  buttonLabel: string;
+  command?: AppCommand;
+}
+
+export interface ToggleItem {
+  id: string;
+  label: string;
+  description?: string;
+  icon?: LucideIcon;
+  /** Démonstration : état de départ. */
+  defaultOn?: boolean;
+  /** ONYX : état relu sur le PC, null s'il n'a pas pu l'être. */
+  on?: boolean | null;
+  pro?: boolean;
+}
+
+export interface MediaSource {
+  /** Vidéo WebM ou MP4, sans son. Vide : le visuel animé prend le relais. */
+  videoUrl?: string;
+  posterUrl?: string;
+}
+
+export interface GameSession extends MediaSource {
+  title: string;
+  subtitle: string;
+  metrics?: { value: string; label: string }[];
+  /** Résumé écrit par ONYX, et sa comparaison avec les parties d'avant (-1 plus bas, 1 plus haut). */
+  text?: string;
+  note?: string;
+  trend?: number;
+  button: CommandButton;
+}
+
+export type TelemetryKey = "cpu" | "gpu" | "ram" | "ping" | "temp";
+
+export interface TelemetryCard {
+  key: TelemetryKey;
+  label: string;
+  unit: string;
+  detail?: string;
+  /** Haut de l'échelle : fixe, pour qu'un petit écart ne ressemble pas à un pic. */
+  max: number;
+  icon: LucideIcon;
+}
+
+export type ViewSection =
+  | { kind: "stats"; items: { label: string; value: string; hint: string }[] }
+  | { kind: "toggles"; title: string; items: ToggleItem[] }
+  | {
+      kind: "rows";
+      title: string;
+      items: { id: string; title: string; description: string; meta?: string | null; pro?: boolean; button?: CommandButton | null }[];
+    }
+  | { kind: "telemetry"; title: string };
+
+export interface ViewContent {
+  title: string;
+  subtitle: string;
+  sections: ViewSection[];
+}
+
+export interface AssistantTopic {
+  id: string;
+  question: string;
+  answer: string;
+  button?: CommandButton;
+}

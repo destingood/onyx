@@ -7,22 +7,32 @@ using System.Windows.Forms;
 
 namespace BTOptimizer
 {
-    // Centre de contrôle : actions Windows, mesures réelles et profil gaming.
+    // Accueil, « Ton QG » : ce que le joueur a gagné, sa dernière partie, ses défis, puis l'état du PC.
     internal class PageDashboard : FpsPage
     {
         private static readonly Font HeroFont = FpsUi.F(30f, true);
         private readonly HwMonitor _monitor = new HwMonitor();
         private readonly Timer _timer = new Timer { Interval = 1500 };
         private readonly BufferedPanel _scroll = new BufferedPanel(), _content = new BufferedPanel();
-        private readonly BufferedPanel _hero = new BufferedPanel(), _graph = new BufferedPanel(), _configuration = new BufferedPanel();
+        private readonly BufferedPanel _hero = new BufferedPanel(), _defis = new BufferedPanel(), _pro = new BufferedPanel { Visible = false };
+        private readonly BandeNiveau _niveau;
+        private readonly LigneDefi[] _lignes = new LigneDefi[3];
         private readonly BufferedPanel[] _metrics = new BufferedPanel[3];
         private readonly Queue<double>[] _history = { new Queue<double>(), new Queue<double>(), new Queue<double>() };
         private readonly Color[] _series = { FpsUi.Gold, FpsUi.GraphSecondary, FpsUi.Ok };
         private readonly string[] _names = { "PROCESSEUR", "CARTE GRAPHIQUE", "MÉMOIRE RAM" };
         private readonly double[] _values = { double.NaN, double.NaN, double.NaN };
-        private readonly Button _optimize, _gaming, _settings;
-        private readonly DashboardShortcut[] _shortcuts, _jouer;
+        private readonly Button _optimize, _pret, _rejouer, _voirPro;
+        private readonly DashboardShortcut[] _tuiles;
+        private readonly DashboardShortcut _sante;
         private AccueilJeu.Carte _partie;   // null : aucune partie enregistrée, l'accueil garde son accroche
+        private GameScan.GameInfo _jeu;     // le jeu de la dernière partie, s'il est encore installé
+        private Image _jaquette;
+        private string _jeuCherche;
+        private ProgressionMachine.Vue _vue;
+        private float _entree = 1, _reflet = -1;   // _entree : 0 = cartes décalées, 1 = en place ; _reflet : -1 = aucun
+        private bool _entreeFaite;
+        private Anim.Handle _arrivee, _lueur;
         // Encart « Mes jeux suivis » : caché tant qu'aucun jeu suivi n'est gratuit, en promo ou à paraître.
         private readonly BufferedPanel _suivis = new BufferedPanel { Name = "dashboard-suivis", Visible = false };
         private readonly Button _voirSuivis;
@@ -31,7 +41,6 @@ namespace BTOptimizer
         private const int HauteurSuivis = 168, LignesSuivis = 3;
         private ScrollWheelFilter _wheel;
         private bool _sampling, _disposed;
-        private AppStats.Snap _stats;
         private HwSample _sample;
         private const int Samples = 40;
 
@@ -42,17 +51,23 @@ namespace BTOptimizer
             _scroll.BackColor = _content.BackColor = FpsUi.BgMain;
             Controls.Add(_scroll); _scroll.Controls.Add(_content);
             _wheel = new ScrollWheelFilter(_scroll); Application.AddMessageFilter(_wheel);
-            _hero.BackColor = _graph.BackColor = _configuration.BackColor = FpsUi.BgMain;
-            _hero.Paint += PaintHero; _graph.Paint += PaintGraph; _configuration.Paint += PaintConfiguration;
-            _content.Controls.AddRange(new Control[] { _hero, _graph, _configuration });
-            _optimize = OnyxDesign.PrimaryButton("Optimiser Windows  →");
+            _niveau = new BandeNiveau(() => Host.Goto(5)) { Name = "dashboard-niveau" };
+            _content.Controls.Add(_niveau);
+
+            _hero.BackColor = _defis.BackColor = _pro.BackColor = FpsUi.BgMain;
+            _hero.Paint += PaintHero; _defis.Paint += PaintDefis; _pro.Paint += PaintPro;
+            _content.Controls.AddRange(new Control[] { _hero, _defis });
+            _rejouer = OnyxDesign.PrimaryButton("Rejouer"); _rejouer.Visible = false;
+            _rejouer.Click += (s, e) => Rejoue();
+            _optimize = OnyxDesign.PrimaryButton("Optimiser mon PC");
             _optimize.Name = "dashboard-optimize";
             _optimize.Click += (s, e) => Host.Goto(1);
-            _gaming = OnyxDesign.AccentButton("Configurer mon profil gaming");
-            _gaming.Click += (s, e) => Host.OpenDialog(new CompetitionForm(Catalog.All()));
-            _hero.Controls.AddRange(new Control[] { _optimize, _gaming });
-            _settings = OnyxDesign.Button("Parcourir les réglages  →");
-            _settings.Click += (s, e) => Host.Goto(1); _configuration.Controls.Add(_settings);
+            _pret = OnyxDesign.AccentButton("Prêt pour le match ?");
+            _pret.AccessibleDescription = "Vérifie ton PC avant de jouer";
+            _pret.Click += (s, e) => Host.OpenDialog(new TournamentForm(Host.Log));
+            _hero.Controls.AddRange(new Control[] { _rejouer, _optimize, _pret });
+            for (int i = 0; i < 3; i++) { _lignes[i] = new LigneDefi(OuvreDefi); _defis.Controls.Add(_lignes[i]); }
+
             for (int i = 0; i < 3; i++)
             {
                 int metric = i;
@@ -61,48 +76,47 @@ namespace BTOptimizer
                 panel.Cursor = Cursors.Hand;
                 panel.Click += (s, e) => Host.Goto(7);
                 OnyxDesign.HoverCard(panel);
-                _metrics[i] = panel; _content.Controls.Add(panel);
+                _metrics[i] = panel;
             }
-            _shortcuts = new[]
+            _sante = new DashboardShortcut(NavIcons.CheckUp, "Santé de mon PC", "Une note sur 100, et pourquoi", () => Host.OpenDialog(new HealthForm(Host.Log)));
+            _tuiles = new[]
             {
-                new DashboardShortcut(NavIcons.Stockage, "Nettoyer Windows", "Disques, caches et fichiers", () => Host.Goto(8)),
-                new DashboardShortcut(NavIcons.Optimisations, "Réduire la latence", "Souris, écran et chaîne d'entrée", () => Host.OpenDialog(new ChaineEntreeForm(Host.Log))),
-                new DashboardShortcut(NavIcons.Laboratoire, "Mesurer les performances", "FPS, benchmarks et stabilité", () => Host.Goto(4))
+                new DashboardShortcut(NavIcons.Souris, "M'entraîner à la visée", "Une minute, tes records", () => Host.OpenDialog(new ViseeForm(Host.Log))),
+                new DashboardShortcut(NavIcons.Jeux, "Bilan de mes parties", "Temps de jeu et FPS mesurés", () => Host.OpenDialog(new BilanJeuForm(JournalJeu.Parties, DateTime.Now))),
+                new DashboardShortcut(NavIcons.Collection, "Mon année", "Ton année de jeu, en images", () => Host.OpenDialog(new MonAnneeForm())),
+                new DashboardShortcut(NavIcons.Optimisations, "Optimiser Windows", "Les réglages utiles à ce PC", () => Host.Goto(1)),
+                _sante,
+                new DashboardShortcut(NavIcons.Laboratoire, "Mesurer mes FPS", "Avant, après, sans deviner", () => Host.Goto(4))
             };
-            _jouer = new[]
-            {
-                new DashboardShortcut(NavIcons.CheckUp, "Prêt pour le match ?", "Vérifie ton PC avant de jouer", () => Host.OpenDialog(new TournamentForm(Host.Log))),
-                new DashboardShortcut(NavIcons.Souris, "M'entraîner à la visée", "Dix exercices, tes records", () => Host.OpenDialog(new ViseeForm(Host.Log))),
-                new DashboardShortcut(NavIcons.Jeux, "Bilan de mes parties", "Temps de jeu et FPS mesurés", () => Host.OpenDialog(new BilanJeuForm(JournalJeu.Parties, DateTime.Now)))
-            };
-            foreach (var shortcut in _jouer) _content.Controls.Add(shortcut);
-            foreach (var shortcut in _shortcuts) _content.Controls.Add(shortcut);
+            foreach (var t in _tuiles) _content.Controls.Add(t);
+            foreach (var m in _metrics) _content.Controls.Add(m);
             JournalJeu.Change += RelitPartie;   // une partie vient de se terminer
+            ProgressionMachine.Gagne += XpGagnee;
             _suivis.BackColor = FpsUi.BgMain; _suivis.Paint += PaintSuivis;
             _voirSuivis = OnyxDesign.Button("Voir les bons plans  →");
             _voirSuivis.AccessibleName = "Ouvrir les jeux suivis dans Bons plans";
             _voirSuivis.Click += (s, e) => Host.Goto(DashboardForm.PageBonsPlansIdx);
             _suivis.Controls.Add(_voirSuivis); _content.Controls.Add(_suivis);
+            _voirPro = OnyxDesign.AccentButton("Découvrir ONYX Pro");
+            _voirPro.Click += (s, e) => { Host.OpenDialog(new OffreProForm()); RelitProgression(); };
+            _pro.Controls.Add(_voirPro); _content.Controls.Add(_pro);
             _timer.Tick += (s, e) => Sample();
             Resize += (s, e) => DoLayout();
         }
 
         public override void OnShown()
         {
-            RafraichitSuivis(); RelitPartie();
-            DoLayout(); _hero.Invalidate(); _configuration.Invalidate();
-            AppStats.Get(stats =>
-            {
-                if (_disposed) return;
-                try { BeginInvoke((Action)(() => { _stats = stats; _configuration.Invalidate(); })); } catch { }
-            });
+            RafraichitSuivis(); RelitPartie(); RelitProgression();
+            if (!_entreeFaite && Anim.On) Arrive();
+            _entreeFaite = true;
+            DoLayout(); _hero.Invalidate();
             Sample(); _timer.Start();
         }
         internal bool MinuteurActif { get { return _timer.Enabled; } }
         public override void OnFenetreVisible(bool visible)
         {
             if (_disposed) return;
-            if (visible && Visible) { Sample(); _timer.Start(); } else _timer.Stop();
+            if (visible && Visible) { RelitProgression(); Sample(); _timer.Start(); } else _timer.Stop();
         }
         protected override void OnVisibleChanged(EventArgs e)
         {
@@ -113,90 +127,250 @@ namespace BTOptimizer
         {
             if (disposing && !_disposed)
             {
-                _disposed = true; _timer.Dispose(); JournalJeu.Change -= RelitPartie;
+                _disposed = true; _timer.Dispose(); JournalJeu.Change -= RelitPartie; ProgressionMachine.Gagne -= XpGagnee;
+                if (_arrivee != null) _arrivee.Cancelled = true;
+                if (_lueur != null) _lueur.Cancelled = true;
+                if (_jaquette != null) { _jaquette.Dispose(); _jaquette = null; }
                 if (_wheel != null) { Application.RemoveMessageFilter(_wheel); _wheel = null; }
                 // Si une lecture est en cours, son worker libère le moniteur à sa sortie.
                 lock (_monitor) { if (!_sampling) _monitor.Dispose(); }
             }
             base.Dispose(disposing);
         }
+
+        /// <summary>Vrai si le joueur a l'accueil sous les yeux : une montée d'XP s'y joue, sinon elle attend.</summary>
+        internal bool AuPremierPlan
+        {
+            get { return !_disposed && Visible && Host.Visible && Host.WindowState != FormWindowState.Minimized; }
+        }
+
+        // Première ouverture : les cartes se posent l'une après l'autre, puis un reflet passe sur la grande carte.
+        private void Arrive()
+        {
+            _entree = 0;
+            _arrivee = Anim.Tween(Mouvement.Entree, Ease.Linear, p => { if (_disposed) return; _entree = p; DoLayout(); }, () =>
+            {
+                if (_disposed) return;
+                _entree = 1; DoLayout();
+                if (Anim.On) _lueur = Anim.Tween(Mouvement.Compteur, Ease.InOutCubic, p => { if (_disposed) return; _reflet = p; _hero.Invalidate(); },
+                    () => { if (_disposed) return; _reflet = -1; _hero.Invalidate(); });
+            });
+        }
+
+        private void XpGagnee(Progression.Resultat r, bool premier) { RelitProgression(); }
+
+        /// <summary>Journaux et licence sont sur le disque : lus hors du fil graphique.</summary>
+        private void RelitProgression()
+        {
+            Task.Run(() =>
+            {
+                ProgressionMachine.Vue v = ProgressionMachine.Compte();
+                if (v != null) { EmblemeRang.Prete(Progression.Niveau(v.XpVu)); EmblemeRang.Prete(v.Niveau); }
+                BilanAuto.Releve b = null; bool pro = false;
+                try { b = HealthForm.DernierBilan(); } catch (Exception ex) { JournalTechnique.Echec("Accueil.Bilan", ex); }
+                try { OffrePro.Statut s = OffreProMachine.Statut; pro = s == OffrePro.Statut.Gratuit || s == OffrePro.Statut.Expiree; }
+                catch (Exception ex) { JournalTechnique.Echec("Accueil.Pro", ex); }
+                try
+                {
+                    BeginInvoke((Action)(() =>
+                    {
+                        if (_disposed) return;
+                        bool anime = AuPremierPlan;
+                        if (v != null)
+                        {
+                            _vue = v; _niveau.Montre(v, anime);
+                            for (int i = 0; i < _lignes.Length && i < v.Defis.Count; i++) _lignes[i].Montre(v.Defis[i], v.Faits[i], anime);
+                            _defis.Invalidate();
+                        }
+                        if (b != null)
+                        {
+                            int jours = Math.Max(0, (int)(DateTime.Today - b.Quand.Date).TotalDays);
+                            _sante.Dit(b.Note + " / 100, " + (jours == 0 ? "vérifié aujourd'hui" : jours == 1 ? "vérifié hier" : "vérifié il y a " + jours + " jours"), b.Note < 70);
+                        }
+                        if (_pro.Visible != pro) { _pro.Visible = pro; DoLayout(); }
+                    }));
+                }
+                catch (InvalidOperationException) { }   // page pas encore affichée ou déjà fermée : relue au prochain affichage
+            });
+        }
+
+        private void OuvreDefi(Progression.Defi d)
+        {
+            if (d.Famille == Progression.Famille.Jeu) Host.Goto(2);
+            else if (d.Famille == Progression.Famille.Visee) Host.OpenDialog(new ViseeForm(Host.Log));
+            else if (d.Id == "bilan") Host.OpenDialog(new HealthForm(Host.Log));
+            else if (d.Id == "match") Host.OpenDialog(new TournamentForm(Host.Log));
+            else Host.Goto(3);
+        }
+
         /// <summary>Le journal est sur le disque : lu hors du fil graphique.</summary>
         private void RelitPartie()
         {
             Task.Run(() =>
             {
-                AccueilJeu.Carte c = AccueilJeu.De(Parties(), DateTime.Now);
+                AccueilJeu.Carte c = AccueilJeu.De(ProgressionMachine.Parties(), DateTime.Now);
                 try { BeginInvoke((Action)(() => { if (_disposed) return; _partie = c; _hero.Invalidate(); })); }
                 catch (InvalidOperationException) { }   // page pas encore affichée ou déjà fermée : relue au prochain affichage
+                if (c != null) ChercheJeu(c.Jeu);
             });
         }
-        private static List<JournalJeu.Partie> Parties()
+
+        // Le bouton « Rejouer » n'apparaît que si le jeu est encore installé. La jaquette vient du PC, jamais du réseau.
+        private void ChercheJeu(string nom)
         {
-#if BTTEST
-            // Captures d'écran : une partie inventée, le journal du PC reste intact.
-            if (Environment.GetEnvironmentVariable("BT_ACCUEIL_DEMO") == "1")
+            if (_jeuCherche == nom) return;
+            _jeuCherche = nom;
+            GameScan.GameInfo trouve = null; Image image = null;
+            try
             {
-                var l = new List<JournalJeu.Partie>();
-                for (int i = 0; i < 5; i++)
-                    l.Add(new JournalJeu.Partie { Jeu = "Fortnite", Debut = DateTime.Now.AddDays(-i).AddHours(-2), Secondes = 4320, FpsMoyen = i == 0 ? 198 : 238, FpsBas = 121 });
-                return l;
+                List<GameScan.GameInfo> jeux = GameScan.Known(); GameScan.Detect(jeux); PageGames.MergeScanned(jeux);
+                foreach (GameScan.GameInfo g in jeux)
+                    if (g.Detected && (g.SteamId > 0 || g.InstallPath != null) && BibliothequeJeux.MemeJeu(g.Name, g.SteamId, g.Keywords, nom, 0)) { trouve = g; break; }
+                if (trouve != null) image = GameArt.Locale(trouve.SteamId);
             }
-#endif
-            return JournalJeu.Parties;
+            catch (Exception ex) { JournalTechnique.Echec("Accueil.ChercheJeu", ex); }
+            try
+            {
+                BeginInvoke((Action)(() =>
+                {
+                    if (_disposed) { if (image != null) image.Dispose(); return; }
+                    if (_jaquette != null) _jaquette.Dispose();
+                    _jeu = trouve; _jaquette = image; DoLayout(); _hero.Invalidate();
+                }));
+            }
+            catch (InvalidOperationException) { if (image != null) image.Dispose(); _jeuCherche = null; }   // page fermée ou pas encore affichée
         }
+
+#if BTTEST
+        /// <summary>Jeu et jaquette inventés, pour photographier l'accueil d'un joueur dont le jeu est installé.</summary>
+        internal void JeuPourCapture(Image jaquette)
+        {
+            _jeu = new GameScan.GameInfo { Name = "Fortnite" };
+            if (_jaquette != null) _jaquette.Dispose();
+            _jaquette = jaquette; DoLayout(); _hero.Invalidate();
+        }
+#endif
+
+        private void Rejoue()
+        {
+            if (_jeu == null) return;
+            try { if (!GameDetailForm.Demarre(_jeu)) MessageBox.Show(this, "Exécutable introuvable. Lance le jeu depuis la page Jeux.", "ONYX", MessageBoxButtons.OK, MessageBoxIcon.Information); }
+            catch (Exception ex) { MessageBox.Show(this, "Impossible de lancer le jeu : " + ex.Message, "ONYX", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        }
+
         private void DoLayout()
         {
             _scroll.SetBounds(30, 92, Math.Max(300, Width - 46), Math.Max(120, Height - 108));
             int width = Math.Max(300, _scroll.Width - SystemInformation.VerticalScrollBarWidth - 1);
-            int height = Math.Max(816, _scroll.Height - (_suivis.Visible ? HauteurSuivis + 16 : 0));
-            _content.Size = new Size(width, height + (_suivis.Visible ? HauteurSuivis + 16 : 0));
-            _suivis.SetBounds(0, height + 16, width, HauteurSuivis);
-            _voirSuivis.SetBounds(width - 236, 18, 216, 32);
-            _hero.SetBounds(0, 0, width, 234);
-            _optimize.SetBounds(28, 172, 202, 42); _gaming.SetBounds(242, 172, 242, 42);
-            int cell = (width - 32) / 3;
-            for (int i = 0; i < 3; i++) { _jouer[i].SetBounds(i * (cell + 16), 250, cell, 84); _metrics[i].SetBounds(i * (cell + 16), 350, cell, 96); }
-            int side = 280, chartHeight = height - 562;
-            _graph.SetBounds(0, 462, width - side - 16, chartHeight);
-            _configuration.SetBounds(width - side, 462, side, chartHeight);
-            _settings.SetBounds(20, chartHeight - 52, side - 40, 32);
-            for (int i = 0; i < 3; i++) _shortcuts[i].SetBounds(i * (cell + 16), height - 84, cell, 84);
+            const int e = 14, niveau = 84, tuile = 84, mesure = 96;
+            bool empile = width < 640;   // petit écran : les défis passent sous la partie
+            int reste = _scroll.Height - (niveau + 2 * tuile + mesure + 4 * e);
+            int hero = Math.Max(236, Math.Min(320, reste)), cote = empile ? width : 324;
+            int y = 0;
+            Pose(_niveau, 0, 0, y, width, niveau); y += niveau + e;
+            Pose(_hero, 1, 0, y, empile ? width : width - cote - e, hero);
+            if (empile) y += hero + e;
+            Pose(_defis, 2, empile ? 0 : width - cote, y, cote, empile ? 236 : hero); y += (empile ? 236 : hero) + e;
+            int pas = (_defis.Height - 60) / 3;
+            for (int i = 0; i < 3; i++) _lignes[i].SetBounds(8, 48 + i * pas, cote - 16, 50);
+            bool joue = _jeu != null;
+            _rejouer.Visible = joue; _optimize.Visible = !joue;
+            (joue ? _rejouer : _optimize).SetBounds(28, hero - 62, 174, 42);
+            _pret.SetBounds(214, hero - 62, 190, 42);
+            int cell = (width - 2 * e) / 3;
+            for (int i = 0; i < 6; i++) Pose(_tuiles[i], 3 + i / 3, i % 3 * (cell + e), y + i / 3 * (tuile + e), cell, tuile);
+            y += 2 * (tuile + e);
+            for (int i = 0; i < 3; i++) Pose(_metrics[i], 5, i * (cell + e), y, cell, mesure);
+            y += mesure;
+            if (_suivis.Visible) { y += e; Pose(_suivis, 6, 0, y, width, HauteurSuivis); _voirSuivis.SetBounds(width - 236, 18, 216, 32); y += HauteurSuivis; }
+            if (_pro.Visible) { y += e; Pose(_pro, 6, 0, y, width, 92); _voirPro.SetBounds(width - 222, 25, 200, 42); y += 92; }
+            _content.Size = new Size(width, y);
         }
+
+        // Chaque rangée part un peu après la précédente et remonte de quelques pixels.
+        private void Pose(Control c, int rang, int x, int y, int l, int h)
+        {
+            float p = Math.Max(0, Math.Min(1, _entree * 2.2f - rang * .2f));
+            c.SetBounds(x, y + (int)Math.Round((1 - Ease.OutCubic(p)) * 46), l, h);
+        }
+
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
-            Draw(e.Graphics, "Centre de contrôle", FpsUi.H1, FpsUi.Ink, new Rectangle(30, 20, Width - 60, 36));
-            Draw(e.Graphics, "Windows, matériel et gaming : tout au même endroit.", FpsUi.Body, FpsUi.Dim, new Rectangle(31, 59, Width - 62, 23));
+            Draw(e.Graphics, "Ton QG", FpsUi.H1, FpsUi.Ink, new Rectangle(30, 20, Width - 60, 36));
+            Draw(e.Graphics, "Ta progression, tes parties et ton PC au même endroit.", FpsUi.Body, FpsUi.Dim, new Rectangle(31, 59, Width - 62, 23));
         }
+
         private void PaintHero(object sender, PaintEventArgs e)
         {
             var g = e.Graphics; var r = _hero.ClientRectangle;
-            OnyxDesign.PaintCard(g, r, Color.FromArgb(25, 23, 19), OnyxDesign.Edge, 16f);
-            int split = Math.Max(510, r.Width - 360);
-            // Trame carbone très légère, confinée à la partie illustration.
+            Color fond = Color.FromArgb(25, 23, 19);
+            OnyxDesign.PaintCard(g, r, fond, OnyxDesign.Edge, 16f);
+            bool image = r.Width >= 560;
+            int split = image ? r.Width - Math.Min(300, r.Width - 420) : r.Width - 16;
             var state = g.Save();
+            g.SmoothingMode = SmoothingMode.AntiAlias;
             using (var clip = FpsUi.Round(new RectangleF(1, 1, r.Width - 2, r.Height - 2), 15)) g.SetClip(clip);
-            using (var pen = new Pen(Color.FromArgb(9, FpsUi.Gold)))
-                for (int x = split - 80; x < r.Width + r.Height; x += 14) g.DrawLine(pen, x, 0, x - r.Height, r.Height);
+            if (image && _jaquette != null)
+            {
+                // La jaquette remplit le côté droit et se fond dans la carte.
+                var zone = new Rectangle(split, 1, r.Width - split - 1, r.Height - 2);
+                float k = Math.Max(zone.Width / (float)_jaquette.Width, zone.Height / (float)_jaquette.Height);
+                float l = zone.Width / k, h = zone.Height / k;
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g.DrawImage(_jaquette, zone, (_jaquette.Width - l) / 2, (_jaquette.Height - h) * .3f, l, h, GraphicsUnit.Pixel);
+                using (var b = new LinearGradientBrush(new Rectangle(zone.X - 1, 0, zone.Width + 2, r.Height), fond, Color.FromArgb(20, fond), 0f) { WrapMode = WrapMode.TileFlipX }) g.FillRectangle(b, new Rectangle(zone.X - 1, zone.Y, zone.Width + 1, zone.Height));
+            }
             using (var pen = new Pen(Color.FromArgb(48, FpsUi.Gold))) g.DrawLine(pen, 28, 1, r.Width - 28, 1);
+            if (_reflet >= 0)
+            {
+                float x = -140 + (r.Width + 280) * _reflet;
+                var bande = new RectangleF(x - 70, -40, 140, r.Height + 80);
+                using (var b = new LinearGradientBrush(bande, Color.Transparent, Color.Transparent, 0f))
+                {
+                    b.InterpolationColors = new ColorBlend { Colors = new[] { Color.Transparent, Color.FromArgb(34, FpsUi.Gold), Color.Transparent }, Positions = new[] { 0f, .5f, 1f } };
+                    g.FillRectangle(b, bande);
+                }
+            }
             g.Restore(state);
+            int large = split - 40;
             if (_partie != null)
             {
-                Draw(g, "MA DERNIÈRE PARTIE  ·  " + _partie.Quand, FpsUi.Small, FpsUi.Gold, new Rectangle(28, 20, split - 40, 22));
-                Draw(g, _partie.Jeu, HeroFont, FpsUi.Ink, new Rectangle(25, 40, split - 12, 54));
-                Draw(g, _partie.Bilan, FpsUi.H3, FpsUi.Ink, new Rectangle(28, 100, split - 40, 26));
-                Draw(g, _partie.Comparaison, FpsUi.Body, _partie.Sens < 0 ? FpsUi.Gold : _partie.Sens > 0 ? FpsUi.Ok : FpsUi.Dim, new Rectangle(28, 130, split - 40, 24));
+                Draw(g, "MA DERNIÈRE PARTIE  ·  " + _partie.Quand, FpsUi.Small, FpsUi.Gold, new Rectangle(28, 20, large, 22));
+                Draw(g, _partie.Jeu, HeroFont, FpsUi.Ink, new Rectangle(25, 40, large + 12, 54));
+                Draw(g, _partie.Bilan, FpsUi.H3, FpsUi.Ink, new Rectangle(28, 100, large, 26));
+                Draw(g, _partie.Comparaison, FpsUi.Body, _partie.Sens < 0 ? FpsUi.Gold : _partie.Sens > 0 ? FpsUi.Ok : FpsUi.Dim, new Rectangle(28, 128, large, 40), true);
             }
             else
             {
-                Draw(g, "ONYX  /  WINDOWS & GAMING", FpsUi.Small, FpsUi.Gold, new Rectangle(28, 20, split - 40, 22));
-                Draw(g, "La performance,", HeroFont, FpsUi.Ink, new Rectangle(25, 47, split - 12, 54));
-                Draw(g, "sous ton contrôle.", HeroFont, FpsUi.Gold, new Rectangle(25, 94, split - 12, 54));
+                Draw(g, "BIENVENUE", FpsUi.Small, FpsUi.Gold, new Rectangle(28, 20, large, 22));
+                Draw(g, "Ton PC,", HeroFont, FpsUi.Ink, new Rectangle(25, 40, large + 12, 54));
+                Draw(g, "prêt à jouer.", HeroFont, FpsUi.Gold, new Rectangle(25, 86, large + 12, 54));
+                Draw(g, "Joue avec ONYX ouvert : ta première partie apparaîtra ici.", FpsUi.Small, FpsUi.Dim, new Rectangle(28, 144, large, 22));
             }
-            DrawChip(g, new Rectangle(split + (r.Width - split) / 2 - 55, 42, 110, 110));
-            Draw(g, "MODE JEU", FpsUi.Small, FpsUi.Dim, new Rectangle(split, 174, r.Width - split - 12, 20));
-            Draw(g, GameBoost.IsActive ? "Activé pour ta session" : "Prêt à configurer", FpsUi.H3,
-                GameBoost.IsActive ? FpsUi.Ok : FpsUi.Ink, new Rectangle(split, 197, r.Width - split - 12, 24));
+            if (_jaquette == null && r.Width - split >= 240) DrawChip(g, new Rectangle(split + (r.Width - split) / 2 - 55, (r.Height - 110) / 2, 110, 110));
+        }
+
+        private void PaintDefis(object sender, PaintEventArgs e)
+        {
+            var g = e.Graphics; var r = _defis.ClientRectangle;
+            OnyxDesign.PaintCard(g, r, FpsUi.Card, FpsUi.Border, 16);
+            int faits = 0;
+            if (_vue != null) for (int i = 0; i < _vue.Defis.Count; i++) if (_vue.Faits[i] >= _vue.Defis[i].But) faits++;
+            Draw(g, "Défis de la semaine", FpsUi.H3, FpsUi.Ink, new Rectangle(18, 16, r.Width - 140, 24));
+            bool tous = faits == 3;
+            TextRenderer.DrawText(g, tous ? "3 sur 3, bravo" : Progression.Reste(DateTime.Now), FpsUi.Small, new Rectangle(r.Width - 128, 19, 110, 20), tous ? FpsUi.Ok : FpsUi.Dim,
+                TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.Right);
+        }
+
+        // Vu seulement quand la vente est ouverte et que l'utilisateur est en gratuit. Rien n'est caché ni bloqué ici.
+        private void PaintPro(object sender, PaintEventArgs e)
+        {
+            var g = e.Graphics; var r = _pro.ClientRectangle;
+            OnyxDesign.PaintCard(g, r, Color.FromArgb(32, 28, 21), FpsUi.GoldDim, 14);
+            Draw(g, "Laisse ONYX s'en occuper à chaque partie", FpsUi.H3, FpsUi.Gold, new Rectangle(22, 14, r.Width - 260, 24));
+            Draw(g, "Profils par jeu automatiques, préréglage eSport, réglages remis après une mise à jour de Windows.", FpsUi.Small, FpsUi.Ink, new Rectangle(22, 40, r.Width - 260, 20));
+            Draw(g, OffrePro.PrixAn + " par an ou " + OffrePro.PrixVie + " à vie. Paiement unique, sans renouvellement automatique.", FpsUi.Tiny, FpsUi.Dim, new Rectangle(22, 62, r.Width - 260, 18));
         }
 
         private static void DrawChip(Graphics g, Rectangle r)
@@ -231,19 +405,6 @@ namespace BTOptimizer
             Draw(g, detail, FpsUi.Tiny, FpsUi.Dim2, new Rectangle(18, 74, r.Width - 36, 18));
             DrawSeries(g, new Rectangle(r.Width - 120, 39, 100, 28), _history[index], _series[index]);
         }
-        private void PaintConfiguration(object sender, PaintEventArgs e)
-        {
-            var g = e.Graphics; var r = _configuration.ClientRectangle;
-            OnyxDesign.PaintCard(g, r, FpsUi.Card, FpsUi.Border, 12);
-            Draw(g, "Configuration Windows", FpsUi.H3, FpsUi.Ink, new Rectangle(20, 18, r.Width - 40, 26));
-            Draw(g, _stats == null ? "—" : _stats.OptiActive.ToString(), FpsUi.Num, FpsUi.Gold, new Rectangle(18, 52, 100, 42));
-            Draw(g, _stats == null ? "Analyse en cours…" : "réglages actifs sur " + _stats.OptiTotal, FpsUi.Body, FpsUi.Dim,
-                new Rectangle(20, 98, r.Width - 40, 24));
-            int filled = _stats == null || _stats.OptiTotal == 0 ? 0 : (r.Width - 40) * _stats.OptiActive / _stats.OptiTotal;
-            using (var b = new SolidBrush(FpsUi.Border)) g.FillRectangle(b, 20, 134, r.Width - 40, 4);
-            if (filled > 0) using (var b = new SolidBrush(FpsUi.Gold)) g.FillRectangle(b, 20, 134, filled, 4);
-            Draw(g, "Tous ne sont pas faits pour ton PC : inutile de viser le maximum.", FpsUi.Small, FpsUi.Dim, new Rectangle(20, 151, r.Width - 40, 36), true);
-        }
         /// <summary>Relit les jeux suivis (thread d'interface) : à l'affichage et après chaque contrôle de la veille.</summary>
         internal void RafraichitSuivis()
         {
@@ -272,29 +433,6 @@ namespace BTOptimizer
                 Draw(g, l.Etat, FpsUi.Body, c, new Rectangle(36 + part, y, r.Width - 56 - part, 22));
                 y += 28;
             }
-        }
-        private void PaintGraph(object sender, PaintEventArgs e)
-        {
-            var g = e.Graphics; var r = _graph.ClientRectangle;
-            OnyxDesign.PaintCard(g, r, FpsUi.Card, FpsUi.Border, 12);
-            Draw(g, "Charge système", FpsUi.H3, FpsUi.Ink, new Rectangle(20, 17, r.Width - 40, 24));
-            Draw(g, "EN DIRECT · 60 S", FpsUi.Tiny, FpsUi.Dim, new Rectangle(r.Width - 136, 22, 116, 18));
-            string[] legends = { "CPU", "GPU", "RAM" };
-            for (int i = 0; i < 3; i++)
-            {
-                using (var b = new SolidBrush(_series[i])) g.FillEllipse(b, 20 + i * 86, 55, 6, 6);
-                Draw(g, legends[i], FpsUi.Small, FpsUi.Dim, new Rectangle(34 + i * 86, 49, 60, 22));
-            }
-            var plot = new Rectangle(48, 88, Math.Max(10, r.Width - 68), Math.Max(20, r.Height - 122));
-            for (int value = 0; value <= 100; value += 50)
-            {
-                int y = plot.Bottom - value * plot.Height / 100;
-                using (var pen = new Pen(FpsUi.Border)) g.DrawLine(pen, plot.Left, y, plot.Right, y);
-                Draw(g, value.ToString(), FpsUi.Tiny, FpsUi.Dim2, new Rectangle(12, y - 9, 30, 18));
-            }
-            for (int i = 0; i < 3; i++) DrawSeries(g, plot, _history[i], _series[i]);
-            Draw(g, "−60 s", FpsUi.Tiny, FpsUi.Dim2, new Rectangle(plot.Left, plot.Bottom + 10, 80, 18));
-            Draw(g, "Maintenant", FpsUi.Tiny, FpsUi.Dim2, new Rectangle(plot.Right - 66, plot.Bottom + 10, 76, 18));
         }
         private static void DrawSeries(Graphics g, Rectangle plot, Queue<double> queue, Color color)
         {
@@ -337,7 +475,6 @@ namespace BTOptimizer
                             while (_history[i].Count > Samples) _history[i].Dequeue();
                             _metrics[i].Invalidate();
                         }
-                        _graph.Invalidate(); _hero.Invalidate();
                     }));
                 }
                 catch { }
@@ -348,33 +485,6 @@ namespace BTOptimizer
         {
             TextRenderer.DrawText(g, text, font, rect, color, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix
                 | TextFormatFlags.EndEllipsis | (wrap ? TextFormatFlags.WordBreak : TextFormatFlags.SingleLine));
-        }
-    }
-
-    internal sealed class DashboardShortcut : Button
-    {
-        private readonly int _icon;
-        private readonly string _description;
-        private bool _hover;
-        public DashboardShortcut(int icon, string title, string description, Action action)
-        {
-            _icon = icon; Text = title; _description = description; AccessibleName = title;
-            FlatStyle = FlatStyle.Flat; FlatAppearance.BorderSize = 0; BackColor = FpsUi.BgMain; Cursor = Cursors.Hand;
-            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-            MouseEnter += (s, e) => { _hover = true; Invalidate(); }; MouseLeave += (s, e) => { _hover = false; Invalidate(); };
-            GotFocus += (s, e) => Invalidate(); LostFocus += (s, e) => Invalidate(); Click += (s, e) => action();
-        }
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            var g = e.Graphics;
-            g.Clear(FpsUi.BgMain);
-            OnyxDesign.PaintCard(g, ClientRectangle, _hover ? FpsUi.CardHi : FpsUi.Card,
-                _hover || (Focused && ShowFocusCues) ? FpsUi.GoldDim : FpsUi.Border, 10);
-            NavIcons.Draw(g, _icon, new RectangleF(16, 18, 22, 22), FpsUi.Gold);
-            TextRenderer.DrawText(g, Text, FpsUi.H3, new Rectangle(48, 18, Width - 58, 24), FpsUi.Ink,
-                TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
-            TextRenderer.DrawText(g, _description, FpsUi.Small, new Rectangle(16, 51, Width - 32, 24), FpsUi.Dim,
-                TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
         }
     }
 }

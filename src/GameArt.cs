@@ -144,6 +144,9 @@ namespace BTOptimizer
             return null;
         }
 
+        /// <summary>Jaquette déjà sur ce PC (Steam ou cache d'ONYX), sinon null : jamais de téléchargement. Fil de fond ; à libérer par l'appelant.</summary>
+        internal static Image Locale(int appId) { return appId > 0 ? LoadLocal(appId) ?? LoadDiskCache(appId) : null; }
+
         private static string DiskPath(int appId) { return Path.Combine(Dossier, appId + ".jpg"); }
 
         private static Image LoadDiskCache(int appId)

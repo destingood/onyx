@@ -205,7 +205,7 @@ namespace BTOptimizer
             {
                 string ligne = Visee.Ecrit(DateTime.Now, s);
                 _resultats.AddRange(Visee.Lit(new[] { ligne }));
-                try { File.AppendAllText(Fichier, ligne + Environment.NewLine); }
+                try { File.AppendAllText(Fichier, ligne + Environment.NewLine); System.Threading.Tasks.Task.Run(() => ProgressionMachine.Compte()); }
                 catch (Exception ex) { if (_log != null) _log("Résultat de visée non enregistré : " + ex.Message, 2); }
             }
             string bilan = Visee.EstSuivi(s.Exercice) ? "Sur la cible " + s.Precision + " % du temps."

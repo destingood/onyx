@@ -1,0 +1,100 @@
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { lazy, type ReactNode, Suspense, useEffect, useRef } from "react";
+import { CommandPalette } from "@/components/layout/CommandPalette";
+import { Mascot } from "@/components/layout/Mascot";
+import { NativeZone } from "@/components/layout/NativeZone";
+import { NoticeBar } from "@/components/layout/NoticeBar";
+import { ProDialog } from "@/components/layout/ProDialog";
+import { Sidebar } from "@/components/layout/Sidebar";
+import { Topbar } from "@/components/layout/Topbar";
+import { UpdateToast } from "@/components/layout/UpdateToast";
+import { useAppState } from "@/hooks/useAppState";
+import { TelemetryProvider } from "@/hooks/useLiveTelemetry";
+import { cn } from "@/lib/cn";
+import { inOnyx } from "@/lib/host";
+import { HomeView } from "@/views/HomeView";
+import { SectionView } from "@/views/SectionView";
+
+/** Chargé seul : la démonstration n'entre jamais dans la fenêtre d'ONYX. */
+const Provider = inOnyx
+  ? lazy(() => import("@/hooks/HostProvider").then((m) => ({ default: m.HostProvider })))
+  : lazy(() => import("@/hooks/DemoProvider").then((m) => ({ default: m.DemoProvider })));
+
+function Halos({ active }: { active: boolean }) {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      <div className="absolute -top-72 -left-40 size-[720px] rounded-full bg-[radial-gradient(closest-side,rgb(227_183_92/0.11),transparent)]" />
+      <div
+        className={cn(
+          "absolute top-52 left-[10%] size-[640px] rounded-full bg-[radial-gradient(closest-side,rgb(227_183_92/0.11),transparent)] transition-opacity duration-700",
+          active ? "opacity-100" : "opacity-0",
+        )}
+      />
+    </div>
+  );
+}
+
+function Content() {
+  const { view, content, failure } = useAppState();
+  const scroller = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    scroller.current?.scrollTo({ top: 0 });
+  }, [view]);
+
+  return (
+    <main ref={scroller} className="@container relative min-h-0 flex-1 overflow-y-auto px-7 pt-2 pb-28">
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={view} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.14 }}>
+          {view === "accueil" ? <HomeView /> : <SectionView view={view} content={content} failure={failure} />}
+        </motion.div>
+      </AnimatePresence>
+    </main>
+  );
+}
+
+function LiveTelemetry({ children }: { children: ReactNode }) {
+  const { native } = useAppState();
+  return (
+    <TelemetryProvider host={inOnyx} paused={native}>
+      {children}
+    </TelemetryProvider>
+  );
+}
+
+function Shell() {
+  const { view, native, active, demo } = useAppState();
+  return (
+    <div className="flex h-screen w-screen overflow-hidden bg-fond text-texte">
+      <Sidebar />
+      <div className="relative flex min-w-0 flex-1 flex-col">
+        <Halos active={active} />
+        <Topbar />
+        {native ? <NativeZone view={view} /> : <Content />}
+        <NoticeBar />
+        {!native && (
+          <>
+            <UpdateToast />
+            <Mascot />
+          </>
+        )}
+      </div>
+      <CommandPalette />
+      {demo && <ProDialog />}
+    </div>
+  );
+}
+
+export function App() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <Suspense fallback={null}>
+        <Provider>
+          <LiveTelemetry>
+            <Shell />
+          </LiveTelemetry>
+        </Provider>
+      </Suspense>
+    </MotionConfig>
+  );
+}

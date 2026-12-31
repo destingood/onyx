@@ -13,9 +13,9 @@ namespace BTOptimizer
     internal static class NotifCategories
     {
         public const string Gardien = "gardien", MiseAJour = "maj", JeuxSuivis = "suivis", Nettoyage = "nettoyage",
-            ReglagesAnnules = "annules", Resume = "resume";
+            ReglagesAnnules = "annules", Resume = "resume", BilanPC = "bilan", Progres = "progres";
 
-        public static readonly string[] Toutes = { Gardien, ReglagesAnnules, MiseAJour, JeuxSuivis, Nettoyage, Resume };
+        public static readonly string[] Toutes = { Gardien, ReglagesAnnules, MiseAJour, JeuxSuivis, Nettoyage, Resume, BilanPC, Progres };
 
         public static string Libelle(string id)
         {
@@ -27,6 +27,8 @@ namespace BTOptimizer
                 case Nettoyage: return "Rappel de nettoyage (poids mort)";
                 case ReglagesAnnules: return "Réglages annulés par Windows ou un autre logiciel";
                 case Resume: return "Résumé de la semaine (temps de jeu et réglages)";
+                case BilanPC: return "Bilan automatique du PC (une fois par semaine)";
+                case Progres: return "Niveaux et défis réussis";
                 default: return id ?? "";
             }
         }
@@ -41,6 +43,8 @@ namespace BTOptimizer
                 case Nettoyage: return "Coupé, le contrôle ne tourne plus du tout.";
                 case ReglagesAnnules: return "Un contrôle par jour, jamais pendant une partie. Chaque annulation n'est annoncée qu'une fois.";
                 case Resume: return "Calculé sur ce PC, rien n'est envoyé. Coupé, il n'est plus calculé.";
+                case BilanPC: return "Jamais pendant une partie. Prévient si la note baisse nettement. Coupé, il ne tourne plus.";
+                case Progres: return "Un petit message quand tu passes un niveau ou réussis un défi. L'accueil le montre de toute façon.";
                 default: return "";
             }
         }
