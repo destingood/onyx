@@ -85,6 +85,9 @@ namespace BTOptimizer.Tests
             // « -- app-textes fichier » : textes de l'application encore sans traduction anglaise.
             int appli = Array.IndexOf(args, "app-textes");
             if (appli >= 0) return TextesAppli.Liste(args[appli + 1]);
+            // « -- maquette fichier » : PC d'exemple de la page « Mon PC », montré dans un simple navigateur.
+            int maquette = Array.IndexOf(args, "maquette");
+            if (maquette >= 0) return MonPcTests.EcritDemo(args[maquette + 1]);
             PilotesRefusesTests.Tout();
             LangueTests.Tout();
             JournalTechniqueTests.Tout();
@@ -117,6 +120,7 @@ namespace BTOptimizer.Tests
             DpiReelTests.Tout();
             MouvementTests.Tout();
             MaquettePcTests.Tout();
+            MonPcTests.Tout();
             ViseeTests.Tout();
             CodeProfilTests.Tout();
             CodeViseurTests.Tout();

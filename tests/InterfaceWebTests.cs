@@ -85,12 +85,16 @@ namespace BTOptimizer.Tests
             string nav = File.ReadAllText(Path.Combine(Racine(), "interface", "src", "data", "types.ts"));
             var vues = Regex.Match(nav, "export type ViewId =(.*?);", RegexOptions.Singleline).Groups[1].Value;
             List<string> ids = Regex.Matches(vues, "\"([a-z-]+)\"").Select(m => m.Groups[1].Value).ToList();
-            Banc.Egal("quatorze pages au menu, six ouvertes depuis une autre", 20, ids.Count);
+            Banc.Egal("quatorze pages au menu, sept ouvertes depuis une autre", 21, ids.Count);
             Banc.Egal("chaque page a un contenu du moteur ou une page d'ONYX", "",
                 string.Join(",", ids.Where(v => v != "accueil" && InterfaceWeb.PageDe(v) < 0 && InterfaceWeb.Contenu(v, new InterfaceWeb.Faits()) == null)));
             Banc.Egal("les douze pages d'ONYX restent accessibles, sauf l'ancien accueil", "0",
                 string.Join(",", Enumerable.Range(0, 12).Where(i => InterfaceWeb.VueDe(i) == null)));
             Banc.Verifie("page inconnue refusée", true, InterfaceWeb.PageDe("rien") < 0);
+            Banc.Verifie("« Matériel en direct » est dessinée par la page web", true, InterfaceWeb.PageDe("materiel") < 0 && InterfaceWeb.Contenu("materiel", new InterfaceWeb.Faits()) != null);
+            Banc.Egal("ses courbes et la mémoire automatique restent accessibles", "7", InterfaceWeb.PageDe("releves").ToString());
+            Banc.Egal("ONYX qui s'ouvre sur le matériel montre la nouvelle page", "materiel", InterfaceWeb.VueOuverture(7));
+            Banc.Egal("les autres pages d'ouverture ne changent pas", "jeux", InterfaceWeb.VueOuverture(2));
 
             var vide = new InterfaceWeb.Faits();
             string texte = InterfaceWeb.Reponse(1, InterfaceWeb.Contenu("sante", vide));

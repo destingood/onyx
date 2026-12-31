@@ -65,6 +65,9 @@ namespace BTOptimizer
             public double Clarte;
             /// <summary>Nombre de ventilateurs dessinés sur la face avant.</summary>
             public int Ventilos;
+            private int _matiere;
+            /// <summary>Matière donnée par MonPc à ses propres boîtes ; -1 : à déduire de la pièce.</summary>
+            public int Matiere { get { return _matiere - 1; } set { _matiere = value + 1; } }
 
             public V3 Centre() { return (Min + Max) * .5; }
 

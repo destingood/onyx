@@ -174,7 +174,9 @@ Avant d'écrire un nouvel outil de mesure ou de diagnostic, chercher dans `src/`
 ## Interface web (`interface/`)
 
 - Interface par défaut quand WebView2 est là ; sinon, ou si `bt-interface-web.txt` la coupe, l'interface classique. Les deux restent en état de marche.
-- Mes jeux, Matériel en direct, Bons plans, Assistant et Collection sont les pages WinForms, posées dans la zone de la page web (`NativeZone.tsx`).
+- Mes jeux, Bons plans, Assistant, Collection et « Courbes et mémoire automatique » (`releves`) sont les pages WinForms, posées dans la zone de la page web (`NativeZone.tsx`).
+- Matériel en direct = « Mon PC » : `MonPc.cs` (pur : boîtes, fiches, conseils), `MonPcMachine.cs`, dessin `interface/src/lib/maquette.ts` (WebGL 2 sans bibliothèque ; les
+  numéros de matière suivent `MonPc`). Démonstration du navigateur : `… -- maquette interface/src/data/pcDemo.json`. Ce que Windows ne voit pas est dit indicatif.
 - **La page demande, C# décide** : une commande ou une action absente de `InterfaceWeb.cs` est refusée. La page n'écrit rien, ne calcule aucun gain et
   n'invente aucune donnée ; les données d'exemple (`DemoProvider`) ne servent que dans un navigateur.
 - CSP stricte, sans réseau ni `eval` : tout est embarqué (`interface.targets` lance `npm run build`, il faut Node.js). Nouveau paquet npm : accord de Lucas.

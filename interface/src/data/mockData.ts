@@ -11,7 +11,6 @@ import {
   Crosshair,
   Eye,
   Gauge,
-  Layers,
   MemoryStick,
   Monitor,
   Mouse,
@@ -429,19 +428,22 @@ export const views: Partial<Record<ViewId, ViewContent>> = {
     ],
   },
   materiel: {
-    title: "Matériel en direct",
-    subtitle: "Ce que fait ton PC, seconde après seconde.",
+    title: "Mon PC",
+    subtitle: "La fiche de ton matériel, en direct.",
     sections: [
-      { kind: "telemetry", title: "En direct" },
       {
-        kind: "toggles",
-        title: "Alertes",
+        kind: "rows",
+        title: "Aller plus loin",
         items: [
-          { id: "alerte_temp", label: "Température", description: "Prévient au-dessus de 85 °C.", icon: Thermometer, defaultOn: true },
-          { id: "alerte_ram", label: "Mémoire pleine", description: "Prévient au-dessus de 90 %.", icon: Layers, defaultOn: false },
+          { id: "releves", title: "Courbes et mémoire automatique", description: "Processeur, carte graphique et mémoire sur deux minutes.", button: { label: "Ouvrir", command: { type: "view", view: "releves" } } },
         ],
       },
     ],
+  },
+  releves: {
+    title: "Courbes et mémoire automatique",
+    subtitle: "Ce que fait ton PC, seconde après seconde.",
+    sections: [{ kind: "telemetry", title: "En direct" }],
   },
   "bons-plans": {
     title: "Bons plans",

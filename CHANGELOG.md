@@ -5,6 +5,15 @@ celles qui ne le garantissent pas sont signalées (voir plus bas). Aucune n'util
 d'injection (compatible anticheat), et rien n'est modifié sans ton action. Les versions suivent
 l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche automatiquement.
 
+## v16.32 — ton PC en 3D dans Matériel en direct
+
+- **« Matériel en direct » devient « Mon PC ».** Ton PC s'y affiche en 3D, avec tes vraies pièces : tourne-le à la souris, clique une pièce, et sa fiche
+  s'ouvre à côté avec son utilisation, sa température et la courbe de la dernière minute.
+- **Sept onglets** : processeur, carte graphique, mémoire, stockage, carte mère, réseau et système. Ce que ton PC ne donne pas reste marqué non lu.
+- **Conseil d'upgrade** : quelle pièce changer d'abord, d'après ta dernière mesure en jeu. Sans mesure, ONYX te propose d'en faire une au lieu de deviner.
+- Le boîtier, l'écran, les ventilateurs et le refroidissement sont dessinés à titre indicatif : Windows ne les voit pas. Tu choisis ventirad ou watercooling.
+- Les anciennes courbes et la libération automatique de la mémoire restent là, dans « Courbes et mémoire automatique ».
+
 ## v16.31 — correctif de la nouvelle interface
 
 - **Correctif pour la nouvelle interface.** Avec ONYX installé dans Program Files, la 16.30 revenait toujours à l'interface classique : le

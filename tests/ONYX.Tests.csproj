@@ -104,6 +104,7 @@
     <Compile Include="..\src\DpiReel.cs" />
     <Compile Include="..\src\Mouvement.cs" />
     <Compile Include="..\src\MaquettePc.cs" />
+    <Compile Include="..\src\MonPc.cs" />
     <Compile Include="..\src\TailleFenetre.cs" />
     <Compile Include="..\src\Visee.cs" />
     <Compile Include="..\src\CodeProfil.cs" />

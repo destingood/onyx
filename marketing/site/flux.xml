@@ -5,6 +5,13 @@
 <atom:link href="https://onyx-optimiseur.pages.dev/flux.xml" rel="self" type="application/rss+xml"/>
 <description>Chaque nouvelle version d'ONYX, et ce qu'elle change pour toi.</description>
 <language>fr</language>
+<item><title>ONYX 16.32 : ton PC en 3D dans Mat&#233;riel en direct</title><link>https://onyx-optimiseur.pages.dev/nouveautes/#v16-32</link><guid isPermaLink="false">onyx-16.32</guid><pubDate>Thu, 31 Dec 2026 12:00:00 GMT</pubDate><description>&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;&amp;#171; Mat&amp;#233;riel en direct &amp;#187; devient &amp;#171; Mon PC &amp;#187;.&lt;/strong&gt; Ton PC s'y affiche en 3D, avec tes vraies pi&amp;#232;ces : tourne-le &amp;#224; la souris, clique une pi&amp;#232;ce, et sa fiche s'ouvre &amp;#224; c&amp;#244;t&amp;#233; avec son utilisation, sa temp&amp;#233;rature et la courbe de la derni&amp;#232;re minute.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Sept onglets&lt;/strong&gt; : processeur, carte graphique, m&amp;#233;moire, stockage, carte m&amp;#232;re, r&amp;#233;seau et syst&amp;#232;me. Ce que ton PC ne donne pas reste marqu&amp;#233; non lu.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Conseil d'upgrade&lt;/strong&gt; : quelle pi&amp;#232;ce changer d'abord, d'apr&amp;#232;s ta derni&amp;#232;re mesure en jeu. Sans mesure, ONYX te propose d'en faire une au lieu de deviner.&lt;/li&gt;
+&lt;li&gt;Le bo&amp;#238;tier, l'&amp;#233;cran, les ventilateurs et le refroidissement sont dessin&amp;#233;s &amp;#224; titre indicatif : Windows ne les voit pas. Tu choisis ventirad ou watercooling.&lt;/li&gt;
+&lt;li&gt;Les anciennes courbes et la lib&amp;#233;ration automatique de la m&amp;#233;moire restent l&amp;#224;, dans &amp;#171; Courbes et m&amp;#233;moire automatique &amp;#187;.&lt;/li&gt;
+&lt;/ul&gt;</description></item>
 <item><title>ONYX 16.31 : correctif de la nouvelle interface</title><link>https://onyx-optimiseur.pages.dev/nouveautes/#v16-31</link><guid isPermaLink="false">onyx-16.31</guid><pubDate>Thu, 31 Dec 2026 12:00:00 GMT</pubDate><description>&lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;Correctif pour la nouvelle interface.&lt;/strong&gt; Avec ONYX install&amp;#233; dans Program Files, la 16.30 revenait toujours &amp;#224; l'interface classique : le moteur d'Edge n'avait pas le droit d'&amp;#233;crire dans ce dossier. Ses donn&amp;#233;es vont maintenant dans ton profil Windows.&lt;/li&gt;
 &lt;/ul&gt;</description></item>
@@ -153,18 +160,5 @@
 &lt;li&gt;&lt;strong&gt;Descriptions corrig&amp;#233;es&lt;/strong&gt; : les promesses de latence sans preuve ont disparu.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;La r&amp;#233;paration de la boutique des jeux&lt;/strong&gt; voit aussi les applications de fond coup&amp;#233;es par une strat&amp;#233;gie Windows, et la retire. Avant, elle annon&amp;#231;ait que tout allait bien.&lt;/li&gt;
 &lt;li&gt;La barre de d&amp;#233;filement de la liste des optimisations est sombre.&lt;/li&gt;
-&lt;/ul&gt;</description></item>
-<item><title>ONYX 16.20 : Une page pour les outils avanc&#233;s, et des outils libres qui se configurent</title><link>https://onyx-optimiseur.pages.dev/nouveautes/#v16-20</link><guid isPermaLink="false">onyx-16.20</guid><pubDate>Fri, 25 Dec 2026 12:00:00 GMT</pubDate><description>&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;Les outils avanc&amp;#233;s ont leur page&lt;/strong&gt; : le menu &amp;#224; trois niveaux dispara&amp;#238;t. Tout est rang&amp;#233; en huit cat&amp;#233;gories (Optimiser, Jeux, FPS et latence, Sant&amp;#233; du PC, Stockage, R&amp;#233;seau, Windows, ONYX), chaque outil une seule fois, avec une phrase qui dit &amp;#224; quoi il sert.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Recherche&lt;/strong&gt; dans tous les outils, avec ou sans accents : &amp;#171; ping &amp;#187;, &amp;#171; espace &amp;#187;, &amp;#171; saccade &amp;#187;, &amp;#171; overclock &amp;#187;…&lt;/li&gt;
-&lt;li&gt;Les r&amp;#233;glages d'ONYX (lancement avec Windows, animations, mises &amp;#224; jour…) sont des interrupteurs qui montrent leur &amp;#233;tat r&amp;#233;el.&lt;/li&gt;
-&lt;li&gt;Tu peux choisir &amp;#171; Outils avanc&amp;#233;s &amp;#187; comme page d'ouverture.&lt;/li&gt;
-&lt;li&gt;Les barres de d&amp;#233;filement des pages sont sombres.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;ONYX r&amp;#232;gle l'outil apr&amp;#232;s l'avoir install&amp;#233;&lt;/strong&gt;, relit le r&amp;#233;glage, puis te dit ce qu'il reste &amp;#224; faire. Yazi re&amp;#231;oit ainsi le chemin de &lt;code&gt;file.exe&lt;/code&gt; (Git for Windows) sans lequel il ne reconna&amp;#238;t pas les types de fichiers.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;L'&amp;#233;tat se voit dans la liste&lt;/strong&gt; : &amp;#171; ✔ Configur&amp;#233; &amp;#187; ou &amp;#171; ⚙ &amp;#192; configurer &amp;#187;, aussi pour un outil install&amp;#233; avant.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Nouveau bouton &amp;#171; Configurer… &amp;#187;&lt;/strong&gt; : il montre ce qu'ONYX peut faire, attend ton accord, et retire ensuite ce qu'il a pos&amp;#233; si tu le demandes. Il sait installer Git for Windows pour Yazi, dire &amp;#224; GlazeWM de laisser tes jeux tranquilles et donner &amp;#224; ton compte l'acc&amp;#232;s aux mesures de PresentMon.&lt;/li&gt;
-&lt;li&gt;Ce que toi seul peux faire est &amp;#233;crit en clair : mot de passe Sunshine, code de Moonlight, connexion &amp;#224; Heroic ou Prism Launcher.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Installer ou d&amp;#233;sinstaller se termine par un bilan&lt;/strong&gt; : ce qui a r&amp;#233;ussi, ce qui a &amp;#233;chou&amp;#233; et pourquoi. Avant, un &amp;#233;chec passait inaper&amp;#231;u.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;&amp;#171; Ouvrir &amp;#187; retrouve maintenant Yazi, Krokiet, GlazeWM et PresentMon.&lt;/strong&gt; ONYX les disait introuvables.&lt;/li&gt;
 &lt;/ul&gt;</description></item>
 </channel></rss>

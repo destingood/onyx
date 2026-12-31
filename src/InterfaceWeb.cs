@@ -24,6 +24,7 @@ namespace BTOptimizer
         private static readonly HashSet<string> Commandes = new HashSet<string>
         {
             "pret", "accueil", "plan", "partie", "vue", "mesure", "outil", "bascule", "action", "page", "web", "zone", "voile", "fenetre",
+            "pc", "fiches",
         };
 
         /// <summary>Actions sans argument. Chacune a son « case » dans InterfaceWebMachine (vérifié par le banc).</summary>
@@ -150,10 +151,18 @@ namespace BTOptimizer
         // ------------------------------------------------------------------ pages d'ONYX montrées dans l'interface
         // Même ordre que PageDemarrage.Noms. L'ancien accueil est remplacé, pas montré.
         private static readonly string[] Pages =
-            { null, "reglages", "jeux", "controle", "labo", "collection", "assistant", "materiel", "disques", "bons-plans", "actus", "tous-outils" };
+            { null, "reglages", "jeux", "controle", "labo", "collection", "assistant", "releves", "disques", "bons-plans", "actus", "tous-outils" };
 
         public static int PageDe(string vue) { return vue == null ? -1 : Array.IndexOf(Pages, vue); }
         public static string VueDe(int page) { return page >= 0 && page < Pages.Length ? Pages[page] : null; }
+
+        /// <summary>« Ouvrir ONYX sur le matériel » mène à la maquette ; ses anciennes courbes sont une page de plus.</summary>
+        public static string VueOuverture(int page)
+        {
+            if (page == PageMateriel) return "materiel";
+            return VueDe(page);
+        }
+        public const int PageMateriel = 7;
 
         /// <summary>Place de la page d'ONYX, en pixels de la fenêtre. Vide si elle tombe dehors : rien n'est alors montré.</summary>
         public static Rectangle Zone(double x, double y, double l, double h, Size fenetre, int haut)
@@ -291,6 +300,12 @@ namespace BTOptimizer
                         Lignes("Réglage par réglage",
                             Ligne("reglages", "Tous les réglages", "Chaque réglage, ce qu'il change et sa contrepartie.", "Ouvrir", "page", "reglages")),
                         Outils("Outils", new[] { "gpu", "overclock", "bios", "exporter", "importer", "problemes" }));
+
+                case "materiel":
+                    return Vue("Mon PC", "La fiche de ton matériel, en direct.",
+                        Lignes("Aller plus loin",
+                            Ligne("releves", "Courbes et mémoire automatique", "Processeur, carte graphique et mémoire sur deux minutes, moyennes, maximums, et libération automatique de la mémoire.", "Ouvrir", "page", "releves")),
+                        Outils("Contrôler", new[] { "temperatures", "composants", "rapport", "maquette" }));
 
                 case "sante":
                     return Vue("Santé & entretien", "Ce qui va bien, et ce qu'il faut surveiller.",

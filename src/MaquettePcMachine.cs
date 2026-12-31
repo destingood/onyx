@@ -70,7 +70,7 @@ namespace BTOptimizer
         }
 
         // Une requête refusée ou absente laisse sa pièce « non lue » : la fenêtre l'affiche telle quelle.
-        private static void Chaque(string espace, string requete, Action<ManagementBaseObject> lit)
+        internal static void Chaque(string espace, string requete, Action<ManagementBaseObject> lit)
         {
             try
             {
@@ -80,7 +80,7 @@ namespace BTOptimizer
             catch { }
         }
 
-        private static string S(ManagementBaseObject o, string nom) { try { return Convert.ToString(o[nom]) ?? ""; } catch { return ""; } }
-        private static long L(ManagementBaseObject o, string nom) { try { return o[nom] == null ? 0 : Convert.ToInt64(o[nom]); } catch { return 0; } }
+        internal static string S(ManagementBaseObject o, string nom) { try { return Convert.ToString(o[nom]) ?? ""; } catch { return ""; } }
+        internal static long L(ManagementBaseObject o, string nom) { try { return o[nom] == null ? 0 : Convert.ToInt64(o[nom]); } catch { return 0; } }
     }
 }

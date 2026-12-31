@@ -47,6 +47,8 @@ namespace BTOptimizer
                 Page(f, dossier, 0, menu[0], "-petit", ref erreurs);
                 Page(f, dossier, 1, menu[1], "-petit", ref erreurs);
                 Page(f, dossier, 4, menu[4], "-petit", ref erreurs);
+                int pc = menu.IndexOf("Matériel en direct");
+                if (pc >= 0) Page(f, dossier, pc, menu[pc], "-petit", ref erreurs);
 
                 Evalue(f, "dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }))");
                 Pompe(700);

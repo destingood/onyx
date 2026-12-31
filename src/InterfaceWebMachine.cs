@@ -259,6 +259,7 @@ namespace BTOptimizer
         }
 
         // ------------------------------------------------------------------ pages d'ONYX dans la page web
+        private bool _pageDuWeb;     // ShowPage appelé par la page web elle-même
         private string _webRetour;   // vue à remontrer quand la page web revient
 
         private string VueActuelle() { return _current > 0 ? InterfaceWeb.VueDe(_current) : null; }
@@ -268,6 +269,8 @@ namespace BTOptimizer
         {
             if (!_webActif || _console) return false;
             if (idx == 0) { RetireePageNative(); EvenementWeb("vue", "accueil"); return true; }
+            // Les anciennes courbes ne s'ouvrent que si la page web les demande par leur nom.
+            if (idx == InterfaceWeb.PageMateriel && !_pageDuWeb) { RetireePageNative(); EvenementWeb("vue", "materiel"); return true; }
             return false;
         }
 
@@ -337,7 +340,7 @@ namespace BTOptimizer
                 case "web": RetireePageNative(); if (_web != null) _web.Focus(); break;
                 // Tout ce qui ouvre une fenêtre attend la fin de ce message : WebView2 se bloquerait sinon.
                 // Réponse après l'ouverture : la page sait ainsi que l'événement « vue » reçu entre-temps vient de sa propre demande.
-                case "page": Apres(null, () => { try { ShowPage(InterfaceWeb.PageDe(d.Nom)); } finally { Envoie(InterfaceWeb.Reponse(d.Id, null)); } }); break;
+                case "page": Apres(null, () => { _pageDuWeb = true; try { ShowPage(InterfaceWeb.PageDe(d.Nom)); } finally { _pageDuWeb = false; Envoie(InterfaceWeb.Reponse(d.Id, null)); } }); break;
                 case "fenetre": Apres(d, () => ActionFenetre(d.Nom)); break;
                 case "outil": Apres(d, () => LanceOutilWeb(d.Nom)); break;
                 case "action": Apres(d, () => AgitWeb(d.Nom)); break;
@@ -347,6 +350,8 @@ namespace BTOptimizer
                 case "partie": Releve(d, () => ContenuPartie()); break;
                 case "vue": Releve(d, () => InterfaceWeb.Contenu(d.Nom, FaitsDe(d.Nom))); break;
                 case "mesure": Releve(d, () => Mesure()); break;
+                case "pc": Releve(d, () => MonPcMachine.Scene()); break;
+                case "fiches": Releve(d, () => { HwSample s = Echantillon(); return s == null ? null : MonPcMachine.Fiches(s); }); break;
             }
         }
 
@@ -376,7 +381,7 @@ namespace BTOptimizer
             _webPret = true;
             // La page a peint son premier écran : l'attente peut partir.
             BeginInvoke((Action)(() => { if (_webAttente != null) { Controls.Remove(_webAttente); _webAttente.Dispose(); _webAttente = null; } }));
-            string vue = _webRetour ?? VueActuelle() ?? InterfaceWeb.VueDe(PageOuverture) ?? "accueil";
+            string vue = _webRetour ?? VueActuelle() ?? InterfaceWeb.VueOuverture(PageOuverture) ?? "accueil";
             _webRetour = null;
             return InterfaceWeb.Objet("version", Updater.CurrentVersion().ToString(2), "langue", LangueMachine.Actuelle, "vue", vue, "agrandie", WindowState == FormWindowState.Maximized,
                 "pro", EtatPro(), "maj", _majWeb, "modeJeu", GameBoost.IsActive, "animations", AnimSettings.UserEnabled, "outils", InterfaceWeb.OutilsCherchables());
@@ -584,14 +589,26 @@ namespace BTOptimizer
 
         private HwMonitor _webMesure;
 
-        private object Mesure()
+        private HwSample _webReleve;
+        private long _webReleveA;
+
+        /// <summary>Un seul relevé pour les courbes et les fiches : deux lectures rapprochées fausseraient la charge du processeur.</summary>
+        private HwSample Echantillon()
         {
-            HwSample s;
             lock (_verrouMesure)
             {
                 if (_web == null) return null;
-                s = (_webMesure ?? (_webMesure = new HwMonitor())).Sample();
+                if (_webMesure == null) { _webMesure = new HwMonitor(); _webReleve = null; }
+                if (_webReleve != null && Environment.TickCount64 - _webReleveA < 800) return _webReleve;
+                _webReleve = _webMesure.Sample(); _webReleveA = Environment.TickCount64;
+                return _webReleve;
             }
+        }
+
+        private object Mesure()
+        {
+            HwSample s = Echantillon();
+            if (s == null) return null;
             bool gpu = s.Gpu != null && s.Gpu.Ok;
             return InterfaceWeb.Objet("cpu", Valeur(s.CpuLoad, s.CpuLoad >= 0), "gpu", gpu ? Valeur(s.Gpu.Util, s.Gpu.Util >= 0) : null, "ram", Valeur(s.RamLoad, s.RamTotalMB > 0),
                 "temp", gpu ? Valeur(s.Gpu.TempC, s.Gpu.TempC > 0) : null, "modeJeu", GameBoost.IsActive);

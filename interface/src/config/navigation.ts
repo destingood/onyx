@@ -1,4 +1,5 @@
 import {
+  Activity,
   Bot,
   Crosshair,
   Eraser,
@@ -78,7 +79,7 @@ export const allNavItems: NavItem[] = [...navGroups.flatMap((g) => g.items), ...
 
 /** Pages d'ONYX dessinées par l'application elle-même, posées à la place du contenu. */
 const nativeViews: ReadonlySet<ViewId> = new Set<ViewId>([
-  "reglages", "jeux", "controle", "labo", "collection", "assistant", "materiel", "disques", "bons-plans", "actus", "tous-outils",
+  "reglages", "jeux", "controle", "labo", "collection", "assistant", "releves", "disques", "bons-plans", "actus", "tous-outils",
 ]);
 export const isNativeView = (view: ViewId) => nativeViews.has(view);
 
@@ -88,6 +89,7 @@ export const parentView: Partial<Record<ViewId, ViewId>> = {
   controle: "sante",
   labo: "performances",
   disques: "stockage",
+  releves: "materiel",
   actus: "outils",
   "tous-outils": "outils",
 };
@@ -98,6 +100,7 @@ export const extraPages: NavItem[] = [
   { id: "controle", label: t("Contrôle complet"), icon: ListChecks },
   { id: "disques", label: t("Centre de nettoyage"), icon: Eraser },
   { id: "labo", label: t("Laboratoire"), icon: FlaskConical },
+  { id: "releves", label: t("Courbes et mémoire automatique"), icon: Activity },
   { id: "actus", label: t("Actualités"), icon: Newspaper },
   { id: "tous-outils", label: t("Tous les outils"), icon: LayoutGrid },
 ];

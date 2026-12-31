@@ -10,7 +10,7 @@ import type { ViewContent, ViewId, ViewSection } from "@/data/types";
 import { useAppState } from "@/hooks/useAppState";
 import { ViewShell } from "./ViewShell";
 
-function Section({ section }: { section: ViewSection }) {
+export function Section({ section }: { section: ViewSection }) {
   const { run } = useAppState();
   switch (section.kind) {
     case "stats":
@@ -68,13 +68,13 @@ function Section({ section }: { section: ViewSection }) {
 }
 
 /** ONYX n'a pas pu lire : ce qu'il en dit, et de quoi recommencer. */
-export function Failure({ text }: { text: string }) {
+export function Failure({ text, onRetry }: { text: string; onRetry?: () => void }) {
   const { retry } = useAppState();
   return (
     <div role="alert" className="flex items-center gap-4 rounded-2xl border border-alerte/35 bg-carte p-5">
       <TriangleAlert className="size-6 shrink-0 text-alerte" aria-hidden="true" />
       <p className="flex-1 text-sm">{text}</p>
-      <PillButton onClick={retry}>
+      <PillButton onClick={onRetry ?? retry}>
         <RotateCw className="size-3.5" aria-hidden="true" />
         {ui.retry}
       </PillButton>

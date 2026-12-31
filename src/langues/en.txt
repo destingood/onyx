@@ -10091,3 +10091,55 @@ version {0} disponible	version {0} available
 • Une nouvelle interface, aux couleurs d'ONYX : menu rangé par besoin (Optimiser, Jouer, Mesurer, Explorer), plan d'action sur l'accueil et mesures en direct. Chaque bouton passe par le même moteur qu'avant : relecture après écriture, sauvegarde et « Rétablir ».	• A new interface in ONYX colors: a menu sorted by need (Optimize, Play, Measure, Explore), an action plan on the home page and live measurements. Every button goes through the same engine as before: read back after writing, backup and “Restore”.
 v16.31 — correctif de la nouvelle interface	v16.31 — new interface fix
 • Correctif pour la nouvelle interface. Avec ONYX installé dans Program Files, la 16.30 revenait toujours à l'interface classique : le moteur d'Edge n'avait pas le droit d'écrire dans ce dossier. Ses données vont maintenant dans ton profil Windows.	• A fix for the new interface. With ONYX installed in Program Files, 16.30 always went back to the classic interface: Edge's engine was not allowed to write to that folder. Its data now goes into your Windows profile.
+Activité, dernière minute	Activity, last minute
+Ajoute une deuxième barrette identique	Add a second identical stick
+Allumé depuis	Uptime
+Aucun achat à conseiller	Nothing worth buying
+Barrettes posées	Memory sticks fitted
+Boîtier et ventilateurs	Case and fans
+Ce PC en a {0} Go. Beaucoup de jeux récents en demandent 16 : en dessous, Windows écrit sur le disque et le jeu saccade.	This PC has {0} GB. Many recent games ask for 16: below that, Windows writes to the drive and the game stutters.
+Ce PC n'a que des disques durs. Un SSD raccourcit le démarrage et les chargements ; il ne change pas les images par seconde.	This PC only has hard drives. An SSD shortens startup and loading times; it does not change frames per second.
+Contrôler	Check
+Courbes et mémoire automatique	Graphs and automatic memory
+Cœurs	Cores
+Dessin indicatif	Illustrative drawing
+Envoi	Upload
+Installe Windows et tes jeux sur un SSD	Install Windows and your games on an SSD
+La carte graphique limite ce PC	The graphics card limits this PC
+La fiche de ton matériel, en direct.	Your hardware at a glance, live.
+Le processeur limite ce PC	The processor limits this PC
+Liaison	Connection
+Mesure un jeu avant d'acheter	Measure a game before you buy
+Mesurer mes disques	Test my drives
+Mesuré en jeu le {0} : processeur {1}, carte graphique {2}.	Measured in game on {0}: processor {1}, graphics card {2}.
+Ouvrir l'assistant	Open the assistant
+Passe à 16 Go de mémoire ou plus	Move to 16 GB of memory or more
+Processeur, carte graphique et mémoire sur deux minutes, moyennes, maximums, et libération automatique de la mémoire.	Processor, graphics card and memory over two minutes, averages, peaks, and automatic memory cleanup.
+Remplace d'abord le disque {0}	Replace the {0} drive first
+Réception, dernière minute	Download, last minute
+Sans mesure en jeu, rien ne dit si c'est le processeur ou la carte graphique qui limite. Lance ton jeu, puis demande à l'assistant « CPU ou GPU qui me limite ? ».	Without an in-game measurement, nothing tells whether the processor or the graphics card is the limit. Start your game, then ask the assistant "CPU or GPU, what limits me?".
+Support	Socket
+Ta mémoire tient sur une seule barrette. Avec deux, le processeur la lit sur deux canaux à la fois. Vérifie qu'un emplacement est libre.	Your memory sits on a single stick. With two, the processor reads it over two channels at once. Check that a slot is free.
+Utilisation, dernière minute	Usage, last minute
+Vitesse du lien	Link speed
+Voir ce qui l'occupe	See what is using it
+Voir l'état des disques	Check drive health
+Voir ma mémoire	See my memory
+Wi-Fi	Wi-Fi
+Windows le déclare défaillant. Copie tes fichiers ailleurs avant tout autre achat.	Windows reports it as failing. Copy your files elsewhere before buying anything else.
+câble Ethernet	Ethernet cable
+dessin indicatif : Windows ne la voit pas	illustrative drawing: Windows cannot see it
+dessin indicatif : Windows ne les voit pas	illustrative drawing: Windows cannot see them
+défaillant	failing
+{0} C'est la pièce à changer en premier si tu veux plus d'images. Baisser un réglage lourd du jeu la soulage aussi, sans rien acheter.	{0} It is the first part to change if you want more frames. Lowering a heavy game setting also eases its load, without buying anything.
+{0} Ferme d'abord ce qui tourne en fond. Si rien ne change, c'est lui qu'il faut remplacer, pas la carte graphique.	{0} First close what runs in the background. If nothing changes, it is the part to replace, not the graphics card.
+{0} Ni l'un ni l'autre n'était au maximum : le jeu est sans doute limité par la synchronisation verticale ou un plafond d'images.	{0} Neither was at its maximum: the game is probably limited by vertical sync or a frame cap.
+{0} cœurs, {1} threads	{0} cores, {1} threads
+à surveiller	needs watching
+état non lu	state not read
+v16.32 — ton PC en 3D dans Matériel en direct	v16.32 — your PC in 3D in Live hardware
+• « Matériel en direct » devient « Mon PC ». Ton PC s'y affiche en 3D, avec tes vraies pièces : tourne-le à la souris, clique une pièce, et sa fiche s'ouvre à côté avec son utilisation, sa température et la courbe de la dernière minute.	• "Live hardware" becomes "My PC". Your PC is shown there in 3D, with your real parts: turn it with the mouse, click a part, and its details open alongside with usage, temperature and the last minute's graph.
+• Sept onglets : processeur, carte graphique, mémoire, stockage, carte mère, réseau et système. Ce que ton PC ne donne pas reste marqué non lu.	• Seven tabs: processor, graphics card, memory, storage, motherboard, network and system. What your PC does not report stays marked as not read.
+• Conseil d'upgrade : quelle pièce changer d'abord, d'après ta dernière mesure en jeu. Sans mesure, ONYX te propose d'en faire une au lieu de deviner.	• Upgrade advice: which part to change first, based on your last in-game measurement. Without one, ONYX suggests taking it instead of guessing.
+• Le boîtier, l'écran, les ventilateurs et le refroidissement sont dessinés à titre indicatif : Windows ne les voit pas. Tu choisis ventirad ou watercooling.	• The case, screen, fans and cooling are drawn as an illustration: Windows cannot see them. You choose air or liquid cooling.
+• Les anciennes courbes et la libération automatique de la mémoire restent là, dans « Courbes et mémoire automatique ».	• The previous graphs and the automatic memory cleanup are still there, under "Graphs and automatic memory".

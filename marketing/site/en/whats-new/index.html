@@ -30,7 +30,7 @@
 <script>document.documentElement.classList.add('anime');</script>
 <script src="../site.js" defer></script>
 </head>
-<body data-page="nouveautes" data-version="16.31">
+<body data-page="nouveautes" data-version="16.32">
 <a class="saut" href="#contenu">Skip to content</a>
 
 <div class="barre">
@@ -128,6 +128,14 @@
   <div class="rang"><button class="bouton" id="suivre" type="button" hidden>Notify me on my next visit</button> <a class="bouton plein" href="../download/">Download the latest version</a></div>
   <p class="doux" id="suivi-etat" aria-live="polite" style="margin-top:12px"></p>
 </div>
+<article class="version" id="v16-32"><p class="date"><time datetime="2026-12-31">31 December 2026</time></p><div><h2>16.32: your PC in 3D in Live hardware</h2>
+<ul>
+<li><strong>"Live hardware" becomes "My PC".</strong> Your PC is shown there in 3D, with your real parts: turn it with the mouse, click a part, and its details open alongside with usage, temperature and the last minute's graph.</li>
+<li><strong>Seven tabs</strong>: processor, graphics card, memory, storage, motherboard, network and system. What your PC does not report stays marked as not read.</li>
+<li><strong>Upgrade advice</strong>: which part to change first, based on your last in-game measurement. Without one, ONYX suggests taking it instead of guessing.</li>
+<li>The case, screen, fans and cooling are drawn as an illustration: Windows cannot see them. You choose air or liquid cooling.</li>
+<li>The previous graphs and the automatic memory cleanup are still there, under "Graphs and automatic memory".</li>
+</ul></div></article>
 <article class="version" id="v16-31"><p class="date"><time datetime="2026-12-31">31 December 2026</time></p><div><h2>16.31: new interface fix</h2>
 <ul>
 <li><strong>A fix for the new interface.</strong> With ONYX installed in Program Files, 16.30 always went back to the classic interface: Edge's engine was not allowed to write to that folder. Its data now goes into your Windows profile.</li>
@@ -147,13 +155,15 @@
 <li><strong>An interface that responds to you</strong>: switches slide, the menu marker follows the page you open, buttons and cards light up smoothly, and the PC health ring climbs to your score. Turn it all off with “Animations”.</li>
 </ul></div></article>
 <article class="version" id="v16-29"><p class="date"><time datetime="2026-12-27">27 December 2026</time></p><div><h2>16.29: your PC in 3D</h2>
+<details><summary>See what changes</summary>
 <ul>
 <li><strong>“My PC in 3D”</strong> (Tools, PC health): your detected hardware, part by part. Each part takes the color of its temperature or condition; anything not read stays gray. Rotate the view, click a part for its live details, spread everything apart to see inside.</li>
 <li>The drawn fans follow the real speed of your graphics card. The shape of the case is indicative: Windows does not know it.</li>
 <li><strong>Animations timed to your display</strong>, up to 144 frames per second instead of around forty. When idle, nothing is redrawn.</li>
 <li><strong>ONYX respects the Windows “Animation effects” setting.</strong> Until now it read a different one: animations stayed on for people who had turned them off.</li>
 <li><strong>“Undo the last batch” always remembers the right batch</strong>, even if an antivirus is holding ONYX's file at the moment it saves.</li>
-</ul></div></article>
+</ul>
+</details></div></article>
 <article class="version" id="v16-28"><p class="date"><time datetime="2026-12-27">27 December 2026</time></p><div><h2>16.28: ONYX watches over your settings, plus the optional ONYX Pro</h2>
 <details><summary>See what changes</summary>
 <ul>
@@ -302,22 +312,6 @@
 <li><strong>Descriptions fixed</strong>: latency claims without evidence are gone.</li>
 <li><strong>The game store repair</strong> also detects background apps disabled by a Windows policy and removes it. Before, it said everything was fine.</li>
 <li>The optimization list's scrollbar is dark.</li>
-</ul>
-</details></div></article>
-<article class="version" id="v16-20"><p class="date"><time datetime="2026-12-25">25 December 2026</time></p><div><h2>16.20: A page for advanced tools, and configurable free tools</h2>
-<details><summary>See what changes</summary>
-<ul>
-<li><strong>Advanced Tools have their own page</strong>: the three-level menu is gone. Everything is organized into eight categories (Optimize, Games, FPS and Latency, PC Health, Storage, Network, Windows, ONYX), with each tool listed once and a sentence explaining what it does.</li>
-<li><strong>Search</strong> all tools, with or without accents: "ping," "space," "stutter," "overclock"…</li>
-<li>ONYX settings (launch with Windows, animations, updates…) are switches that show their actual state.</li>
-<li>You can choose "Advanced Tools" as your startup page.</li>
-<li>Page scrollbars are dark.</li>
-<li><strong>ONYX configures the tool after installing it</strong>, reads the setting back, then tells you what’s left to do. This lets Yazi get the path to <code>file.exe</code> (Git for Windows), which it needs to recognize file types.</li>
-<li><strong>The status appears in the list</strong>: "✔ Configured" or "⚙ Needs setup", including for a tool installed earlier.</li>
-<li><strong>New “Configure…” button</strong>: it shows what ONYX can do, waits for your approval, then removes what it added if you ask. It can install Git for Windows for Yazi, tell GlazeWM to leave your games alone, and give your account access to PresentMon measurements.</li>
-<li>Anything only you can do is clearly marked: Sunshine password, Moonlight code, sign-in to Heroic or Prism Launcher.</li>
-<li><strong>Installing or uninstalling now ends with a report</strong>: what succeeded, what failed, and why. Before, failures could go unnoticed.</li>
-<li><strong>"Open" now finds Yazi, Krokiet, GlazeWM, and PresentMon.</strong> ONYX used to say they couldn't be found.</li>
 </ul>
 </details></div></article>
 <p><a href="https://github.com/destingood/onyx-releases/releases" rel="noopener">All versions on GitHub</a></p>

@@ -116,5 +116,22 @@
   "Rejouer": "Play again",
   "{0} réglages en place sur {1}": "{0} of {1} settings in place",
   "Réglages en place : lecture…": "Settings in place: reading…",
-  "Refaire le point": "Check again"
+  "Refaire le point": "Check again",
+  "Courbes et mémoire automatique": "Graphs and automatic memory",
+  "Ce PC n'affiche pas la 3D dans ONYX. Les onglets et les relevés fonctionnent quand même.": "This PC cannot show 3D in ONYX. The tabs and readings still work.",
+  "Maquette 3D de ton PC. Les flèches la font tourner.": "3D model of your PC. The arrow keys turn it.",
+  "Ventirad": "Air cooler",
+  "Watercooling": "Liquid cooling",
+  "Modèle non lu": "Model not read",
+  "Refroidissement": "Cooling",
+  "Windows ne le voit pas : choisis celui de ton PC pour le dessin.": "Windows cannot see it: pick your PC's for the drawing.",
+  "Ventilation": "Fans",
+  "Conseil d'upgrade": "Upgrade advice",
+  "D'après ce que Windows voit et ta dernière mesure en jeu. Aucun gain n'est promis.": "Based on what Windows sees and your last in-game measurement. No gain is promised.",
+  "Mon PC": "My PC",
+  "Lancer un diagnostic": "Run a diagnosis",
+  "Pièces du PC": "PC parts",
+  "Glisse pour tourner, clique une pièce. Leur place est indicative.": "Drag to turn, click a part. Their position is illustrative.",
+  "Glisse pour tourner, clique une pièce. Boîtier, écran et ventilateurs sont indicatifs.": "Drag to turn, click a part. Case, screen and fans are illustrative.",
+  "Démo": "Demo"
 }

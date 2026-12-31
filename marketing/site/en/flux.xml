@@ -5,6 +5,13 @@
 <atom:link href="https://onyx-optimiseur.pages.dev/en/flux.xml" rel="self" type="application/rss+xml"/>
 <description>Every new version of ONYX, and what it changes for you.</description>
 <language>en</language>
+<item><title>ONYX 16.32: your PC in 3D in Live hardware</title><link>https://onyx-optimiseur.pages.dev/en/whats-new/#v16-32</link><guid isPermaLink="false">onyx-16.32</guid><pubDate>Thu, 31 Dec 2026 12:00:00 GMT</pubDate><description>&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;"Live hardware" becomes "My PC".&lt;/strong&gt; Your PC is shown there in 3D, with your real parts: turn it with the mouse, click a part, and its details open alongside with usage, temperature and the last minute's graph.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Seven tabs&lt;/strong&gt;: processor, graphics card, memory, storage, motherboard, network and system. What your PC does not report stays marked as not read.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Upgrade advice&lt;/strong&gt;: which part to change first, based on your last in-game measurement. Without one, ONYX suggests taking it instead of guessing.&lt;/li&gt;
+&lt;li&gt;The case, screen, fans and cooling are drawn as an illustration: Windows cannot see them. You choose air or liquid cooling.&lt;/li&gt;
+&lt;li&gt;The previous graphs and the automatic memory cleanup are still there, under "Graphs and automatic memory".&lt;/li&gt;
+&lt;/ul&gt;</description></item>
 <item><title>ONYX 16.31: new interface fix</title><link>https://onyx-optimiseur.pages.dev/en/whats-new/#v16-31</link><guid isPermaLink="false">onyx-16.31</guid><pubDate>Thu, 31 Dec 2026 12:00:00 GMT</pubDate><description>&lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;A fix for the new interface.&lt;/strong&gt; With ONYX installed in Program Files, 16.30 always went back to the classic interface: Edge's engine was not allowed to write to that folder. Its data now goes into your Windows profile.&lt;/li&gt;
 &lt;/ul&gt;</description></item>
@@ -153,18 +160,5 @@
 &lt;li&gt;&lt;strong&gt;Descriptions fixed&lt;/strong&gt;: latency claims without evidence are gone.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;The game store repair&lt;/strong&gt; also detects background apps disabled by a Windows policy and removes it. Before, it said everything was fine.&lt;/li&gt;
 &lt;li&gt;The optimization list's scrollbar is dark.&lt;/li&gt;
-&lt;/ul&gt;</description></item>
-<item><title>ONYX 16.20: A page for advanced tools, and configurable open-source tools</title><link>https://onyx-optimiseur.pages.dev/en/whats-new/#v16-20</link><guid isPermaLink="false">onyx-16.20</guid><pubDate>Fri, 25 Dec 2026 12:00:00 GMT</pubDate><description>&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;Advanced Tools have their own page&lt;/strong&gt;: the three-level menu is gone. Everything is organized into eight categories (Optimize, Games, FPS and Latency, PC Health, Storage, Network, Windows, ONYX), with each tool listed once and a sentence explaining what it does.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Search&lt;/strong&gt; all tools, with or without accents: "ping," "space," "stutter," "overclock"…&lt;/li&gt;
-&lt;li&gt;ONYX settings (launch with Windows, animations, updates…) are switches that show their actual state.&lt;/li&gt;
-&lt;li&gt;You can choose "Advanced Tools" as your startup page.&lt;/li&gt;
-&lt;li&gt;Page scrollbars are dark.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;ONYX configures the tool after installing it&lt;/strong&gt;, reads the setting back, then tells you what’s left to do. This lets Yazi get the path to &lt;code&gt;file.exe&lt;/code&gt; (Git for Windows), which it needs to recognize file types.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;The status appears in the list&lt;/strong&gt;: "✔ Configured" or "⚙ Needs setup", including for a tool installed earlier.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;New “Configure…” button&lt;/strong&gt;: it shows what ONYX can do, waits for your approval, then removes what it added if you ask. It can install Git for Windows for Yazi, tell GlazeWM to leave your games alone, and give your account access to PresentMon measurements.&lt;/li&gt;
-&lt;li&gt;Anything only you can do is clearly marked: Sunshine password, Moonlight code, sign-in to Heroic or Prism Launcher.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Installing or uninstalling now ends with a report&lt;/strong&gt;: what succeeded, what failed, and why. Before, failures could go unnoticed.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;"Open" now finds Yazi, Krokiet, GlazeWM, and PresentMon.&lt;/strong&gt; ONYX used to say they couldn't be found.&lt;/li&gt;
 &lt;/ul&gt;</description></item>
 </channel></rss>

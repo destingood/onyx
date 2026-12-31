@@ -21,7 +21,8 @@ export type ViewId =
   | "labo"
   | "disques"
   | "actus"
-  | "tous-outils";
+  | "tous-outils"
+  | "releves";
 
 /** Tout ce qu'un bouton, la palette ou l'assistant peut déclencher. */
 export type AppCommand =
@@ -117,4 +118,39 @@ export interface AssistantTopic {
   question: string;
   answer: string;
   button?: CommandButton;
+}
+
+/* ---------- Mon PC (src/MonPc.cs) ---------- */
+
+/** pièce, coin bas (x, y, z), coin haut, clarté, ventilateurs, matière, lumineuse. */
+export type PcBoite = [number, number, number, number, number, number, number, number, number, number, number];
+
+export interface PcScene {
+  portable: boolean;
+  onglets: { id: string; nom: string }[];
+  pieces: { cle: string; onglet: string; titre: string }[];
+  boites: PcBoite[];
+  refroidissements: Record<"ventirad" | "watercooling", PcBoite[]>;
+  conseils: { id: string; titre: string; detail: string; bouton: CommandButton | null }[];
+}
+
+export interface PcFiche {
+  id: string;
+  titre: string;
+  nom: string | null;
+  /** Valeur principale déjà écrite ; null : ce PC ne la donne pas. */
+  grand: string | null;
+  unite: string | null;
+  second: string | null;
+  courbe: string | null;
+  point: number | null;
+  max: number | null;
+  lignes: [string, string][];
+}
+
+export interface PcReleve {
+  fiches: PcFiche[];
+  /** Par pièce : 0 normal, 1 à surveiller, 2 trop haut, null inconnu. */
+  etats: Record<string, number | null>;
+  etiquettes: { piece: string; onglet: string; titre: string; valeur: string; niveau: number | null }[];
 }

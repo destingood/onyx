@@ -13,6 +13,7 @@ import { TelemetryProvider } from "@/hooks/useLiveTelemetry";
 import { cn } from "@/lib/cn";
 import { inOnyx } from "@/lib/host";
 import { HomeView } from "@/views/HomeView";
+import { MaterielView } from "@/views/MaterielView";
 import { SectionView } from "@/views/SectionView";
 
 /** Chargé seul : la démonstration n'entre jamais dans la fenêtre d'ONYX. */
@@ -46,7 +47,13 @@ function Content() {
     <main ref={scroller} className="@container relative min-h-0 flex-1 overflow-y-auto px-7 pt-2 pb-28">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={view} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.14 }}>
-          {view === "accueil" ? <HomeView /> : <SectionView view={view} content={content} failure={failure} />}
+          {view === "accueil" ? (
+            <HomeView />
+          ) : view === "materiel" ? (
+            <MaterielView content={content} />
+          ) : (
+            <SectionView view={view} content={content} failure={failure} />
+          )}
         </motion.div>
       </AnimatePresence>
     </main>

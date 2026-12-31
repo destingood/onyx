@@ -2866,3 +2866,12 @@ Version 16.30	Version 16.30
 ONYX 16.31 : correctif de la nouvelle interface	ONYX 16.31: new interface fix
 Télécharge ONYX 16.31 pour Windows 10 et 11, 64 bits. Gratuit, sans compte à créer. Installation pas à pas et vérification du fichier avant de l'ouvrir.	Download ONYX 16.31 for Windows 10 and 11, 64-bit. Free, no account needed. Step-by-step installation, and how to check the file before opening it.
 Version 16.31	Version 16.31
+16.32 : ton PC en 3D dans Matériel en direct	16.32: your PC in 3D in Live hardware
+<1>Conseil d'upgrade</1> : quelle pièce changer d'abord, d'après ta dernière mesure en jeu. Sans mesure, ONYX te propose d'en faire une au lieu de deviner.	<1>Upgrade advice</1>: which part to change first, based on your last in-game measurement. Without one, ONYX suggests taking it instead of guessing.
+<1>Sept onglets</1> : processeur, carte graphique, mémoire, stockage, carte mère, réseau et système. Ce que ton PC ne donne pas reste marqué non lu.	<1>Seven tabs</1>: processor, graphics card, memory, storage, motherboard, network and system. What your PC does not report stays marked as not read.
+<1>« Matériel en direct » devient « Mon PC ».</1> Ton PC s'y affiche en 3D, avec tes vraies pièces : tourne-le à la souris, clique une pièce, et sa fiche s'ouvre à côté avec son utilisation, sa température et la courbe de la dernière minute.	<1>"Live hardware" becomes "My PC".</1> Your PC is shown there in 3D, with your real parts: turn it with the mouse, click a part, and its details open alongside with usage, temperature and the last minute's graph.
+Le boîtier, l'écran, les ventilateurs et le refroidissement sont dessinés à titre indicatif : Windows ne les voit pas. Tu choisis ventirad ou watercooling.	The case, screen, fans and cooling are drawn as an illustration: Windows cannot see them. You choose air or liquid cooling.
+Les anciennes courbes et la libération automatique de la mémoire restent là, dans « Courbes et mémoire automatique ».	The previous graphs and the automatic memory cleanup are still there, under "Graphs and automatic memory".
+ONYX 16.32 : ton PC en 3D dans Matériel en direct	ONYX 16.32: your PC in 3D in Live hardware
+Télécharge ONYX 16.32 pour Windows 10 et 11, 64 bits. Gratuit, sans compte à créer. Installation pas à pas et vérification du fichier avant de l'ouvrir.	Download ONYX 16.32 for Windows 10 and 11, 64-bit. Free, no account needed. Step-by-step installation, and how to check the file before opening it.
+Version 16.32	Version 16.32
