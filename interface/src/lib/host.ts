@@ -18,6 +18,7 @@ export const inOnyx = Boolean(webview);
 
 export type HostCommand =
   | "pret" | "accueil" | "plan" | "partie" | "vue" | "mesure" | "pc" | "fiches"
+  | "optimisations" | "reglage" | "entretien" | "entretenir" | "examens" | "jeux" | "jeu" | "jouer" | "favori" | "options-jeu"
   | "outil" | "bascule" | "action" | "page" | "web" | "zone" | "voile" | "fenetre";
 
 interface HostArgs {

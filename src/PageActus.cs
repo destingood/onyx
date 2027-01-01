@@ -31,7 +31,8 @@ namespace BTOptimizer
         private ScrollWheelFilter _wheel;
 
         private int _onglet, _generation;
-        private bool _charge, _occupe, _erreur;
+        private bool _occupe, _erreur;
+        private DateTime _luLe;   // dernier chargement lancé, UTC ; MinValue : jamais
         private string _suivisCharges = "";
         private List<Actu> _toutes = new List<Actu>();
 
@@ -96,8 +97,15 @@ namespace BTOptimizer
         {
             DoLayout();
             // Jeux suivis modifiés depuis Bons plans : leurs flux ne sont pas encore chargés.
-            if (!_charge || SignatureSuivis() != _suivisCharges) { _charge = true; Recharge(); }
+            if (ChargementActus.ARelire(_luLe, DateTime.UtcNow) || SignatureSuivis() != _suivisCharges) Recharge();
             else Affiche();
+        }
+
+        // ONYX rouvert depuis la zone de notification : OnShown ne passe pas, et les titres peuvent dater de la veille.
+        protected override void OnVisibleChanged(EventArgs e)
+        {
+            base.OnVisibleChanged(e);
+            if (Visible && _luLe != DateTime.MinValue && ChargementActus.ARelire(_luLe, DateTime.UtcNow)) Recharge();
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -166,6 +174,7 @@ namespace BTOptimizer
             // Copie sur le thread d'interface : la liste des suivis lui appartient.
             var suivis = Magasin.Suivis.Where(j => j != null).Select(j => new JeuSuivi { AppId = j.AppId, Nom = j.Nom }).ToList();
             _suivisCharges = SignatureSuivis();
+            _luLe = DateTime.UtcNow;
             _occupe = true;
             MajOnglets();
             Affiche();   // les titres déjà là restent pendant la mise à jour

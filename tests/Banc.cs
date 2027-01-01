@@ -227,6 +227,7 @@ namespace BTOptimizer.Tests
             GardeMaterielTests.Tout();
             ProgressionTests.Tout();
             InterfaceWebTests.Tout();
+            InterfaceWebPagesTests.Tout();
             MonAnneeTests.Tout();
             BilanAutoTests.Tout();
             return Banc.Bilan();

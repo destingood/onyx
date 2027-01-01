@@ -30,7 +30,7 @@
 <script>document.documentElement.classList.add('anime');</script>
 <script src="../site.js" defer></script>
 </head>
-<body data-page="nouveautes" data-version="16.32">
+<body data-page="nouveautes" data-version="16.33">
 <a class="saut" href="#contenu">Skip to content</a>
 
 <div class="barre">
@@ -128,6 +128,16 @@
   <div class="rang"><button class="bouton" id="suivre" type="button" hidden>Notify me on my next visit</button> <a class="bouton plein" href="../download/">Download the latest version</a></div>
   <p class="doux" id="suivi-etat" aria-live="polite" style="margin-top:12px"></p>
 </div>
+<article class="version" id="v16-33"><p class="date"><time datetime="2027-01-01">1 January 2027</time></p><div><h2>16.33: four pages redesigned, and News is back</h2>
+<ul>
+<li><strong>"Optimize Windows" shows every tweak on its own card</strong>, sorted by theme, with its switch, its details and a search. Those your Windows ignores are left out.</li>
+<li><strong>"Health &amp; maintenance": a check-up to tick.</strong> Each routine shows when it last ran, and ONYX ticks the ones that are due.</li>
+<li><strong>"My games" with large covers</strong>, favorites, filters and search. Click a game: its readiness, your measured FPS and your latest sessions fit on one page. With no measured session, it says so.</li>
+<li><strong>New "Exams" page</strong>: your PC's score, the state of its parts, and a log keeping the latest result of each test with its date.</li>
+<li><strong>"News" has its place in the menu again</strong>, under "Deals". The new interface had buried it in "Advanced tools".</li>
+<li><strong>PC Gamer shows up again.</strong> Its feed had grown past ONYX's size limit, and was dropped without a word.</li>
+<li><strong>Up-to-date headlines without clicking.</strong> When you come back to the page after fifteen minutes or more, it refreshes by itself.</li>
+</ul></div></article>
 <article class="version" id="v16-32"><p class="date"><time datetime="2026-12-31">31 December 2026</time></p><div><h2>16.32: your PC in 3D in Live hardware</h2>
 <ul>
 <li><strong>"Live hardware" becomes "My PC".</strong> Your PC is shown there in 3D, with your real parts: turn it with the mouse, click a part, and its details open alongside with usage, temperature and the last minute's graph.</li>
@@ -141,6 +151,7 @@
 <li><strong>A fix for the new interface.</strong> With ONYX installed in Program Files, 16.30 always went back to the classic interface: Edge's engine was not allowed to write to that folder. Its data now goes into your Windows profile.</li>
 </ul></div></article>
 <article class="version" id="v16-30"><p class="date"><time datetime="2026-12-31">31 December 2026</time></p><div><h2>16.30: your gaming HQ</h2>
+<details><summary>See what changes</summary>
 <ul>
 <li><strong>A new interface</strong> in ONYX colors: a menu sorted by need (Optimize, Play, Measure, Explore), an action plan on the home page and live measurements. Every button goes through the same engine as before: read back after writing, backup and “Restore”.</li>
 <li><strong>Ctrl + K</strong>: type a few letters to open a page, a tool or an action.</li>
@@ -153,7 +164,8 @@
 <li><strong>An automatic PC check</strong> every week, never while you play. ONYX alerts you only if the score drops sharply.</li>
 <li>Level messages and this check can be turned off in the “Notifications” window. Everything is computed on your PC, with no account.</li>
 <li><strong>An interface that responds to you</strong>: switches slide, the menu marker follows the page you open, buttons and cards light up smoothly, and the PC health ring climbs to your score. Turn it all off with “Animations”.</li>
-</ul></div></article>
+</ul>
+</details></div></article>
 <article class="version" id="v16-29"><p class="date"><time datetime="2026-12-27">27 December 2026</time></p><div><h2>16.29: your PC in 3D</h2>
 <details><summary>See what changes</summary>
 <ul>
@@ -295,23 +307,6 @@
 <li><strong>These settings now only turn on manually</strong>: Microsoft Store updates, Windows Update restart, driver search, low disk space alert, lock screen, clipboard history (Win + V), and the CTCP network algorithm. They have no proven gaming benefits, and some delay updates.</li>
 <li><strong>"Optimize ALL network settings" reports the actual result</strong>: what's applied, not applicable, or failed—not the number requested.</li>
 <li><strong>IPv6 "Restore" fully fixed.</strong> On a PC where nothing was disabled, it could disable tunnels.</li>
-</ul>
-</details></div></article>
-<article class="version" id="v16-21"><p class="date"><time datetime="2026-12-25">25 December 2026</time></p><div><h2>16.21: Permanently roll back, and pros and cons for settings</h2>
-<details><summary>See what changes</summary>
-<ul>
-<li>Reviews of other optimizers keep coming back to the same complaint: "it's worse than before, and it stays that way even after uninstalling it." ONYX had this problem too, in part. It's fixed.</li>
-<li><strong>"Undo last batch"</strong> on the Optimize page: has your PC been running worse since the last batch was applied? One click restores what it changed, and nothing else. Anything that was already in place stays untouched.</li>
-<li><strong>"Restore All" replaces "Reset"</strong>: it undoes what ONYX applied (optimizations, NVIDIA driver, network, services, game settings). Before, it rewrote every setting in the catalog, even ones you'd set yourself.</li>
-<li><strong>Uninstalling offers to restore Windows to how it was.</strong> ONYX scheduled tasks are removed, which wasn't happening before. If you decline, or if a setting won't revert, the original state is kept: reinstalling ONYX still lets you undo everything. Documents you've added to Copilot's knowledge base are never deleted, and no restart is forced.</li>
-<li><strong>The displayed result is the actual one</strong>: after a batch, profile import, or game boost, ONYX counts what's really applied and names anything that failed. Before, it reported the requested number.</li>
-<li><strong>The original state is preserved</strong> when ONYX needs to change the data folder.</li>
-<li><strong>"Verdict" filter on the Optimize page</strong>: 24 settings often recommended online have been compared against measurements and published feedback. Each card gives a verdict (Helpful, Depends on your PC, No demonstrated effect, May be harmful). "Details" shows the pros, cons, and a link to the source.</li>
-<li><strong>"Restore discouraged settings"</strong>: ONYX finds the settings that are applied and discouraged by the sources, then restores their original values after you approve.</li>
-<li><strong>Nine settings are no longer checked by default</strong>, due to no demonstrated benefit or because they can cause issues: forced exclusive fullscreen, GPU scheduling (HAGS), mouse/keyboard queues, NetworkThrottlingIndex, kernel tick, SysMain, Prefetch, and the two background app settings. They’re still available individually. Keep HAGS enabled if you use DLSS Frame Generation.</li>
-<li><strong>Descriptions fixed</strong>: latency claims without evidence are gone.</li>
-<li><strong>The game store repair</strong> also detects background apps disabled by a Windows policy and removes it. Before, it said everything was fine.</li>
-<li>The optimization list's scrollbar is dark.</li>
 </ul>
 </details></div></article>
 <p><a href="https://github.com/destingood/onyx-releases/releases" rel="noopener">All versions on GitHub</a></p>

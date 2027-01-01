@@ -114,6 +114,8 @@
     <Compile Include="..\src\Progression.cs" />
     <!-- Pont avec l'interface web : messages, autorisations, contenu des pages (pur). -->
     <Compile Include="..\src\InterfaceWeb.cs" />
+    <Compile Include="..\src\InterfaceWebPages.cs" />
+    <Compile Include="..\src\Entretien.cs" />
     <Compile Include="..\src\MonAnnee.cs" />
     <Compile Include="..\src\BilanAuto.cs" />
     <Compile Include="..\src\Surcouches.cs" />

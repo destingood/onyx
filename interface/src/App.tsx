@@ -8,12 +8,17 @@ import { ProDialog } from "@/components/layout/ProDialog";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { UpdateToast } from "@/components/layout/UpdateToast";
+import type { ViewContent, ViewId } from "@/data/types";
 import { useAppState } from "@/hooks/useAppState";
 import { TelemetryProvider } from "@/hooks/useLiveTelemetry";
 import { cn } from "@/lib/cn";
 import { inOnyx } from "@/lib/host";
 import { HomeView } from "@/views/HomeView";
+import { EntretienView } from "@/views/EntretienView";
+import { ExamensView } from "@/views/ExamensView";
+import { JeuxView } from "@/views/JeuxView";
 import { MaterielView } from "@/views/MaterielView";
+import { OptimiserView } from "@/views/OptimiserView";
 import { SectionView } from "@/views/SectionView";
 
 /** Chargé seul : la démonstration n'entre jamais dans la fenêtre d'ONYX. */
@@ -35,8 +40,18 @@ function Halos({ active }: { active: boolean }) {
   );
 }
 
+/** Pages dessinées une par une ; les autres suivent les blocs de SectionView. */
+const dediees: Partial<Record<ViewId, (props: { content: ViewContent | undefined }) => ReactNode>> = {
+  optimiser: OptimiserView,
+  sante: EntretienView,
+  examens: ExamensView,
+  jeux: JeuxView,
+  materiel: MaterielView,
+};
+
 function Content() {
   const { view, content, failure } = useAppState();
+  const Dediee = dediees[view];
   const scroller = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -49,8 +64,8 @@ function Content() {
         <motion.div key={view} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.14 }}>
           {view === "accueil" ? (
             <HomeView />
-          ) : view === "materiel" ? (
-            <MaterielView content={content} />
+          ) : Dediee ? (
+            <Dediee content={content} />
           ) : (
             <SectionView view={view} content={content} failure={failure} />
           )}

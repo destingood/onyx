@@ -12,7 +12,7 @@ namespace BTOptimizer
     /// ni fenêtre. L'interface demande, C# décide : tout ce qui n'est pas nommé ici est refusé.
     /// Les textes s'écrivent en français et sont traduits à l'envoi.
     /// </summary>
-    internal static class InterfaceWeb
+    internal static partial class InterfaceWeb
     {
         /// <summary>« .invalid » n'existe jamais sur Internet : si rien ne répond ici, la demande ne part nulle part.</summary>
         public const string Origine = "https://onyx.invalid/";
@@ -24,7 +24,7 @@ namespace BTOptimizer
         private static readonly HashSet<string> Commandes = new HashSet<string>
         {
             "pret", "accueil", "plan", "partie", "vue", "mesure", "outil", "bascule", "action", "page", "web", "zone", "voile", "fenetre",
-            "pc", "fiches",
+            "pc", "fiches", "optimisations", "reglage", "entretien", "entretenir", "examens", "jeux", "jeu", "jouer", "favori", "options-jeu",
         };
 
         /// <summary>Actions sans argument. Chacune a son « case » dans InterfaceWebMachine (vérifié par le banc).</summary>
@@ -100,6 +100,9 @@ namespace BTOptimizer
                 case "page": return PageDe(d.Nom) > 0;
                 case "vue": return Contenu(d.Nom, new Faits()) != null;
                 case "fenetre": return d.Nom == "minimize" || d.Nom == "maximize" || d.Nom == "close";
+                case "reglage": return NomDeReglage(d.Nom);
+                case "entretenir": return Entretien.Ids(d.Nom) != null;
+                case "jeu": case "jouer": case "favori": case "options-jeu": return !string.IsNullOrWhiteSpace(d.Nom) && d.Nom.Length <= 200;
                 default: return true;
             }
         }
@@ -151,18 +154,19 @@ namespace BTOptimizer
         // ------------------------------------------------------------------ pages d'ONYX montrées dans l'interface
         // Même ordre que PageDemarrage.Noms. L'ancien accueil est remplacé, pas montré.
         private static readonly string[] Pages =
-            { null, "reglages", "jeux", "controle", "labo", "collection", "assistant", "releves", "disques", "bons-plans", "actus", "tous-outils" };
+            { null, "reglages", "bibliotheque", "controle", "labo", "collection", "assistant", "releves", "disques", "bons-plans", "actus", "tous-outils" };
 
         public static int PageDe(string vue) { return vue == null ? -1 : Array.IndexOf(Pages, vue); }
         public static string VueDe(int page) { return page >= 0 && page < Pages.Length ? Pages[page] : null; }
 
-        /// <summary>« Ouvrir ONYX sur le matériel » mène à la maquette ; ses anciennes courbes sont une page de plus.</summary>
+        /// <summary>« Ouvrir ONYX sur le matériel » ou sur les jeux mène à la page web ; la page d'origine reste accessible à part.</summary>
         public static string VueOuverture(int page)
         {
             if (page == PageMateriel) return "materiel";
+            if (page == PageDesJeux) return "jeux";
             return VueDe(page);
         }
-        public const int PageMateriel = 7;
+        public const int PageMateriel = 7, PageDesJeux = 2;
 
         /// <summary>Place de la page d'ONYX, en pixels de la fenêtre. Vide si elle tombe dehors : rien n'est alors montré.</summary>
         public static Rectangle Zone(double x, double y, double l, double h, Size fenetre, int haut)
@@ -307,6 +311,16 @@ namespace BTOptimizer
                             Ligne("releves", "Courbes et mémoire automatique", "Processeur, carte graphique et mémoire sur deux minutes, moyennes, maximums, et libération automatique de la mémoire.", "Ouvrir", "page", "releves")),
                         Outils("Contrôler", new[] { "temperatures", "composants", "rapport", "maquette" }));
 
+                case "jeux":
+                    return Vue("Mes jeux", "Les jeux trouvés sur ce PC, leur profil et tes parties mesurées.",
+                        Lignes("Aller plus loin",
+                            Ligne("bibliotheque", "Bibliothèque complète", "Scan des disques, jeux du compte Steam, jeux ajoutés à la main, jaquettes personnelles.", "Ouvrir", "page", "bibliotheque"),
+                            OutilDe("mes-jeux"), OutilDe("priorite"), OutilDe("dormants"), OutilDe("masques")));
+
+                case "examens":
+                    return Vue("Examens", "Des mesures et des constats, chacun avec sa date.",
+                        Outils("Autres examens", new[] { "latence-pilote", "stabilite", "nefastes", "peripheriques", "journaux", "rapport" }));
+
                 case "sante":
                     return Vue("Santé & entretien", "Ce qui va bien, et ce qu'il faut surveiller.",
                         Stats(Stat("Note du PC", f.Bilan == null ? null : f.Bilan.Note + "/100", Quand(f)),
@@ -347,8 +361,7 @@ namespace BTOptimizer
 
                 case "outils":
                     return Vue("Outils avancés", "Tout ce qu'ONYX sait faire, rangé par thème.",
-                        new[] { Lignes("À lire", Ligne("actus", "Actualités", "Pilotes, Windows et jeux : ce qui change pour toi.", "Ouvrir", "page", "actus")) }
-                            .Concat(RangementOutils.Categories.SelectMany(c => Categorie(c.Nom, f, true))).ToArray());
+                        RangementOutils.Categories.SelectMany(c => Categorie(c.Nom, f, true)).ToArray());
 
                 case "compte":
                     return Vue("Mon compte", "Ta formule, ta progression et les réglages d'ONYX.",

@@ -5,6 +5,15 @@
 <atom:link href="https://onyx-optimiseur.pages.dev/en/flux.xml" rel="self" type="application/rss+xml"/>
 <description>Every new version of ONYX, and what it changes for you.</description>
 <language>en</language>
+<item><title>ONYX 16.33: four pages redesigned, and News is back</title><link>https://onyx-optimiseur.pages.dev/en/whats-new/#v16-33</link><guid isPermaLink="false">onyx-16.33</guid><pubDate>Fri, 01 Jan 2027 12:00:00 GMT</pubDate><description>&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;"Optimize Windows" shows every tweak on its own card&lt;/strong&gt;, sorted by theme, with its switch, its details and a search. Those your Windows ignores are left out.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;"Health &amp;amp; maintenance": a check-up to tick.&lt;/strong&gt; Each routine shows when it last ran, and ONYX ticks the ones that are due.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;"My games" with large covers&lt;/strong&gt;, favorites, filters and search. Click a game: its readiness, your measured FPS and your latest sessions fit on one page. With no measured session, it says so.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;New "Exams" page&lt;/strong&gt;: your PC's score, the state of its parts, and a log keeping the latest result of each test with its date.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;"News" has its place in the menu again&lt;/strong&gt;, under "Deals". The new interface had buried it in "Advanced tools".&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;PC Gamer shows up again.&lt;/strong&gt; Its feed had grown past ONYX's size limit, and was dropped without a word.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Up-to-date headlines without clicking.&lt;/strong&gt; When you come back to the page after fifteen minutes or more, it refreshes by itself.&lt;/li&gt;
+&lt;/ul&gt;</description></item>
 <item><title>ONYX 16.32: your PC in 3D in Live hardware</title><link>https://onyx-optimiseur.pages.dev/en/whats-new/#v16-32</link><guid isPermaLink="false">onyx-16.32</guid><pubDate>Thu, 31 Dec 2026 12:00:00 GMT</pubDate><description>&lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;"Live hardware" becomes "My PC".&lt;/strong&gt; Your PC is shown there in 3D, with your real parts: turn it with the mouse, click a part, and its details open alongside with usage, temperature and the last minute's graph.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Seven tabs&lt;/strong&gt;: processor, graphics card, memory, storage, motherboard, network and system. What your PC does not report stays marked as not read.&lt;/li&gt;
@@ -146,19 +155,5 @@
 &lt;li&gt;&lt;strong&gt;These settings now only turn on manually&lt;/strong&gt;: Microsoft Store updates, Windows Update restart, driver search, low disk space alert, lock screen, clipboard history (Win + V), and the CTCP network algorithm. They have no proven gaming benefits, and some delay updates.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;"Optimize ALL network settings" reports the actual result&lt;/strong&gt;: what's applied, not applicable, or failed—not the number requested.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;IPv6 "Restore" fully fixed.&lt;/strong&gt; On a PC where nothing was disabled, it could disable tunnels.&lt;/li&gt;
-&lt;/ul&gt;</description></item>
-<item><title>ONYX 16.21: Permanently undo changes, and pros and cons for settings</title><link>https://onyx-optimiseur.pages.dev/en/whats-new/#v16-21</link><guid isPermaLink="false">onyx-16.21</guid><pubDate>Fri, 25 Dec 2026 12:00:00 GMT</pubDate><description>&lt;ul&gt;
-&lt;li&gt;Reviews of other optimizers keep coming back to the same complaint: "it's worse than before, and it stays that way even after uninstalling it." ONYX had this problem too, in part. It's fixed.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;"Undo last batch"&lt;/strong&gt; on the Optimize page: has your PC been running worse since the last batch was applied? One click restores what it changed, and nothing else. Anything that was already in place stays untouched.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;"Restore All" replaces "Reset"&lt;/strong&gt;: it undoes what ONYX applied (optimizations, NVIDIA driver, network, services, game settings). Before, it rewrote every setting in the catalog, even ones you'd set yourself.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Uninstalling offers to restore Windows to how it was.&lt;/strong&gt; ONYX scheduled tasks are removed, which wasn't happening before. If you decline, or if a setting won't revert, the original state is kept: reinstalling ONYX still lets you undo everything. Documents you've added to Copilot's knowledge base are never deleted, and no restart is forced.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;The displayed result is the actual one&lt;/strong&gt;: after a batch, profile import, or game boost, ONYX counts what's really applied and names anything that failed. Before, it reported the requested number.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;The original state is preserved&lt;/strong&gt; when ONYX needs to change the data folder.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;"Verdict" filter on the Optimize page&lt;/strong&gt;: 24 settings often recommended online have been compared against measurements and published feedback. Each card gives a verdict (Helpful, Depends on your PC, No demonstrated effect, May be harmful). "Details" shows the pros, cons, and a link to the source.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;"Restore discouraged settings"&lt;/strong&gt;: ONYX finds the settings that are applied and discouraged by the sources, then restores their original values after you approve.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Nine settings are no longer checked by default&lt;/strong&gt;, due to no demonstrated benefit or because they can cause issues: forced exclusive fullscreen, GPU scheduling (HAGS), mouse/keyboard queues, NetworkThrottlingIndex, kernel tick, SysMain, Prefetch, and the two background app settings. They’re still available individually. Keep HAGS enabled if you use DLSS Frame Generation.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Descriptions fixed&lt;/strong&gt;: latency claims without evidence are gone.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;The game store repair&lt;/strong&gt; also detects background apps disabled by a Windows policy and removes it. Before, it said everything was fine.&lt;/li&gt;
-&lt;li&gt;The optimization list's scrollbar is dark.&lt;/li&gt;
 &lt;/ul&gt;</description></item>
 </channel></rss>

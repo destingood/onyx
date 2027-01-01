@@ -21,7 +21,8 @@ namespace BTOptimizer
     /// </summary>
     internal static class OffresReseau
     {
-        private const int MaxOctets = 2 * 1024 * 1024;
+        // Certains flux portent les articles entiers (PC Gamer : 2,4 Mo le 31/12/2026) ; au-delà, la réponse n'est pas ce qu'on attend.
+        private const int MaxOctets = 8 * 1024 * 1024;
         private static readonly TimeSpan Espacement = TimeSpan.FromSeconds(1);
         private static readonly HttpClient Http = Construit();
         private static readonly ConcurrentDictionary<string, SemaphoreSlim> Portes = new ConcurrentDictionary<string, SemaphoreSlim>();

@@ -9,6 +9,7 @@ description = "ONYX : décodage et réduction des jaquettes et vignettes (Jeux, 
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+image-webp = "0.2.5"
 png = "0.18"
 zune-core = "0.5"
 zune-jpeg = "0.5"

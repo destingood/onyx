@@ -39,16 +39,23 @@ namespace BTOptimizer
 
                 List<string> menu = JsonSerializer.Deserialize<List<string>>(Evalue(f, "(window.__menu = [...document.querySelectorAll('aside button')].filter(b => b.innerText.trim() && !/Ctrl|Pro/.test(b.innerText))).map(b => b.innerText.trim())"));
                 Console.WriteLine("  " + menu.Count + " entrées de menu.");
-                if (menu.Count < 14) { erreurs++; Console.WriteLine("  [ERREUR] menu incomplet."); }
-                for (int i = 0; i < menu.Count; i++) Page(f, dossier, i, menu[i], "", ref erreurs);
+                if (menu.Count < 16) { erreurs++; Console.WriteLine("  [ERREUR] menu incomplet."); }
+                for (int i = 0; i < menu.Count; i++)
+                {
+                    Page(f, dossier, i, menu[i], "", ref erreurs);
+                    if (menu[i] != "Mes jeux" || Evalue(f, "document.querySelector('[data-jeu]')?.click() ?? !!document.querySelector('[data-jeu]')") == "false") continue;
+                    Attend(() => Evalue(f, "document.querySelectorAll('main .anime-respire.block').length") == "0", 25000);
+                    Pompe(1500); Image(f, dossier, i.ToString("00") + "-fiche");
+                }
 
                 // Fenêtre au plus petit : le menu se replie devant une page d'ONYX, rien ne doit déborder.
                 f.Size = f.MinimumSize.IsEmpty ? new Size(1040, 680) : f.MinimumSize;
-                Page(f, dossier, 0, menu[0], "-petit", ref erreurs);
-                Page(f, dossier, 1, menu[1], "-petit", ref erreurs);
-                Page(f, dossier, 4, menu[4], "-petit", ref erreurs);
-                int pc = menu.IndexOf("Matériel en direct");
-                if (pc >= 0) Page(f, dossier, pc, menu[pc], "-petit", ref erreurs);
+                foreach (string nom in new[] { menu[0], "Optimiser Windows", "Santé & entretien", "Mes jeux", "Examens", "Matériel en direct" })
+                {
+                    int i = menu.IndexOf(nom);
+                    if (i < 0) { erreurs++; Console.WriteLine("  [ERREUR] absent du menu : " + nom); }
+                    else Page(f, dossier, i, nom, "-petit", ref erreurs);
+                }
 
                 Evalue(f, "dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }))");
                 Pompe(700);
@@ -68,6 +75,8 @@ namespace BTOptimizer
             Pompe(900);
             string etat = Evalue(f, "(() => { const m = document.querySelector('main'); return { h1: document.querySelector('h1')?.innerText ?? '', alerte: document.querySelector('[role=alert]')?.innerText ?? '', "
                 + "deborde: m ? m.scrollWidth - m.clientWidth : -1 }; })()");
+            // Hors de l'écran, Windows ne peint la page qu'à la capture : c'est elle qui demande les photos. On la refait une fois arrivées.
+            if ((nom == "Actus" || nom == "Bons plans") && Environment.GetEnvironmentVariable("BT_ART_NETWORK") == "1") { Image(f, dossier, i.ToString("00") + suffixe); Pompe(6000); }
             Image(f, dossier, i.ToString("00") + suffixe);
             Console.WriteLine("  " + i.ToString("00") + suffixe + " " + nom.Replace("\n", " ") + " : " + etat);
             using (JsonDocument d = JsonDocument.Parse(etat))

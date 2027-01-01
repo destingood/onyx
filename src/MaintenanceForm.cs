@@ -29,7 +29,7 @@ namespace BTOptimizer
             public Button Btn;
         }
 
-        private const int StaleDays = 15;   // même repère que le cooldown FPS doctor (indicatif)
+        private const int StaleDays = Entretien.Jours;
 
         private readonly Action<string, int> _log;
         private readonly List<Routine> _routines = new List<Routine>();
@@ -51,42 +51,11 @@ namespace BTOptimizer
 
         private void BuildRoutines()
         {
-            _routines.Add(new Routine
+            foreach (Entretien.Routine e in Entretien.Routines)
             {
-                Id = 0, Name = "Nettoyage des fichiers temporaires", InAll = true,
-                Desc = "Temp utilisateur/Windows, cache Windows Update, WER, crash dumps, journaux CBS, caches navigateurs.",
-                Run = log => CleanKind("temp", log)
-            });
-            _routines.Add(new Routine
-            {
-                Id = 1, Name = "Optimisation des disques (TRIM SSD / défrag HDD)", InAll = true,
-                Desc = "defrag /O sur chaque lecteur fixe : RE-TRIM pour les SSD, défragmentation pour les HDD.",
-                Run = Sys.OptimizeDrives
-            });
-            _routines.Add(new Routine
-            {
-                Id = 2, Name = "Vidage des caches GPU (shaders)", InAll = false,
-                Desc = "Shaders NVIDIA (DX/GL), DirectX Windows et AMD. Hors « tout entretenir » : vidés, ils sont recompilés en jeu (saccades). Seulement en cas d'artefacts après une MAJ de pilote.",
-                Run = log => CleanKind("gpu", log)
-            });
-            _routines.Add(new Routine
-            {
-                Id = 3, Name = "Suppression de l'historique Windows", NeedsConfirm = true, InAll = true,
-                Desc = "Fichiers récents, Jump Lists (y compris épinglés) et cache des miniatures — reconstruits ensuite.",
-                Run = log => CleanKind("history", log)
-            });
-            _routines.Add(new Routine
-            {
-                Id = 4, Name = "Réparation des fichiers système (DISM + SFC)", InAll = false,
-                Desc = "DISM /RestoreHealth puis SFC /scannow — long (10-20 min), à lancer quand des crashs persistent.",
-                Run = Sys.RepairWindows
-            });
-            _routines.Add(new Routine
-            {
-                Id = 5, Name = "Rafraîchissement réseau (DNS + ARP)", InAll = true,
-                Desc = "Vide le cache DNS et le cache ARP — léger, sans coupure ni redémarrage.",
-                Run = Sys.NetworkRefresh
-            });
+                int id = e.Id;
+                _routines.Add(new Routine { Id = id, Name = e.Nom, Desc = e.Aide, NeedsConfirm = e.Confirme, InAll = e.DansTout, Run = log => EntretienMachine.Lance(id, log) });
+            }
         }
 
         private void BuildUi()
@@ -187,7 +156,6 @@ namespace BTOptimizer
                     {
                         RelayLog("Entretien : " + r.Name + "...", 0);
                         r.Run(RelayLog);
-                        SaveStamp(r.Id);
                         ok++;
                     }
                     catch (Exception ex)
@@ -211,62 +179,9 @@ namespace BTOptimizer
             });
         }
 
-        /// <summary>Vide les cibles de nettoyage d'un groupe donné (temp / gpu / history).</summary>
-        private static void CleanKind(string kind, Action<string, int> log)
-        {
-            int files = 0;
-            long mb = 0;
-            foreach (Sys.CleanTarget t in Sys.CleanTargets())
-            {
-                if (t.Kind != kind) continue;
-                mb += t.SizeMB;
-                files += Sys.CleanTargetNow(t, log);
-            }
-            log("Groupe « " + kind + " » : " + files + " fichier(s), ≈ " + mb.ToString("N0") + " Mo libérés.", 1);
-        }
-
-        // --- Mémoire du dernier passage (bt-entretien.txt) ---------------------
-        private static string StampPath
-        {
-            get { return AppPaths.File("bt-entretien.txt"); }
-        }
-
-        private static Dictionary<int, DateTime> LoadStamps()
-        {
-            var map = new Dictionary<int, DateTime>();
-            try
-            {
-                if (!File.Exists(StampPath)) return map;
-                foreach (string line in File.ReadAllLines(StampPath))
-                {
-                    string[] p = line.Split('=');
-                    int id; DateTime when;
-                    if (p.Length == 2 && int.TryParse(p[0], out id)
-                        && DateTime.TryParse(p[1], CultureInfo.InvariantCulture, DateTimeStyles.None, out when))
-                        map[id] = when;
-                }
-            }
-            catch { }
-            return map;
-        }
-
-        private static void SaveStamp(int id)
-        {
-            try
-            {
-                Dictionary<int, DateTime> map = LoadStamps();
-                map[id] = DateTime.Now;
-                var lines = new List<string>();
-                foreach (KeyValuePair<int, DateTime> kv in map)
-                    lines.Add(kv.Key + "=" + kv.Value.ToString("s", CultureInfo.InvariantCulture));
-                File.WriteAllLines(StampPath, lines);
-            }
-            catch { }
-        }
-
         private void RefreshWhenLabels()
         {
-            Dictionary<int, DateTime> map = LoadStamps();
+            Dictionary<int, DateTime> map = EntretienMachine.Dates();
             foreach (Routine r in _routines)
             {
                 DateTime when;

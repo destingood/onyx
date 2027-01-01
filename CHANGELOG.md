@@ -5,6 +5,18 @@ celles qui ne le garantissent pas sont signalées (voir plus bas). Aucune n'util
 d'injection (compatible anticheat), et rien n'est modifié sans ton action. Les versions suivent
 l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche automatiquement.
 
+## v16.33 — quatre pages refaites, et Actus revient
+
+- **« Optimiser Windows » montre chaque réglage sur sa carte**, rangé par thème, avec son interrupteur, son détail et une recherche.
+  Ceux que ton Windows ignore n'y sont pas.
+- **« Santé & entretien » : un check-up à cocher.** Chaque routine affiche la date de son dernier passage, et ONYX coche celles qui sont à refaire.
+- **« Mes jeux » en grandes jaquettes**, avec favoris, filtres et recherche. Clique un jeu : sa préparation, tes FPS mesurés et tes dernières parties
+  tiennent sur une page. Sans partie mesurée, c'est écrit.
+- **Nouvelle page « Examens »** : la note de ton PC, l'état de ses pièces, et un carnet qui garde le dernier résultat de chaque test avec sa date.
+- **« Actus » a de nouveau sa place dans le menu**, sous « Bons plans ». La nouvelle interface l'avait cachée au fond d'« Outils avancés ».
+- **PC Gamer s'affiche de nouveau.** Son flux est devenu trop lourd pour la limite d'ONYX, qui l'écartait sans rien dire.
+- **Des titres à jour sans cliquer.** Quand tu reviens sur la page après un quart d'heure ou plus, elle se met à jour toute seule.
+
 ## v16.32 — ton PC en 3D dans Matériel en direct
 
 - **« Matériel en direct » devient « Mon PC ».** Ton PC s'y affiche en 3D, avec tes vraies pièces : tourne-le à la souris, clique une pièce, et sa fiche

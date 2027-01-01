@@ -85,7 +85,7 @@ namespace BTOptimizer.Tests
             string nav = File.ReadAllText(Path.Combine(Racine(), "interface", "src", "data", "types.ts"));
             var vues = Regex.Match(nav, "export type ViewId =(.*?);", RegexOptions.Singleline).Groups[1].Value;
             List<string> ids = Regex.Matches(vues, "\"([a-z-]+)\"").Select(m => m.Groups[1].Value).ToList();
-            Banc.Egal("quatorze pages au menu, sept ouvertes depuis une autre", 21, ids.Count);
+            Banc.Egal("quinze pages au menu, huit ouvertes depuis une autre", 23, ids.Count);
             Banc.Egal("chaque page a un contenu du moteur ou une page d'ONYX", "",
                 string.Join(",", ids.Where(v => v != "accueil" && InterfaceWeb.PageDe(v) < 0 && InterfaceWeb.Contenu(v, new InterfaceWeb.Faits()) == null)));
             Banc.Egal("les douze pages d'ONYX restent accessibles, sauf l'ancien accueil", "0",

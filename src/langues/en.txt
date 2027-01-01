@@ -10029,7 +10029,6 @@ Nouvelle interface	New interface
 Ouverture d'ONYX…	Opening ONYX…
 Par objectif	By goal
 Pendant la partie	During the game
-Pilotes, Windows et jeux : ce qui change pour toi.	Drivers, Windows and games: what changes for you.
 Points de restauration et sauvegardes du registre.	Restore points and registry backups.
 Points graves	Serious issues
 Prépare le PC pour un tournoi, puis remet tout.	Prepares the PC for a tournament, then puts everything back.
@@ -10083,7 +10082,6 @@ réglages à poser	settings to apply
 sur {0} réglages utiles à ce Windows	out of {0} settings useful on this Windows
 toutes les fonctions sont ouvertes	every feature is unlocked
 version {0} disponible	version {0} available
-À lire	To read
 Éteinte : la présentation classique d'ONYX revient aussitôt.	Off: ONYX's classic layout comes back right away.
 Évite le pic de ping quand la carte cherche d'autres réseaux.	Avoids the ping spike when the adapter looks for other networks.
 • Ctrl + K : tape quelques lettres pour ouvrir une page, un outil ou une action.	• Ctrl + K: type a few letters to open a page, a tool or an action.
@@ -10143,3 +10141,60 @@ v16.32 — ton PC en 3D dans Matériel en direct	v16.32 — your PC in 3D in Liv
 • Conseil d'upgrade : quelle pièce changer d'abord, d'après ta dernière mesure en jeu. Sans mesure, ONYX te propose d'en faire une au lieu de deviner.	• Upgrade advice: which part to change first, based on your last in-game measurement. Without one, ONYX suggests taking it instead of guessing.
 • Le boîtier, l'écran, les ventilateurs et le refroidissement sont dessinés à titre indicatif : Windows ne les voit pas. Tu choisis ventirad ou watercooling.	• The case, screen, fans and cooling are drawn as an illustration: Windows cannot see them. You choose air or liquid cooling.
 • Les anciennes courbes et la libération automatique de la mémoire restent là, dans « Courbes et mémoire automatique ».	• The previous graphs and the automatic memory cleanup are still there, under "Graphs and automatic memory".
+v16.33 — quatre pages refaites, et Actus revient	v16.33 — four pages redesigned, and News is back
+• Des titres à jour sans cliquer. Quand tu reviens sur la page après un quart d'heure ou plus, elle se met à jour toute seule.	• Up-to-date headlines without clicking. When you come back to the page after fifteen minutes or more, it refreshes by itself.
+• PC Gamer s'affiche de nouveau. Son flux est devenu trop lourd pour la limite d'ONYX, qui l'écartait sans rien dire.	• PC Gamer shows up again. Its feed had grown past ONYX's size limit, and was dropped without a word.
+• « Actus » a de nouveau sa place dans le menu, sous « Bons plans ». La nouvelle interface l'avait cachée au fond d'« Outils avancés ».	• "News" has its place in the menu again, under "Deals". The new interface had buried it in "Advanced tools".
+1 point grave	1 serious issue
+Au moins 10 % de place libre sur son disque	At least 10% free space on its drive
+Au moins une partie mesurée	At least one session measured
+Aucun exécutable trouvé pour ce jeu : lance-le depuis sa boutique.	No executable found for this game: launch it from its store.
+Autres examens	Other exams
+Bibliothèque complète	Full library
+Bilan	Check
+CPU {0} % · GPU {1} %	CPU {0}% · GPU {1}%
+Ce jeu n'est plus dans la bibliothèque.	This game is no longer in the library.
+Ce qui retarde Windows pendant que tu joues.	What delays Windows while you play.
+Ce qui se règle hors de Windows : mémoire, Resizable BAR, ventilation.	What is set outside Windows: memory, Resizable BAR, fans.
+Ce réglage réduit une protection de Windows : il se pose depuis « Tous les réglages », où sa contrepartie est expliquée.	This tweak weakens a Windows protection: apply it from "All tweaks", where its trade-off is explained.
+Des mesures et des constats, chacun avec sa date.	Measurements and findings, each with its date.
+Endurance	Endurance
+Entretien : date non notée	Maintenance: date not saved
+Entretien : dates illisibles	Maintenance: dates unreadable
+Entretien : {0}	Maintenance: {0}
+Entretien en cours…	Maintenance in progress…
+Entretien terminé.	Maintenance finished.
+Examens	Exams
+Installé sur un SSD	Installed on an SSD
+Interface web : jaquette	Web interface: cover
+Interface web : points de restauration	Web interface: restore points
+L'historique comprend les éléments épinglés des Jump Lists : ils sont effacés, puis se reconstruisent à l'usage.	The history includes pinned Jump List items: they are erased, then rebuild as you use them.
+Lequel des deux limite le jeu, mesuré pendant une partie.	Which of the two limits the game, measured during a session.
+Les arrêts du pilote notés par Windows.	Driver crashes logged by Windows.
+Les jeux trouvés sur ce PC, leur profil et tes parties mesurées.	The games found on this PC, their profile and your measured sessions.
+Processeur et carte graphique, comparables d'une fois à l'autre.	Processor and graphics card, comparable from one run to the next.
+Processeur à pleine charge, températures surveillées.	Processor at full load, temperatures monitored.
+Profil du jeu posé	Game profile set
+Routines à lancer :⏎⏎{0}{1}⏎⏎Continuer ?	Routines to run:⏎⏎{0}{1}⏎⏎Continue?
+Réglage en cours…	Applying tweak…
+Réglage inconnu.	Unknown tweak.
+Réglages du BIOS	BIOS settings
+Réglages « Priorité au jeu » en place	"Game first" tweaks in place
+Scan des disques, jeux du compte Steam, jeux ajoutés à la main, jaquettes personnelles.	Drive scan, Steam account games, games added by hand, custom covers.
+Tous les points vérifiés, avec la correction à côté.	Every point checked, with the fix next to it.
+Téléchargement, envoi et ping de ta connexion.	Download, upload and ping of your connection.
+Usure, température et erreurs relevées par chaque disque.	Wear, temperature and errors reported by each drive.
+conseille	conseille
+il y a {0} jours	{0} days ago
+pro	pro
+température non lue	temperature not read
+{0} % libres au minimum	{0}% free at the lowest
+{0} % utilisés maintenant	{0}% used right now
+{0} °C maintenant	{0} °C right now
+{0}⏎⏎{1}⏎⏎Contrepartie : {2}.⏎⏎Appliquer ce réglage ?	{0}⏎⏎{1}⏎⏎Trade-off: {2}.⏎⏎Apply this tweak?
+À refaire :	Due:
+Équilibre processeur et carte graphique	Processor and graphics card balance
+• « Optimiser Windows » montre chaque réglage sur sa carte, rangé par thème, avec son interrupteur, son détail et une recherche. Ceux que ton Windows ignore n'y sont pas.	• "Optimize Windows" shows every tweak on its own card, sorted by theme, with its switch, its details and a search. Those your Windows ignores are left out.
+• « Santé & entretien » : un check-up à cocher. Chaque routine affiche la date de son dernier passage, et ONYX coche celles qui sont à refaire.	• "Health & maintenance": a check-up to tick. Each routine shows when it last ran, and ONYX ticks the ones that are due.
+• « Mes jeux » en grandes jaquettes, avec favoris, filtres et recherche. Clique un jeu : sa préparation, tes FPS mesurés et tes dernières parties tiennent sur une page. Sans partie mesurée, c'est écrit.	• "My games" with large covers, favorites, filters and search. Click a game: its readiness, your measured FPS and your latest sessions fit on one page. With no measured session, it says so.
+• Nouvelle page « Examens » : la note de ton PC, l'état de ses pièces, et un carnet qui garde le dernier résultat de chaque test avec sa date.	• New "Exams" page: your PC's score, the state of its parts, and a log keeping the latest result of each test with its date.

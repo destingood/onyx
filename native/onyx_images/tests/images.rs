@@ -2,6 +2,7 @@
 use onyx_images::{dimensions, vignette};
 
 const JPEG: &[u8] = include_bytes!("deux-couleurs.jpg"); // 64 x 48 : moitié gauche rouge, moitié droite bleue
+const WEBP: &[u8] = include_bytes!("deux-couleurs.webp"); // la même, en WebP avec perte
 
 fn png(l: u32, h: u32, pixel: impl Fn(u32, u32) -> [u8; 4]) -> Vec<u8> {
     let mut sortie = Vec::new();
@@ -22,6 +23,7 @@ fn rend(octets: &[u8], l: usize, h: usize) -> Vec<u8> {
 #[test]
 fn lit_les_dimensions() {
     assert_eq!(dimensions(JPEG), Some((64, 48)));
+    assert_eq!(dimensions(WEBP), Some((64, 48)));
     assert_eq!(dimensions(&png(7, 5, |_, _| [0; 4])), Some((7, 5)));
 }
 
@@ -36,12 +38,19 @@ fn refuse_ce_qui_n_est_pas_une_image_connue() {
 #[test]
 fn image_coupee_a_n_importe_quel_octet_sans_panique() {
     let p = png(40, 30, |x, y| [x as u8, y as u8, 9, 255]);
-    for source in [JPEG, &p[..]] {
+    for source in [JPEG, WEBP, &p[..]] {
         for n in 0..source.len() {
             let _ = dimensions(&source[..n]);
             let _ = vignette(&source[..n], &mut [0; 8 * 6 * 4], 32, 8, 6);
         }
     }
+}
+
+#[test]
+fn webp_rouge_a_gauche_bleu_a_droite() {
+    let v = rend(WEBP, 8, 6);
+    assert!(v[2] > 230 && v[0] < 25 && v[3] == 255, "{:?}", &v[..4]);
+    assert!(v[28] > 230 && v[30] < 25 && v[31] == 255, "{:?}", &v[28..32]);
 }
 
 #[test]

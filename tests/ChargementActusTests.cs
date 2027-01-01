@@ -56,6 +56,13 @@ namespace BTOptimizer.Tests
             r = ChargementActus.Charge(flux, u => null, u => { throw new InvalidOperationException(); }, l => { }).GetAwaiter().GetResult();
             Banc.Verifie("une exception vaut un échec", true, r.Echec);
 
+            Banc.Titre("Actus : titres relus au retour sur la page");
+            var midi = new DateTime(2026, 12, 31, 12, 0, 0, DateTimeKind.Utc);
+            Banc.Verifie("jamais lus", true, ChargementActus.ARelire(DateTime.MinValue, midi));
+            Banc.Verifie("lus il y a 5 min : gardés", false, ChargementActus.ARelire(midi.AddMinutes(-5), midi));
+            Banc.Verifie("lus il y a 15 min : relus", true, ChargementActus.ARelire(midi.AddMinutes(-15), midi));
+            Banc.Verifie("horloge reculée : relus", true, ChargementActus.ARelire(midi.AddHours(1), midi));
+
             Banc.Titre("Actus : même liste, pas de reconstruction");
             var x = Actus.LitRss(Rss("t"), "S"); var y = Actus.LitRss(Rss("t"), "S"); var z = Actus.LitRss(Rss("autre"), "S");
             Banc.Verifie("mêmes titres relus", true, ChargementActus.MemesTitres(x, y));

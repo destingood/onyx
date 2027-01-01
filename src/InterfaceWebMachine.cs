@@ -194,6 +194,8 @@ namespace BTOptimizer
 
         private void SertRessource(object sender, CoreWebView2WebResourceRequestedEventArgs e)
         {
+            string jeu = InterfaceWeb.Jaquette(e.Request.Uri);
+            if (jeu != null) { SertJaquette(e, jeu); return; }
             string nom = InterfaceWeb.Ressource(e.Request.Uri);
             Stream s = nom == null ? null : typeof(DashboardForm).Assembly.GetManifestResourceStream(nom);
             e.Response = s == null
@@ -271,6 +273,7 @@ namespace BTOptimizer
             if (idx == 0) { RetireePageNative(); EvenementWeb("vue", "accueil"); return true; }
             // Les anciennes courbes ne s'ouvrent que si la page web les demande par leur nom.
             if (idx == InterfaceWeb.PageMateriel && !_pageDuWeb) { RetireePageNative(); EvenementWeb("vue", "materiel"); return true; }
+            if (idx == InterfaceWeb.PageDesJeux && !_pageDuWeb) { RetireePageNative(); EvenementWeb("vue", "jeux"); return true; }
             return false;
         }
 
@@ -351,6 +354,16 @@ namespace BTOptimizer
                 case "vue": Releve(d, () => InterfaceWeb.Contenu(d.Nom, FaitsDe(d.Nom))); break;
                 case "mesure": Releve(d, () => Mesure()); break;
                 case "pc": Releve(d, () => MonPcMachine.Scene()); break;
+                case "optimisations": Releve(d, () => ContenuOptimisations()); break;
+                case "reglage": Apres(null, () => RegleWeb(d)); break;
+                case "entretien": Releve(d, () => ContenuEntretien()); break;
+                case "entretenir": Apres(null, () => EntretientWeb(d)); break;
+                case "examens": Releve(d, () => ContenuExamens()); break;
+                case "jeux": Releve(d, () => ContenuJeux()); break;
+                case "jeu": Releve(d, () => ContenuJeu(d.Nom)); break;
+                case "favori": Releve(d, () => FavoriWeb(d)); break;
+                case "jouer": Apres(d, () => JoueWeb(d.Nom)); break;
+                case "options-jeu": Apres(d, () => OptionsJeuWeb(d.Nom)); break;
                 case "fiches": Releve(d, () => { HwSample s = Echantillon(); return s == null ? null : MonPcMachine.Fiches(s); }); break;
             }
         }

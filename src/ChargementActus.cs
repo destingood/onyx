@@ -55,6 +55,12 @@ namespace BTOptimizer
             return Actus.FusionneAvecJeux(lus.Where((l, i) => flux[i].AppId <= 0), lus.Where((l, i) => flux[i].AppId > 0), Actus.MaxAffiche, 10);
         }
 
+        /// <summary>Titres à relire en revenant sur la page : jamais lus, ou lus il y a un quart d'heure (la durée du cache).</summary>
+        public static bool ARelire(DateTime luLe, DateTime maintenant)
+        {
+            return luLe > maintenant || maintenant - luLe >= TimeSpan.FromMinutes(15);
+        }
+
         /// <summary>Vrai si les deux listes affichent la même chose : inutile de reconstruire la grille.</summary>
         public static bool MemesTitres(List<Actu> a, List<Actu> b)
         {

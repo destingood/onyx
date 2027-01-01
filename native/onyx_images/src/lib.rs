@@ -5,6 +5,7 @@
 //! indépendante, et un fichier abîmé rend un code d'erreur.
 //! ONYX garde son ancien chemin (GDI+) pour tout ce que ce module refuse : voir `src/ImagesRapides.cs`.
 
+use image_webp::WebPDecoder;
 use std::io::Cursor;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use zune_core::{bytestream::ZCursor, colorspace::ColorSpace, options::DecoderOptions};
@@ -33,6 +34,11 @@ fn est_png(o: &[u8]) -> bool {
     o.starts_with(&[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A])
 }
 
+/// Des sites servent du WebP sous un nom en « .jpg » : seul le début du fichier fait foi.
+fn est_webp(o: &[u8]) -> bool {
+    o.len() > 12 && o.starts_with(b"RIFF") && &o[8..12] == b"WEBP"
+}
+
 fn taille_acceptee(l: usize, h: usize) -> bool {
     l > 0 && h > 0 && l <= COTE_MAX && h <= COTE_MAX && l * h <= PIXELS_MAX
 }
@@ -54,7 +60,13 @@ fn lecteur_png(o: &[u8]) -> Option<png::Reader<Cursor<&[u8]>>> {
     d.read_info().ok()
 }
 
-/// Largeur et hauteur, sans décoder l'image. `None` : ni JPEG ni PNG lisible, ou trop grande.
+fn lecteur_webp(o: &[u8]) -> Option<WebPDecoder<Cursor<&[u8]>>> {
+    let mut d = WebPDecoder::new(Cursor::new(o)).ok()?;
+    d.set_memory_limit(PIXELS_MAX * 4);
+    Some(d)
+}
+
+/// Largeur et hauteur, sans décoder l'image. `None` : ni JPEG, ni PNG, ni WebP lisible, ou trop grande.
 pub fn dimensions(octets: &[u8]) -> Option<(u32, u32)> {
     let (l, h) = if est_jpeg(octets) {
         let mut d = lecteur_jpeg(octets);
@@ -63,6 +75,9 @@ pub fn dimensions(octets: &[u8]) -> Option<(u32, u32)> {
     } else if est_png(octets) {
         let r = lecteur_png(octets)?;
         (r.info().width as usize, r.info().height as usize)
+    } else if est_webp(octets) {
+        let (l, h) = lecteur_webp(octets)?.dimensions();
+        (l as usize, h as usize)
     } else {
         return None;
     };
@@ -83,6 +98,23 @@ fn decode(octets: &[u8]) -> Result<Pixels, i32> {
             return Err(ILLISIBLE);
         }
         return Ok(Pixels { rgba, l, h, opaque: true });
+    }
+    if est_webp(octets) {
+        let mut d = lecteur_webp(octets).ok_or(ILLISIBLE)?;
+        let (l, h) = d.dimensions();
+        let (l, h) = (l as usize, h as usize);
+        if !taille_acceptee(l, h) {
+            return Err(ILLISIBLE);
+        }
+        let alpha = d.has_alpha();
+        let mut brut = vec![0u8; d.output_buffer_size().ok_or(ILLISIBLE)?];
+        d.read_image(&mut brut).map_err(|_| ILLISIBLE)?;
+        let rgba: Vec<u8> = if alpha { brut } else { brut.chunks_exact(3).flat_map(|p| [p[0], p[1], p[2], 255]).collect() };
+        if rgba.len() != l * h * 4 {
+            return Err(ILLISIBLE);
+        }
+        let opaque = !alpha || rgba.chunks_exact(4).all(|p| p[3] == 255);
+        return Ok(Pixels { rgba, l, h, opaque });
     }
     if !est_png(octets) {
         return Err(NON_RECONNU);

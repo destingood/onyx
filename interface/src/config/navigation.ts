@@ -10,6 +10,7 @@ import {
   HeartPulse,
   House,
   LayoutGrid,
+  Library,
   ListChecks,
   type LucideIcon,
   MonitorCog,
@@ -17,6 +18,7 @@ import {
   Rocket,
   ShieldCheck,
   SlidersHorizontal,
+  Stethoscope,
   Tag,
   Trophy,
   Wrench,
@@ -57,6 +59,7 @@ export const navGroups: NavGroup[] = [
   {
     title: t("Mesurer"),
     items: [
+      { id: "examens", label: t("Examens"), icon: Stethoscope },
       { id: "performances", label: t("Performances"), icon: Gauge },
       { id: "materiel", label: t("Matériel en direct"), icon: MonitorCog },
     ],
@@ -65,6 +68,7 @@ export const navGroups: NavGroup[] = [
     title: t("Explorer"),
     items: [
       { id: "bons-plans", label: t("Bons plans"), icon: Tag },
+      { id: "actus", label: t("Actus"), icon: Newspaper },
       { id: "outils", label: t("Outils avancés"), icon: Wrench },
     ],
   },
@@ -79,7 +83,7 @@ export const allNavItems: NavItem[] = [...navGroups.flatMap((g) => g.items), ...
 
 /** Pages d'ONYX dessinées par l'application elle-même, posées à la place du contenu. */
 const nativeViews: ReadonlySet<ViewId> = new Set<ViewId>([
-  "reglages", "jeux", "controle", "labo", "collection", "assistant", "releves", "disques", "bons-plans", "actus", "tous-outils",
+  "reglages", "bibliotheque", "controle", "labo", "collection", "assistant", "releves", "disques", "bons-plans", "actus", "tous-outils",
 ]);
 export const isNativeView = (view: ViewId) => nativeViews.has(view);
 
@@ -90,7 +94,7 @@ export const parentView: Partial<Record<ViewId, ViewId>> = {
   labo: "performances",
   disques: "stockage",
   releves: "materiel",
-  actus: "outils",
+  bibliotheque: "jeux",
   "tous-outils": "outils",
 };
 
@@ -101,7 +105,7 @@ export const extraPages: NavItem[] = [
   { id: "disques", label: t("Centre de nettoyage"), icon: Eraser },
   { id: "labo", label: t("Laboratoire"), icon: FlaskConical },
   { id: "releves", label: t("Courbes et mémoire automatique"), icon: Activity },
-  { id: "actus", label: t("Actualités"), icon: Newspaper },
+  { id: "bibliotheque", label: t("Bibliothèque complète"), icon: Library },
   { id: "tous-outils", label: t("Tous les outils"), icon: LayoutGrid },
 ];
 

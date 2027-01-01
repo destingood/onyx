@@ -52,6 +52,9 @@ namespace BTOptimizer.Tests
             var actus = OffresReseau.Actualites(new[] { new JeuSuivi { AppId = 730, Nom = "Counter-Strike 2" } }, p => { }).GetAwaiter().GetResult();
             Banc.Verifie("actus : au moins 20 titres, 2 sources", true, actus.Count >= 20 && actus.Exists(a => a.Source != actus[0].Source));
             Banc.Verifie("actus : flux du jeu suivi, source = nom du jeu", true, actus.Exists(a => a.Source == "Counter-Strike 2"));
+            // PC Gamer publie ses articles entiers dans son flux : plus de 2 Mo, il était rejeté sans bruit (31/12/2026).
+            foreach (Actus.SourceActu site in Actus.Sources)
+                Banc.Verifie("actus : le flux de " + site.Nom + " est lu", true, Actus.LitRss(OffresReseau.Texte(site.Url, 15).GetAwaiter().GetResult(), site.Nom).Count > 0);
             var desSites = actus.FindAll(a => a.Source != "Counter-Strike 2");
             int actusImage = desSites.FindAll(a => a.Image != null).Count;
             Banc.Verifie("actus : image pour 90 % des titres des sites (" + actusImage + "/" + desSites.Count + ")", true, desSites.Count > 0 && actusImage * 10 >= desSites.Count * 9);

@@ -1961,9 +1961,13 @@ namespace BTOptimizer
         public class RestorePoint { public int Seq; public string Description; public DateTime When; public int Type; }
 
         /// <summary>Liste les points de restauration système existants (plus récents d'abord).</summary>
-        public static List<RestorePoint> ListRestorePoints()
+        public static List<RestorePoint> ListRestorePoints() { bool lu; return ListRestorePoints(out lu); }
+
+        /// <summary>« lu » faux : Windows a refusé la lecture, la liste vide ne veut pas dire « aucun point ».</summary>
+        public static List<RestorePoint> ListRestorePoints(out bool lu)
         {
             var list = new List<RestorePoint>();
+            lu = false;
             try
             {
                 using (var s = new ManagementObjectSearcher(@"\\.\root\default", "SELECT * FROM SystemRestore"))
@@ -1977,6 +1981,7 @@ namespace BTOptimizer
                         rp.When = ParseWmiDate(ct);
                         list.Add(rp);
                     }
+                lu = true;
             }
             catch { }
             list.Sort((a, b) => b.When.CompareTo(a.When));

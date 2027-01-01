@@ -18,7 +18,7 @@ namespace BTOptimizer
                 + "\nCommande : " + Commande(t.Id);
         }
 
-        private static string Gain(NiveauPreuve p)
+        internal static string Gain(NiveauPreuve p)
         {
             switch (p)
             {
@@ -29,7 +29,7 @@ namespace BTOptimizer
             }
         }
 
-        private static string Contrepartie(Risque r)
+        internal static string Contrepartie(Risque r)
         {
             switch (r)
             {
