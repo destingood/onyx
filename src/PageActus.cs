@@ -13,7 +13,7 @@ namespace BTOptimizer
     /// sinon jaquette du jeu suivi). Aucun extrait d'article ; un clic ouvre l'article dans le navigateur.
     /// Premier chargement à la première ouverture ; une réponse arrivée après une relance est ignorée.
     /// </summary>
-    internal sealed class PageActus : FpsPage
+    internal sealed partial class PageActus : FpsPage
     {
         private const int OngletToutes = 0, OngletSuivis = 1, OngletFavoris = 2;
         private static readonly string[] NomsOnglets = { "Toutes", "Mes jeux suivis", "Favoris" };
@@ -96,6 +96,7 @@ namespace BTOptimizer
         public override void OnShown()
         {
             DoLayout();
+            if (PourLeWeb) { PourLeWeb = false; Recharge(); return; }   // l'interface web a pu lire les sites d'une autre langue
             // Jeux suivis modifiés depuis Bons plans : leurs flux ne sont pas encore chargés.
             if (ChargementActus.ARelire(_luLe, DateTime.UtcNow) || SignatureSuivis() != _suivisCharges) Recharge();
             else Affiche();
@@ -155,6 +156,7 @@ namespace BTOptimizer
             }
             _actualiser.Enabled = _onglet != OngletFavoris && !_occupe;
             _actualiser.Text = _occupe ? "Mise à jour…" : "Actualiser";
+            Signale();
         }
 
         // ------------------------------------------------------------------ chargement
@@ -173,6 +175,7 @@ namespace BTOptimizer
             int gen = ++_generation;
             // Copie sur le thread d'interface : la liste des suivis lui appartient.
             var suivis = Magasin.Suivis.Where(j => j != null).Select(j => new JeuSuivi { AppId = j.AppId, Nom = j.Nom }).ToList();
+            Actus.SourceActu[] sites = SourcesLues();
             _suivisCharges = SignatureSuivis();
             _luLe = DateTime.UtcNow;
             _occupe = true;
@@ -181,7 +184,7 @@ namespace BTOptimizer
             Task.Run(async () =>
             {
                 List<Actu> l;
-                try { l = await OffresReseau.Actualites(suivis, p => Recoit(gen, p, false, false)).ConfigureAwait(false); } catch { l = new List<Actu>(); }
+                try { l = await OffresReseau.Actualites(sites, suivis, p => Recoit(gen, p, false, false)).ConfigureAwait(false); } catch { l = new List<Actu>(); }
                 Recoit(gen, l ?? new List<Actu>(), OffresReseau.DerniereErreur("actus"), true);
             });
         }
@@ -235,7 +238,7 @@ namespace BTOptimizer
 
         private static bool EstSite(string source)
         {
-            return Actus.Sources.Any(s => string.Equals(s.Nom, source, StringComparison.OrdinalIgnoreCase));
+            return Actus.LangueDe(source) != null;
         }
 
         private List<Actu> ListeFavoris()

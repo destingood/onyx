@@ -136,6 +136,14 @@
 .anime-flotte {
   animation: flotte 3.6s ease-in-out infinite;
 }
+@keyframes balayage {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.anime-balayage {
+  animation: balayage 5s linear infinite;
+}
 .anime-ken-burns {
   animation: ken-burns 36s ease-in-out infinite alternate;
 }

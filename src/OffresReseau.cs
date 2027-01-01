@@ -239,10 +239,12 @@ namespace BTOptimizer
 
         /// <summary>Titres des sites d'actus et des flux Steam des 10 premiers jeux suivis (Source = nom du jeu).
         /// <paramref name="partiel"/> reçoit les titres déjà connus tout de suite (voir ChargementActus), depuis un fil de fond.</summary>
-        public static async Task<List<Actu>> Actualites(IEnumerable<JeuSuivi> suivis, Action<List<Actu>> partiel)
+        public static Task<List<Actu>> Actualites(IEnumerable<JeuSuivi> suivis, Action<List<Actu>> partiel) { return Actualites(Actus.Sources, suivis, partiel); }
+
+        public static async Task<List<Actu>> Actualites(Actus.SourceActu[] sites, IEnumerable<JeuSuivi> suivis, Action<List<Actu>> partiel)
         {
             // Copie AVANT le premier await : la liste des suivis appartient au thread d'interface.
-            var flux = Actus.Sources.Select(s => new ChargementActus.Flux { Nom = s.Nom, Url = s.Url }).ToList();
+            var flux = sites.Select(s => new ChargementActus.Flux { Nom = s.Nom, Url = s.Url }).ToList();
             if (suivis != null)
                 flux.AddRange(suivis.Where(j => j != null && j.AppId > 0).Take(10).Select(j => new ChargementActus.Flux
                 { Nom = string.IsNullOrWhiteSpace(j.Nom) ? "Steam" : j.Nom, Url = Actus.UrlFluxSteam(j.AppId), AppId = j.AppId }));

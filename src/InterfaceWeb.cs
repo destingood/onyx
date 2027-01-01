@@ -25,6 +25,7 @@ namespace BTOptimizer
         {
             "pret", "accueil", "plan", "partie", "vue", "mesure", "outil", "bascule", "action", "page", "web", "zone", "voile", "fenetre",
             "pc", "fiches", "optimisations", "reglage", "entretien", "entretenir", "examens", "jeux", "jeu", "jouer", "favori", "options-jeu",
+            "bons-plans", "bon-plan", "actus", "actu",
         };
 
         /// <summary>Actions sans argument. Chacune a son « case » dans InterfaceWebMachine (vérifié par le banc).</summary>
@@ -101,6 +102,7 @@ namespace BTOptimizer
                 case "vue": return Contenu(d.Nom, new Faits()) != null;
                 case "fenetre": return d.Nom == "minimize" || d.Nom == "maximize" || d.Nom == "close";
                 case "reglage": return NomDeReglage(d.Nom);
+                case "bon-plan": case "actu": return Geste(d.Cmd, d.Nom) != null;
                 case "entretenir": return Entretien.Ids(d.Nom) != null;
                 case "jeu": case "jouer": case "favori": case "options-jeu": return !string.IsNullOrWhiteSpace(d.Nom) && d.Nom.Length <= 200;
                 default: return true;
@@ -177,7 +179,7 @@ namespace BTOptimizer
         }
 
         // ------------------------------------------------------------------ contenu
-        public sealed class Disque { public string Nom; public long Libre, Total; }
+        public sealed class Disque { public string Nom, Type; public long Libre, Total; public bool Systeme; }
 
         /// <summary>Ce que la machine a relevé. Tout champ resté vide veut dire « pas mesuré » et s'affiche ainsi.</summary>
         public sealed class Faits
@@ -330,9 +332,12 @@ namespace BTOptimizer
 
                 case "stockage":
                     return Vue("Nettoyage & disques", "De la place, et des disques en bonne santé.",
-                        f.Disques.Count == 0 ? null : Stats(f.Disques.Take(6).Select(d => Stat("Disque " + d.Nom, Taille(d.Libre), "libres sur " + Taille(d.Total))).ToArray()),
+                        f.Disques.Count == 0 ? null : Objet("kind", "disques", "items", f.Disques.Take(8).Select(DisqueEnCarte).ToArray()),
                         Lignes("Tout voir", Ligne("disques", "Centre de nettoyage", "Ce qui prend de la place, et ce qui peut partir sans risque.", "Ouvrir", "page", "disques")),
                         Categorie("Stockage", f, false)[0]);
+
+                case "bons-plans": return Vue("Bons plans", "Repère les offres, compare les prix et garde tes jeux à l'œil.");
+                case "actus": return Vue("Actus", "Les titres du jour, et les nouvelles de tes jeux.");
 
                 case "visee":
                     return Vue("Entraînement visée", "Ta sensibilité, ton viseur, ta main.",

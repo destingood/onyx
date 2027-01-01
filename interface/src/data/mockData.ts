@@ -334,19 +334,21 @@ export const views: Partial<Record<ViewId, ViewContent>> = {
     subtitle: "Libère de l'espace sans toucher à tes fichiers.",
     sections: [
       {
-        kind: "stats",
+        kind: "disques",
         items: [
-          { label: "Disque C", value: "412 Go", hint: "libres sur 1 To" },
-          { label: "Fichiers temporaires", value: "3,8 Go", hint: "récupérables" },
-          { label: "Jeux installés", value: "286 Go", hint: "répartis sur 9 jeux" },
+          { nom: "C:", type: "SSD NVMe", systeme: true, occupe: 62, ton: "ok", valeur: 354, unite: "Go", total: "931 Go" },
+          { nom: "D:", type: "SSD SATA", systeme: false, occupe: 81, ton: "alerte", valeur: 88, unite: "Go", total: "465 Go" },
+          { nom: "E:", type: "HDD", systeme: false, occupe: 34, ton: "ok", valeur: 1.2, unite: "To", total: "1,8 To" },
+          { nom: "F:", type: null, systeme: false, occupe: 93, ton: "erreur", valeur: 8, unite: "Go", total: "119 Go" },
         ],
       },
       {
         kind: "rows",
-        title: "Opérations",
+        title: "Stockage",
         items: [
-          { id: "temporaires", title: "Fichiers temporaires", description: "Ceux de Windows et des applications.", button: { label: "Nettoyer", command: { type: "notice", text: "Démo : aucun fichier n'a été supprimé." } } },
-          { id: "trim", title: "Optimisation des disques", description: "TRIM sur les SSD, défragmentation sur les disques durs.", button: { label: "Lancer", command: { type: "notice", text: "Démo : l'outil de Windows n'a pas été lancé." } } },
+          { id: "stockage", title: "Centre de stockage", description: "Tout l'espace occupé, module par module.", button: { label: "Ouvrir", command: { type: "host", cmd: "outil", nom: "stockage" } } },
+          { id: "nettoyage", title: "Nettoyage du disque", description: "Fichiers temporaires et caches inutiles.", button: { label: "Ouvrir", command: { type: "host", cmd: "outil", nom: "nettoyage" } } },
+          { id: "nettoyage-applis", title: "Nettoyage par application", description: "Les caches de chaque logiciel, avec les règles winapp2.", button: { label: "Ouvrir", command: { type: "host", cmd: "outil", nom: "nettoyage-applis" } } },
         ],
       },
     ],
@@ -444,20 +446,6 @@ export const views: Partial<Record<ViewId, ViewContent>> = {
     title: "Courbes et mémoire automatique",
     subtitle: "Ce que fait ton PC, seconde après seconde.",
     sections: [{ kind: "telemetry", title: "En direct" }],
-  },
-  "bons-plans": {
-    title: "Bons plans",
-    subtitle: "Les prix des jeux que tu suis.",
-    sections: [
-      {
-        kind: "rows",
-        title: "Jeux suivis",
-        items: [
-          { id: "suivi1", title: "Cyberpunk 2077", description: "Alerte sous 25 €", meta: "Alerte posée", button: { label: "Modifier", command: { type: "notice", text: "Le seuil se règle dans l'application ONYX." } } },
-          { id: "suivi2", title: "Black Ops 6", description: "Alerte sous 40 €", meta: "Alerte posée", button: { label: "Modifier", command: { type: "notice", text: "Le seuil se règle dans l'application ONYX." } } },
-        ],
-      },
-    ],
   },
   outils: {
     title: "Outils avancés",

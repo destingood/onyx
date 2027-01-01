@@ -48,11 +48,67 @@ namespace BTOptimizer
                     Pompe(1500); Image(f, dossier, i.ToString("00") + "-fiche");
                 }
 
+                // Les trois pages refaites, aux deux tailles de bureau courantes : quatre disques sur une ligne, rien de recouvert en bas.
+                foreach (Size taille in new[] { new Size(1280, 720), new Size(1440, 900) })
+                {
+                    f.ClientSize = taille;
+                    foreach (string nom in new[] { "Nettoyage & disques", "Bons plans", "Actus" })
+                    {
+                        string suffixe = "-" + taille.Width;
+                        Page(f, dossier, Rang(menu, nom), nom, suffixe, ref erreurs);
+                        if (nom == "Nettoyage & disques") Console.WriteLine("     colonnes de disques : " + Evalue(f, "getComputedStyle(document.querySelector('main .grid')).gridTemplateColumns.split(' ').length"));
+                        Console.WriteLine("     images : " + Evalue(f, "(() => { const i = [...document.querySelectorAll('main img')]; return i.filter(x => x.naturalWidth > 0).length + ' chargées sur ' + i.length + ', ' + document.querySelectorAll('main article').length + ' cartes'; })()"));
+                        Evalue(f, "document.querySelector('main').scrollTo({ top: 999999, behavior: 'instant' })");
+                        Pompe(600);
+                        Image(f, dossier, Rang(menu, nom).ToString("00") + suffixe + "-bas");
+                        string caches = Evalue(f, Recouverts);
+                        if (caches != "[]") { erreurs++; Console.WriteLine("  [ERREUR] " + nom + suffixe + " : recouverts " + caches); }
+                    }
+                }
+
+                // Chaque onglet de Bons plans et d'Actus : aucun n'écrit de réglage, tous doivent rendre une page sans erreur.
+                foreach (string nom in new[] { "Bons plans", "Actus" })
+                {
+                    Evalue(f, "__menu[" + Rang(menu, nom) + "].click()");
+                    Pompe(700);
+                    int n = int.Parse(Evalue(f, "document.querySelectorAll('main [role=tab]').length"));
+                    if (n < 3) { erreurs++; Console.WriteLine("  [ERREUR] " + nom + " : onglets absents."); }
+                    for (int i = 0; i < n; i++)
+                    {
+                        Evalue(f, "document.querySelectorAll('main [role=tab]')[" + i + "].click()");
+                        Pompe(500);
+                        bool lu = Attend(() => Evalue(f, "document.querySelectorAll('main .anime-respire.block').length") == "0", 30000);
+                        Pompe(700);
+                        string etat = Evalue(f, "[document.querySelector('main [role=tab][aria-selected=true]').innerText.replace(/\\n/g, ' '), document.querySelectorAll('main article').length, document.querySelector('[role=alert]')?.innerText ?? '']");
+                        Console.WriteLine("  " + nom + " > " + etat);
+                        if (!lu || !etat.EndsWith(",\"\"]")) { erreurs++; Console.WriteLine("  [ERREUR] onglet " + i); }
+                        Image(f, dossier, "onglet-" + nom.Replace(" ", "") + "-" + i);
+                    }
+                    Evalue(f, "document.querySelectorAll('main [role=tab]')[" + (nom == "Actus" ? 1 : 0) + "].click()");
+                    Pompe(300);
+                }
+
+                // Page suivante puis recherche : la réponse d'ONYX doit remplacer la grille.
+                Evalue(f, "__menu[" + Rang(menu, "Bons plans") + "].click()");
+                Attend(() => Evalue(f, "[...document.querySelectorAll('main nav button')].at(-1)?.disabled ?? true") == "false", 20000);
+                Evalue(f, "[...document.querySelectorAll('main nav button')].at(-1)?.click()");
+                bool page2 = Attend(() => Evalue(f, "document.querySelector('main nav')?.innerText.includes('Page 2') ?? false") == "true", 15000);
+                Console.WriteLine("  Pied de grille : " + Evalue(f, "document.querySelector('main nav')?.innerText ?? 'absent'"));
+                Evalue(f, "(() => { const c = document.querySelector('main input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(c, 'witcher'); c.dispatchEvent(new Event('input', { bubbles: true })); })()");
+                Pompe(1500);
+                string titres = "JSON.stringify([...document.querySelectorAll('main article h3')].map(x => x.innerText))";
+                bool cherche = Attend(() => Evalue(f, "(() => { const t = [...document.querySelectorAll('main article h3')].map(x => x.innerText); return t.length > 1 && /witcher/i.test(t[0]) && /witcher/i.test(t[1]); })()") == "true", 20000);
+                Console.WriteLine("  Recherche « witcher » : champ " + Evalue(f, "document.querySelector('main input').value") + ", titres " + Evalue(f, titres));
+                Console.WriteLine("  Bons plans : page 2 " + page2 + ", recherche " + cherche);
+                if (!page2 || !cherche) { erreurs++; Console.WriteLine("  [ERREUR] page suivante ou recherche sans réponse."); }
+                Pompe(2500);
+                Image(f, dossier, "bons-plans-recherche");
+
                 // Fenêtre au plus petit : le menu se replie devant une page d'ONYX, rien ne doit déborder.
                 f.Size = f.MinimumSize.IsEmpty ? new Size(1040, 680) : f.MinimumSize;
                 foreach (string nom in new[] { menu[0], "Optimiser Windows", "Santé & entretien", "Mes jeux", "Examens", "Matériel en direct" })
                 {
-                    int i = menu.IndexOf(nom);
+                    int i = Rang(menu, nom);
                     if (i < 0) { erreurs++; Console.WriteLine("  [ERREUR] absent du menu : " + nom); }
                     else Page(f, dossier, i, nom, "-petit", ref erreurs);
                 }
@@ -65,6 +121,10 @@ namespace BTOptimizer
                 if (fautes != "[]") { erreurs++; Console.WriteLine("  [ERREUR] erreurs de la page : " + fautes); }
             }
         }
+
+        /// <summary>Boutons de la page qu'un autre élément (bulle, barre de mise à jour) couvre en leur centre.</summary>
+        private const string Recouverts = "(() => { const m = document.querySelector('main'), c = m.getBoundingClientRect(); return [...m.querySelectorAll('button, select, input')].filter(b => { const r = b.getBoundingClientRect(), "
+                + "x = r.x + r.width / 2, y = r.y + r.height / 2; if (!r.width || y < c.top || y > c.bottom) return false; const e = document.elementFromPoint(x, y); return e && !b.contains(e) && !e.contains(b); }).map(b => b.innerText || b.ariaLabel); })()";
 
         private static void Page(DashboardForm f, string dossier, int i, string nom, string suffixe, ref int erreurs)
         {
@@ -99,6 +159,14 @@ namespace BTOptimizer
         }
 
         private static void Pompe(int ms) { var sw = Stopwatch.StartNew(); Attend(() => sw.ElapsedMilliseconds > ms, ms + 50); }
+
+        /// <summary>Rang d'une entrée du menu, que la page soit affichée en français ou en anglais.</summary>
+        private static int Rang(System.Collections.Generic.IList<string> menu, string nom)
+        {
+            for (int i = 0; i < menu.Count; i++)
+                if (string.Equals(menu[i], nom, StringComparison.OrdinalIgnoreCase) || string.Equals(menu[i], Langue.T(nom), StringComparison.OrdinalIgnoreCase)) return i;
+            return -1;
+        }
 
         private static void Image(Form f, string dossier, string nom)
         {

@@ -5,6 +5,7 @@ const tones = {
   accent: "bg-accent/12 text-accent",
   ok: "bg-ok/12 text-ok",
   alerte: "bg-alerte/12 text-alerte",
+  erreur: "bg-erreur/12 text-erreur",
   neutre: "bg-tuile text-doux",
 } as const;
 

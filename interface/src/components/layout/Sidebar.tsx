@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { ArrowRight, type LucideIcon, PanelLeftClose, PanelLeftOpen, Search, UserRound } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { Logo, Wordmark } from "@/components/ui/Logo";
 import { navFooter, navGroups, parentView } from "@/config/navigation";
 import { app, ui, user } from "@/data/mockData";
@@ -15,8 +16,14 @@ interface NavButtonProps {
 }
 
 function NavButton({ label, icon: Icon, current, collapsed, onClick }: NavButtonProps) {
+  const button = useRef<HTMLButtonElement>(null);
+  // Fenêtre basse : la page ouverte depuis un bouton ou Ctrl K reste visible dans le menu.
+  useEffect(() => {
+    if (current) button.current?.scrollIntoView({ block: "nearest" });
+  }, [current]);
   return (
     <button
+      ref={button}
       type="button"
       onClick={onClick}
       aria-current={current ? "page" : undefined}

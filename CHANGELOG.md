@@ -5,6 +5,16 @@ celles qui ne le garantissent pas sont signalées (voir plus bas). Aucune n'util
 d'injection (compatible anticheat), et rien n'est modifié sans ton action. Les versions suivent
 l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche automatiquement.
 
+## v16.34 — disques, bons plans et actus dans le même style
+
+- **« Nettoyage & disques » montre tes disques côte à côte** : place libre, type et remplissage. Un disque presque plein propose d'analyser ce qui prend la place.
+- **« Bons plans » en grandes cartes**, avec des onglets, des tranches de prix et tous les filtres d'avant. Chaque offre dit qui vend : boutique officielle, revendeur agréé ou revendeur de clés.
+- **Ton prix visé se règle depuis la carte du jeu.** ONYX te prévient quand il est atteint.
+- **La recherche affiche d'abord le jeu demandé.** Les à-peu-près renvoyés par les boutiques passent après.
+- **« Actus » met le titre le plus récent à la une**, avec des thèmes (patchs, pilotes, matériel, sorties) et un onglet « Pour toi » sur tes jeux.
+- **D'une actu au jeu** : ouvre-le dans « Mes jeux », ou cherche son prix dans « Bons plans ».
+- **Les animations s'arrêtent en Mode jeu** et quand la fenêtre n'est plus devant.
+
 ## v16.33 — quatre pages refaites, et Actus revient
 
 - **« Optimiser Windows » montre chaque réglage sur sa carte**, rangé par thème, avec son interrupteur, son détail et une recherche.

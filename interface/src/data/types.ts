@@ -99,7 +99,20 @@ export interface TelemetryCard {
   icon: LucideIcon;
 }
 
+export interface Disque {
+  nom: string;
+  /** null : Windows ne dit pas ce que c'est. */
+  type: string | null;
+  systeme: boolean;
+  occupe: number;
+  ton: "ok" | "alerte" | "erreur";
+  valeur: number;
+  unite: string;
+  total: string;
+}
+
 export type ViewSection =
+  | { kind: "disques"; items: Disque[] }
   | { kind: "stats"; items: { label: string; value: string; hint: string }[] }
   | { kind: "toggles"; title: string; items: ToggleItem[] }
   | {

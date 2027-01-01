@@ -14,7 +14,7 @@ namespace BTOptimizer
     /// Epic, Fanatical, Ubisoft…), nouveautés Steam, jeux gratuits (Epic, GamerPower), jeux suivis et favoris. Rien n'est chargé avant la première ouverture ; chaque chargement porte
     /// un numéro de génération et une réponse arrivée après un changement de filtre est ignorée.
     /// </summary>
-    internal sealed class PageBonsPlans : FpsPage
+    internal sealed partial class PageBonsPlans : FpsPage
     {
         private const int OngletPromos = 0, OngletGratuits = 1, OngletNouveautes = 2, OngletSuivis = 3, OngletFavoris = 4, OngletPopulaires = 5;
         private const int ParPage = 24, LotsMax = 3, PasSteam = 50;
@@ -183,7 +183,7 @@ namespace BTOptimizer
             _suiv.Size = new Size(110, 28);
             _suiv.Click += (s, e) => Suivant();
             Controls.Add(_suiv);
-            _info = Etiquette("");
+            _info = Etiquette(""); _info.TextChanged += (s, e) => Signale();
             _info.AutoSize = false; _info.AutoEllipsis = true; _info.TextAlign = ContentAlignment.MiddleLeft;
 
             _pied = new LinkLabel
@@ -239,6 +239,7 @@ namespace BTOptimizer
         {
             _partner.RefreshCampaign();
             DoLayout();
+            RevientDuWeb();
             if (SuiviVeille.AlertesNonVues > 0) { _charge = true; MontreSuivis(); return; }
             MajOnglets();
             if (_charge) return;
@@ -568,7 +569,7 @@ namespace BTOptimizer
         {
             VideCartes();
             _etat.Text = "Chargement…"; _etat.Visible = true; _reessayer.Visible = false;
-            _occupe = true;
+            _occupe = true; _erreurWeb = false;
             MajPagination();
         }
 
@@ -664,6 +665,7 @@ namespace BTOptimizer
                     var vus = new HashSet<string>(_resultats.Select(o => o.Cle));
                     List<Offre> ajout = nouveaux.Where(o => vus.Add(o.Cle)).ToList();
                     if (tri != null) ajout = Offres.Trier(ajout, tri, taux);
+                    ajout = Offres.NomsDabord(ajout, f.Texte);
                     _resultats.AddRange(ajout);
                     if (suite && _resultats.Count > (_pageIdx + 1) * ParPage) _pageIdx++;
                     bool rien = echecs.Count == sources.Count && _resultats.Count == 0;
@@ -907,7 +909,7 @@ namespace BTOptimizer
         /// </summary>
         private void ImporteSouhaitsGog()
         {
-            string saisie = PseudoGogForm.Demande(FindForm(), "ONYX — Liste de souhaits GOG",
+            string saisie = PseudoGogForm.Demande(FindForm() ?? Host, "ONYX — Liste de souhaits GOG",
                 "Ton pseudo GOG, ou l'adresse de ton profil (gog.com/u/…). La liste doit être publique ; seul ce pseudo part, vers gog.com.", "Importer");
             if (saisie == null) return;
             string pseudo = ListeSouhaitsGog.Pseudo(saisie);
@@ -1065,6 +1067,7 @@ namespace BTOptimizer
 
         private void Affiche(bool erreur)
         {
+            _erreurWeb = erreur;
             _flow.SuspendLayout();
             foreach (Control c in _flow.Controls.Cast<Control>().ToList()) c.Dispose();
             _flow.Controls.Clear();
@@ -1086,7 +1089,7 @@ namespace BTOptimizer
             else
             {
                 _etat.Visible = false; _reessayer.Visible = false;
-                foreach (Offre o in page) _flow.Controls.Add(new Carte(this, o));   // vignettes : cette page seulement
+                if (!PourLeWeb) foreach (Offre o in page) _flow.Controls.Add(new Carte(this, o));   // vignettes : cette page seulement
             }
             _flow.ResumeLayout();
             _viewport.ScrollTo(0); LayoutCards();
@@ -1102,6 +1105,7 @@ namespace BTOptimizer
             string titre = _onglet == OngletPromos && !PromosSeules() ? "TOUS LES JEUX" : NomsOnglets[_onglet].ToUpperInvariant();
             if (_tranche > 0 && _onglet != OngletGratuits && _onglet != OngletFavoris) titre += " · " + Tranches[_tranche].Libelle.ToUpperInvariant();
             _resultsLabel.Text = _occupe ? "RECHERCHE DES OFFRES…" : titre + "    /    " + _resultats.Count + (_resultats.Count == 1 ? " jeu chargé" : " jeux chargés");
+            Signale();
         }
 
 #if BTTEST
@@ -1217,7 +1221,7 @@ namespace BTOptimizer
             // Ligne « Instant Gaming » réservée seulement si l'affiliation est active : sinon la carte garde sa taille.
             internal bool HasInstantGaming { get { return _instantGaming != null; } }
             private static bool LigneInstantGaming { get { return MonetisationRuntime.IsAffiliate(OffresSources.UrlRevendeur(InstantGaming, "jeu")); } }
-            private static readonly OffresSources.Revendeur InstantGaming = OffresSources.Revendeurs.First(r => r.Nom == "Instant Gaming");
+            internal static readonly OffresSources.Revendeur InstantGaming = OffresSources.Revendeurs.First(r => r.Nom == "Instant Gaming");
             private Rectangle Artwork { get { return new Rectangle(8, 8, Width - 16, ImageHeight(Width)); } }
             private int TitleY { get { return Artwork.Bottom + 10; } }
             private int PriceY { get { return TitleY + 29; } }

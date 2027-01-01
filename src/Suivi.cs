@@ -74,12 +74,15 @@ namespace BTOptimizer
 
     /// <summary>Un jeu Steam suivi. RemiseNotifiee et GratuitNotifie empêchent une deuxième notification pour la même promo ;
     /// Attendu : vu « à venir » sur Steam, la sortie n'est pas encore notifiée.</summary>
-    internal sealed class JeuSuivi { public int AppId; public string Nom; public int RemiseNotifiee; public string GratuitNotifie = ""; public string FinNotifiee = ""; public bool Attendu; }
+    internal sealed class JeuSuivi { public int AppId; public string Nom; public int RemiseNotifiee; public string GratuitNotifie = ""; public string FinNotifiee = ""; public bool Attendu;
+        /// <summary>Prix visé sur Steam, en centimes d'euro (0 : aucun) ; ObjectifNotifie évite une deuxième alerte tant que le prix reste dessous.</summary>
+        public int ObjectifCts; public bool ObjectifNotifie; }
 
     /// <summary>
     /// Jeux suivis (logique PURE) : format du fichier « AppId \t RemiseNotifiee \t GratuitNotifie \t Nom \t FinNotifiee »
     /// (5e colonne ajoutée en 16.07, après le nom : les versions précédentes l'ignorent ; 6e colonne « 1 »
-    /// pour un jeu attendu, écrite seulement dans ce cas) et règle de notification. Une seule alerte par promo, même après un redémarrage ; une fiche
+    /// pour un jeu attendu, écrite seulement dans ce cas ; 7e et 8e : prix visé en centimes et « 1 » s'il a été signalé, écrites
+    /// seulement si un prix est visé) et règle de notification. Une seule alerte par promo, même après un redémarrage ; une fiche
     /// manquante (erreur réseau) ne change rien.
     /// </summary>
     internal static class Suivi
@@ -99,7 +102,9 @@ namespace BTOptimizer
                 if (c.Length < 4 || !int.TryParse(c[0], NumberStyles.None, CultureInfo.InvariantCulture, out id) || id <= 0) continue;
                 if (!vus.Add(id)) continue;
                 if (!int.TryParse(c[1], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out remise) || remise > 100 || remise < AAmorcer) remise = 0;
-                res.Add(new JeuSuivi { AppId = id, RemiseNotifiee = remise, GratuitNotifie = c[2], Nom = c[3], FinNotifiee = c.Length > 4 ? c[4] : "", Attendu = c.Length > 5 && c[5].Trim() == "1" });
+                int objectif;
+                if (c.Length < 7 || !int.TryParse(c[6], NumberStyles.None, CultureInfo.InvariantCulture, out objectif)) objectif = 0;
+                res.Add(new JeuSuivi { ObjectifCts = objectif, ObjectifNotifie = objectif > 0 && c.Length > 7 && c[7].Trim() == "1", AppId = id, RemiseNotifiee = remise, GratuitNotifie = c[2], Nom = c[3], FinNotifiee = c.Length > 4 ? c[4] : "", Attendu = c.Length > 5 && c[5].Trim() == "1" });
             }
             return res;
         }
@@ -115,7 +120,8 @@ namespace BTOptimizer
                   .Append(j.RemiseNotifiee.ToString(CultureInfo.InvariantCulture)).Append('\t')
                   .Append(Favoris.Champ(j.GratuitNotifie)).Append('\t')
                   .Append(Favoris.Champ(j.Nom)).Append('\t')
-                  .Append(Favoris.Champ(j.FinNotifiee)).Append(j.Attendu ? "\t1" : "").Append('\n');
+                  .Append(Favoris.Champ(j.FinNotifiee)).Append(j.Attendu ? "\t1" : j.ObjectifCts > 0 ? "\t" : "")
+                  .Append(j.ObjectifCts > 0 ? "\t" + j.ObjectifCts.ToString(CultureInfo.InvariantCulture) + (j.ObjectifNotifie ? "\t1" : "") : "").Append('\n');
             }
             return sb.ToString();
         }
@@ -143,6 +149,15 @@ namespace BTOptimizer
         public static bool Retire(List<JeuSuivi> jeux, int appId)
         {
             return jeux != null && jeux.RemoveAll(j => j.AppId == appId) > 0;
+        }
+
+        /// <summary>Prix visé d'un jeu suivi (0 : le retirer). Faux si le jeu n'est pas suivi.</summary>
+        public static bool DefinitObjectif(List<JeuSuivi> jeux, int appId, int cts)
+        {
+            JeuSuivi j = jeux == null ? null : jeux.Find(x => x.AppId == appId);
+            if (j == null) return false;
+            j.ObjectifCts = Math.Max(0, cts); j.ObjectifNotifie = false;
+            return true;
         }
 
         /// <summary>Fenêtre de l'alerte « la promo se termine » : moins de 48 h avant la fin.</summary>
@@ -183,6 +198,7 @@ namespace BTOptimizer
                             Url = f.Url,
                         });
                     }
+                    int avantPromo = res.Count;
                     if (j.RemiseNotifiee == AAmorcer) j.RemiseNotifiee = Math.Max(0, f.Remise);   // premier contrôle : aucune alerte
                     else if (f.Remise > 0 && f.PrixCts >= 0 && f.Remise > j.RemiseNotifiee)
                     {
@@ -211,6 +227,24 @@ namespace BTOptimizer
                         j.FinNotifiee = CleFin(f.Fin.Value);
                     }
                     else if (f.Remise == 0) j.RemiseNotifiee = 0;
+
+                    // Prix visé : une alerte quand le prix passe dessous, à la place de celle de la promo qui l'y amène.
+                    if (j.ObjectifCts > 0 && !f.AVenir && f.PrixCts >= 0 && f.Devise != "USD")
+                    {
+                        if (f.PrixCts > j.ObjectifCts) j.ObjectifNotifie = false;
+                        else if (!j.ObjectifNotifie)
+                        {
+                            res.RemoveRange(avantPromo, res.Count - avantPromo);
+                            res.Add(new Alerte
+                            {
+                                AppId = j.AppId,
+                                Titre = j.Nom + " : ton prix est atteint",
+                                Texte = Offres.Prix(f.PrixCts) + " sur Steam, tu visais " + Offres.Prix(j.ObjectifCts),
+                                Url = f.Url,
+                            });
+                            j.ObjectifNotifie = true;
+                        }
+                    }
                 }
 
                 // Gratuit ailleurs (Epic, GamerPower) : rapprochement par nom, une alerte par offre.

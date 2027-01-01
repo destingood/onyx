@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace BTOptimizer.Tests
 {
@@ -67,6 +68,10 @@ namespace BTOptimizer.Tests
             f = new Offres.Filtre { PrixMinCts = 100, PlafondCts = 500 }; Banc.Verifie("filtre par tranche 1 – 5 €", true, Offres.Filtrer(l, f).TrueForAll(o => o.PrixCts > 100 && o.PrixCts <= 500));
             var mix = new List<Offre> { new Offre { Id = "e", PrixCts = 1050 }, usd, new Offre { Id = "x", PrixCts = -1 } };
             Banc.Verifie("tri prix en euros : 11 $ (10 €) avant 10,50 €, inconnu en dernier", true, Offres.Trier(mix, "prix", 1.10m)[0].Id == "1" && Offres.Trier(mix, "prix", 1.10m)[2].Id == "x");
+            var cherche = new List<Offre> { O("steam", "1", "SOULCALIBUR VI", 599, 90), O("gog", "2", "The Witcher 2", 299, 85), O("steam", "3", "Rise of the Tomb Raider", 299, 80), O("gog", "4", "Thronebreaker: The Witcher Tales", 499, 75) };
+            Banc.Egal("recherche : le nom cherché passe devant les à-peu-près du store", "2,4,1,3", string.Join(",", Offres.NomsDabord(cherche, "  Witcher ").Select(o => o.Id)));
+            Banc.Egal("recherche : tous les mots comptent", "2,1,3,4", string.Join(",", Offres.NomsDabord(cherche, "witcher 2").Select(o => o.Id)));
+            Banc.Egal("sans recherche, l'ordre ne change pas", "1,2,3,4", string.Join(",", Offres.NomsDabord(cherche, "").Select(o => o.Id)));
             Banc.Verifie("tri prix décroissant", true, Offres.Trier(mix, "prixdesc", 1.10m)[0].Id == "e" && Offres.Trier(mix, "prixdesc", 1.10m)[2].Id == "x");
             Banc.Verifie("18 catégories, Action = 19", true, Offres.Categories.Length == 18 && Offres.Categories[0].Key == "Action" && Offres.Categories[0].Value == 19);
             // Revue finale : offres terminées et sources en échec écartées.

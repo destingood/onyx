@@ -62,6 +62,8 @@ export function Section({ section }: { section: ViewSection }) {
           </ul>
         </BentoCard>
       );
+    case "disques":
+      return null; // dessinés par StockageView
     case "telemetry":
       return <TelemetryRow title={section.title} />;
   }

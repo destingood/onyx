@@ -204,32 +204,11 @@ namespace BTOptimizer
         private async void SertJaquette(CoreWebView2WebResourceRequestedEventArgs e, string cle)
         {
             CoreWebView2Deferral attente = e.GetDeferral();
-            try
-            {
-                GameScan.GameInfo g = await Task.Run(() => { GameScan.GameInfo x; return JeuxWeb(false).TryGetValue(cle, out x) ? x : null; });
-                byte[] octets = null;
-                // L'index des titres, puis l'image : chacun rappelle quand il est prêt, d'où plusieurs essais.
-                for (int essai = 0; g != null && essai < 4; essai++)
-                {
-                    var pret = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-                    Action rappel = () => pret.TrySetResult(true);
-                    bool parAdresse = g.SteamId <= 0 && g.ImageUrl != null && !GameArt.EchecUrl(g.ImageUrl);
-                    Image i = JaquettesPerso.Pour(g.Name) ?? (parAdresse ? GameArt.GetUrl(g.ImageUrl, rappel) : GameArt.ForGame(g.Name, g.SteamId, rappel));
-                    if (i != null)
-                    {
-                        // Encodée sur ce fil, le seul à dessiner ces images : GDI+ refuse deux usages à la fois.
-                        using (var m = new MemoryStream()) { i.Save(m, System.Drawing.Imaging.ImageFormat.Jpeg); octets = m.ToArray(); }
-                        break;
-                    }
-                    if (await Task.WhenAny(pret.Task, Task.Delay(6000)) != pret.Task) break;
-                }
-                if (_webEnv == null) return;
-                e.Response = octets == null
-                    ? _webEnv.CreateWebResourceResponse(null, 404, "Not Found", "")
-                    : _webEnv.CreateWebResourceResponse(new MemoryStream(octets), 200, "OK", "Content-Type: image/jpeg\r\nX-Content-Type-Options: nosniff\r\nCache-Control: max-age=600");
-            }
+            GameScan.GameInfo g = null;
+            try { g = await Task.Run(() => { GameScan.GameInfo x; return JeuxWeb(false).TryGetValue(cle, out x) ? x : null; }); }
             catch (Exception ex) { JournalTechnique.Echec("Interface web : jaquette", ex); }   // la page garde son repli
-            finally { try { attente.Complete(); } catch (Exception) { } }   // page fermée entre-temps : plus personne n'attend
+            SertDessin(e, attente, pret => g == null ? null : JaquettesPerso.Pour(g.Name)
+                ?? (g.SteamId <= 0 && g.ImageUrl != null && !GameArt.EchecUrl(g.ImageUrl) ? GameArt.GetUrl(g.ImageUrl, pret) : GameArt.ForGame(g.Name, g.SteamId, pret)), g == null ? 0 : 4);
         }
     }
 }

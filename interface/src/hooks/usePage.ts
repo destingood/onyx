@@ -22,7 +22,15 @@ export function usePage<T>(cmd: HostCommand, nom?: string) {
     setEchec(null);
     setEssai((n) => n + 1);
   }, []);
-  useEffect(() => onHost((evt) => evt === "change" && relire()), [relire]);
+  useEffect(
+    () =>
+      onHost((evt, data) => {
+        if (evt === "change") relire();
+        // Bons plans et Actus : ONYX envoie le nouvel état dès qu'une recherche avance.
+        else if (evt === cmd) setDonnees(data as T);
+      }),
+    [cmd, relire],
+  );
 
   return { donnees, setDonnees, echec, relire };
 }

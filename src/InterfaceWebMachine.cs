@@ -196,6 +196,7 @@ namespace BTOptimizer
         {
             string jeu = InterfaceWeb.Jaquette(e.Request.Uri);
             if (jeu != null) { SertJaquette(e, jeu); return; }
+            if (SertImageCarte(e)) return;
             string nom = InterfaceWeb.Ressource(e.Request.Uri);
             Stream s = nom == null ? null : typeof(DashboardForm).Assembly.GetManifestResourceStream(nom);
             e.Response = s == null
@@ -274,6 +275,7 @@ namespace BTOptimizer
             // Les anciennes courbes ne s'ouvrent que si la page web les demande par leur nom.
             if (idx == InterfaceWeb.PageMateriel && !_pageDuWeb) { RetireePageNative(); EvenementWeb("vue", "materiel"); return true; }
             if (idx == InterfaceWeb.PageDesJeux && !_pageDuWeb) { RetireePageNative(); EvenementWeb("vue", "jeux"); return true; }
+            if (idx == InterfaceWeb.PageBonsPlans || idx == InterfaceWeb.PageActus) { RetireePageNative(); EvenementWeb("vue", InterfaceWeb.VueDe(idx)); return true; }
             return false;
         }
 
@@ -362,6 +364,10 @@ namespace BTOptimizer
                 case "jeux": Releve(d, () => ContenuJeux()); break;
                 case "jeu": Releve(d, () => ContenuJeu(d.Nom)); break;
                 case "favori": Releve(d, () => FavoriWeb(d)); break;
+                case "bons-plans": Apres(null, () => OffresWeb(d.Id)); break;
+                case "bon-plan": Apres(d, () => PageOffres().GesteWeb(InterfaceWeb.Geste(d.Cmd, d.Nom))); break;
+                case "actus": Apres(null, () => ActusWeb(d.Id)); break;
+                case "actu": Apres(d, () => PageTitres().GesteWeb(InterfaceWeb.Geste(d.Cmd, d.Nom))); break;
                 case "jouer": Apres(d, () => JoueWeb(d.Nom)); break;
                 case "options-jeu": Apres(d, () => OptionsJeuWeb(d.Nom)); break;
                 case "fiches": Releve(d, () => { HwSample s = Echantillon(); return s == null ? null : MonPcMachine.Fiches(s); }); break;
@@ -552,7 +558,7 @@ namespace BTOptimizer
             if (vue == "stockage")
                 foreach (DriveInfo d in DriveInfo.GetDrives())
                 {
-                    try { if (d.DriveType == DriveType.Fixed && d.IsReady) f.Disques.Add(new InterfaceWeb.Disque { Nom = d.Name.TrimEnd('\\'), Libre = d.AvailableFreeSpace, Total = d.TotalSize }); }
+                    try { if (d.DriveType == DriveType.Fixed && d.IsReady) f.Disques.Add(DisqueWeb(d)); }
                     catch (IOException) { }   // disque retiré pendant la lecture
                     catch (UnauthorizedAccessException) { }
                 }

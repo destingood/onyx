@@ -171,6 +171,7 @@ namespace BTOptimizer.Tests
             SuiviTests.Tout();
             MajLogiqueTests.Tout();
             ActusTests.Tout();
+            PagesBoutiqueTests.Tout();
             GrilleCartesTests.Tout();
             ChoixGpuTests.Tout();
             CoeurDedieTests.Tout();

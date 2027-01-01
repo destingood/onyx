@@ -83,7 +83,7 @@ export const allNavItems: NavItem[] = [...navGroups.flatMap((g) => g.items), ...
 
 /** Pages d'ONYX dessinées par l'application elle-même, posées à la place du contenu. */
 const nativeViews: ReadonlySet<ViewId> = new Set<ViewId>([
-  "reglages", "bibliotheque", "controle", "labo", "collection", "assistant", "releves", "disques", "bons-plans", "actus", "tous-outils",
+  "reglages", "bibliotheque", "controle", "labo", "collection", "assistant", "releves", "disques", "tous-outils",
 ]);
 export const isNativeView = (view: ViewId) => nativeViews.has(view);
 

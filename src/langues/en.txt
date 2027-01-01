@@ -10198,3 +10198,25 @@ température non lue	temperature not read
 • « Santé & entretien » : un check-up à cocher. Chaque routine affiche la date de son dernier passage, et ONYX coche celles qui sont à refaire.	• "Health & maintenance": a check-up to tick. Each routine shows when it last ran, and ONYX ticks the ones that are due.
 • « Mes jeux » en grandes jaquettes, avec favoris, filtres et recherche. Clique un jeu : sa préparation, tes FPS mesurés et tes dernières parties tiennent sur une page. Sans partie mesurée, c'est écrit.	• "My games" with large covers, favorites, filters and search. Click a game: its readiness, your measured FPS and your latest sessions fit on one page. With no measured session, it says so.
 • Nouvelle page « Examens » : la note de ton PC, l'état de ses pièces, et un carnet qui garde le dernier résultat de chaque test avec sa date.	• New "Exams" page: your PC's score, the state of its parts, and a log keeping the latest result of each test with its date.
+Actus	News
+Fin dans {0} j	Ends in {0} d
+HDD USB	USB HDD
+SSD USB	USB SSD
+Interface web : actus	Web interface: news
+Interface web : image	Web interface: image
+Les titres du jour, et les nouvelles de tes jeux.	Today's headlines, and news about your games.
+Mis à jour {0}	Updated {0}
+Sort le {0}	Out on {0}
+Sorti le {0}	Released on {0}
+déjà possédé	already owned
+pas pour moi	not for me
+{0} : ton prix est atteint	{0}: your price has been reached
+{0} sur Steam, tu visais {1}	{0} on Steam, your target was {1}
+v16.34 — disques, bons plans et actus dans le même style	v16.34 — drives, deals and news in the same style
+• D'une actu au jeu : ouvre-le dans « Mes jeux », ou cherche son prix dans « Bons plans ».	• From a news story to the game: open it in “My games”, or look up its price in “Deals”.
+• La recherche affiche d'abord le jeu demandé. Les à-peu-près renvoyés par les boutiques passent après.	• Search shows the game you asked for first. The loose matches stores send back come after.
+• Les animations s'arrêtent en Mode jeu et quand la fenêtre n'est plus devant.	• Animations stop in Game mode and when the window is no longer in front.
+• Ton prix visé se règle depuis la carte du jeu. ONYX te prévient quand il est atteint.	• Set your target price from the game's card. ONYX tells you when it is reached.
+• « Actus » met le titre le plus récent à la une, avec des thèmes (patchs, pilotes, matériel, sorties) et un onglet « Pour toi » sur tes jeux.	• “News” puts the latest headline on top, with topics (patches, drivers, hardware, releases) and a “For you” tab about your games.
+• « Bons plans » en grandes cartes, avec des onglets, des tranches de prix et tous les filtres d'avant. Chaque offre dit qui vend : boutique officielle, revendeur agréé ou revendeur de clés.	• “Deals” as large cards, with tabs, price ranges and every filter from before. Each deal says who is selling: official store, authorised reseller or key reseller.
+• « Nettoyage & disques » montre tes disques côte à côte : place libre, type et remplissage. Un disque presque plein propose d'analyser ce qui prend la place.	• “Cleanup & drives” shows your drives side by side: free space, type and how full they are. A nearly full drive offers to analyse what takes up the space.

@@ -5,6 +5,15 @@
 <atom:link href="https://onyx-optimiseur.pages.dev/en/flux.xml" rel="self" type="application/rss+xml"/>
 <description>Every new version of ONYX, and what it changes for you.</description>
 <language>en</language>
+<item><title>ONYX 16.34: drives, deals and news in the same style</title><link>https://onyx-optimiseur.pages.dev/en/whats-new/#v16-34</link><guid isPermaLink="false">onyx-16.34</guid><pubDate>Fri, 01 Jan 2027 12:00:00 GMT</pubDate><description>&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;"Cleanup &amp;amp; drives" shows your drives side by side&lt;/strong&gt;: free space, type and how full they are. A nearly full drive offers to analyse what takes up the space.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;"Deals" as large cards&lt;/strong&gt;, with tabs, price ranges and every filter from before. Each deal says who is selling: official store, authorised reseller or key reseller.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Set your target price from the game's card.&lt;/strong&gt; ONYX tells you when it is reached.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Search shows the game you asked for first.&lt;/strong&gt; The loose matches stores send back come after.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;"News" puts the latest headline on top&lt;/strong&gt;, with topics (patches, drivers, hardware, releases) and a "For you" tab about your games.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;From a news story to the game&lt;/strong&gt;: open it in "My games", or look up its price in "Deals".&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Animations stop in Game mode&lt;/strong&gt; and when the window is no longer in front.&lt;/li&gt;
+&lt;/ul&gt;</description></item>
 <item><title>ONYX 16.33: four pages redesigned, and News is back</title><link>https://onyx-optimiseur.pages.dev/en/whats-new/#v16-33</link><guid isPermaLink="false">onyx-16.33</guid><pubDate>Fri, 01 Jan 2027 12:00:00 GMT</pubDate><description>&lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;"Optimize Windows" shows every tweak on its own card&lt;/strong&gt;, sorted by theme, with its switch, its details and a search. Those your Windows ignores are left out.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;"Health &amp;amp; maintenance": a check-up to tick.&lt;/strong&gt; Each routine shows when it last ran, and ONYX ticks the ones that are due.&lt;/li&gt;
@@ -137,23 +146,5 @@
 &lt;li&gt;&lt;strong&gt;Is your SSD writing nonstop? It could be the NVIDIA driver.&lt;/strong&gt; Versions 621.14 and 621.24 rewrite a log in a loop, even when your PC is idle. NVIDIA acknowledged and fixed the issue. The diagnostic warns you if you have an affected driver and tells you which one to install: 621.40 or later.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Videos stutter or loop with an AMD graphics card.&lt;/strong&gt; Players with RX 6000 and RX 7000 cards have reported this since driver 26.12.1. AMD hasn't confirmed it yet: the diagnosis says so and only recommends taking action if you see the issue.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Copilot knows about the December 2026 issues&lt;/strong&gt;: Windows update stuck with error 0x800f081f, and stuttering at the start of a match in Overwatch 2 with a recent AMD graphics card.&lt;/li&gt;
-&lt;/ul&gt;</description></item>
-<item><title>ONYX 16.22: Presets no longer disable things your PC uses</title><link>https://onyx-optimiseur.pages.dev/en/whats-new/#v16-22</link><guid isPermaLink="false">onyx-16.22</guid><pubDate>Fri, 25 Dec 2026 12:00:00 GMT</pubDate><description>&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;Benchmark preset fixed.&lt;/strong&gt; It checked almost the entire catalog without looking at your PC. So it could disable Xbox services (Game Pass, multiplayer, accessories), your printer, Windows Search, Wi-Fi, and Bluetooth on a laptop. It now takes your hardware into account, and these settings can only be enabled manually.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Aggressive Turbo removed from Benchmark&lt;/strong&gt;, as well as from the other presets.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Windows updates ending.&lt;/strong&gt; The diagnostic warns you when your Windows version no longer receives security updates and tells you what to do. This applies to Windows 11 24H2 Home and Pro since 10/13/2026, and to Windows 10 without the Extended Security Updates program. This protects your PC; it doesn't change your FPS.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Games set to "High" priority: an honest verdict.&lt;/strong&gt; It helps if other programs are loading the CPU, but not when the graphics card is the bottleneck. The page gives the pros, cons, and Microsoft source.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Windows 11 26H2 and 26H1&lt;/strong&gt; are named correctly.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Start menu search on Windows 10: fixed.&lt;/strong&gt; The Aggressive and Benchmark presets disabled a service that Windows 10 and Windows 11 21H2 use for typing, which could stop search from accepting keyboard input. No preset touches it anymore. If it's disabled on your PC, the diagnostic will tell you: restore "Disable Touch Keyboard and Handwriting Panel Service," then restart.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Xbox app removal: fixed.&lt;/strong&gt; Checking "Xbox" also removed account sign-in, which the Xbox app needs. It's now kept. If you lost it, reinstall "Xbox Identity Provider" from the Microsoft Store.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Windows app removal: a real report.&lt;/strong&gt; ONYX checks afterward and distinguishes what's removed, already missing, or failed. Before removing Game Bar, it warns you about the "ms-gamebar" message that may appear and explains how to avoid it.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Mouse stuttering in some games.&lt;/strong&gt; Microsoft fixed this Windows 11 issue in October 2026 (KB5127648). The diagnostic warns you if you're missing this update.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;CPU speed too low in Task Manager?&lt;/strong&gt; Since November 2026, this is a display bug acknowledged by Microsoft. Copilot explains it: your CPU isn't being throttled.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Steam or Battle.net won't open: cause found.&lt;/strong&gt; The BBR2 network setting can block these launchers on Windows 11 24H2 and 25H2, according to multiple reports. Benchmark enabled it, as did "Network: OPTIMIZE EVERYTHING" on a 4G or 5G router. Not anymore. If you have it, Store Repair detects it and restores the original Windows setting.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Xbox multiplayer: fixed.&lt;/strong&gt; Several presets disabled IPv6 tunnels, which some Xbox games need for online play and voice chat, with no demonstrated benefit. No preset does this anymore. If this has already been done on your PC, click “Restore not recommended settings” on the Optimize page, then restart.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Benchmark no longer contradicts itself.&lt;/strong&gt; It selected both “disable IPv6 tunnels” and “enable them,” along with two opposing network algorithms. An automatic check prevents this from happening again.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;These settings now only turn on manually&lt;/strong&gt;: Microsoft Store updates, Windows Update restart, driver search, low disk space alert, lock screen, clipboard history (Win + V), and the CTCP network algorithm. They have no proven gaming benefits, and some delay updates.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;"Optimize ALL network settings" reports the actual result&lt;/strong&gt;: what's applied, not applicable, or failed—not the number requested.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;IPv6 "Restore" fully fixed.&lt;/strong&gt; On a PC where nothing was disabled, it could disable tunnels.&lt;/li&gt;
 &lt;/ul&gt;</description></item>
 </channel></rss>

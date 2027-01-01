@@ -217,6 +217,15 @@ namespace BTOptimizer
             }
         }
 
+        /// <summary>Les stores renvoient aussi des à-peu-près : les noms qui contiennent tous les mots cherchés passent devant, sans rien retirer.</summary>
+        public static List<Offre> NomsDabord(List<Offre> offres, string texte)
+        {
+            if (offres == null) return new List<Offre>();
+            string[] mots = (texte ?? "").Split((char[])null, StringSplitOptions.RemoveEmptyEntries).Select(NomNormalise).Where(m => m.Length > 0).ToArray();
+            if (mots.Length == 0) return offres;
+            return offres.OrderBy(o => { string n = NomNormalise(o.Nom); return mots.All(m => n.Contains(m)) ? 0 : 1; }).ToList();
+        }
+
         /// <summary>Offres encore valables : sans date de fin, ou fin pas encore passée.</summary>
         public static List<Offre> EnCours(IEnumerable<Offre> offres, DateTime maintenantUtc)
         {

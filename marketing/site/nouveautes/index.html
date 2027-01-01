@@ -30,7 +30,7 @@
 <script>document.documentElement.classList.add('anime');</script>
 <script src="../site.js" defer></script>
 </head>
-<body data-page="nouveautes" data-version="16.33">
+<body data-page="nouveautes" data-version="16.34">
 <a class="saut" href="#contenu">Aller au contenu</a>
 
 <div class="barre">
@@ -128,6 +128,16 @@
   <div class="rang"><button class="bouton" id="suivre" type="button" hidden>Me le signaler à ma prochaine visite</button> <a class="bouton plein" href="../telecharger/">Télécharger la dernière version</a></div>
   <p class="doux" id="suivi-etat" aria-live="polite" style="margin-top:12px"></p>
 </div>
+<article class="version" id="v16-34"><p class="date"><time datetime="2027-01-01">1er janvier 2027</time></p><div><h2>16.34 : disques, bons plans et actus dans le m&#234;me style</h2>
+<ul>
+<li><strong>&#171; Nettoyage &amp; disques &#187; montre tes disques c&#244;te &#224; c&#244;te</strong> : place libre, type et remplissage. Un disque presque plein propose d'analyser ce qui prend la place.</li>
+<li><strong>&#171; Bons plans &#187; en grandes cartes</strong>, avec des onglets, des tranches de prix et tous les filtres d'avant. Chaque offre dit qui vend : boutique officielle, revendeur agr&#233;&#233; ou revendeur de cl&#233;s.</li>
+<li><strong>Ton prix vis&#233; se r&#232;gle depuis la carte du jeu.</strong> ONYX te pr&#233;vient quand il est atteint.</li>
+<li><strong>La recherche affiche d'abord le jeu demand&#233;.</strong> Les &#224;-peu-pr&#232;s renvoy&#233;s par les boutiques passent apr&#232;s.</li>
+<li><strong>&#171; Actus &#187; met le titre le plus r&#233;cent &#224; la une</strong>, avec des th&#232;mes (patchs, pilotes, mat&#233;riel, sorties) et un onglet &#171; Pour toi &#187; sur tes jeux.</li>
+<li><strong>D'une actu au jeu</strong> : ouvre-le dans &#171; Mes jeux &#187;, ou cherche son prix dans &#171; Bons plans &#187;.</li>
+<li><strong>Les animations s'arr&#234;tent en Mode jeu</strong> et quand la fen&#234;tre n'est plus devant.</li>
+</ul></div></article>
 <article class="version" id="v16-33"><p class="date"><time datetime="2027-01-01">1er janvier 2027</time></p><div><h2>16.33 : quatre pages refaites, et Actus revient</h2>
 <ul>
 <li><strong>&#171; Optimiser Windows &#187; montre chaque r&#233;glage sur sa carte</strong>, rang&#233; par th&#232;me, avec son interrupteur, son d&#233;tail et une recherche. Ceux que ton Windows ignore n'y sont pas.</li>
@@ -147,9 +157,11 @@
 <li>Les anciennes courbes et la lib&#233;ration automatique de la m&#233;moire restent l&#224;, dans &#171; Courbes et m&#233;moire automatique &#187;.</li>
 </ul></div></article>
 <article class="version" id="v16-31"><p class="date"><time datetime="2026-12-31">31 décembre 2026</time></p><div><h2>16.31 : correctif de la nouvelle interface</h2>
+<details><summary>Voir ce qui change</summary>
 <ul>
 <li><strong>Correctif pour la nouvelle interface.</strong> Avec ONYX install&#233; dans Program Files, la 16.30 revenait toujours &#224; l'interface classique : le moteur d'Edge n'avait pas le droit d'&#233;crire dans ce dossier. Ses donn&#233;es vont maintenant dans ton profil Windows.</li>
-</ul></div></article>
+</ul>
+</details></div></article>
 <article class="version" id="v16-30"><p class="date"><time datetime="2026-12-31">31 décembre 2026</time></p><div><h2>16.30 : ton QG de joueur</h2>
 <details><summary>Voir ce qui change</summary>
 <ul>
@@ -286,27 +298,6 @@
 <li><strong>Ton SSD &#233;crit sans arr&#234;t ? C'est peut-&#234;tre le pilote NVIDIA.</strong> Les versions 621.14 et 621.24 r&#233;&#233;crivent un journal en boucle, m&#234;me quand le PC ne fait rien. NVIDIA l'a reconnu et corrig&#233;. Le diagnostic te pr&#233;vient si tu as un pilote touch&#233; et te dit lequel installer : 621.40 ou plus r&#233;cent.</li>
 <li><strong>Vid&#233;os qui saccadent ou bouclent avec une carte AMD.</strong> Des joueurs en RX 6000 et RX 7000 le signalent depuis le pilote 26.12.1. AMD ne l'a pas encore confirm&#233; : le diagnostic le dit et ne te conseille d'agir que si tu le vois.</li>
 <li><strong>Le Copilote conna&#238;t les pannes de d&#233;cembre 2026</strong> : la mise &#224; jour de Windows bloqu&#233;e avec l'erreur 0x800f081f, et les saccades en d&#233;but de partie sur Overwatch 2 avec une carte AMD r&#233;cente.</li>
-</ul>
-</details></div></article>
-<article class="version" id="v16-22"><p class="date"><time datetime="2026-12-25">25 décembre 2026</time></p><div><h2>16.22 : Les pr&#233;r&#233;glages ne coupent plus ce dont ton PC se sert</h2>
-<details><summary>Voir ce qui change</summary>
-<ul>
-<li><strong>Pr&#233;r&#233;glage Benchmark corrig&#233;.</strong> Il cochait presque tout le catalogue sans regarder ton PC. Il pouvait donc couper les services Xbox (Game Pass, multijoueur, accessoires), l'imprimante, la recherche de Windows, le Wi-Fi et le Bluetooth d'un portable. Il tient maintenant compte de ton mat&#233;riel, et ces r&#233;glages ne s'activent plus qu'&#224; la main.</li>
-<li><strong>Turbo agressif retir&#233; de Benchmark</strong>, comme des autres pr&#233;r&#233;glages.</li>
-<li><strong>Fin des mises &#224; jour de Windows.</strong> Le diagnostic te pr&#233;vient quand ta version de Windows ne re&#231;oit plus de mises &#224; jour de s&#233;curit&#233;, et te dit quoi faire. C'est le cas de Windows 11 24H2 Famille et Pro depuis le 13/10/2026, et de Windows 10 sans le programme de mises &#224; jour prolong&#233;es. &#199;a prot&#232;ge ton PC, &#231;a ne change pas tes FPS.</li>
-<li><strong>Priorit&#233; &#171; Haute &#187; des jeux : un avis honn&#234;te.</strong> Elle aide si d'autres programmes chargent le processeur, pas quand c'est la carte graphique qui limite. La fiche donne le pour, le contre et la source Microsoft.</li>
-<li><strong>Windows 11 26H2 et 26H1</strong> sont nomm&#233;s correctement.</li>
-<li><strong>Recherche du menu D&#233;marrer sous Windows 10 : corrig&#233;.</strong> Les pr&#233;r&#233;glages Agressif et Benchmark coupaient un service dont Windows 10 et Windows 11 21H2 se servent pour la saisie : la recherche pouvait ne plus accepter le clavier. Aucun pr&#233;r&#233;glage n'y touche plus. S'il est coup&#233; sur ton PC, le diagnostic te le dit : r&#233;tablis &#171; D&#233;sactiver le service clavier tactile / manuscrit &#187;, puis red&#233;marre.</li>
-<li><strong>Retrait des applis Xbox : corrig&#233;.</strong> Cocher &#171; Xbox &#187; enlevait aussi la connexion au compte, dont l'appli Xbox a besoin. Elle est maintenant gard&#233;e. Si tu l'avais perdue, r&#233;installe &#171; Xbox Identity Provider &#187; depuis le Microsoft Store.</li>
-<li><strong>Retrait des applis Windows : un vrai bilan.</strong> ONYX v&#233;rifie apr&#232;s coup et distingue ce qui est retir&#233;, d&#233;j&#224; absent ou en &#233;chec. Avant de retirer la barre de jeu, il pr&#233;vient du message &#171; ms-gamebar &#187; qui peut appara&#238;tre et dit comment l'&#233;viter.</li>
-<li><strong>Souris qui saccade dans certains jeux.</strong> Microsoft a corrig&#233; ce d&#233;faut de Windows 11 en octobre 2026 (KB5127648). Le diagnostic te pr&#233;vient si cette mise &#224; jour te manque.</li>
-<li><strong>Vitesse du processeur trop basse dans le Gestionnaire des t&#226;ches ?</strong> Depuis novembre 2026, c'est un d&#233;faut d'affichage reconnu par Microsoft. Le Copilote l'explique : ton processeur n'est pas brid&#233;.</li>
-<li><strong>Steam ou Battle.net qui ne s'ouvre plus : une cause trouv&#233;e.</strong> Le r&#233;glage r&#233;seau BBR2 peut bloquer ces lanceurs sous Windows 11 24H2 et 25H2, d'apr&#232;s plusieurs signalements. Benchmark l'activait, et &#171; R&#233;seau : TOUT optimiser &#187; aussi sur une box 4G ou 5G. Plus maintenant. Si tu l'as, la r&#233;paration des boutiques le voit et remet le r&#233;glage d'origine de Windows.</li>
-<li><strong>Multijoueur Xbox : corrig&#233;.</strong> Plusieurs pr&#233;r&#233;glages coupaient les tunnels IPv6, dont certains jeux Xbox ont besoin pour jouer et parler en ligne, sans gain d&#233;montr&#233;. Aucun pr&#233;r&#233;glage ne le fait plus. Si c'est d&#233;j&#224; fait sur ton PC, clique sur &#171; R&#233;tablir les d&#233;conseill&#233;s &#187; dans la page Optimiser, puis red&#233;marre.</li>
-<li><strong>Benchmark ne se contredit plus.</strong> Il cochait &#224; la fois &#171; couper les tunnels IPv6 &#187; et &#171; les rendre &#187;, et deux algorithmes r&#233;seau oppos&#233;s. Un contr&#244;le automatique emp&#234;che que &#231;a revienne.</li>
-<li><strong>Ces r&#233;glages ne s'activent plus qu'&#224; la main</strong> : mises &#224; jour du Microsoft Store, red&#233;marrage de Windows Update, recherche de pilotes, alerte de disque plein, &#233;cran de verrouillage, historique du presse-papiers (Win + V) et algorithme r&#233;seau CTCP. Ils n'apportent aucun gain d&#233;montr&#233; en jeu, et certains retardent des mises &#224; jour.</li>
-<li><strong>&#171; R&#233;seau : TOUT optimiser &#187; annonce le vrai r&#233;sultat</strong> : ce qui est en place, sans objet ou en &#233;chec, et non le nombre demand&#233;.</li>
-<li><strong>&#171; R&#233;tablir &#187; de l'IPv6 compl&#232;te : corrig&#233;.</strong> Sur un PC o&#249; rien n'&#233;tait coup&#233;, il pouvait couper les tunnels.</li>
 </ul>
 </details></div></article>
 <p><a href="https://github.com/destingood/onyx-releases/releases" rel="noopener">Toutes les versions sur GitHub</a></p>

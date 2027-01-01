@@ -38,6 +38,20 @@ namespace BTOptimizer.Tests
             Banc.Verifie("nouvelle promo : une alerte", true, a.Count == 1 && a[0].Titre == "FINAL FANTASY VII REBIRTH : −50 %" && a[0].Texte.Contains("au lieu de 49,99 € sur Steam") && a[0].Url == o.Url && a[0].AppId == 2909400);
             Banc.Verifie("contrôle suivant : pas de doublon", true, Suivi.Decide(jeux, new List<Offre> { fiche(50) }, aucune).Count == 0);
             Banc.Verifie("promo plus forte : nouvelle alerte", true, Suivi.Decide(jeux, new List<Offre> { fiche(75) }, aucune).Count == 1);
+
+            // Objectif de prix : une alerte quand le prix passe dessous, puis plus rien tant qu'il n'est pas remonté.
+            var vise = new List<JeuSuivi> { new JeuSuivi { AppId = 2909400, Nom = "Jeu", RemiseNotifiee = 75 } };
+            Banc.Verifie("sans objectif : fichier inchangé", true, Suivi.Ecrire(vise) == "2909400\t75\t\tJeu\t\n");
+            Banc.Verifie("objectif posé", true, Suivi.DefinitObjectif(vise, 2909400, 2000) && vise[0].ObjectifCts == 2000);
+            var reluObjectif = Suivi.Lire(Suivi.Ecrire(vise));
+            Banc.Verifie("objectif relu", true, reluObjectif[0].ObjectifCts == 2000 && !reluObjectif[0].ObjectifNotifie && !reluObjectif[0].Attendu);
+            Banc.Verifie("au-dessus de l'objectif : rien", true, Suivi.Decide(vise, new List<Offre> { fiche(50) }, aucune).Count == 0);
+            var sousObjectif = Suivi.Decide(vise, new List<Offre> { fiche(70) }, aucune);
+            Banc.Verifie("objectif atteint : une alerte", true, sousObjectif.Count == 1 && sousObjectif[0].Titre == "FINAL FANTASY VII REBIRTH : ton prix est atteint" && Suivi.Lire(Suivi.Ecrire(vise))[0].ObjectifNotifie);
+            Banc.Verifie("toujours dessous : pas de doublon", true, Suivi.Decide(vise, new List<Offre> { fiche(70) }, aucune).Count == 0);
+            Suivi.Decide(vise, new List<Offre> { fiche(0) }, aucune);
+            Banc.Verifie("prix remonté : réarmé, et une seule alerte avec la promo", true, !vise[0].ObjectifNotifie && Suivi.Decide(vise, new List<Offre> { fiche(70) }, aucune).Count == 1 && vise[0].ObjectifNotifie);
+            Banc.Verifie("objectif retiré", true, Suivi.DefinitObjectif(vise, 2909400, 0) && vise[0].ObjectifCts == 0 && !vise[0].ObjectifNotifie && !Suivi.DefinitObjectif(vise, 1, 500));
             Banc.Verifie("promo plus faible : rien", true, Suivi.Decide(jeux, new List<Offre> { fiche(60) }, aucune).Count == 0);
             var relus = Suivi.Lire(Suivi.Ecrire(jeux));
             Banc.Verifie("suivis : aller-retour", true, relus.Count == 1 && relus[0].AppId == 2909400 && relus[0].RemiseNotifiee == 75 && relus[0].Nom == "FINAL FANTASY VII REBIRTH");

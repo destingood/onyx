@@ -1,11 +1,13 @@
-import { type RefObject, useEffect, useState } from "react";
+import { type RefObject, useContext, useEffect, useState } from "react";
+import { AppContext } from "./appContext";
 
 /**
- * Vrai quand l'élément mérite d'être animé : fenêtre visible et au premier plan, élément à l'écran.
+ * Vrai quand l'élément mérite d'être animé : fenêtre visible et au premier plan, élément à l'écran, Mode jeu éteint.
  * Sert à mettre en pause vidéos, Lottie et boucles pendant que le joueur est en partie.
  */
 export function useIsAwake(ref: RefObject<Element | null>): boolean {
   const [windowAwake, setWindowAwake] = useState(() => !document.hidden && document.hasFocus());
+  const gameMode = useContext(AppContext)?.gameMode ?? false;
   const [onScreen, setOnScreen] = useState(false);
 
   useEffect(() => {
@@ -30,5 +32,5 @@ export function useIsAwake(ref: RefObject<Element | null>): boolean {
     return () => observer.disconnect();
   }, [ref]);
 
-  return windowAwake && onScreen;
+  return windowAwake && onScreen && !gameMode;
 }

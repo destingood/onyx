@@ -98,7 +98,7 @@ Message de fin : `r.Bilan(apply) + r.Details()`, jamais `list.Count` (c'est la d
 
 - ONYX Pro (vente simulée) : `BT_UITEST=1 BT_PRO_UI=1 BT_UISHOT=<dossier>`.
 - Accueil et « Mon année » : `BT_UITEST=1 BT_QG_UI=1 BT_ACCUEIL_DEMO=1 BT_UISHOT=<dossier>` ; sans `BT_ACCUEIL_DEMO`, l'accueil d'un PC neuf.
-- Interface web : `BT_UITEST=1 BT_WEB_UI=1 BT_UISHOT=<dossier>` (`BancInterfaceWeb.cs`) ouvre chaque page du menu ; attendu `UITEST INTERFACE WEB — 0 erreur(s).`
+- Interface web : `BT_UITEST=1 BT_WEB_UI=1 BT_UISHOT=<dossier>` (`BancInterfaceWeb.cs`) ouvre chaque page du menu, puis les onglets, la page suivante et la recherche de Bons plans ; `BT_ART_NETWORK=1` charge les images ; attendu `UITEST INTERFACE WEB — 0 erreur(s).`
 - Vues Simple et Expert : `BT_UITEST=1 BT_VUES_UI=1 BT_UISHOT=<dossier>` ; `BT_VUE=simple` ouvre toute l'interface en Simple.
 
 ## Portée Windows (`src/PorteeWindows.cs`)
@@ -174,13 +174,16 @@ Avant d'écrire un nouvel outil de mesure ou de diagnostic, chercher dans `src/`
 ## Interface web (`interface/`)
 
 - Interface par défaut quand WebView2 est là ; sinon, ou si `bt-interface-web.txt` la coupe, l'interface classique. Les deux restent en état de marche.
-- Bibliothèque complète (`bibliotheque`), Bons plans, Assistant, Collection et « Courbes et mémoire automatique » (`releves`) sont les pages WinForms, posées dans la zone de la page web (`NativeZone.tsx`).
+- Bibliothèque complète (`bibliotheque`), Assistant, Collection et « Courbes et mémoire automatique » (`releves`) sont les pages WinForms, posées dans la zone de la page web (`NativeZone.tsx`).
 - Matériel en direct = « Mon PC » : `MonPc.cs` (pur : boîtes, fiches, conseils), `MonPcMachine.cs`, dessin `interface/src/lib/maquette.ts` (WebGL 2 sans bibliothèque ; les
   numéros de matière suivent `MonPc`). Démonstration du navigateur : `… -- maquette interface/src/data/pcDemo.json`. Ce que Windows ne voit pas est dit indicatif.
 - Optimiser, Santé & entretien, Mes jeux et Examens ont leur vue (`interface/src/views/`), leurs données dans `InterfaceWebPages.cs` (pur) et
   `InterfaceWebPagesMachine.cs` ; routines d'entretien et dates : `Entretien.cs` (pur), `EntretienMachine.cs`. Un état non lu vaut `null`, jamais « zéro ».
 - **La page demande, C# décide** : une commande ou une action absente de `InterfaceWeb.cs` est refusée. La page n'écrit rien, ne calcule aucun gain et
   n'invente aucune donnée ; les données d'exemple (`DemoProvider`) ne servent que dans un navigateur.
+- Nettoyage & disques, Bons plans et Actus : vues `StockageView`, `BonsPlansView`, `ActusView` ; contenu dans `InterfaceWebBoutique.cs` (pur) et
+  `InterfaceWebBoutiqueMachine.cs`. Les pages WinForms cachées restent le moteur (`PageBonsPlansWeb.cs`, `PageActusWeb.cs`) : même recherche, mêmes fichiers.
+  Qui vend une offre : `Marchands.cs` ; nature inconnue = « non vérifié ». Images par `/offre/…` et `/actu/…`, jamais d'adresse externe dans la page.
 - CSP stricte, sans réseau ni `eval` : tout est embarqué (`interface.targets` lance `npm run build`, il faut Node.js). Nouveau paquet npm : accord de Lucas.
 - Ouvrir une fenêtre depuis un message : par `Apres(…)`, WebView2 se bloque sinon. Traductions de la page : `interface/src/langues/en.json`.
 - Aspect : skill `ui-fpsdoctor-style`.
