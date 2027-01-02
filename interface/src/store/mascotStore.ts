@@ -81,6 +81,7 @@ function etatMaj(f: Faits): MascotState | null {
     case "checking":
       return "update-checking";
     case "downloading":
+    case "paused":
       return "update-downloading";
     case "verifying":
     case "installing":

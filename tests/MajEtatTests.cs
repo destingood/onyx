@@ -16,6 +16,10 @@ namespace BTOptimizer.Tests
             Debit();
             Erreurs();
             Instantane();
+            JournalDesEtapes();
+            VersionDAvant();
+            Reprise();
+            Medias();
             Signature();
             OutilDeSignature();
             Notes();
@@ -61,7 +65,7 @@ namespace BTOptimizer.Tests
         private static void Etapes()
         {
             Banc.Egal("noms des états, dans l'ordre du contrat",
-                "idle,checking,up-to-date,available,downloading,verifying,ready,deferred-in-game,installing,error",
+                "idle,checking,up-to-date,available,downloading,paused,verifying,ready,deferred-in-game,installing,error",
                 string.Join(",", Enum.GetValues<MajEtat.Etape>().Select(MajEtat.Nom)));
             Banc.Egal("prête et un jeu tourne : reportée", "deferred-in-game", MajEtat.Nom(MajEtat.Suit(MajEtat.Etape.Prete, true)));
             Banc.Egal("le jeu se ferme : de nouveau prête", "ready", MajEtat.Nom(MajEtat.Suit(MajEtat.Etape.Reportee, false)));
@@ -71,6 +75,8 @@ namespace BTOptimizer.Tests
                 MajEtat.Installable(MajEtat.Etape.Prete, true) || MajEtat.Installable(MajEtat.Etape.Reportee, true));
             Banc.Verifie("rien à installer avant le contrôle du fichier", false,
                 MajEtat.Installable(MajEtat.Etape.Controle, false) || MajEtat.Installable(MajEtat.Etape.Telechargement, false) || MajEtat.Installable(MajEtat.Etape.Disponible, false));
+            Banc.Verifie("un téléchargement en pause ne s'installe pas et ne dépend pas du jeu", true,
+                !MajEtat.Installable(MajEtat.Etape.Pause, false) && MajEtat.Suit(MajEtat.Etape.Pause, true) == MajEtat.Etape.Pause);
             Banc.Verifie("en fond : option cochée, hors partie", true, MajEtat.FondPermis(true, true, false));
             Banc.Verifie("en fond : pas pendant une partie si le report est coché", false, MajEtat.FondPermis(true, true, true));
             Banc.Verifie("en fond : rien sans l'option", false, MajEtat.FondPermis(false, false, false));
@@ -112,14 +118,75 @@ namespace BTOptimizer.Tests
             var i = new MajEtat.Instantane { Etape = MajEtat.Etape.Telechargement, Courante = "16.35", Derniere = "16.36", Fait = 64, Total = 100, ParSeconde = 12, Reste = 3, Beta = true };
             Dictionary<string, object> o = MajEtat.Objet(i);
             string[] attendus = { "state", "currentVersion", "latestVersion", "channel", "percent", "bytesPerSecond", "transferredBytes", "totalBytes", "etaSeconds",
-                "releaseDate", "releaseNotes", "mandatory", "lastCheckedAt", "errorCode", "message", "previousVersion", "signed", "options" };
+                "releaseDate", "releaseNotes", "mandatory", "lastCheckedAt", "errorCode", "message", "previousVersion", "signed",
+                "sha256", "fullBytes", "changedFiles", "diskFreeBytes", "rollbackVersion", "rollback", "waitingForUac", "firstRun", "pack", "log", "options" };
             Banc.Egal("champs du contrat", string.Join(",", attendus), string.Join(",", o.Keys));
             Banc.Egal("canal", "beta", (string)o["channel"]);
             Banc.Egal("pourcentage calculé par C#", "64", o["percent"].ToString());
+            Banc.Verifie("ce que le manifeste ne dit pas reste inconnu", true, new[] { "sha256", "fullBytes", "changedFiles", "diskFreeBytes", "rollbackVersion", "pack" }.All(c => o[c] == null));
             Banc.Verifie("une copie ne change pas avec l'original", true, Copie(i));
-            string[] gestes = { "verifier", "telecharger", "annuler", "installer", "ignorer", "notes-vues" };
+            string[] gestes = { "verifier", "telecharger", "annuler", "installer", "ignorer", "notes-vues", "pause", "revenir" };
             Banc.Verifie("gestes permis", true, gestes.All(MajEtat.GesteConnu) && !MajEtat.GesteConnu("lancer") && !MajEtat.GesteConnu(null));
             Banc.Verifie("options permises", true, new[] { "beta", "fond", "jeu", "auto" }.All(MajEtat.OptionConnue) && !MajEtat.OptionConnue("depot") && !MajEtat.OptionConnue(null));
+        }
+
+        /// <summary>Le journal montré est celui des étapes franchies, relu après un redémarrage.</summary>
+        private static void JournalDesEtapes()
+        {
+            var j = new List<MajEtat.Passage>();
+            var t = new DateTime(2027, 1, 2, 14, 5, 9, DateTimeKind.Utc);
+            MajEtat.Inscrit(j, MajEtat.Etape.Recherche, null, MajEtat.Code.Aucun, t);
+            Banc.Egal("une simple recherche n'encombre pas le journal", "0", j.Count.ToString());
+            MajEtat.Inscrit(j, MajEtat.Etape.Telechargement, "16.37", MajEtat.Code.Aucun, t);
+            MajEtat.Inscrit(j, MajEtat.Etape.Telechargement, "16.37", MajEtat.Code.Aucun, t.AddSeconds(1));
+            MajEtat.Inscrit(j, MajEtat.Etape.Erreur, "16.37", MajEtat.Code.Empreinte, t.AddSeconds(2));
+            Banc.Egal("une étape n'est écrite qu'une fois", "2", j.Count.ToString());
+            Banc.Egal("ligne écrite", "2027-01-02T14:05:11Z|error|16.37|empreinte", MajEtat.Ligne(j[1]));
+            Banc.Egal("ligne relue", MajEtat.Ligne(j[1]), MajEtat.Ligne(MajEtat.Passe(MajEtat.Ligne(j[1]))));
+            Banc.Verifie("ligne abîmée : ignorée", true, MajEtat.Passe("") == null && MajEtat.Passe("hier|error|1|x") == null && MajEtat.Passe("2027-01-02T14:05:11Z|inconnu||") == null);
+            for (int i = 0; i < 90; i++) MajEtat.Inscrit(j, i % 2 == 0 ? MajEtat.Etape.Pause : MajEtat.Etape.Telechargement, "16.37", MajEtat.Code.Aucun, t.AddMinutes(i + 1));
+            Banc.Egal("journal borné", "40", j.Count.ToString());
+        }
+
+        /// <summary>Retour à la version précédente : la plus récente des anciennes, jamais un brouillon ni une préversion.</summary>
+        private static void VersionDAvant()
+        {
+            Func<string, Version> v = s => s == null ? null : new Version(s);
+            Func<string, string[], string[], string> choix = (courante, versions, ecartees) =>
+            {
+                int k = MajLogique.ChoisitAvant(versions.Select(v).ToArray(), versions.Select(x => ecartees.Contains(x)).ToArray(), v(courante));
+                return k < 0 ? "aucune" : versions[k];
+            };
+            var rien = new string[0];
+            Banc.Egal("version précédente", "16.35", choix("16.36", new[] { "16.36", "16.34", "16.35" }, rien));
+            Banc.Egal("préversion ou brouillon écarté", "16.34", choix("16.36", new[] { "16.35", "16.34" }, new[] { "16.35" }));
+            Banc.Egal("aucune plus ancienne", "aucune", choix("16.36", new[] { "16.36", "16.40" }, rien));
+            Banc.Egal("release sans installateur écartée", "16.30", choix("16.36", new[] { null, "16.30" }, rien));
+            Banc.Egal("version installée inconnue : aucun retour proposé", "aucune", choix(null, new[] { "16.30" }, rien));
+        }
+
+        /// <summary>Un téléchargement ne reprend que sur un début du même fichier.</summary>
+        private static void Reprise()
+        {
+            string a = new string('a', 64), b = new string('b', 64);
+            Banc.Egal("reprise au dernier octet reçu", "500", MajLogique.Reprise(500, a, a, 1000).ToString());
+            Banc.Egal("début d'un autre fichier : on recommence", "0", MajLogique.Reprise(500, b, a, 1000).ToString());
+            Banc.Egal("début sans marque : on recommence", "0", MajLogique.Reprise(500, null, a, 1000).ToString());
+            Banc.Egal("plus long que le fichier attendu : on recommence", "0", MajLogique.Reprise(1500, a, a, 1000).ToString());
+            Banc.Egal("taille inconnue : on recommence", "0", MajLogique.Reprise(500, a, a, 0).ToString());
+        }
+
+        /// <summary>Médias d'un habillage publié : champs connus seulement, et jamais une adresse choisie par la page.</summary>
+        private static void Medias()
+        {
+            Banc.Egal("média demandé", "heroVideoUrl", InterfaceWeb.MediaDrop(InterfaceWeb.Origine + "drop/16.37/heroVideoUrl"));
+            Banc.Verifie("autre champ, autre site ou chemin détourné : refusé", true, InterfaceWeb.MediaDrop(InterfaceWeb.Origine + "drop/16.37/version") == null
+                && InterfaceWeb.MediaDrop("https://x.fr/drop/16.37/heroVideoUrl") == null && InterfaceWeb.MediaDrop(InterfaceWeb.Origine + "drop/..%2F/heroVideoUrl") == null
+                && InterfaceWeb.MediaDrop(null) == null);
+            string ts = File.ReadAllText(SiteTests.Chemin("interface/src/installer/releasePack/releasePackSchema.ts"));
+            Banc.Verifie("mêmes champs que le schéma de la page", true, InterfaceWeb.MediasDrop.All(c => ts.Contains(c + ":")));
+            Banc.Egal("type d'une vidéo", "video/webm", InterfaceWeb.TypeMedia("https://github.com/a/b.webm"));
+            Banc.Verifie("type inconnu : refusé", true, InterfaceWeb.TypeMedia("https://github.com/a/b.svg") == null && InterfaceWeb.TypeMedia("pas une adresse") == null);
         }
 
         private static bool Copie(MajEtat.Instantane i) { MajEtat.Instantane c = i.Copie(); i.Fait = 99; bool ok = c.Fait == 64; i.Fait = 64; return ok; }

@@ -71,6 +71,7 @@ namespace BTOptimizer.Tests
             Banc.Verifie("outil inventé refusé", false, InterfaceWeb.OutilConnu("format-c"));
             Banc.Verifie("interrupteur connu", true, InterfaceWeb.BasculeConnue("maj-auto"));
             Banc.Verifie("interrupteur de jeu connu", true, InterfaceWeb.BasculeConnue("jeu:viseur"));
+            Banc.Verifie("notification de nouvelle version connue", true, InterfaceWeb.BasculeConnue("maj:notif"));
             Banc.Verifie("un outil ne se bascule pas", false, InterfaceWeb.BasculeConnue("nettoyage"));
             Banc.Verifie("action connue", true, InterfaceWeb.ActionConnue("tout-retablir"));
             Banc.Verifie("objectif connu", true, InterfaceWeb.ActionConnue("objectif:souris"));
@@ -174,7 +175,7 @@ namespace BTOptimizer.Tests
             string m = CatalogueTests.Source("InterfaceWebMachine.cs");
             foreach (string a in InterfaceWeb.Actions)
                 Banc.Verifie("action « " + a + " » branchée", true, m.Contains("case \"" + a + "\":"));
-            foreach (string b in InterfaceWeb.BasculesJeu)
+            foreach (string b in InterfaceWeb.BasculesJeu.Concat(InterfaceWeb.BasculesMaj))
                 Banc.Verifie("interrupteur « " + b + " » branché", true, m.Contains("[\"" + b + "\"]"));
             Banc.Verifie("les réglages passent par le moteur commun", true, m.Contains("Engine.Run("));
             Banc.Verifie("l'interface n'écrit jamais le registre", false, m.Contains("Registry.") || m.Contains("Sys.Set"));

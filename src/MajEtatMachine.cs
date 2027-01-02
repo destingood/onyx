@@ -18,7 +18,9 @@ namespace BTOptimizer
         private static readonly MajEtat.Instantane I = Depart();
         private static Updater.Release _rel;
         private static string _fichier;
+        private static Updater.Release _avant;
         private static CancellationTokenSource _arret;
+        private static bool _pause;
         private static Timer _veille;
         private static readonly Stopwatch Montre = Stopwatch.StartNew();
         private static long _publie = -1000;
@@ -36,11 +38,16 @@ namespace BTOptimizer
         {
             Version v = Updater.CurrentVersion();
             var i = new MajEtat.Instantane { Courante = v == null ? "" : Texte(v), Signee = SignatureMaj.Exigee };
-            if (Environment.GetEnvironmentVariable("BT_UITEST") != "1") i.Precedente = WhatsNew.Precedente();
+            if (Environment.GetEnvironmentVariable("BT_UITEST") != "1") { i.Premier = WhatsNew.PremiereFois; i.Precedente = WhatsNew.Precedente(); }
+            i.Libre = Updater.PlaceLibre();
+            try { if (File.Exists(CheminJournal)) i.Journal.AddRange(File.ReadLines(CheminJournal).Select(MajEtat.Passe).Where(p => p != null)); }
+            catch (Exception ex) { JournalTechnique.Echec("Journal des mises à jour", ex); }
             string attente = UpdateFlag.EnAttente();
             if (attente != null) { i.Etape = MajEtat.Etape.Disponible; i.Derniere = attente; }   // trouvée lors d'un lancement précédent
             return i;
         }
+
+        private static string CheminJournal { get { return AppPaths.File("bt-maj-journal.txt"); } }
 
         private static string Texte(Version v) { return v.Major + "." + v.Minor.ToString("00"); }
 
@@ -62,6 +69,9 @@ namespace BTOptimizer
         private static void Annonce()
         {
             _publie = Montre.ElapsedMilliseconds;
+            List<string> lignes = null;
+            lock (Verrou) { if (!SansAttente && MajEtat.Inscrit(I.Journal, I.Etape, I.Derniere, I.Erreur, DateTime.UtcNow)) lignes = I.Journal.Select(MajEtat.Ligne).ToList(); }
+            if (lignes != null) { try { EcritureSure.Lignes(CheminJournal, lignes); } catch (Exception ex) { JournalTechnique.Echec("Journal des mises à jour", ex); } }
             Action<Dictionary<string, object>> p = Publie;
             if (p != null) p(Etat());
         }
@@ -92,7 +102,8 @@ namespace BTOptimizer
             MajEtat.Etape avant;
             lock (Verrou)
             {
-                if (Occupe(I.Etape)) return null;
+                // Un retour en arrière demandé par l'utilisateur ne se fait pas remplacer par la vérification périodique.
+                if (Occupe(I.Etape) || (I.EnRetour && !manuel)) return null;
                 avant = I.Etape;
                 Net(I);
                 I.Etape = MajEtat.Etape.Recherche;
@@ -119,21 +130,31 @@ namespace BTOptimizer
                 });
             }
             if (rel == null) { if (manuel) JournalTechnique.Echec("Mise à jour", texte); return null; }
-            Note(rel);
+            rel.Pack = Updater.LitPack(rel);
+            if (_avant == null) _avant = rel.Avant ?? Updater.ChercheAvant();
+            Note(rel, avant);
             return rel;
         }
 
-        private static void Note(Updater.Release rel)
+        /// <summary>Ce que la page montre de la version traitée.</summary>
+        private static void Decrit(MajEtat.Instantane i, Updater.Release rel)
+        {
+            i.Derniere = Texte(rel.Ver); i.Total = rel.Size; i.Sha256 = rel.Sha256; i.Complet = rel.Complet; i.Fichiers = rel.Fichiers; i.Pack = rel.Pack;
+            i.Libre = Updater.PlaceLibre();
+        }
+
+        private static void Note(Updater.Release rel, MajEtat.Etape avant)
         {
             bool enJeu = EnJeu();
             Change(i =>
             {
-                i.Derniere = Texte(rel.Ver);
+                bool retour = i.EnRetour;
+                Decrit(i, rel); i.EnRetour = false; i.Avant = _avant == null ? null : Texte(_avant.Ver);
                 i.Date = rel.Date; i.Notes = NotesVersion.Points(rel.Notes, Langue.Traduite ? Langue.T : null); i.Obligatoire = rel.Obligatoire;
                 if (!Updater.IsNewer(Updater.CurrentVersion(), rel.Ver)) { _rel = null; _fichier = null; i.Etape = MajEtat.Etape.AJour; return; }
-                bool meme = _rel != null && MajLogique.MemeVersion(_rel.Tag, rel.Tag) && _rel.Sha256 == rel.Sha256;
+                bool meme = !retour && _rel != null && MajLogique.MemeVersion(_rel.Tag, rel.Tag) && _rel.Sha256 == rel.Sha256;
                 _rel = rel;
-                i.Total = rel.Size;
+                if (meme && avant == MajEtat.Etape.Pause) { i.Etape = avant; return; }
                 if (meme && _fichier != null && File.Exists(_fichier)) { i.Fait = rel.Size; i.Etape = MajEtat.Suit(MajEtat.Etape.Prete, enJeu); return; }
                 _fichier = null; i.Fait = 0;
                 i.Etape = MajEtat.Etape.Disponible;
@@ -141,7 +162,14 @@ namespace BTOptimizer
         }
 
         /// <summary>Version ignorée : plus rien à montrer jusqu'à la suivante.</summary>
-        public static void Oublie() { Change(i => { if (Occupe(i.Etape)) return; _rel = null; _fichier = null; Net(i); i.Derniere = null; i.Notes = null; i.Etape = MajEtat.Etape.Repos; }); }
+        public static void Oublie() { Change(i => { if (!Occupe(i.Etape)) Efface(i); }); }
+
+        private static void Efface(MajEtat.Instantane i)
+        {
+            _rel = null; _fichier = null; Net(i);
+            i.Derniere = null; i.Notes = null; i.Date = null; i.Pack = null; i.Sha256 = null; i.Complet = null; i.Fichiers = null; i.EnRetour = false; i.Fait = 0; i.Total = 0;
+            i.Etape = MajEtat.Etape.Repos;
+        }
 
         // ------------------------------------------------------------------ télécharger
         /// <summary>Télécharge et contrôle (bloquant). Chemin du fichier, ou null avec la raison (vide si annulé ou déjà occupé).</summary>
@@ -151,11 +179,13 @@ namespace BTOptimizer
             CancellationTokenSource arret;
             lock (Verrou)
             {
-                if (rel == null || Occupe(I.Etape)) return null;
+                // L'arrière-plan ne relance pas ce que l'utilisateur a mis en pause, et ne remplace pas un retour en arrière.
+                if (rel == null || Occupe(I.Etape) || (fond && (I.Etape == MajEtat.Etape.Pause || I.EnRetour))) return null;
                 arret = _arret = new CancellationTokenSource();
-                _rel = rel;
-                Net(I);
-                I.Derniere = Texte(rel.Ver); I.Fait = 0; I.Total = rel.Size;
+                _rel = rel; _pause = false;
+                Net(I); Decrit(I, rel);
+                I.EnRetour = !Updater.IsNewer(Updater.CurrentVersion(), rel.Ver);
+                I.Fait = Updater.DejaRecu(rel);
                 I.Etape = MajEtat.Etape.Telechargement;
             }
             Annonce();
@@ -194,15 +224,20 @@ namespace BTOptimizer
                 _arret = null;
                 i.ParSeconde = 0; i.Reste = null;
                 if (f != null) { _fichier = f; i.Fait = i.Total; i.Etape = MajEtat.Suit(MajEtat.Etape.Prete, enJeu); return; }
+                if (_pause) { i.Fait = Updater.DejaRecu(rel); i.Etape = MajEtat.Etape.Pause; return; }
                 i.Fait = 0;
-                if (fond || arret.IsCancellationRequested) i.Etape = MajEtat.Etape.Disponible;   // en fond, l'échec reste discret : on réessaiera
+                if (arret.IsCancellationRequested && !fond) { Updater.EffaceDebut(rel); Abandonne(i); }
+                else if (fond) i.Etape = MajEtat.Etape.Disponible;   // en fond, l'échec reste discret : on réessaiera
                 else Echoue(i, code, raison);
             });
             if (f != null) Veille();
             return f;
         }
 
-        /// <summary>Bouton « Mettre à jour » : cherche d'abord si la version vient d'un lancement précédent.</summary>
+        /// <summary>Téléchargement annulé : la nouveauté reste proposée, mais une ancienne version ne l'est jamais.</summary>
+        private static void Abandonne(MajEtat.Instantane i) { if (i.EnRetour) Efface(i); else i.Etape = MajEtat.Etape.Disponible; }
+
+        /// <summary>Bouton « Mettre à jour » ou « Reprendre » : cherche d'abord si la version vient d'un lancement précédent.</summary>
         public static void Telecharge()
         {
             Updater.Release rel;
@@ -222,7 +257,39 @@ namespace BTOptimizer
             TelechargeVersion(rel, true, out e);
         }
 
-        public static void Annule() { lock (Verrou) { if (_arret != null) _arret.Cancel(); } }
+        /// <summary>Abandonne le téléchargement en cours ou en pause, et efface ce qui était reçu.</summary>
+        public static void Annule()
+        {
+            bool pause;
+            lock (Verrou) { _pause = false; if (_arret != null) _arret.Cancel(); pause = I.Etape == MajEtat.Etape.Pause; }
+            if (!pause) return;
+            Updater.EffaceDebut(_rel);
+            Change(i => { i.Fait = 0; Abandonne(i); });
+        }
+
+        /// <summary>Arrête de recevoir, garde ce qui est reçu : « Reprendre » repart du même octet.</summary>
+        public static void Pause() { lock (Verrou) { if (I.Etape == MajEtat.Etape.Telechargement && _arret != null) { _pause = true; _arret.Cancel(); } } }
+
+        // ------------------------------------------------------------------ revenir en arrière
+        /// <summary>Télécharge et contrôle la version publiée juste avant celle-ci ; elle s'installe ensuite comme une mise à jour.</summary>
+        public static void Revenir()
+        {
+            if (_avant == null) _avant = Updater.ChercheAvant();
+            if (_avant == null) { Change(i => { if (!Occupe(i.Etape)) Echoue(i, MajEtat.Code.Absente, "La version précédente n'est pas publiée, ou le serveur ne répond pas. Ta version actuelle est intacte."); }); return; }
+            string e;
+            TelechargeVersion(_avant, false, out e);
+        }
+
+        public static bool EnRetour { get { lock (Verrou) return I.EnRetour; } }
+
+        /// <summary>Image ou vidéo de l'habillage publié ; null s'il n'y en a pas.</summary>
+        public static byte[] Media(string champ, out string type)
+        {
+            string pack;
+            lock (Verrou) pack = I.Pack;
+            type = null;
+            return pack == null ? null : Updater.LitMedia(pack, champ, out type);
+        }
 
         // ------------------------------------------------------------------ installer
         /// <summary>Toutes les 15 secondes tant qu'une version attend : la partie a-t-elle commencé ou fini ?</summary>
@@ -261,10 +328,13 @@ namespace BTOptimizer
             return f;
         }
 
+        /// <summary>Windows va demander l'accord de l'utilisateur (ONYX n'est pas administrateur) : la page le dit.</summary>
+        public static void AttendAccord(bool oui) { Change(i => i.AttendUac = oui); }
+
         public static void InstallationRefusee(string raison)
         {
             JournalTechnique.Echec("Mise à jour", raison);
-            Change(i => { _fichier = null; i.Fait = 0; Echoue(i, MajEtat.Code.Installation, null); });
+            Change(i => { i.AttendUac = false; _fichier = null; i.Fait = 0; Echoue(i, MajEtat.Code.Installation, null); });
         }
 
         // ------------------------------------------------------------------ nouveautés

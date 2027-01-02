@@ -62,7 +62,24 @@ namespace BTOptimizer
             string offre = InterfaceWeb.ImageDe(e.Request.Uri, "offre"), actu = offre == null ? InterfaceWeb.ImageDe(e.Request.Uri, "actu") : null;
             if (offre != null) SertDessin(e, e.GetDeferral(), pret => PageOffres().ImageWeb(offre, pret));
             else if (actu != null) SertDessin(e, e.GetDeferral(), pret => PageTitres().ImageWeb(actu, pret));
-            return offre != null || actu != null;
+            string media = offre == null && actu == null ? InterfaceWeb.MediaDrop(e.Request.Uri) : null;
+            if (media != null) SertMediaDrop(e, e.GetDeferral(), media);
+            return offre != null || actu != null || media != null;
+        }
+
+        /// <summary>Image ou vidéo de l'habillage publié. 404 au moindre doute : la page dessine alors son propre décor.</summary>
+        private async void SertMediaDrop(CoreWebView2WebResourceRequestedEventArgs e, CoreWebView2Deferral attente, string champ)
+        {
+            try
+            {
+                string type = null;
+                byte[] b = await Task.Run(() => MajEtatMachine.Media(champ, out type));
+                if (_webEnv == null) return;
+                e.Response = b == null ? _webEnv.CreateWebResourceResponse(null, 404, "Not Found", "")
+                    : _webEnv.CreateWebResourceResponse(new MemoryStream(b), 200, "OK", "Content-Type: " + type + "\r\nX-Content-Type-Options: nosniff\r\nCache-Control: max-age=600");
+            }
+            catch (Exception ex) { JournalTechnique.Echec("Habillage de version", ex); }
+            finally { attente.Complete(); }
         }
 
         /// <summary>

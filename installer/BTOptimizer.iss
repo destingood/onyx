@@ -80,7 +80,12 @@ OutputBaseFilename=ONYX-Setup-{#AppVersion}
 SetupIconFile=..\src\app.ico
 Compression=lzma2/max
 SolidCompression=yes
+; Thème sombre natif à partir d'Inno Setup 6.6 ; avant, seul l'écran de copie est sombre (Habillage.iss).
+#if Ver >= 0x06060000
+WizardStyle=modern dark
+#else
 WizardStyle=modern
+#endif
 PrivilegesRequired=admin
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -197,6 +202,7 @@ Type: dirifempty; Name: "{app}\tools"
 Type: dirifempty; Name: "{app}"
 
 #include "Desinstallation.iss"
+#include "Habillage.iss"
 
 [Code]
 // La vérification du runtime .NET ne sert QUE pour une publication dépendante du runtime.

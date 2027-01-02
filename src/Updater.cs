@@ -105,6 +105,13 @@ namespace BTOptimizer
             public string Date;
             /// <summary>Signature de l'installateur (base64) ou adresse du fichier « .sig » joint ; null si rien n'est publié.</summary>
             public string Signature, UrlSignature;
+            /// <summary>Taille de l'installateur complet et nombre de fichiers remplacés, si le manifeste les donne.</summary>
+            public long? Complet;
+            public int? Fichiers;
+            /// <summary>release-pack.json (habillage de la version), ou son adresse.</summary>
+            public string Pack, UrlPack;
+            /// <summary>Version précédente annoncée par le manifeste, pour revenir en arrière.</summary>
+            public Release Avant;
         }
 
         /// <summary>« v15.58 », « 15.58.0.0 », « ONYX 15.58 » → Version. null si illisible. PUR.</summary>
@@ -182,6 +189,12 @@ namespace BTOptimizer
                     JsonElement sg, dt;
                     if (r.TryGetProperty("signature", out sg) && sg.ValueKind == JsonValueKind.String) rel.Signature = sg.GetString();
                     if (r.TryGetProperty("date", out dt) && dt.ValueKind == JsonValueKind.String) rel.Date = dt.GetString();
+                    JsonElement fb, nf, pk, av;
+                    long complet; int fichiers;
+                    if (r.TryGetProperty("fullBytes", out fb) && fb.ValueKind == JsonValueKind.Number && fb.TryGetInt64(out complet) && complet > 0) rel.Complet = complet;
+                    if (r.TryGetProperty("files", out nf) && nf.ValueKind == JsonValueKind.Number && nf.TryGetInt32(out fichiers) && fichiers > 0) rel.Fichiers = fichiers;
+                    if (r.TryGetProperty("pack", out pk) && pk.ValueKind == JsonValueKind.Object && pk.GetRawText().Length <= TaillePack) rel.Pack = pk.GetRawText();
+                    if (r.TryGetProperty("previous", out av) && av.ValueKind == JsonValueKind.Object) rel.Avant = ParseManifest(av.GetRawText());
                     JsonElement ob;
                     rel.Obligatoire = (r.TryGetProperty("mandatory", out ob) && ob.ValueKind == JsonValueKind.True)
                                    || MajLogique.EstObligatoire(rel.Notes);
@@ -221,6 +234,7 @@ namespace BTOptimizer
                             if (!a.TryGetProperty("browser_download_url", out url) || url.ValueKind != JsonValueKind.String) continue;
                             string name = nm.GetString();
                             if (name.EndsWith(".sig", StringComparison.OrdinalIgnoreCase)) signatures[name.Substring(0, name.Length - 4)] = url.GetString();
+                            if (name == "release-pack.json") rel.UrlPack = url.GetString();
                             // L'installateur complet passe devant tout autre programme de la release :
                             // l'installateur léger, lui, ne fait que télécharger le complet.
                             int rg = MajLogique.RangInstallateur(name);
@@ -310,6 +324,88 @@ namespace BTOptimizer
                 }
             }
             catch { return null; }
+        }
+
+        /// <summary>Dans la liste des releases GitHub, la version à laquelle revenir : la plus récente des anciennes, avec installateur et empreinte. PUR.</summary>
+        public static Release ParseReleaseAvant(string json, Version courante)
+        {
+            try
+            {
+                using (var d = JsonDocument.Parse(json))
+                {
+                    var rels = new List<Release>();
+                    var ecartees = new List<bool>();
+                    foreach (JsonElement e in d.RootElement.EnumerateArray())
+                    {
+                        JsonElement p, b;
+                        rels.Add(ParseRelease(e.GetRawText()));
+                        ecartees.Add((e.TryGetProperty("prerelease", out p) && p.ValueKind == JsonValueKind.True) || (e.TryGetProperty("draft", out b) && b.ValueKind == JsonValueKind.True));
+                    }
+                    int k = MajLogique.ChoisitAvant(rels.ConvertAll(r => r != null && r.AssetUrl != null && r.Sha256 != null ? r.Ver : null).ToArray(), ecartees.ToArray(), courante);
+                    return k < 0 ? null : rels[k];
+                }
+            }
+            catch { return null; }   // liste illisible : aucun retour proposé
+        }
+
+        /// <summary>Version publiée juste avant celle-ci, ou null. Une panne ne se montre pas : le bouton « Revenir » manque, c'est tout.</summary>
+        public static Release ChercheAvant()
+        {
+            if (!string.IsNullOrEmpty(ManifestUrl)) return null;   // le manifeste la donne lui-même (« previous »)
+            foreach (string repo in RepoOverride != null ? new[] { RepoOverride } : DefaultRepos)
+            {
+                byte[] b = Lit("https://api.github.com/repos/" + repo + "/releases?per_page=20", 4 * 1048576);
+                Release r = b == null ? null : ParseReleaseAvant(System.Text.Encoding.UTF8.GetString(b), CurrentVersion());
+                if (r != null) return r;
+            }
+            return null;
+        }
+
+        // ------------------------------------------------------------------ habillage de la version (release-pack.json)
+        internal const int TaillePack = 8192;
+        private const int TailleImage = 614400, TailleVideo = 819200;   // mêmes plafonds que validate-release-pack.mjs
+
+        /// <summary>Petit fichier lu en mémoire ; null s'il manque, s'il est trop long ou si l'adresse n'est pas de confiance.</summary>
+        private static byte[] Lit(string url, int max)
+        {
+            if (!IsTrustedUrl(url, ManifestUrl)) return null;
+            try
+            {
+                using (var h = Http())
+                {
+                    h.MaxResponseContentBufferSize = max;   // au-delà, HttpClient refuse : rien n'est gardé
+                    using (var resp = h.GetAsync(url).Result)
+                    {
+                        byte[] b = resp.IsSuccessStatusCode ? resp.Content.ReadAsByteArrayAsync().Result : null;
+                        return b == null || b.Length == 0 || b.Length > max ? null : b;
+                    }
+                }
+            }
+            catch { return null; }   // l'habillage est un décor : sans lui, la page a le sien
+        }
+
+        /// <summary>Contenu de release-pack.json, tel que publié. La page le contrôle avant de s'en servir.</summary>
+        public static string LitPack(Release rel)
+        {
+            if (rel == null || rel.Pack != null) return rel == null ? null : rel.Pack;
+            byte[] b = string.IsNullOrEmpty(rel.UrlPack) ? null : Lit(rel.UrlPack, TaillePack);
+            return b == null ? null : System.Text.Encoding.UTF8.GetString(b).TrimStart('\uFEFF');
+        }
+
+        /// <summary>Image ou vidéo citée par l'habillage ; null si le champ manque ou si le fichier n'est pas permis.</summary>
+        public static byte[] LitMedia(string pack, string champ, out string type)
+        {
+            type = null;
+            try
+            {
+                using (var d = JsonDocument.Parse(pack))
+                {
+                    string url = d.RootElement.GetProperty("media").GetProperty(champ).GetString();
+                    type = InterfaceWeb.TypeMedia(url);
+                    return type == null ? null : Lit(url, type == "video/webm" ? TailleVideo : TailleImage);
+                }
+            }
+            catch { return null; }   // pas de média : la page dessine son propre décor
         }
 
         /// <summary>Harnais : remplace le réseau. Jamais renseigné dans l'application livrée.</summary>
@@ -507,7 +603,40 @@ namespace BTOptimizer
                                       System.Threading.CancellationToken annulation, out string erreur)
         {
             MajEtat.Code code;
-            return Download(rel, progression, annulation, null, out erreur, out code);
+            string f = Download(rel, progression, annulation, null, out erreur, out code);
+            if (f == null && code == MajEtat.Code.Annule) EffaceDebut(rel);   // ici, personne ne reprendra
+            return f;
+        }
+
+        private static string Destination(Release rel)
+        {
+            string nom = Path.GetFileName(rel.AssetName ?? "");
+            return Path.Combine(Path.GetTempPath(), MajLogique.DossierMaj, string.IsNullOrEmpty(nom) ? "ONYX-Setup.exe" : nom);
+        }
+
+        /// <summary>Octets déjà reçus de CE fichier (pause, connexion coupée) ; 0 s'il faut tout reprendre.</summary>
+        public static long DejaRecu(Release rel)
+        {
+            try
+            {
+                string part = Destination(rel) + ".part", marque = part + ".sha256";
+                return File.Exists(part) && File.Exists(marque) ? MajLogique.Reprise(new FileInfo(part).Length, File.ReadAllText(marque).Trim(), rel.Sha256, rel.Size) : 0;
+            }
+            catch { return 0; }   // illisible : on retélécharge tout
+        }
+
+        public static void EffaceDebut(Release rel)
+        {
+            if (rel == null) return;
+            SupprimeSansErreur(Destination(rel) + ".part");
+            SupprimeSansErreur(Destination(rel) + ".part.sha256");
+        }
+
+        /// <summary>Place libre là où la mise à jour est téléchargée ; null si elle est illisible.</summary>
+        public static long? PlaceLibre()
+        {
+            try { return new DriveInfo(Path.GetPathRoot(Path.GetFullPath(Path.GetTempPath()))).AvailableFreeSpace; }
+            catch { return null; }   // inconnue : rien d'affiché
         }
 
         /// <summary>Idem ; « controle » est appelée quand le fichier est reçu et que son contrôle commence, « code » dit la cause d'un échec.</summary>
@@ -529,11 +658,8 @@ namespace BTOptimizer
             string part = null;
             try
             {
-                string dossier = Path.Combine(Path.GetTempPath(), MajLogique.DossierMaj);
-                Directory.CreateDirectory(dossier);
-                string nom = Path.GetFileName(rel.AssetName ?? "");
-                if (string.IsNullOrEmpty(nom)) nom = "ONYX-Setup.exe";
-                string dest = Path.Combine(dossier, nom);
+                string dest = Destination(rel);
+                Directory.CreateDirectory(Path.GetDirectoryName(dest));
                 // Déjà téléchargé et intact (mise à jour reportée, ou préparée par l'installation
                 // automatique) : on ne retélécharge pas.
                 if (File.Exists(dest))
@@ -548,8 +674,7 @@ namespace BTOptimizer
                 }
                 // La place est contrôlée AVANT : un disque plein en cours de route laisse un fichier
                 // tronqué, ou pire une installation à moitié posée.
-                long libre = -1;
-                try { libre = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(dossier))).AvailableFreeSpace; } catch { }
+                long libre = PlaceLibre() ?? -1;
                 if (!MajLogique.EspaceSuffisant(libre, rel.Size))
                 {
                     code = MajEtat.Code.Espace;
@@ -557,12 +682,20 @@ namespace BTOptimizer
                     return null;
                 }
                 part = dest + ".part";
-                long total = rel.Size;
+                long total = rel.Size, debut = DejaRecu(rel);
+                if (debut == 0) File.WriteAllText(part + ".sha256", rel.Sha256);   // dit de quel fichier ce début est le début
                 using (var h = Http())
+                using (var demande = new HttpRequestMessage(HttpMethod.Get, rel.AssetUrl))
                 {
                     h.Timeout = System.Threading.Timeout.InfiniteTimeSpan;   // 58 Mo sur une connexion lente : pas de coupure à 20 s
-                    using (var resp = h.GetAsync(rel.AssetUrl, HttpCompletionOption.ResponseHeadersRead, annulation).Result)
+                    if (debut > 0) demande.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(debut, null);
+                    using (var resp = h.SendAsync(demande, HttpCompletionOption.ResponseHeadersRead, annulation).Result)
                     {
+                        // Le serveur ne sait pas reprendre, ou répond un autre morceau : on repart du premier octet.
+                        var plage = resp.Content.Headers.ContentRange;
+                        bool suite = debut > 0 && resp.StatusCode == System.Net.HttpStatusCode.PartialContent && plage != null && plage.From == debut;
+                        if (debut > 0 && !suite && resp.StatusCode != System.Net.HttpStatusCode.OK && (int)resp.StatusCode < 500) EffaceDebut(rel);
+                        if (!suite && resp.StatusCode == System.Net.HttpStatusCode.PartialContent) { code = MajEtat.Code.Incomplet; erreur = MajEtat.Message(code); return null; }
                         if (!resp.IsSuccessStatusCode)
                         {
                             code = MajEtat.CodeHttp((int)resp.StatusCode);
@@ -571,10 +704,10 @@ namespace BTOptimizer
                         }
                         if (total <= 0 && resp.Content.Headers.ContentLength.HasValue) total = resp.Content.Headers.ContentLength.Value;
                         using (var src = resp.Content.ReadAsStreamAsync(annulation).Result)
-                        using (var dst = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None))
+                        using (var dst = new FileStream(part, suite ? FileMode.Append : FileMode.Create, FileAccess.Write, FileShare.None))
                         {
                             byte[] buf = new byte[131072];
-                            long fait = 0; int n;
+                            long fait = suite ? debut : 0; int n;
                             var montre = System.Diagnostics.Stopwatch.StartNew();
                             while ((n = src.ReadAsync(buf, 0, buf.Length, annulation).Result) > 0)
                             {
@@ -596,7 +729,7 @@ namespace BTOptimizer
                 {
                     code = MajEtat.Code.Incomplet;
                     erreur = MajEtat.Message(code);
-                    SupprimeSansErreur(part);
+                    EffaceDebut(rel);
                     return null;
                 }
                 if (!MajLogique.EmpreinteOk(part, rel.Sha256))
@@ -604,19 +737,21 @@ namespace BTOptimizer
                     code = MajEtat.Code.Empreinte;
                     erreur = "Le fichier reçu ne correspond pas à celui qui a été publié (empreinte SHA256 différente) : "
                            + "il a été supprimé, rien n'a été installé.";
-                    SupprimeSansErreur(part);
+                    EffaceDebut(rel);
                     return null;
                 }
                 SupprimeSansErreur(dest);
                 File.Move(part, dest);
+                SupprimeSansErreur(part + ".sha256");
                 erreur = "";
                 return dest;
             }
             catch (Exception ex)
             {
-                SupprimeSansErreur(part);
                 bool annule = annulation.IsCancellationRequested;
                 code = annule ? MajEtat.Code.Annule : CodeDe(ex);
+                // Pause ou connexion coupée : les octets reçus servent à la reprise, et l'empreinte du fichier entier tranchera.
+                if (part != null && !annule && code != MajEtat.Code.Reseau) EffaceDebut(rel);
                 erreur = annule ? "" : code != MajEtat.Code.Reseau ? MajEtat.Message(code) : "Le téléchargement a échoué (" + (ex.InnerException ?? ex).GetType().Name
                                       + ") : vérifie ta connexion. Rien n'a été installé.";
                 return null;

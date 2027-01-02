@@ -62,6 +62,9 @@ namespace BTOptimizer
         /// <summary>Les dernières versions du journal embarqué, rangées (voir NotesVersion).</summary>
         public static System.Collections.Generic.List<NotesVersion.Edition> Editions(int max) { return NotesVersion.Lit(ReadChangelog(), max, Langue.Traduite ? Langue.T : null); }
 
+        /// <summary>Tout premier lancement sur ce PC ; à lire avant Precedente, qui note la version.</summary>
+        public static bool PremiereFois { get { return !File.Exists(StampPath); } }
+
         /// <summary>Version d'avant la mise à jour, tant que ses nouveautés n'ont pas été vues ; sinon null (première
         /// installation, déjà vu). L'interface web montre les nouveautés elle-même, puis appelle MarqueVue.</summary>
         public static string Precedente()

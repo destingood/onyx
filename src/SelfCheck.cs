@@ -14,18 +14,21 @@ namespace BTOptimizer
     {
         public sealed class Line { public bool Ok; public string What; public string Detail; }
 
+        public static bool Administrateur()
+        {
+            try
+            {
+                using (var id = System.Security.Principal.WindowsIdentity.GetCurrent())
+                    return new System.Security.Principal.WindowsPrincipal(id).IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
+            }
+            catch { return false; }   // droits illisibles : on suppose qu'ils manquent
+        }
+
         public static List<Line> Run()
         {
             var l = new List<Line>();
 
-            bool admin = false;
-            try
-            {
-                using (var id = System.Security.Principal.WindowsIdentity.GetCurrent())
-                    admin = new System.Security.Principal.WindowsPrincipal(id)
-                        .IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
-            }
-            catch { }
+            bool admin = Administrateur();
             l.Add(new Line { Ok = admin, What = "Droits administrateur",
                 Detail = admin ? "accordés — toutes les optimisations sont applicables"
                                : "MANQUANTS : relance ONYX en tant qu'administrateur, sinon la moitié des corrections échouera" });

@@ -32,7 +32,9 @@ namespace BTOptimizer
         {
             switch (nom)
             {
-                case "annuler": MajEtatMachine.Annule(); break;
+                case "annuler": EnFondMaj(MajEtatMachine.Annule); break;
+                case "pause": MajEtatMachine.Pause(); break;
+                case "revenir": EnFondMaj(MajEtatMachine.Revenir); break;
                 case "notes-vues": MajEtatMachine.NotesVues(); break;
                 case "verifier": EnFondMaj(() => VerifieMiseAJour(true, true)); break;
                 case "telecharger": EnFondMaj(MajEtatMachine.Telecharge); break;
@@ -53,9 +55,16 @@ namespace BTOptimizer
             Updater.Release rel;
             string fichier = MajEtatMachine.PourInstaller(out rel);
             if (fichier == null) return;   // un jeu tourne : la photo envoyée le dit
+            // L'installateur demande l'administrateur. ONYX l'est déjà, sauf lancé par « dotnet » : Windows pose alors la question.
+            if (!SelfCheck.Administrateur()) MajEtatMachine.AttendAccord(true);
+            // Retour en arrière : la version quittée ne doit pas être reproposée, ni réinstallée toute seule.
+            Version quittee = MajEtatMachine.EnRetour ? Updater.CurrentVersion() : null;
+            if (quittee != null) { UpdateFlag.Ignore(quittee.Major + "." + quittee.Minor.ToString("00")); MajAuto.Oublie(); }
             string refus = null;
             Invoke((Action)(() => refus = LanceInstallation(fichier, rel)));
-            if (refus != null) MajEtatMachine.InstallationRefusee(refus);
+            if (refus == null) return;
+            if (quittee != null) UpdateFlag.OublieIgnoree();
+            MajEtatMachine.InstallationRefusee(refus);
         }
 
         private void OptionMaj(string nom, bool oui)

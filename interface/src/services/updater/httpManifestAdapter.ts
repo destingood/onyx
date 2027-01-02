@@ -11,6 +11,10 @@ const manifeste = z.object({
   date: z.string().nullish(),
   mandatory: z.boolean().optional(),
   notes: releaseSchema.shape.notes.optional(),
+  fullBytes: z.number().int().positive().nullish(),
+  files: z.number().int().min(0).nullish(),
+  /** Habillage de la version ; contrôlé à part, il ne bloque jamais la mise à jour. */
+  pack: z.unknown().optional(),
 });
 type Manifeste = z.infer<typeof manifeste>;
 
@@ -69,6 +73,9 @@ export class HttpManifestAdapter implements UpdateAdapter {
   private cible: Manifeste | null = null;
   private fichier: Blob | null = null;
   private arret: AbortController | null = null;
+  /** Octets déjà reçus d'une version : la pause les garde, la reprise demande la suite. */
+  private recus: { sha256: string; fait: number; morceaux: Uint8Array<ArrayBuffer>[] } | null = null;
+  private enPause = false;
   private readonly ecoute = new Set<(s: UpdateSnapshot) => void>();
 
   constructor(private readonly o: HttpManifestOptions) {
@@ -89,7 +96,8 @@ export class HttpManifestAdapter implements UpdateAdapter {
   private echoue(e: unknown) {
     const code: UpdateErrorCode = e instanceof UpdateError ? e.code : "reseau";
     // Annulée par le joueur : ce n'est pas une panne, la version reste proposée.
-    if (code === "annule") this.change({ state: "available", percent: 0, transferredBytes: 0, bytesPerSecond: 0, etaSeconds: null, errorCode: null, message: null });
+    if (code === "annule" && this.enPause) this.change({ state: "paused", bytesPerSecond: 0, etaSeconds: null, errorCode: null, message: null });
+    else if (code === "annule") this.change({ state: "available", percent: 0, transferredBytes: 0, bytesPerSecond: 0, etaSeconds: null, errorCode: null, message: null });
     else this.change({ state: "error", errorCode: code, message: e instanceof UpdateError ? e.message : messageDe(code), bytesPerSecond: 0, etaSeconds: null });
   }
 
@@ -108,8 +116,8 @@ export class HttpManifestAdapter implements UpdateAdapter {
     }
   }
 
-  private async demande(url: string, signal?: AbortSignal): Promise<Response> {
-    const r = await (this.o.fetch ?? fetch)(url, { signal, cache: "no-store", credentials: "omit", redirect: "follow" });
+  private async demande(url: string, signal?: AbortSignal, headers?: HeadersInit): Promise<Response> {
+    const r = await (this.o.fetch ?? fetch)(url, { signal, headers, cache: "no-store", credentials: "omit", redirect: "follow" });
     if (r.url) sure(r.url); // une redirection vers http est refusée
     if (r.status === 404) throw new UpdateError("absente");
     if (r.status === 407) throw new UpdateError("proxy");
@@ -119,7 +127,7 @@ export class HttpManifestAdapter implements UpdateAdapter {
   }
 
   async check() {
-    if (["checking", "downloading", "verifying", "installing"].includes(this.etat.state)) return;
+    if (["checking", "downloading", "paused", "verifying", "installing"].includes(this.etat.state)) return;
     this.change({ state: "checking", errorCode: null, message: null });
     try {
       const adresse = sure((this.etat.channel === "beta" && this.o.betaManifestUrl) || this.o.manifestUrl);
@@ -132,7 +140,7 @@ export class HttpManifestAdapter implements UpdateAdapter {
       if (this.fichier && this.cible?.sha256 === m.sha256) return this.change({ state: "ready", ...vu });
       this.cible = m;
       this.fichier = null;
-      this.change({ state: "available", ...vu, totalBytes: m.size, releaseDate: m.date ?? null, releaseNotes: m.notes ?? null, mandatory: m.mandatory ?? false });
+      this.change({ state: "available", ...vu, totalBytes: m.size, releaseDate: m.date ?? null, releaseNotes: m.notes ?? null, mandatory: m.mandatory ?? false, sha256: m.sha256, fullBytes: m.fullBytes ?? null, changedFiles: m.files ?? null, pack: m.pack ? JSON.stringify(m.pack).slice(0, 8192) : null });
     } catch (e) {
       this.echoue(e);
     }
@@ -140,13 +148,18 @@ export class HttpManifestAdapter implements UpdateAdapter {
 
   async download() {
     const m = this.cible;
-    if (!m || !["available", "error"].includes(this.etat.state)) return;
+    if (!m || !["available", "paused", "error"].includes(this.etat.state)) return;
     this.arret = new AbortController();
-    this.change({ state: "downloading", percent: 0, transferredBytes: 0, totalBytes: m.size, bytesPerSecond: 0, etaSeconds: null, errorCode: null, message: null });
+    this.enPause = false;
+    if (this.recus?.sha256 !== m.sha256) this.recus = { sha256: m.sha256, fait: 0, morceaux: [] };
+    const fait = this.recus.fait;
+    this.change({ state: "downloading", percent: Math.floor((100 * fait) / m.size), transferredBytes: fait, totalBytes: m.size, bytesPerSecond: 0, etaSeconds: null, errorCode: null, message: null });
     try {
       const libre = this.o.freeBytes ? await this.o.freeBytes() : await navigator.storage?.estimate?.().then((e) => (e.quota ?? 0) - (e.usage ?? 0));
+      this.change({ diskFreeBytes: libre ?? null });
       if (libre != null && libre < 2 * m.size) throw new UpdateError("espace");
       const recu = await this.insiste(() => this.recoit(m));
+      this.recus = null; // juste ou faux, ce fichier ne se complète plus
       this.change({ state: "verifying", percent: 100, bytesPerSecond: 0, etaSeconds: null });
       if (hexa(await crypto.subtle.digest("SHA-256", await recu.arrayBuffer())) !== m.sha256.toLowerCase()) throw new UpdateError("empreinte");
       if (this.o.publicKey && !(await signatureValide(m, this.o.publicKey))) throw new UpdateError("signature");
@@ -160,28 +173,31 @@ export class HttpManifestAdapter implements UpdateAdapter {
   }
 
   private async recoit(m: Manifeste): Promise<Blob> {
-    const r = await this.demande(m.url, this.arret?.signal);
+    const recus = this.recus ?? { sha256: m.sha256, fait: 0, morceaux: [] };
+    const r = await this.demande(m.url, this.arret?.signal, recus.fait > 0 ? { Range: `bytes=${recus.fait}-` } : undefined);
     if (!r.body) throw new UpdateError("serveur");
     const lecteur = r.body.getReader();
-    const morceaux: Uint8Array<ArrayBuffer>[] = [];
+    // Un serveur qui ignore la demande de suite renvoie tout (200) : on repart de zéro.
+    if (r.status !== 206) Object.assign(recus, { fait: 0, morceaux: [] });
+    const depart = recus.fait;
     const debut = performance.now();
-    let fait = 0;
     for (;;) {
       const { done, value } = await lecteur.read();
       if (done) break;
-      fait += value.length;
+      const fait = (recus.fait += value.length);
       // Plus long que prévu : ce n'est pas le fichier publié, inutile de tout recevoir.
       if (fait > m.size) {
         await lecteur.cancel();
+        this.recus = null;
         throw new UpdateError("empreinte");
       }
-      morceaux.push(value as Uint8Array<ArrayBuffer>);
+      recus.morceaux.push(value as Uint8Array<ArrayBuffer>);
       const s = (performance.now() - debut) / 1000;
-      const vitesse = s > 0.2 ? fait / s : 0;
+      const vitesse = s > 0.2 ? (fait - depart) / s : 0;
       this.change({ transferredBytes: fait, percent: Math.floor((100 * fait) / m.size), bytesPerSecond: vitesse, etaSeconds: estime(fait, m.size, vitesse) });
     }
-    if (fait !== m.size) throw new UpdateError("incomplet");
-    return new Blob(morceaux, { type: "application/octet-stream" });
+    if (recus.fait !== m.size) throw new UpdateError("incomplet");
+    return new Blob(recus.morceaux, { type: "application/octet-stream" });
   }
 
   /** À relancer par la coque (toutes les 15 s, ou à la fermeture d'un jeu) : prête hors partie, reportée pendant. */
@@ -192,8 +208,23 @@ export class HttpManifestAdapter implements UpdateAdapter {
     if (state !== this.etat.state) this.change({ state });
   }
 
-  async cancel() {
+  async pause() {
+    if (this.etat.state !== "downloading") return;
+    this.enPause = true;
     this.arret?.abort();
+  }
+
+  async cancel() {
+    const enPause = this.etat.state === "paused";
+    this.enPause = false;
+    this.recus = null;
+    this.arret?.abort();
+    if (enPause) this.echoue(new UpdateError("annule"));
+  }
+
+  /** Un manifeste seul ne dit pas où est la version précédente : rollbackVersion reste vide, le bouton ne se montre pas. */
+  async rollback() {
+    throw new UpdateError("absente");
   }
 
   async install() {

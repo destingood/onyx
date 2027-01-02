@@ -5,6 +5,7 @@ import { montre } from "@/services/updater/simulator";
 import { ETATS_MASCOTTE, useMascotStore } from "@/store/mascotStore";
 import { useRetentionStore } from "@/store/retentionStore";
 import { useUpdateStore } from "@/store/updateStore";
+import { PatchDropDevBar } from "./PatchDropDevBar";
 
 /** Outil de développement : chargé derrière __DEV_SIMULATOR__, absent de la page livrée. Ses textes ne se traduisent pas. */
 export default function DevPanel() {
@@ -22,6 +23,7 @@ export default function DevPanel() {
       <PillButton onClick={() => setOuvert(!ouvert)}>Dev Panel</PillButton>
       {ouvert && (
         <div className="mt-2 w-[44rem] max-w-[90vw] space-y-3 rounded-xl border border-accent/35 bg-carte p-3 text-left shadow-2xl shadow-black/60">
+          <PatchDropDevBar />
           <p className="text-xs font-semibold text-doux">Cycle de mise à jour (simulé)</p>
           <div className="flex flex-wrap gap-1.5">
             {[...ETATS, "success" as const].map((e) => (

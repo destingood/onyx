@@ -5,16 +5,21 @@ import { cn } from "@/lib/cn";
 import { t } from "@/lib/langue";
 import { useMascotStore } from "@/store/mascotStore";
 import { useRetentionStore } from "@/store/retentionStore";
-import { summarize, toastKey, useUpdateStore } from "@/store/updateStore";
+import { summarize, toastKey, type UpdateGesture, useUpdateStore } from "@/store/updateStore";
 
 /** Le bandeau lit updateStore, comme la mascotte et la page « Mises à jour » : même titre, même pourcentage, même bouton. */
 export function UpdateToast() {
-  const { snapshot, connected, dismissed, dismiss, gesture, openNotes } = useUpdateStore();
+  const { snapshot, connected, dismissed, dismiss, gesture, openNotes, openScene } = useUpdateStore();
   const enJeu = useMascotStore((s) => s.gameMode || s.partie);
   const key = toastKey(snapshot);
   const fini = key?.startsWith("success-") ?? false;
   const s = summarize(snapshot);
-  const action = fini ? { label: t("Quoi de neuf ?"), icon: Sparkles, faire: openNotes } : s.action && { label: s.action.label, icon: s.action.gesture === "download" ? Download : s.action.gesture === "cancel" ? X : RotateCw, faire: () => void gesture(s.action!.gesture) };
+  const agit = (g: UpdateGesture) => {
+    // Fermer la scène laisse le bandeau suivre le téléchargement.
+    if (g === "download") openScene();
+    void gesture(g);
+  };
+  const action = fini ? { label: t("Quoi de neuf ?"), icon: Sparkles, faire: openNotes } : s.action && { label: s.action.label, icon: s.action.gesture === "download" ? Download : s.action.gesture === "cancel" ? X : RotateCw, faire: () => agit(s.action!.gesture) };
   // En jeu, seule l'étape « téléchargée, prête dès que tu fermes ton jeu » se dit, et sans bouton.
   const visible = connected && key !== null && key !== dismissed && (!enJeu || snapshot.state === "deferred-in-game");
 
@@ -34,6 +39,11 @@ export function UpdateToast() {
             {s.detail && <span className="truncate text-doux tabular-nums">{s.detail}</span>}
           </span>
           {action && <SplitAction size="sm" label={action.label} icon={action.icon} tone={s.action?.gesture === "cancel" ? "veille" : "accent"} onClick={action.faire} className="shrink-0" />}
+          {!fini && !enJeu && (
+            <button type="button" onClick={openScene} className="shrink-0 text-xs font-semibold text-doux underline-offset-4 hover:text-texte hover:underline">
+              {t("Voir")}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {

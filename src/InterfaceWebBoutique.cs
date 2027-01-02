@@ -47,6 +47,26 @@ namespace BTOptimizer
             return EstId(id) ? id : null;
         }
 
+        /// <summary>Médias qu'un habillage de version peut contenir (releasePackSchema.ts).</summary>
+        public static readonly string[] MediasDrop = { "heroVideoUrl", "heroPosterUrl", "beforeImageUrl", "afterImageUrl" };
+
+        /// <summary>Champ demandé par « drop/16.37/heroPosterUrl » ; null pour toute autre adresse. L'adresse réelle vient du fichier publié, jamais de la page.</summary>
+        public static string MediaDrop(string uri)
+        {
+            string[] p = (Ressource(uri) ?? "").Split('/');
+            return p.Length == 4 && p[1] == "drop" && Array.IndexOf(MediasDrop, p[3]) >= 0 ? p[3] : null;
+        }
+
+        /// <summary>Type d'un média d'après son adresse ; null s'il n'est pas permis.</summary>
+        public static string TypeMedia(string url)
+        {
+            Uri u;
+            if (!Uri.TryCreate(url, UriKind.Absolute, out u)) return null;
+            string c = u.AbsolutePath.ToLowerInvariant();
+            return c.EndsWith(".webm", StringComparison.Ordinal) ? "video/webm" : c.EndsWith(".webp", StringComparison.Ordinal) ? "image/webp" : c.EndsWith(".avif", StringComparison.Ordinal) ? "image/avif"
+                : c.EndsWith(".png", StringComparison.Ordinal) ? "image/png" : c.EndsWith(".jpg", StringComparison.Ordinal) || c.EndsWith(".jpeg", StringComparison.Ordinal) ? "image/jpeg" : null;
+        }
+
         // ------------------------------------------------------------------ gestes
         /// <summary>« action », « action|valeur » ou « action|valeur|valeur » : découpé si la page a le droit de le demander, null sinon.</summary>
         public static string[] Geste(string cmd, string nom)

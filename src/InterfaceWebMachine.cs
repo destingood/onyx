@@ -487,6 +487,7 @@ namespace BTOptimizer
                 d["jeu:viseur"] = Regle(() => Crosshair.IsVisible, v => SurLeFil(() => { if (Crosshair.IsVisible != v) Crosshair.Toggle(CrosshairSettings.Load()); }));
                 d["jeu:compteur"] = Regle(() => StatsOverlayManager.IsVisible, v => SurLeFil(() => { if (StatsOverlayManager.IsVisible != v) ToggleOverlay(); }));
                 d["jeu:couleurs"] = Regle(CouleursActives, EcritCouleurs);
+                d["maj:notif"] = Regle(() => NotifReglages.Active(NotifCategories.MiseAJour), v => NotifReglages.Change(NotifCategories.MiseAJour, v));
                 _webOutils = d;
             }
             return _webOutils;

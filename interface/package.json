@@ -9,6 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "validate:release-pack": "node scripts/validate-release-pack.mjs",
     "generate:icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {

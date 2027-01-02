@@ -10276,6 +10276,21 @@ nouveau	new
 • Une mise à jour ne coupe jamais ta partie. Si un jeu tourne, ONYX attend que tu le fermes pour te proposer l'installation.	• An update never interrupts your match. If a game is running, ONYX waits until you close it to offer the installation.
 • Chaque fichier est contrôlé avant d'être lancé. Un fichier incomplet ou modifié est refusé, et l'écran dit pourquoi.	• Every file is checked before it runs. An incomplete or altered file is refused, and the screen says why.
 • Tes jours d'affilée et l'espace libéré sont comptés sur ton PC, sans rien envoyer. Une suggestion par jour au plus, et tu peux toutes les couper.	• Your days in a row and the space freed are counted on your PC; nothing is sent. One suggestion a day at most, and you can turn them all off.
+v16.37 — chaque mise à jour a son propre écran	v16.37 — every update gets its own screen
+• Une mise à jour s'ouvre maintenant dans sa propre scène : couleurs, décor et nouveautés propres à la version, avec un curseur avant / après.	• An update now opens in its own scene: colors, backdrop and highlights specific to the version, with a before / after slider.
+• Pause et reprise du téléchargement. ONYX garde ce qui est déjà reçu et ne demande que la suite.	• Pause and resume the download. ONYX keeps what it already received and only asks for the rest.
+• Un échauffement de 15 secondes pendant que ça télécharge. Il ne compte pas dans tes records.	• A 15-second warm-up while it downloads. It does not count towards your records.
+• « Reporter après ma partie » : rien ne s'installe pendant que tu joues, et le téléchargement reprend à la fin.	• “Wait until my game ends”: nothing installs while you play, and the download resumes afterwards.
+• Inspecteur technique : empreinte du fichier, signature, place libre et journal. Ce que la version ne fournit pas est marqué « Non fourni ».	• Technical inspector: file hash, signature, free space and log. Anything the version does not provide is marked “Not provided”.
+• Revenir à la version d'avant quand elle est encore publiée, depuis « Mises à jour » ou l'écran d'arrivée.	• Go back to the previous version while it is still published, from “Updates” or the arrival screen.
+• Animations de démarrage à choisir, à tirer au sort ou à couper. Jamais pendant une partie, ni si Windows demande moins d'animations.	• Startup animations you can pick, randomize or turn off. Never during a game, nor when Windows asks for fewer animations.
+• Première mission : après une mise à jour, trois nouveautés au plus, chacune avec un bouton pour l'essayer. Ton avis reste sur ton PC.	• First mission: after an update, three highlights at most, each with a button to try it. Your feedback stays on your PC.
+• Premier lancement en trois choix : tes jeux, ton profil, ce qui démarre avec Windows. Tout est coupé au départ.	• First launch in three choices: your games, your profile, what starts with Windows. Everything is off to begin with.
+• Installateur sombre et sans cadre Windows, avec la vraie progression de la copie.	• A dark installer without the Windows frame, showing the real copy progress.
+• Muet, Éco GPU et Passer sont là dès la première image.	• Muted, GPU saver and Skip are there from the very first frame.
 v16.36 — l'entraînement à la visée rejoint « En jeu »	v16.36 — aim training moves into "In game"
 • « Entraînement visée » s'ouvre maintenant depuis « En jeu », et n'a plus d'entrée à part dans le menu. « Quitter » te ramène sur « En jeu ».	• “Aim training” now opens from "In game" and no longer has its own menu entry. “Quit” takes you back to "In game".
 • L'emblème au fond de l'arène 3D est maintenant NIX, comme partout ailleurs dans ONYX.	• The emblem at the back of the 3D arena is now NIX, like everywhere else in ONYX.
+Habillage de version	Release skin
+Journal des mises à jour	Update log
+La version précédente n'est pas publiée, ou le serveur ne répond pas. Ta version actuelle est intacte.	The previous version isn't published, or the server isn't responding. Your current version is untouched.

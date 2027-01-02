@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import type { BootId } from "@/installer/releasePack/releasePackSchema";
 
 /** Jours d'affilée fêtés. Au-delà, plus rien : une série n'a pas à devenir une obligation. */
 export const PALIERS = [3, 7, 14, 30] as const;
@@ -24,6 +25,13 @@ export interface Retention {
   bestBytesCleaned: number;
   lastCleanedAt: number | null;
   dailyWarmupDone: string | null;
+  /** Mises à jour installées, et la dernière comptée : relancer ONYX ne compte pas deux fois. */
+  updatesInstalled: number;
+  lastCountedVersion: string | null;
+  playedAtNight: boolean;
+  aimRecords: number;
+  /** Animations de démarrage offertes par une version. */
+  bootsOffered: BootId[];
 }
 
 export const VIDE: Retention = {
@@ -38,6 +46,11 @@ export const VIDE: Retention = {
   bestBytesCleaned: 0,
   lastCleanedAt: null,
   dailyWarmupDone: null,
+  updatesInstalled: 0,
+  lastCountedVersion: null,
+  playedAtNight: false,
+  aimRecords: 0,
+  bootsOffered: [],
 };
 
 export const jourDe = (ms: number): string => {
@@ -98,6 +111,11 @@ interface RetentionStore extends Retention {
   cleaned: (bytes: number, now?: number) => boolean;
   warmup: (now?: number) => void;
   seenVersion: (version: string) => void;
+  /** ONYX vient de changer de version. */
+  updated: (version: string, offered?: BootId) => void;
+  /** Une partie est en cours à cet instant. */
+  played: (now?: number) => void;
+  aimRecord: () => void;
 }
 
 export const useRetentionStore = create<RetentionStore>()(
@@ -122,6 +140,16 @@ export const useRetentionStore = create<RetentionStore>()(
       },
       warmup: (now = Date.now()) => set({ dailyWarmupDone: jourDe(now) }),
       seenVersion: (lastSeenVersion) => set({ lastSeenVersion }),
+      updated: (version, offered) =>
+        set((s) => {
+          if (s.lastCountedVersion === version) return s;
+          const bootsOffered = offered && !s.bootsOffered.includes(offered) ? [...s.bootsOffered, offered] : s.bootsOffered;
+          return { updatesInstalled: s.updatesInstalled + 1, lastCountedVersion: version, bootsOffered };
+        }),
+      played: (now = Date.now()) => {
+        if (!get().playedAtNight && new Date(now).getHours() < 5) set({ playedAtNight: true });
+      },
+      aimRecord: () => set((s) => ({ aimRecords: s.aimRecords + 1 })),
     }),
     { name: "onyx-retention", version: 1 },
   ),

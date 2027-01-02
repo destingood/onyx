@@ -5,6 +5,20 @@ celles qui ne le garantissent pas sont signalées (voir plus bas). Aucune n'util
 d'injection (compatible anticheat), et rien n'est modifié sans ton action. Les versions suivent
 l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche automatiquement.
 
+## v16.37 — chaque mise à jour a son propre écran
+
+- **Une mise à jour s'ouvre maintenant dans sa propre scène** : couleurs, décor et nouveautés propres à la version, avec un curseur avant / après.
+- **Pause et reprise du téléchargement.** ONYX garde ce qui est déjà reçu et ne demande que la suite.
+- **Un échauffement de 15 secondes** pendant que ça télécharge. Il ne compte pas dans tes records.
+- **« Reporter après ma partie »** : rien ne s'installe pendant que tu joues, et le téléchargement reprend à la fin.
+- **Inspecteur technique** : empreinte du fichier, signature, place libre et journal. Ce que la version ne fournit pas est marqué « Non fourni ».
+- **Revenir à la version d'avant** quand elle est encore publiée, depuis « Mises à jour » ou l'écran d'arrivée.
+- **Animations de démarrage** à choisir, à tirer au sort ou à couper. Jamais pendant une partie, ni si Windows demande moins d'animations.
+- **Première mission** : après une mise à jour, trois nouveautés au plus, chacune avec un bouton pour l'essayer. Ton avis reste sur ton PC.
+- **Premier lancement en trois choix** : tes jeux, ton profil, ce qui démarre avec Windows. Tout est coupé au départ.
+- **Installateur sombre et sans cadre Windows**, avec la vraie progression de la copie.
+- **Muet, Éco GPU et Passer** sont là dès la première image.
+
 ## v16.36 — l'entraînement à la visée rejoint « En jeu »
 
 - **« Entraînement visée » s'ouvre maintenant depuis « En jeu »**, et n'a plus d'entrée à part dans le menu. « Quitter » te ramène sur « En jeu ».

@@ -8,11 +8,13 @@
 # -Sortie    : fichier à écrire (par défaut onyx-derniere.ini, à côté de l'installateur).
 # -Notes     : fichier de notes. Écrit aussi « latest.json », le manifeste lisible par ONYX (bt-update-url.txt),
 #              avec la signature si « <installateur>.sig » existe.
+# -Pack      : release-pack.json de la version (docs/RELEASE_DROPS.md), recopié dans « latest.json ».
 param(
     [Parameter(Mandatory = $true)][string]$Installateur,
     [string]$Etiquette = '',
     [string]$Sortie = '',
-    [string]$Notes = ''
+    [string]$Notes = '',
+    [string]$Pack = ''
 )
 $ErrorActionPreference = 'Stop'
 
@@ -51,7 +53,14 @@ if ($Notes) {
         sha256  = $sha
     }
     if (Test-Path -LiteralPath $sig) { $manifeste.signature = [System.IO.File]::ReadAllText($sig).Trim() }
+    # Texte brut inséré tel quel : ConvertTo-Json de PowerShell 5.1 s'arrête à deux niveaux.
+    $texte = $manifeste | ConvertTo-Json
+    if ($Pack) {
+        $brut = [System.IO.File]::ReadAllText((Resolve-Path -LiteralPath $Pack).Path).Trim()
+        $null = $brut | ConvertFrom-Json
+        $texte = $texte.TrimEnd().TrimEnd('}').TrimEnd() + ",`r`n    ""pack"":  $brut`r`n}"
+    }
     $json = Join-Path $f.DirectoryName 'latest.json'
-    [System.IO.File]::WriteAllText($json, ($manifeste | ConvertTo-Json), (New-Object System.Text.UTF8Encoding $false))
+    [System.IO.File]::WriteAllText($json, $texte, (New-Object System.Text.UTF8Encoding $false))
     Write-Output "Manifeste écrit : $json"
 }

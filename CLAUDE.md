@@ -188,6 +188,8 @@ Avant d'écrire un nouvel outil de mesure ou de diagnostic, chercher dans `src/`
 - En jeu : `EnJeu.cs` (pur), `InterfaceWebEnJeuMachine.cs`, vue `EnJeuView.tsx`, arène `interface/src/components/in-game/` (skill `onyx-3d-arena`). Le son, la
   vibrance, la netteté et le daltonisme n'agissent que dans l'arène, et l'écran le dit. Logo et mascotte NIX : skills `onyx-mascot-logo`, `onyx-mascot-motion`, `onyx-retention-loops`.
 - États de NIX et mise à jour simulée : Dev Panel, dans le navigateur de développement seulement (`npm run dev` dans `interface/`), absent de la page livrée.
+- Mise à jour immersive (« Patch Drop ») : `interface/src/installer/` (pur : phases, habillage, animations) et `components/installer/` ; habillage d'une version : `docs/RELEASE_DROPS.md`,
+  contrôlé par `npm run validate:release-pack`. Un habillage ne contient que des données, jamais de CSS ni de JS. Écran de copie de l'installateur : `installer/Habillage.iss`.
 - Entraînement à la visée : calculs, moteur et base dans `interface/src/aim/` (testés par `npx vitest run`), modes et packs dans `interface/src/data/`, écrans dans
   `components/aim-trainer/` et `ViseeView.tsx` ; côté C#, `InterfaceWebViseeMachine.cs` (séance, export, plein écran). Skills `onyx-aim-engine`, `onyx-ballistics-math`,
   `onyx-aim-analytics`, `onyx-aim-plugins`. Sensibilités : `balistique.ts` doit rester égal à `Sensibilite.Jeux` (vérifié par `ViseeTests`).

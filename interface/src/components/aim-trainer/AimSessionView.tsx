@@ -40,7 +40,10 @@ export function AimSessionView({ session }: { session: Session }) {
       donnees.suivi({ id: suite.suivi, playlistId: suite.playlist.id, date: dejaFait?.date ?? Date.now(), secondes: (dejaFait?.secondes ?? 0) + Math.round(r.secondes), etapes: Math.min(faites, suite.playlist.etapes.length) });
     }
     if (partie.complete) useRetentionStore.getState().warmup();
-    if (partie.complete && avant && r.score > avant.score) useMascotStore.getState().celebrate("new-pb", t("{0} : ton meilleur score.", choisi.nom));
+    if (partie.complete && avant && r.score > avant.score) {
+      useRetentionStore.getState().aimRecord();
+      useMascotStore.getState().celebrate("new-pb", t("{0} : ton meilleur score.", choisi.nom));
+    }
     setBilan({ partie, avant, paliers: paliersDuMode(choisi, difficulte) });
   };
 

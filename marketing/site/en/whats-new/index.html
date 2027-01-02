@@ -30,7 +30,7 @@
 <script>document.documentElement.classList.add('anime');</script>
 <script src="../site.js" defer></script>
 </head>
-<body data-page="nouveautes" data-version="16.36">
+<body data-page="nouveautes" data-version="16.37">
 <a class="saut" href="#contenu">Skip to content</a>
 
 <div class="barre">
@@ -128,6 +128,20 @@
   <div class="rang"><button class="bouton" id="suivre" type="button" hidden>Notify me on my next visit</button> <a class="bouton plein" href="../download/">Download the latest version</a></div>
   <p class="doux" id="suivi-etat" aria-live="polite" style="margin-top:12px"></p>
 </div>
+<article class="version" id="v16-37"><p class="date"><time datetime="2027-01-02">2 January 2027</time></p><div><h2>16.37: every update gets its own screen</h2>
+<ul>
+<li><strong>An update now opens in its own scene</strong>: colors, backdrop and highlights specific to the version, with a before / after slider.</li>
+<li><strong>Pause and resume the download.</strong> ONYX keeps what it already received and only asks for the rest.</li>
+<li><strong>A 15-second warm-up</strong> while it downloads. It does not count towards your records.</li>
+<li><strong>“Wait until my game ends”</strong>: nothing installs while you play, and the download resumes afterwards.</li>
+<li><strong>Technical inspector</strong>: file hash, signature, free space and log. Anything the version does not provide is marked “Not provided”.</li>
+<li><strong>Go back to the previous version</strong> while it is still published, from “Updates” or the arrival screen.</li>
+<li><strong>Startup animations</strong> you can pick, randomize or turn off. Never during a game, nor when Windows asks for fewer animations.</li>
+<li><strong>First mission</strong>: after an update, three highlights at most, each with a button to try it. Your feedback stays on your PC.</li>
+<li><strong>First launch in three choices</strong>: your games, your profile, what starts with Windows. Everything is off to begin with.</li>
+<li><strong>A dark installer without the Windows frame</strong>, showing the real copy progress.</li>
+<li><strong>Muted, GPU saver and Skip</strong> are there from the very first frame.</li>
+</ul></div></article>
 <article class="version" id="v16-36"><p class="date"><time datetime="2027-01-02">2 January 2027</time></p><div><h2>16.36: aim training moves into "In game"</h2>
 <ul>
 <li><strong>“Aim training” now opens from "In game"</strong> and no longer has its own menu entry. “Quit” takes you back to "In game".</li>
@@ -156,6 +170,7 @@
 <li><strong>Your days in a row and the space freed</strong> are counted on your PC; nothing is sent. One suggestion a day at most, and you can turn them all off.</li>
 </ul></div></article>
 <article class="version" id="v16-34"><p class="date"><time datetime="2027-01-01">1 January 2027</time></p><div><h2>16.34: drives, deals and news in the same style</h2>
+<details><summary>See what changes</summary>
 <ul>
 <li><strong>"Cleanup &amp; drives" shows your drives side by side</strong>: free space, type and how full they are. A nearly full drive offers to analyse what takes up the space.</li>
 <li><strong>"Deals" as large cards</strong>, with tabs, price ranges and every filter from before. Each deal says who is selling: official store, authorised reseller or key reseller.</li>
@@ -164,7 +179,8 @@
 <li><strong>"News" puts the latest headline on top</strong>, with topics (patches, drivers, hardware, releases) and a "For you" tab about your games.</li>
 <li><strong>From a news story to the game</strong>: open it in "My games", or look up its price in "Deals".</li>
 <li><strong>Animations stop in Game mode</strong> and when the window is no longer in front.</li>
-</ul></div></article>
+</ul>
+</details></div></article>
 <article class="version" id="v16-33"><p class="date"><time datetime="2027-01-01">1 January 2027</time></p><div><h2>16.33: four pages redesigned, and News is back</h2>
 <details><summary>See what changes</summary>
 <ul>
@@ -278,35 +294,6 @@
 <li><strong>Fixed: a cover that failed to load offline won't stay missing forever.</strong> ONYX retries when the connection comes back.</li>
 <li><strong>Fixed: a power outage can no longer wipe your data</strong> (hidden games, log, badges, network settings backup).</li>
 <li><strong>Fixed: white scrollbars</strong> in the middle of the dark theme.</li>
-</ul>
-</details></div></article>
-<article class="version" id="v16-25"><p class="date"><time datetime="2026-12-26">26 December 2026</time></p><div><h2>16.25: ONYX spots failures that Windows classifies as simple warnings</h2>
-<details><summary>See what changes</summary>
-<ul>
-<li><strong>Fixed: a window can no longer pop in front of your game because of ONYX.</strong> The Esports preset disabled a Windows protection (ForegroundLockTimeout), promising a more responsive Alt+Tab. It does the opposite: without it, an app can take control of your keyboard and mouse mid-game. The setting has been removed from presets, and "Harmful settings" restores the protection if it's disabled.</li>
-<li><strong>Fixed: USB hub sleep is now truly disabled.</strong> ONYX was writing a value the hub driver doesn't read: the Windows checkbox stayed checked even though the setting appeared to be applied. It now uses that checkbox and reads it back. If you already applied it, apply it again.</li>
-<li><strong>ONYX checks that Windows actually reads the setting.</strong> Writing a value that Windows ignores changes nothing, even if it shows as "applied." For nine settings, ONYX now looks for their names in your Windows files. If a name isn't there, the setting is removed from presets and the reason is shown. On Windows 11 26H2, four fall into this category: timer distribution, TCP heuristics, forced app closing, and taskbar hover. "Restore" is still available.</li>
-<li><strong>Fixed: memory page combining is actually disabled.</strong> ONYX wrote a name that Windows doesn’t recognize. If you already applied it, apply it again.</li>
-<li><strong>More accurate wording</strong> for TCP immediate send and fast close: it says which values actually have an effect.</li>
-<li><strong>Cable plugged in, but game traffic going over Wi-Fi: flagged.</strong> Windows chooses the adapter with the fastest link. So 500 Mbps Wi-Fi can take priority over a 100 Mbps cable. The diagnostic names both adapters, shows their speeds, and tells you what to do.</li>
-<li><strong>Fixed: an Ethernet connection with no cable is no longer reported as "disabled."</strong> The diagnostic now distinguishes the two: often, all you need to do is plug in a cable.</li>
-<li><strong>"Harmful tweaks": three more causes of latency.</strong> Windows clock forced at startup by a guide (useplatformtick and tscsyncpolicy, in addition to useplatformclock), threaded DPCs disabled, and a mouse or keyboard queue so small that clicks can get lost. The "Repair" button restores Windows defaults.</li>
-<li><strong>"Harmful tweaks": three more things boost guides break.</strong> Memory protection (DEP) disabled, TPM chip disabled in Windows, event log stopped. None of these makes your PC faster. The first two can prevent a game protected by an anticheat from starting; the third hides crashes. "Repair" restores Windows defaults.</li>
-<li><strong>High-polling-rate mouse (2000 to 8000 Hz): Windows 11 limit checked.</strong> Windows throttles input sent to background apps, which fixed stuttering in games. "Harmful Settings" warns you if a guide removed this limit. A new optional setting can tighten it; its effect in games hasn't been measured, so it's not in any preset.</li>
-<li><strong>Disk hangs: flagged and identified.</strong> When a disk stops responding, Windows waits, resets it, and writes a simple warning (event 129). The PC freezes, even though SMART status is still good. The diagnostic counts these hangs over 30 days, names the disk, and tells you what to do: back up first.</li>
-<li><strong>"Log Analysis" fixed.</strong> It only read errors. So it missed graphics driver restarts (4101), corrected hardware errors (WHEA 17 and 19), and several disk errors that Windows classifies as warnings. It also explains NVIDIA card error 153 and a CPU throttled by the BIOS.</li>
-<li><strong>ONYX no longer closes during AMD driver installation on a PC with an NVIDIA card.</strong> It also queried the integrated graphics chip in the CPU, which it didn’t need to do. It now reads only the NVIDIA card. If you have only an AMD card, close ONYX while installing the driver.</li>
-<li><strong>13th- and 14th-generation Intel Core: microcode check.</strong> If the PC doesn't have version 0x12F, which Intel requires to prevent crashes, the diagnostic recommends updating the BIOS.</li>
-<li><strong>Secure Boot: 2023 certificates verified.</strong> The 2011 certificates expired in 2026. The diagnostic warns you if Windows hasn't installed the new ones. Your PC still starts, and FPS doesn't change.</li>
-<li><strong>Sticky Keys and Filter Keys: takes effect immediately.</strong> ONYX used to write only to the registry. So the shortcut (press Shift five times) could stay active until your next sign-in, even though the setting appeared to be applied. It's now turned off right away, read back, and "Restore" turns it back on immediately.</li>
-<li><strong>Accessibility preserved.</strong> Only the shortcut is disabled. If you use these features, ONYX no longer turns them off.</li>
-<li><strong>Filter Keys accidentally turned on: detected.</strong> In this case, Windows ignores short key presses, which you'll notice in games. The diagnostic tells you how long to press and where to turn it off.</li>
-<li><strong>Game won't launch or save anymore: six verified Windows causes.</strong> The diagnosis flags test mode, which can block VALORANT's anti-cheat; ransomware protection that prevents a program from writing, naming the program; missing or disabled "Gaming Services" for Game Pass; a game left in compatibility mode; a game set to use the power-saving graphics card; and a Bluetooth headset mic that switches audio to mono. ONYX explains and opens the right screen. It doesn't turn off any protection.</li>
-<li><strong>Copilot: game error codes.</strong> Enter the code shown, for example “0xc000007b,” “VAN 9003,” or “DXGI_ERROR_DEVICE_REMOVED.” Copilot gives you the cause published by the game’s publisher and what to do. If needed, it checks libraries or analyzes crashes. If it doesn’t recognize a code, it tells you.</li>
-<li><strong>Memory integrity: FACEIT added to the warning.</strong> Like Vanguard, it may refuse to launch the game if you turn off this protection. ONYX now says so everywhere it offers to turn it off.</li>
-<li><strong>USB hub sleep: more accurate description.</strong> Windows only puts a hub to sleep if all its devices are asleep. An actively used mouse gets no benefit.</li>
-<li><strong>Six more traces of bad guides detected.</strong> "Harmful Settings" now detects automatic updates disabled by a policy, the block on incompatible versions disabled, UAC disabled, and Defender real-time protection turned off; it can restore them. The diagnostic also flags write caching disabled on an internal drive and Windows held back on an older version. On a company PC, ONYX leaves update choices to the administrator.</li>
-<li><strong>External USB SSD: correctly identified.</strong> ONYX displayed it as a SATA SSD under "Where your games are installed." Diagnostic checks don't modify your PC, and no FPS gains are claimed.</li>
 </ul>
 </details></div></article>
 <p><a href="https://github.com/destingood/onyx-releases/releases" rel="noopener">All versions on GitHub</a></p>

@@ -35,12 +35,15 @@ git push origin v16.35
 
 3. Ouvrir le brouillon, installer `ONYX-Setup-…exe` sur un PC ou une machine virtuelle, puis publier.
 
+Couleur, décor, nouveautés et animation propres à la version (facultatif) : `docs/RELEASE_DROPS.md`.
+
 ONYX ne compare que les deux premiers nombres : `16.35.1` ne serait pas vue comme plus récente que `16.35`.
 
 | Fichier | Lu par |
 |---|---|
 | `ONYX-Setup-16.35.0.0.exe` et `.sig` | mise à jour intégrée |
 | `onyx-derniere.ini` | installateur en ligne `ONYX-Installation.exe` |
+| `release-pack.json` et ses médias (facultatif) | habillage de la mise à jour |
 | `latest.json` | ONYX, si `bt-update-url.txt` donne son adresse |
 | `ONYX-16.35.zip` | version sans installation |
 

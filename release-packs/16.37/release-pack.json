@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "version": "16.37",
+  "codename": "GENESIS",
+  "tagline": "Chaque mise à jour a maintenant son propre écran.",
+  "theme": {
+    "accentHex": "#F5B942",
+    "secondaryHex": "#B45309",
+    "bgPattern": "hex",
+    "mascotVariant": "celebration"
+  },
+  "changes": [
+    {
+      "category": "Mise à jour",
+      "title": "Pause, reprise et contrôle visible",
+      "text": "ONYX garde ce qui est déjà reçu. L'empreinte du fichier se lit dans l'inspecteur technique.",
+      "actionRoute": "maj",
+      "actionLabel": "Voir la page"
+    },
+    {
+      "category": "Démarrage",
+      "title": "Ton animation d'ouverture",
+      "text": "À choisir, à tirer au sort ou à couper. Jamais pendant une partie.",
+      "actionRoute": "maj",
+      "actionLabel": "Choisir"
+    },
+    {
+      "category": "Visée",
+      "title": "Un échauffement pendant l'attente",
+      "text": "15 secondes pendant le téléchargement, hors de tes records. L'entraînement complet t'attend ici.",
+      "actionRoute": "visee",
+      "actionLabel": "S'entraîner"
+    }
+  ]
+}

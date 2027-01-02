@@ -6,6 +6,7 @@ import { ask, onHost, tell } from "@/lib/host";
 import { t } from "@/lib/langue";
 import { AppContext, type AppState, type Health, type Progress, type SearchTool } from "./appContext";
 import { useNotice } from "./useNotice";
+import { useOverlay } from "@/hooks/useOverlay";
 
 interface Pro {
   permis: boolean;
@@ -183,7 +184,8 @@ export function HostProvider({ children }: { children: ReactNode }) {
   }, [load, show, open, notify]);
 
   // La recherche s'ouvre par-dessus une page d'ONYX : la fenêtre la cache le temps du choix.
-  useEffect(() => tell("voile", { on: paletteOpen }), [paletteOpen]);
+  const couvert = useOverlay() !== null;
+  useEffect(() => tell("voile", { on: paletteOpen || couvert }), [paletteOpen, couvert]);
 
   useEffect(() => {
     const onResize = () => setNarrow(window.innerWidth < NARROW);

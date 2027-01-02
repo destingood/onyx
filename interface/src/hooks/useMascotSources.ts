@@ -63,7 +63,9 @@ export function useMascotSources() {
       ask("nouvelles").then(
         (d) => {
           const n = nouvellesSchema.safeParse(d);
-          if (vivant && n.success) source({ partie: n.data.partie, deals: n.data.alertes, freeGames: n.data.gratuits });
+          if (!vivant || !n.success) return;
+          source({ partie: n.data.partie, deals: n.data.alertes, freeGames: n.data.gratuits });
+          if (n.data.partie) useRetentionStore.getState().played();
         },
         () => undefined, // pas de réponse : NIX garde ce qu'il savait
       );

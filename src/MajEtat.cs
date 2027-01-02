@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 
 namespace BTOptimizer
 {
@@ -10,10 +12,10 @@ namespace BTOptimizer
     /// </summary>
     internal static class MajEtat
     {
-        public enum Etape { Repos, Recherche, AJour, Disponible, Telechargement, Controle, Prete, Reportee, Installation, Erreur }
+        public enum Etape { Repos, Recherche, AJour, Disponible, Telechargement, Pause, Controle, Prete, Reportee, Installation, Erreur }
 
         private static readonly string[] Noms =
-            { "idle", "checking", "up-to-date", "available", "downloading", "verifying", "ready", "deferred-in-game", "installing", "error" };
+            { "idle", "checking", "up-to-date", "available", "downloading", "paused", "verifying", "ready", "deferred-in-game", "installing", "error" };
         public static string Nom(Etape e) { return Noms[(int)e]; }
 
         // ------------------------------------------------------------------ erreurs
@@ -104,6 +106,13 @@ namespace BTOptimizer
             public double ParSeconde;
             public int? Reste;
             public List<NotesVersion.Point> Notes;
+            /// <summary>Empreinte publiée ; version précédente publiée ; release-pack.json tel que publié (la page le contrôle).</summary>
+            public string Sha256, Avant, Pack;
+            /// <summary>Donnés par le manifeste ou lus sur le disque ; null = inconnu, la page n'affiche rien.</summary>
+            public long? Complet, Libre;
+            public int? Fichiers;
+            public bool EnRetour, AttendUac, Premier;
+            public List<Passage> Journal = new List<Passage>();
             public Instantane Copie() { return (Instantane)MemberwiseClone(); }
         }
 
@@ -113,11 +122,44 @@ namespace BTOptimizer
                 "percent", Pourcent(i.Fait, i.Total), "bytesPerSecond", (long)i.ParSeconde, "transferredBytes", i.Fait, "totalBytes", i.Total, "etaSeconds", i.Reste,
                 "releaseDate", i.Date, "releaseNotes", NotesVersion.Objets(i.Notes), "mandatory", i.Obligatoire, "lastCheckedAt", i.Verifiee,
                 "errorCode", NomCode(i.Erreur), "message", i.Message == null ? null : Langue.T(i.Message), "previousVersion", i.Precedente, "signed", i.Signee,
+                "sha256", i.Sha256, "fullBytes", i.Complet, "changedFiles", i.Fichiers, "diskFreeBytes", i.Libre, "rollbackVersion", i.Avant, "rollback", i.EnRetour,
+                "waitingForUac", i.AttendUac, "firstRun", i.Premier, "pack", i.Pack,
+                "log", i.Journal.Select(p => InterfaceWeb.Objet("at", p.Quand, "state", Nom(p.Etape), "version", p.Version, "errorCode", NomCode(p.Code))).ToList(),
                 "options", InterfaceWeb.Objet("background", i.Fond, "deferInGame", i.ReportEnJeu, "autoInstall", i.Auto));
         }
 
+        // ------------------------------------------------------------------ journal des étapes
+        public sealed class Passage { public string Quand, Version; public Etape Etape; public Code Code; }
+
+        private const int LignesGardees = 40;
+
+        /// <summary>Note une étape franchie. Une recherche ou l'attente ne s'écrivent pas : elles reviennent toutes les 6 heures.</summary>
+        public static bool Inscrit(List<Passage> journal, Etape e, string version, Code code, DateTime utc)
+        {
+            if (e == Etape.Repos || e == Etape.Recherche || e == Etape.AJour) return false;
+            Passage d = journal.Count == 0 ? null : journal[journal.Count - 1];
+            if (d != null && d.Etape == e && d.Version == version && d.Code == code) return false;
+            journal.Add(new Passage { Quand = utc.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture), Etape = e, Version = version, Code = code });
+            if (journal.Count > LignesGardees) journal.RemoveRange(0, journal.Count - LignesGardees);
+            return true;
+        }
+
+        public static string Ligne(Passage p) { return p.Quand + "|" + Nom(p.Etape) + "|" + p.Version + "|" + NomCode(p.Code); }
+
+        /// <summary>Relit une ligne du journal ; null si elle est abîmée.</summary>
+        public static Passage Passe(string ligne)
+        {
+            string[] c = (ligne ?? "").Split('|');
+            DateTime quand;
+            int e = c.Length == 4 ? Array.IndexOf(Noms, c[1]) : -1;
+            if (e < 0 || !DateTime.TryParseExact(c[0], "yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture, DateTimeStyles.None, out quand)) return null;
+            Code code = Code.Aucun;
+            if (c[3].Length > 0 && !Enum.TryParse(c[3], true, out code)) return null;
+            return new Passage { Quand = c[0], Etape = (Etape)e, Version = c[2].Length == 0 ? null : c[2], Code = code };
+        }
+
         // ------------------------------------------------------------------ demandes de la page
-        private static readonly string[] Gestes = { "verifier", "telecharger", "annuler", "installer", "ignorer", "notes-vues" };
+        private static readonly string[] Gestes = { "verifier", "telecharger", "annuler", "installer", "ignorer", "notes-vues", "pause", "revenir" };
         private static readonly string[] Options = { "beta", "fond", "jeu", "auto" };
         public static bool GesteConnu(string nom) { return Array.IndexOf(Gestes, nom) >= 0; }
         public static bool OptionConnue(string nom) { return Array.IndexOf(Options, nom) >= 0; }

@@ -1,19 +1,13 @@
-import { Minus, Square, X } from "lucide-react";
 import { app, ui } from "@/data/mockData";
 import { Badge } from "@/components/ui/Badge";
 import { useAppState } from "@/hooks/useAppState";
 import { useOnline } from "@/hooks/useOnline";
 import { cn } from "@/lib/cn";
-import { tell } from "@/lib/host";
+import { WindowControls } from "./WindowControls";
 
 export function Topbar() {
-  const { demo, gameMode, run, notify } = useAppState();
+  const { demo, gameMode, run } = useAppState();
   const online = useOnline();
-
-  const windowAction = (nom: "minimize" | "maximize" | "close") => {
-    if (demo) notify(ui.windowDemo);
-    else tell("fenetre", { nom });
-  };
 
   return (
     <header className="zone-glisser relative z-10 flex h-14 shrink-0 items-center justify-end gap-2 px-4">
@@ -52,30 +46,7 @@ export function Topbar() {
             />
           </span>
         </button>
-        <button
-          type="button"
-          onClick={() => windowAction("minimize")}
-          aria-label={ui.minimize}
-          className="ml-1 grid size-8 place-items-center rounded-lg text-doux transition-colors hover:bg-tuile hover:text-texte"
-        >
-          <Minus className="size-4" aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          onClick={() => windowAction("maximize")}
-          aria-label={ui.maximize}
-          className="grid size-8 place-items-center rounded-lg text-doux transition-colors hover:bg-tuile hover:text-texte"
-        >
-          <Square className="size-3.5" aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          onClick={() => windowAction("close")}
-          aria-label={ui.close}
-          className="grid size-8 place-items-center rounded-lg text-doux transition-colors hover:bg-erreur hover:text-encre"
-        >
-          <X className="size-4" aria-hidden="true" />
-        </button>
+        <WindowControls />
       </div>
     </header>
   );

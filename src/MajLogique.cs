@@ -36,6 +36,28 @@ namespace BTOptimizer
             return meilleur;
         }
 
+        /// <summary>Retour en arrière : l'index de la plus récente des versions plus anciennes que « courante », ou -1.
+        /// « ecartees » : brouillons et préversions. Une version nulle (sans installateur) ne compte pas.</summary>
+        public static int ChoisitAvant(Version[] versions, bool[] ecartees, Version courante)
+        {
+            int k = -1;
+            if (courante == null) return k;
+            for (int i = 0; i < versions.Length; i++)
+            {
+                Version v = versions[i];
+                if (v == null || ecartees[i] || v.Major > courante.Major || (v.Major == courante.Major && v.Minor >= courante.Minor)) continue;
+                if (k < 0 || v.CompareTo(versions[k]) > 0) k = i;
+            }
+            return k;
+        }
+
+        /// <summary>Octet où reprendre un téléchargement interrompu : 0 si le début gardé n'est pas celui du même fichier.</summary>
+        public static long Reprise(long present, string empreinteDuDebut, string empreinteAttendue, long taille)
+        {
+            return present > 0 && present < taille && !string.IsNullOrEmpty(empreinteAttendue)
+                && string.Equals(empreinteDuDebut, empreinteAttendue, StringComparison.OrdinalIgnoreCase) ? present : 0;
+        }
+
         /// <summary>ONYX reste ouvert toute la journée dans la zone de notification : une seule
         /// vérification par jour faisait attendre jusqu'au lendemain une version publiée le soir.
         /// 4 requêtes par jour restent très loin de la limite de GitHub (60 par heure).</summary>

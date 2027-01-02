@@ -2914,6 +2914,21 @@ ONYX 16.34 : disques, bons plans et actus dans le même style	ONYX 16.34: drives
 ONYX 16.35 : page « En jeu », entraînement à la visée, mises à jour intégrées et NIX	ONYX 16.35: "In game" page, aim training, built-in updates and NIX
 Télécharge ONYX 16.35 pour Windows 10 et 11, 64 bits. Gratuit, sans compte à créer. Installation pas à pas et vérification du fichier avant de l'ouvrir.	Download ONYX 16.35 for Windows 10 and 11, 64-bit. Free, no account needed. Step-by-step installation, and how to check the file before opening it.
 Version 16.35	Version 16.35
+16.37 : chaque mise à jour a son propre écran	16.37: every update gets its own screen
+<1>Animations de démarrage</1> à choisir, à tirer au sort ou à couper. Jamais pendant une partie, ni si Windows demande moins d'animations.	<1>Startup animations</1> you can pick, randomize or turn off. Never during a game, nor when Windows asks for fewer animations.
+<1>Inspecteur technique</1> : empreinte du fichier, signature, place libre et journal. Ce que la version ne fournit pas est marqué « Non fourni ».	<1>Technical inspector</1>: file hash, signature, free space and log. Anything the version does not provide is marked “Not provided”.
+<1>Installateur sombre et sans cadre Windows</1>, avec la vraie progression de la copie.	<1>A dark installer without the Windows frame</1>, showing the real copy progress.
+<1>Muet, Éco GPU et Passer</1> sont là dès la première image.	<1>Muted, GPU saver and Skip</1> are there from the very first frame.
+<1>Pause et reprise du téléchargement.</1> ONYX garde ce qui est déjà reçu et ne demande que la suite.	<1>Pause and resume the download.</1> ONYX keeps what it already received and only asks for the rest.
+<1>Premier lancement en trois choix</1> : tes jeux, ton profil, ce qui démarre avec Windows. Tout est coupé au départ.	<1>First launch in three choices</1>: your games, your profile, what starts with Windows. Everything is off to begin with.
+<1>Première mission</1> : après une mise à jour, trois nouveautés au plus, chacune avec un bouton pour l'essayer. Ton avis reste sur ton PC.	<1>First mission</1>: after an update, three highlights at most, each with a button to try it. Your feedback stays on your PC.
+<1>Revenir à la version d'avant</1> quand elle est encore publiée, depuis « Mises à jour » ou l'écran d'arrivée.	<1>Go back to the previous version</1> while it is still published, from “Updates” or the arrival screen.
+<1>Un échauffement de 15 secondes</1> pendant que ça télécharge. Il ne compte pas dans tes records.	<1>A 15-second warm-up</1> while it downloads. It does not count towards your records.
+<1>Une mise à jour s'ouvre maintenant dans sa propre scène</1> : couleurs, décor et nouveautés propres à la version, avec un curseur avant / après.	<1>An update now opens in its own scene</1>: colors, backdrop and highlights specific to the version, with a before / after slider.
+<1>« Reporter après ma partie »</1> : rien ne s'installe pendant que tu joues, et le téléchargement reprend à la fin.	<1>“Wait until my game ends”</1>: nothing installs while you play, and the download resumes afterwards.
+ONYX 16.37 : chaque mise à jour a son propre écran	ONYX 16.37: every update gets its own screen
+Télécharge ONYX 16.37 pour Windows 10 et 11, 64 bits. Gratuit, sans compte à créer. Installation pas à pas et vérification du fichier avant de l'ouvrir.	Download ONYX 16.37 for Windows 10 and 11, 64-bit. Free, no account needed. Step-by-step installation, and how to check the file before opening it.
+Version 16.37	Version 16.37
 16.36 : l'entraînement à la visée rejoint « En jeu »	16.36: aim training moves into "In game"
 ONYX 16.36 : l'entraînement à la visée rejoint « En jeu »	ONYX 16.36: aim training moves into "In game"
 <1>L'emblème au fond de l'arène 3D est maintenant NIX</1>, comme partout ailleurs dans ONYX.	<1>The emblem at the back of the 3D arena is now NIX</1>, like everywhere else in ONYX.

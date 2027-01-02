@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "version": "1.1.0",
+  "codename": "OVERCLOCK",
+  "tagline": "Des cibles plus nettes et une arène qui répond plus vite.",
+  "theme": {
+    "accentHex": "#22D3EE",
+    "secondaryHex": "#3B82F6",
+    "bgPattern": "grid",
+    "mascotVariant": "overdrive"
+  },
+  "media": {
+    "heroVideoUrl": "https://github.com/destingood/onyx-releases/releases/download/v1.1.0/drop.webm",
+    "heroPosterUrl": "https://github.com/destingood/onyx-releases/releases/download/v1.1.0/drop.webp"
+  },
+  "changes": [
+    {
+      "category": "Visée",
+      "title": "Nouveaux modes d'entraînement",
+      "text": "Du suivi lent aux cibles éclair.",
+      "metricBefore": "24 modes",
+      "metricAfter": "42 modes",
+      "actionRoute": "visee",
+      "actionLabel": "Tester maintenant"
+    },
+    {
+      "category": "FPS",
+      "title": "Arène plus fluide",
+      "metricBefore": "118 FPS",
+      "metricAfter": "144 FPS",
+      "metricSource": "Exemple : remplace par ton banc, sa date et le nombre de relevés",
+      "actionRoute": "en-jeu",
+      "actionLabel": "Ouvrir l'arène"
+    },
+    {
+      "category": "Correctif",
+      "title": "La fenêtre garde sa place au redémarrage"
+    }
+  ],
+  "unlockableBootId": "overclock-pulse"
+}

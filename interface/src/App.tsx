@@ -15,6 +15,7 @@ import type { ViewContent, ViewId } from "@/data/types";
 import { useAppState } from "@/hooks/useAppState";
 import { TelemetryProvider } from "@/hooks/useLiveTelemetry";
 import { useMascotSources } from "@/hooks/useMascotSources";
+import { useOverlay } from "@/hooks/useOverlay";
 import { cn } from "@/lib/cn";
 import { inOnyx } from "@/lib/host";
 import { HomeView } from "@/views/HomeView";
@@ -37,6 +38,9 @@ const Provider = inOnyx
 
 /** L'arène, son moteur et sa base pèsent lourd : chargés à la première visite. Elle prend toute la largeur, sans menu d'ONYX ni mascotte. */
 const ViseeView = lazy(() => import("@/views/ViseeView"));
+
+/** Mise à jour, animation de démarrage et « Première mission » : chargées après la page. */
+const DropHost = lazy(() => import("@/components/installer/DropHost"));
 
 /** Faux à la construction : ni le panneau ni le simulateur n'entrent dans la page livrée. */
 const DevPanel = __DEV_SIMULATOR__ && !inOnyx ? lazy(() => import("@/components/dev/DevPanel")) : null;
@@ -108,11 +112,15 @@ function LiveTelemetry({ children }: { children: ReactNode }) {
 function Shell() {
   const { view, native, active, demo } = useAppState();
   const visee = view === "visee";
+  const overlay = useOverlay();
   useMascotSources();
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-fond text-texte">
-      {!visee && <Sidebar />}
-      <div className="relative flex min-w-0 flex-1 flex-col">
+      {/* `inert` : sous un écran de version, le clavier et les clics ne touchent pas la page. */}
+      <div inert={overlay !== null} className="contents">
+        {!visee && <Sidebar />}
+      </div>
+      <div inert={overlay !== null} className="relative flex min-w-0 flex-1 flex-col">
         {!visee && <Halos active={active} />}
         <Topbar />
         {visee ? (
@@ -125,7 +133,7 @@ function Shell() {
           <Content />
         )}
         <NoticeBar />
-        {!native && !visee && (
+        {!native && !visee && !overlay && (
           <>
             <UpdateToast />
             <OnyxMascotCompanion lottieData={mascot.lottieData} glbUrl={mascot.glbUrl} />
@@ -134,6 +142,9 @@ function Shell() {
       </div>
       <CommandPalette />
       <QuoiDeNeufDialog />
+      <Suspense fallback={null}>
+        <DropHost />
+      </Suspense>
       {DevPanel && (
         <Suspense fallback={null}>
           <DevPanel />

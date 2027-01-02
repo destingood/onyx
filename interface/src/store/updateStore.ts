@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { DEPART, debit, type ReleaseNotes, reste, taille, type UpdateAdapter, type UpdateOption, type UpdateSnapshot } from "@/services/updater/contract";
 import { t } from "@/lib/langue";
 
-export type UpdateGesture = "check" | "download" | "install" | "cancel";
+export type UpdateGesture = "check" | "download" | "pause" | "install" | "cancel" | "rollback";
 
 /** Le même résumé sert au bandeau, à la mascotte, au tiroir et à la page : ils ne peuvent pas se contredire. */
 export interface UpdateSummary {
@@ -39,6 +39,14 @@ export function summarize(s: UpdateSnapshot): UpdateSummary {
         action: { label: t("Annuler"), gesture: "cancel" },
         percent: s.percent,
       };
+    case "paused":
+      return {
+        ...base,
+        title: t("Téléchargement en pause : {0} %", s.percent),
+        detail: s.totalBytes > 0 ? t("{0} sur {1}", taille(s.transferredBytes), taille(s.totalBytes)) : "",
+        action: { label: t("Reprendre"), gesture: "download" },
+        percent: s.percent,
+      };
     case "verifying":
       return { ...base, title: t("Contrôle du fichier"), detail: s.signed ? t("Empreinte et signature") : t("Empreinte SHA-256"), percent: 100 };
     case "ready":
@@ -46,7 +54,7 @@ export function summarize(s: UpdateSnapshot): UpdateSummary {
     case "deferred-in-game":
       return { ...base, title: t("Mise à jour téléchargée"), detail: t("Prête dès que tu fermes ton jeu.") };
     case "installing":
-      return { ...base, title: t("Installation de la version {0}", v), detail: t("ONYX va se fermer, puis se rouvrir.") };
+      return { ...base, title: t("Installation de la version {0}", v), detail: s.waitingForUac ? t("Windows attend ton accord.") : t("ONYX va se fermer, puis se rouvrir.") };
     case "error":
       return {
         ...base,
@@ -68,6 +76,7 @@ export function toastKey(s: UpdateSnapshot): string | null {
     case "deferred-in-game":
       return `${s.state}-${s.latestVersion}`;
     case "downloading":
+    case "paused":
     case "verifying":
     case "installing":
       return `cours-${s.latestVersion}`;
@@ -85,6 +94,8 @@ interface UpdateStore {
   dismissed: string | null;
   notesOpen: boolean;
   history: ReleaseNotes[] | null;
+  /** La scène « Patch Drop » par-dessus l'application. */
+  sceneOpen: boolean;
   /** Une demande refusée par ONYX, en clair. */
   failure: string | null;
   connect: (adapter: UpdateAdapter) => () => void;
@@ -92,6 +103,8 @@ interface UpdateStore {
   skip: () => Promise<void>;
   option: (name: UpdateOption, on: boolean) => Promise<void>;
   dismiss: () => void;
+  openScene: () => void;
+  closeScene: () => void;
   openNotes: () => void;
   closeNotes: () => void;
   loadHistory: () => Promise<void>;
@@ -114,6 +127,7 @@ export const useUpdateStore = create<UpdateStore>()((set, get) => {
     connected: false,
     dismissed: null,
     notesOpen: false,
+    sceneOpen: false,
     history: null,
     failure: null,
     connect: (adapter) => {
@@ -142,6 +156,8 @@ export const useUpdateStore = create<UpdateStore>()((set, get) => {
       set({ dismissed: key });
       if (key?.startsWith("success-")) void essaie((a) => a.notesSeen());
     },
+    openScene: () => set({ sceneOpen: true }),
+    closeScene: () => set({ sceneOpen: false }),
     openNotes: () => {
       set({ notesOpen: true });
       void get().loadHistory();

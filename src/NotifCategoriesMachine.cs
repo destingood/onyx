@@ -31,6 +31,14 @@ namespace BTOptimizer
             lock (_verrou) return NotifCategories.Active(Coupees(), id);
         }
 
+        /// <summary>Change une seule catégorie et garde les autres telles quelles.</summary>
+        public static void Change(string id, bool on)
+        {
+            var etats = new Dictionary<string, bool>(StringComparer.Ordinal);
+            foreach (string c in NotifCategories.Toutes) etats[c] = c == id ? on : Active(c);
+            Enregistre(etats);
+        }
+
         /// <summary>Enregistre l'état de chaque catégorie ; faux si l'écriture échoue.</summary>
         public static bool Enregistre(IDictionary<string, bool> actives)
         {

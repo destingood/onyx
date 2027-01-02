@@ -67,6 +67,51 @@ describe("HttpManifestAdapter", () => {
     expect(await essaie(await signe(`onyx-maj|1.2|${await sha()}`))).toBe("signature");
     expect(await essaie(null)).toBe("signature");
   });
+  it("pause : garde le reçu, puis ne demande que la suite", async () => {
+    const moitie = contenu.length / 2;
+    const plages: (string | null)[] = [];
+    const f = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      if (String(url).endsWith(".json")) return Response.json(await manifeste());
+      const plage = new Headers(init?.headers).get("Range");
+      plages.push(plage);
+      if (plage) return new Response(contenu.slice(moitie), { status: 206 });
+      // La moitié, puis plus rien : seule la pause peut en sortir.
+      return new Response(new ReadableStream({
+        start(c) {
+          c.enqueue(contenu.slice(0, moitie));
+          init?.signal?.addEventListener("abort", () => c.error(new DOMException("arrêt", "AbortError")));
+        },
+      }));
+    });
+    const { a, etat } = monte(f as unknown as ReturnType<typeof serveur>);
+    await a.check();
+    const premier = a.download();
+    await vi.waitFor(() => expect(etat().transferredBytes).toBe(moitie));
+    await a.pause();
+    await premier;
+    expect([etat().state, etat().transferredBytes, etat().errorCode]).toEqual(["paused", moitie, null]);
+    await a.download();
+    expect(plages).toEqual([null, `bytes=${moitie}-`]);
+    expect(etat().state).toBe("ready");
+  });
+  it("serveur sans reprise : repart de zéro, sans fichier mélangé", async () => {
+    const f = vi.fn(async (url: string | URL | Request) => {
+      if (String(url).endsWith(".json")) return Response.json(await manifeste());
+      return new Response(f.mock.calls.length === 2 ? contenu.slice(0, 100) : contenu);
+    });
+    const { a, etat } = monte(f as unknown as ReturnType<typeof serveur>);
+    await a.check();
+    await a.download();
+    expect([etat().state, etat().transferredBytes]).toEqual(["ready", contenu.length]);
+  });
+  it("transmet l'habillage de la version, et rien quand il manque", async () => {
+    const avec = monte(serveur(await manifeste({ pack: { version: "1.01" } })));
+    await avec.a.check();
+    expect(avec.etat().pack).toBe('{"version":"1.01"}');
+    const sans = monte(serveur(await manifeste()));
+    await sans.a.check();
+    expect(sans.etat().pack).toBeNull();
+  });
   it("disque trop plein : rien n'est téléchargé", async () => {
     const f = serveur(await manifeste());
     const { a, etat } = monte(f, { freeBytes: async () => contenu.length * 2 - 1 });

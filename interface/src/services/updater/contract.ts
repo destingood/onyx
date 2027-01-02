@@ -5,7 +5,7 @@ import { langue, t } from "@/lib/langue";
 z.config({ jitless: true });
 
 /** Mêmes noms et même ordre que MajEtat.Nom (src/MajEtat.cs), vérifiés par le banc C#. */
-export const ETATS = ["idle", "checking", "up-to-date", "available", "downloading", "verifying", "ready", "deferred-in-game", "installing", "error"] as const;
+export const ETATS = ["idle", "checking", "up-to-date", "available", "downloading", "paused", "verifying", "ready", "deferred-in-game", "installing", "error"] as const;
 export type UpdateState = (typeof ETATS)[number];
 
 export const CODES = ["annule", "reseau", "proxy", "serveur", "limite", "espace", "lien", "incomplet", "empreinte", "signature", "installation", "absente"] as const;
@@ -35,9 +35,28 @@ export const snapshotSchema = z.object({
   previousVersion: z.string().nullable(),
   /** La signature de l'auteur est exigée, en plus de l'empreinte. */
   signed: z.boolean(),
+  /** Empreinte publiée, celle que le fichier reçu doit avoir. */
+  sha256: z.string().nullable(),
+  /** Taille de l'installateur complet et nombre de fichiers remplacés : seulement si le manifeste les donne. */
+  fullBytes: z.number().min(0).nullable(),
+  changedFiles: z.number().min(0).nullable(),
+  diskFreeBytes: z.number().min(0).nullable(),
+  /** Version précédente publiée, vers laquelle revenir ; null si elle n'existe pas ou n'a pas encore été cherchée. */
+  rollbackVersion: z.string().nullable(),
+  /** La version en cours de traitement est un retour en arrière. */
+  rollback: z.boolean(),
+  /** Windows attend l'accord de l'utilisateur ; jamais vrai si ONYX est déjà administrateur. */
+  waitingForUac: z.boolean(),
+  /** Tout premier lancement d'ONYX sur ce PC. */
+  firstRun: z.boolean(),
+  /** release-pack.json tel que publié ; contrôlé par resolvePack. */
+  pack: z.string().max(8192).nullable(),
+  /** Étapes franchies, de la plus ancienne à la plus récente. */
+  log: z.array(z.object({ at: z.string(), state: z.enum(ETATS), version: z.string().nullable(), errorCode: z.enum(CODES).nullable() })),
   options: z.object({ background: z.boolean(), deferInGame: z.boolean(), autoInstall: z.boolean() }),
 });
 export type UpdateSnapshot = z.infer<typeof snapshotSchema>;
+export type UpdateLogEntry = UpdateSnapshot["log"][number];
 
 export const releaseSchema = z.object({
   version: z.string(),
@@ -100,6 +119,16 @@ export const DEPART: UpdateSnapshot = {
   message: null,
   previousVersion: null,
   signed: false,
+  sha256: null,
+  fullBytes: null,
+  changedFiles: null,
+  diskFreeBytes: null,
+  rollbackVersion: null,
+  rollback: false,
+  waitingForUac: false,
+  firstRun: false,
+  pack: null,
+  log: [],
   options: { background: false, deferInGame: true, autoInstall: false },
 };
 
@@ -108,10 +137,15 @@ export interface UpdateAdapter {
   snapshot(): Promise<UpdateSnapshot>;
   listen(onChange: (snapshot: UpdateSnapshot) => void): () => void;
   check(): Promise<void>;
+  /** Reprend aussi un téléchargement en pause. */
   download(): Promise<void>;
+  /** Garde ce qui est déjà reçu. */
+  pause(): Promise<void>;
   cancel(): Promise<void>;
   /** Ne fait rien de visible si un jeu tourne : l'état passe à « deferred-in-game ». */
   install(): Promise<void>;
+  /** Télécharge et contrôle la version précédente ; elle s'installe ensuite comme une autre. */
+  rollback(): Promise<void>;
   skip(): Promise<void>;
   notesSeen(): Promise<void>;
   option(name: UpdateOption, on: boolean): Promise<UpdateSnapshot>;

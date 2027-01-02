@@ -1,4 +1,4 @@
-import { RefreshCw, Sparkles } from "lucide-react";
+import { Maximize2, RefreshCw, Sparkles, Undo2 } from "lucide-react";
 import { useEffect } from "react";
 import { Ligne, PreferencesNix } from "@/components/mascot/PreferencesNix";
 import { MASCOT_NAME } from "@/config/brand";
@@ -11,14 +11,20 @@ import { Switch } from "@/components/ui/Switch";
 import { EtatMaj } from "@/components/updates/EtatMaj";
 import { Notes } from "@/components/updates/QuoiDeNeufDialog";
 import type { ViewContent } from "@/data/types";
+import { BootPreferences } from "@/installer/boot/BootPreferences";
+import { verrous } from "@/installer/phase";
 import { t } from "@/lib/langue";
+import { useMascotStore } from "@/store/mascotStore";
 import { useUpdateStore } from "@/store/updateStore";
 import { ViewShell } from "./ViewShell";
 
-const EN_COURS = new Set(["checking", "downloading", "verifying", "installing"]);
+const EN_COURS = new Set(["checking", "downloading", "paused", "verifying", "installing"]);
+const SANS_SCENE = new Set(["idle", "checking", "up-to-date"]);
 
 export function MajView({ content }: { content: ViewContent | undefined }) {
-  const { snapshot: s, connected, history, loadHistory, gesture, option, skip, openNotes, failure } = useUpdateStore();
+  const { snapshot: s, connected, history, loadHistory, gesture, option, skip, openNotes, openScene, failure } = useUpdateStore();
+  const enJeu = useMascotStore((m) => m.gameMode || m.partie);
+  const retour = verrous(s, enJeu).revenir;
 
   useEffect(() => {
     if (connected) void loadHistory();
@@ -44,6 +50,23 @@ export function MajView({ content }: { content: ViewContent | undefined }) {
                 <RefreshCw className="size-3.5" aria-hidden="true" />
                 {t("Rechercher maintenant")}
               </PillButton>
+              {s.latestVersion && !SANS_SCENE.has(s.state) && (
+                <PillButton tone="accent" onClick={openScene}>
+                  <Maximize2 className="size-3.5" aria-hidden="true" />
+                  {t("Ouvrir la scène")}
+                </PillButton>
+              )}
+              {retour && (
+                <PillButton
+                  onClick={() => {
+                    openScene();
+                    void gesture("rollback");
+                  }}
+                >
+                  <Undo2 className="size-3.5" aria-hidden="true" />
+                  {t("Revenir à v{0}", s.rollbackVersion ?? "")}
+                </PillButton>
+              )}
               <PillButton onClick={openNotes}>
                 <Sparkles className="size-3.5" aria-hidden="true" />
                 {t("Quoi de neuf ?")}
@@ -81,6 +104,10 @@ export function MajView({ content }: { content: ViewContent | undefined }) {
                 <Switch label={t("Installer sans me demander")} checked={s.options.autoInstall} onChange={(on) => void option("auto", on)} />
               </Ligne>
             </div>
+          </BentoCard>
+
+          <BentoCard title={t("Animations de démarrage")} className="@4xl:col-span-12">
+            <BootPreferences />
           </BentoCard>
 
           <BentoCard title={t("Historique des versions")} className="@4xl:col-span-7">

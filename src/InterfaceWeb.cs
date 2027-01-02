@@ -40,6 +40,9 @@ namespace BTOptimizer
         /// <summary>Interrupteurs de jeu : ils n'existent pas dans « Outils avancés », qui ouvre leur fenêtre de réglage.</summary>
         public static readonly string[] BasculesJeu = { "jeu:viseur", "jeu:compteur", "jeu:couleurs" };
 
+        /// <summary>Interrupteurs du premier lancement, sans place dans « Outils avancés ».</summary>
+        public static readonly string[] BasculesMaj = { "maj:notif" };
+
         public static Demande Lit(string json)
         {
             if (string.IsNullOrEmpty(json) || json.Length > TailleFichier) return null;
@@ -76,7 +79,7 @@ namespace BTOptimizer
         public static bool VientDOnyx(string source) { return source != null && source.StartsWith(Origine, StringComparison.Ordinal); }
 
         public static bool OutilConnu(string id) { return Outil(id, false) != null; }
-        public static bool BasculeConnue(string id) { return Array.IndexOf(BasculesJeu, id) >= 0 || Outil(id, true) != null; }
+        public static bool BasculeConnue(string id) { return Array.IndexOf(BasculesJeu, id) >= 0 || Array.IndexOf(BasculesMaj, id) >= 0 || Outil(id, true) != null; }
 
         private static RangementOutils.Outil Outil(string id, bool interrupteur)
         {
