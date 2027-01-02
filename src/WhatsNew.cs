@@ -59,6 +59,24 @@ namespace BTOptimizer
             return sb.ToString().Trim();
         }
 
+        /// <summary>Les dernières versions du journal embarqué, rangées (voir NotesVersion).</summary>
+        public static System.Collections.Generic.List<NotesVersion.Edition> Editions(int max) { return NotesVersion.Lit(ReadChangelog(), max, Langue.Traduite ? Langue.T : null); }
+
+        /// <summary>Version d'avant la mise à jour, tant que ses nouveautés n'ont pas été vues ; sinon null (première
+        /// installation, déjà vu). L'interface web montre les nouveautés elle-même, puis appelle MarqueVue.</summary>
+        public static string Precedente()
+        {
+            try
+            {
+                string cur = CurrentVersion(), old = File.Exists(StampPath) ? File.ReadAllText(StampPath).Trim() : "";
+                if (old.Length == 0) { MarqueVue(); return null; }   // première installation : pas de leçon d'histoire
+                return Updater.IsNewer(Updater.ParseTag(old), Updater.ParseTag(cur)) ? old : null;
+            }
+            catch { return null; }   // illisible : rien à annoncer
+        }
+
+        public static void MarqueVue() { try { File.WriteAllText(StampPath, CurrentVersion()); } catch { } }   // au pire, l'annonce revient une fois
+
         /// <summary>À appeler au démarrage : montre la fenêtre si la version a changé. Silencieux sinon.</summary>
         public static void ShowIfUpdated(IWin32Window owner)
         {

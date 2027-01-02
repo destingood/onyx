@@ -12,7 +12,7 @@ namespace BTOptimizer
     internal static class Visee
     {
         // Les noms sont écrits dans bt-visee.txt : en ajouter, jamais en renommer.
-        public enum Exercice { Cibles, Suivi, Micro, Precision, Enchainement, Eclair, Nerveux, Reflexe, Mobiles, Perso }
+        public enum Exercice { Cibles, Suivi, Micro, Precision, Enchainement, Eclair, Nerveux, Reflexe, Mobiles, Perso, Arene }
 
         /// <summary>Ce qui distingue un exercice d'un autre. Angles en degrés.</summary>
         public sealed class Regle
@@ -90,7 +90,7 @@ namespace BTOptimizer
         }
 
         /// <summary>L'exercice personnel n'a pas de record : ses règles changent, deux scores ne se comparent pas.</summary>
-        public static bool CompteRecord(Exercice e) { return e != Exercice.Perso; }
+        public static bool CompteRecord(Exercice e) { return e != Exercice.Perso && e != Exercice.Arene; }   // l'arène tient ses records elle-même, mode par mode
 
         public const int EssaisReflexe = 10;
 
@@ -305,6 +305,20 @@ namespace BTOptimizer
         {
             return string.Join("|", quand.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture), s.Exercice, s.Score, s.Precision, s.MsParCible);
         }
+
+        private const int AreneMini = 15;   // secondes : en dessous, c'est un essai, pas un entraînement
+
+        /// <summary>Ligne du journal pour une partie de l'arène (« score|précision|ms par cible|secondes », envoyé par la page) ; null si elle ne compte pas.</summary>
+        public static string LigneArene(string partie, DateTime quand)
+        {
+            string[] p = (partie ?? "").Split('|');
+            int score, precision, ms, secondes;
+            if (p.Length != 4 || !Entier(p[0], out score) || !Entier(p[1], out precision) || !Entier(p[2], out ms) || !Entier(p[3], out secondes)) return null;
+            if (score == 0 || precision > 100 || secondes < AreneMini || secondes > 7200) return null;
+            return string.Join("|", quand.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture), Exercice.Arene, score, precision, ms);
+        }
+
+        private static bool Entier(string s, out int n) { return int.TryParse(s, NumberStyles.None, CultureInfo.InvariantCulture, out n); }
 
         public static List<Resultat> Lit(IEnumerable<string> lignes)
         {

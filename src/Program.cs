@@ -11,8 +11,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCopyright("Outil local — assistant IA et recherche web optionnels et désactivables")]
 // Une seule source de version : AssemblyFileVersion suit AssemblyVersion (le .iss lit la
 // version de FICHIER du binaire — sans ça, l'installateur affichait une version périmée).
-[assembly: AssemblyVersion("16.34.0.0")]
-[assembly: AssemblyFileVersion("16.34.0.0")]
+[assembly: AssemblyVersion("16.35.0.0")]
+[assembly: AssemblyFileVersion("16.35.0.0")]
 
 namespace BTOptimizer
 {
@@ -137,46 +137,6 @@ namespace BTOptimizer
             {
                 ExportBrand(brandOut);
                 Console.WriteLine("Logos ONYX exportés : " + brandOut);
-                Environment.Exit(0);
-            }
-
-            // BT_ICON=<fichier.ico> : génère l'icône d'application ONYX (multi-tailles, entrées
-            // PNG) depuis le logo vectoriel — LA source de vérité du .ico embarqué dans l'exe.
-            string icoOut = Environment.GetEnvironmentVariable("BT_ICON");
-            if (!string.IsNullOrEmpty(icoOut))
-            {
-                int[] sizes = { 16, 20, 24, 32, 40, 48, 64, 128, 256 };
-                var pngs = new System.Collections.Generic.List<byte[]>();
-                foreach (int sz in sizes)
-                {
-                    using (var bmp = new System.Drawing.Bitmap(sz, sz))
-                    {
-                        using (var g = System.Drawing.Graphics.FromImage(bmp))
-                        {
-                            g.Clear(System.Drawing.Color.Transparent);
-                            Logo.Draw(g, new System.Drawing.RectangleF(0, 0, sz, sz), FpsUi.Gold, true);
-                        }
-                        using (var ms = new System.IO.MemoryStream())
-                        { bmp.Save(ms, System.Drawing.Imaging.ImageFormat.Png); pngs.Add(ms.ToArray()); }
-                    }
-                }
-                using (var fs = System.IO.File.Create(icoOut))
-                using (var bw = new System.IO.BinaryWriter(fs))
-                {
-                    bw.Write((short)0); bw.Write((short)1); bw.Write((short)sizes.Length);
-                    int off = 6 + 16 * sizes.Length;
-                    for (int n = 0; n < sizes.Length; n++)
-                    {
-                        bw.Write((byte)(sizes[n] >= 256 ? 0 : sizes[n]));
-                        bw.Write((byte)(sizes[n] >= 256 ? 0 : sizes[n]));
-                        bw.Write((byte)0); bw.Write((byte)0);
-                        bw.Write((short)1); bw.Write((short)32);
-                        bw.Write(pngs[n].Length); bw.Write(off);
-                        off += pngs[n].Length;
-                    }
-                    foreach (var png in pngs) bw.Write(png);
-                }
-                Console.WriteLine("ICÔNE écrite : " + icoOut + " (" + sizes.Length + " tailles)");
                 Environment.Exit(0);
             }
 
@@ -2226,6 +2186,7 @@ namespace BTOptimizer
                 if (o.Libre && o.Installed())
                     Console.WriteLine("  outil libre : " + LibScan.ShortName(o) + " — " + ConfigOutilsMachine.Lire(o.WingetId) + " — " + (LibScan.ResolveExe(o) ?? "INTROUVABLE"));
             Console.WriteLine("Images : décodage " + (ImagesRapides.Disponible ? "Rust" : "Windows (onyx_images absente)"));
+            BancMaj.Joue(ref errors);
             Console.WriteLine("TEST TERMINÉ — " + i + " optimisations chargées, " + errors + " erreur(s).");
             Environment.Exit(errors == 0 ? 0 : 1);
         }

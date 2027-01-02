@@ -309,6 +309,7 @@ namespace BTOptimizer
                     if (log != null) log("Suppression impossible : " + i.Path + " (" + ex.Message + ")", 3);
                 }
             }
+            Nettoyes.Libere(freed);
             return freed;
         }
     }

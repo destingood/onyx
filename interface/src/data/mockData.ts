@@ -27,7 +27,6 @@ import type {
   AssistantTopic,
   CommandButton,
   GameSession,
-  MediaSource,
   PlanAction,
   TelemetryCard,
   ToggleItem,
@@ -173,7 +172,7 @@ export const pro = {
 
 export const inGame = {
   title: t("En jeu"),
-  more: { label: t("Voir plus"), command: { type: "view", view: "jeux" } } satisfies CommandButton,
+  more: { label: t("Voir plus"), command: { type: "view", view: "en-jeu" } } satisfies CommandButton,
   on: t("Actif"),
   off: t("Coupé"),
   unknown: t("Non lu"),
@@ -219,30 +218,15 @@ export const telemetryCards: TelemetryCard[] = [
   { key: "temp", label: t("Température carte graphique"), unit: "°C", max: 100, icon: Thermometer },
 ];
 
-/* ---------- Mise à jour ---------- */
-
-export const update = {
-  label: t("Mise à jour"),
-  version: (v: string) => t("Version {0} disponible", v),
-  available: "Version 16.30 disponible",
-  downloading: "Téléchargement en cours",
-  ready: "Version 16.30 prête, redémarre ONYX",
-  button: t("Mettre à jour"),
-  restart: "Redémarrer",
-  restarted: "Dans l'application, ONYX redémarrerait maintenant.",
-  dismiss: t("Masquer la mise à jour"),
-};
-
 /* ---------- Mascotte et assistant ---------- */
 
-/** `videoUrl` : WebM avec transparence. `lottieData` : animation Lottie (JSON). Sinon, le logo animé. */
-export const mascot: MediaSource & { lottieData?: object; label: string } = {
+/** Vide : NIX dessiné en SVG. `glbUrl` : modèle 3D sans compression. `lottieData` : animation Lottie (JSON). */
+export const mascot: { glbUrl?: string; lottieData?: object; label: string } = {
   label: t("Ouvrir l'assistant"),
 };
 
 export const assistant = {
   title: t("Assistant ONYX"),
-  hello: t("Une question sur ton PC ? Choisis un sujet."),
   back: t("Autres sujets"),
   ask: t("Poser ma question"),
   close: t("Fermer l'assistant"),
@@ -365,6 +349,21 @@ export const views: Partial<Record<ViewId, ViewContent>> = {
           { id: "fortnite", title: "Fortnite", description: "Epic Games", meta: "1 h 06 aujourd'hui", button: { label: "Jouer", command: { type: "play" } } },
           { id: "cyberpunk", title: "Cyberpunk 2077", description: "Steam", meta: "Il y a 4 jours", button: { label: "Mesurer", command: { type: "view", view: "performances" } } },
           { id: "bo6", title: "Black Ops 6", description: "Battle.net", meta: "Il y a 9 jours", button: { label: "Mesurer", command: { type: "view", view: "performances" } } },
+        ],
+      },
+    ],
+  },
+  "en-jeu": {
+    title: "En jeu",
+    subtitle: "Essaie ton viseur, ton compteur et tes couleurs avant la partie.",
+    sections: [
+      {
+        kind: "toggles",
+        title: "Pendant la partie",
+        items: [
+          { id: "jeu:viseur", label: "Viseur", defaultOn: true },
+          { id: "jeu:compteur", label: "Compteur FPS", defaultOn: true },
+          { id: "jeu:couleurs", label: "Filtre de couleur", defaultOn: false },
         ],
       },
     ],

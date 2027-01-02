@@ -5,6 +5,31 @@ celles qui ne le garantissent pas sont signalées (voir plus bas). Aucune n'util
 d'injection (compatible anticheat), et rien n'est modifié sans ton action. Les versions suivent
 l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche automatiquement.
 
+## v16.35 — page « En jeu », entraînement à la visée, mises à jour intégrées et NIX
+
+- **« Entraînement visée » est entièrement refait** : 24 modes en 3D (clics, suivi, changement de cible, réaction, décalages, précision), en plein écran,
+  avec la sensibilité et le champ de vision de ton jeu.
+- **Après chaque partie, tu vois où partent tes tirs** : touchés et manqués autour du centre, réaction, gestes trop longs ou trop courts, et le rang atteint.
+  Une partie arrêtée avant la fin ne compte pas dans les records.
+- **« Trouve ta sensi »** : sept duels entre une sensibilité basse et une haute. ONYX mesure, tu choisis, et tu peux reprendre plus tard.
+- **Playlists, benchmark de 6 minutes et courbes de progression** sur six axes. Un axe jamais joué est marqué non mesuré.
+- **Crée tes modes et partage-les** par un code ou un fichier. Trois packs sont fournis ; un fichier reçu ne contient que des réglages, tous vérifiés.
+- **Ton historique de visée reste sur ton PC.** Rien n'est envoyé.
+- **Nouvelle page « En jeu »** : une arène en 3D où tu essaies ton viseur, ton compteur d'images et ton filtre de couleur avant la partie.
+- **Tu règles et tu vois tout de suite.** Le panneau s'ouvre à côté de l'arène, et un curseur compare avant et après pour les couleurs.
+- **Un viseur par jeu** : Counter-Strike 2, Valorant, Warzone, Apex Legends et Fortnite gardent chacun le leur.
+- **Échauffement de 30 secondes** dans l'arène : cibles éloignées, suivi ou petits gestes, avec score, précision et temps par cible.
+- **Sensibilité d'un jeu à l'autre** : ton DPI et ta sensibilité donnent les centimètres pour un tour complet et la valeur à recopier.
+- **L'arène ne prend rien à ta partie** : elle s'arrête en Mode jeu, et dès qu'ONYX n'est plus devant. Un mode 2D prend le relais si ton PC ne suit pas.
+- **Vibrance, netteté, correction du daltonisme et sons n'agissent que dans l'arène.** ONYX ne modifie ni l'image ni le son de tes jeux pour ça.
+- **Nouveau logo partout** : la tête de NIX, dans le menu, la barre des tâches, la zone de notification, l'installateur et le site.
+- **NIX, en bas à droite**, remplace l'ancienne mascotte : il signale un disque presque plein, un jeu offert, un prix atteint ou un record.
+  Il dort pendant tes parties, et tu choisis ce qu'il signale ou tu le masques.
+- **Nouvelle page « Mises à jour »** : la version, la progression réelle du téléchargement, l'historique, et le canal stable ou bêta.
+- **Une mise à jour ne coupe jamais ta partie.** Si un jeu tourne, ONYX attend que tu le fermes pour te proposer l'installation.
+- **Chaque fichier est contrôlé avant d'être lancé.** Un fichier incomplet ou modifié est refusé, et l'écran dit pourquoi.
+- **Tes jours d'affilée et l'espace libéré** sont comptés sur ton PC, sans rien envoyer. Une suggestion par jour au plus, et tu peux toutes les couper.
+
 ## v16.34 — disques, bons plans et actus dans le même style
 
 - **« Nettoyage & disques » montre tes disques côte à côte** : place libre, type et remplissage. Un disque presque plein propose d'analyser ce qui prend la place.

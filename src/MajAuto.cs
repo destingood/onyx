@@ -59,7 +59,7 @@ namespace BTOptimizer
             Updater.Release rel = Proposee;
             if (rel == null) return false;
             string e;
-            string f = Updater.Download(rel, null, CancellationToken.None, out e);
+            string f = MajEtatMachine.TelechargeVersion(rel, true, out e);   // la page en montre l'avancement
             lock (Verrou)
             {
                 if (_proposee != rel) return false;   // remplacée pendant le téléchargement

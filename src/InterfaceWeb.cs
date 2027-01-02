@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Linq;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace BTOptimizer
 {
@@ -16,23 +17,24 @@ namespace BTOptimizer
     {
         /// <summary>« .invalid » n'existe jamais sur Internet : si rien ne répond ici, la demande ne part nulle part.</summary>
         public const string Origine = "https://onyx.invalid/";
-        private const int TailleMax = 8192;
+        private const int TailleMax = 8192, TailleFichier = 512 * 1024;   // un fichier à enregistrer est plus long qu'un geste
 
         // ------------------------------------------------------------------ messages
-        public sealed class Demande { public int Id; public string Cmd, Nom; public bool On; public double X, Y, L, H; }
+        public sealed class Demande { public int Id; public string Cmd, Nom, Texte; public bool On; public double X, Y, L, H; }
 
         private static readonly HashSet<string> Commandes = new HashSet<string>
         {
             "pret", "accueil", "plan", "partie", "vue", "mesure", "outil", "bascule", "action", "page", "web", "zone", "voile", "fenetre",
             "pc", "fiches", "optimisations", "reglage", "entretien", "entretenir", "examens", "jeux", "jeu", "jouer", "favori", "options-jeu",
-            "bons-plans", "bon-plan", "actus", "actu",
+            "bons-plans", "bon-plan", "actus", "actu", "en-jeu", "en-jeu-regle", "visee-seance", "visee-exporte",
+            "maj-etat", "maj-geste", "maj-option", "maj-notes", "nouvelles",
         };
 
         /// <summary>Actions sans argument. Chacune a son « case » dans InterfaceWebMachine (vérifié par le banc).</summary>
         public static readonly string[] Actions =
         {
             "tout-optimiser", "auto", "recommande", "sur", "esport", "prouver", "competition", "dernier-lot", "tout-retablir",
-            "rejouer", "offre", "compte", "annee", "langue", "maj", "mode-jeu", "console",
+            "rejouer", "offre", "compte", "annee", "langue", "maj", "mode-jeu", "memoire", "console",
         };
 
         /// <summary>Interrupteurs de jeu : ils n'existent pas dans « Outils avancés », qui ouvre leur fenêtre de réglage.</summary>
@@ -40,7 +42,7 @@ namespace BTOptimizer
 
         public static Demande Lit(string json)
         {
-            if (string.IsNullOrEmpty(json) || json.Length > TailleMax) return null;
+            if (string.IsNullOrEmpty(json) || json.Length > TailleFichier) return null;
             try
             {
                 using (JsonDocument doc = JsonDocument.Parse(json))
@@ -51,8 +53,9 @@ namespace BTOptimizer
                     if (!r.TryGetProperty("id", out v) || !v.TryGetInt32(out d.Id) || d.Id <= 0) return null;
                     if (!r.TryGetProperty("cmd", out v) || v.ValueKind != JsonValueKind.String) return null;
                     d.Cmd = v.GetString();
-                    if (!Commandes.Contains(d.Cmd)) return null;
+                    if (!Commandes.Contains(d.Cmd) || json.Length > TailleMax && d.Cmd != "visee-exporte") return null;
                     if (r.TryGetProperty("nom", out v)) { if (v.ValueKind != JsonValueKind.String) return null; d.Nom = v.GetString(); }
+                    if (r.TryGetProperty("texte", out v)) { if (v.ValueKind != JsonValueKind.String) return null; d.Texte = v.GetString(); }
                     if (r.TryGetProperty("on", out v)) { if (v.ValueKind != JsonValueKind.True && v.ValueKind != JsonValueKind.False) return null; d.On = v.GetBoolean(); }
                     if (!Nombre(r, "x", ref d.X) || !Nombre(r, "y", ref d.Y) || !Nombre(r, "l", ref d.L) || !Nombre(r, "h", ref d.H)) return null;
                     return d;
@@ -102,11 +105,29 @@ namespace BTOptimizer
                 case "vue": return Contenu(d.Nom, new Faits()) != null;
                 case "fenetre": return d.Nom == "minimize" || d.Nom == "maximize" || d.Nom == "close";
                 case "reglage": return NomDeReglage(d.Nom);
+                case "maj-geste": return MajEtat.GesteConnu(d.Nom);
+                case "maj-option": return MajEtat.OptionConnue(d.Nom);
+                case "en-jeu-regle": return EnJeu.Regle(d.Nom) != null;
+                case "visee-seance": return Visee.LigneArene(d.Nom, DateTime.Now) != null;
+                case "visee-exporte": return NomDeFichier(d.Nom) && EstObjet(d.Texte);
                 case "bon-plan": case "actu": return Geste(d.Cmd, d.Nom) != null;
                 case "entretenir": return Entretien.Ids(d.Nom) != null;
                 case "jeu": case "jouer": case "favori": case "options-jeu": return !string.IsNullOrWhiteSpace(d.Nom) && d.Nom.Length <= 200;
                 default: return true;
             }
+        }
+
+        /// <summary>Nom proposé à la fenêtre d'enregistrement : un simple nom en .json, jamais un chemin ni un nom réservé de Windows.</summary>
+        private static bool NomDeFichier(string nom)
+        {
+            return nom != null && Regex.IsMatch(nom, "\\A(?!(con|prn|aux|nul|com[0-9]|lpt[0-9])\\.)[a-z0-9][a-z0-9_-]{0,79}(\\.[a-z]{1,12})?\\.json\\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        }
+
+        private static bool EstObjet(string json)
+        {
+            if (string.IsNullOrEmpty(json)) return false;
+            try { using (JsonDocument doc = JsonDocument.Parse(json)) return doc.RootElement.ValueKind == JsonValueKind.Object; }
+            catch (JsonException) { return false; }
         }
 
         // Accents écrits tels quels : le texte part dans un message, jamais dans du HTML.
@@ -256,6 +277,7 @@ namespace BTOptimizer
             switch (vue)
             {
                 case "accueil": return BasculesJeu.Concat(new[] { "wifi" }).ToArray();
+                case "en-jeu": return BasculesJeu;
                 case "visee": return new[] { "jeu:viseur" };
                 case "match": return new[] { "jeu:compteur", "wifi" };
                 case "compte": return Interrupteurs("ONYX");
@@ -284,6 +306,14 @@ namespace BTOptimizer
             bool verrou = !OffrePro.Permis(f.Pro);
             switch (vue)
             {
+                case "en-jeu":
+                    return Vue("En jeu", "Essaie ton viseur, ton compteur et tes couleurs avant la partie.",
+                        Objet("kind", "toggles", "title", T("Pendant la partie"), "items", new[]
+                        {
+                            Bascule("jeu:viseur", "Viseur", "Posé au centre de l'écran, par-dessus le jeu.", f),
+                            Bascule("jeu:compteur", "Compteur FPS", "Images par seconde et matériel, en jeu.", f),
+                            Bascule("jeu:couleurs", "Filtre de couleur", "Agit sur tout l'écran, jeu compris.", f),
+                        }));
                 case "optimiser":
                     return Vue("Optimiser Windows", "Les réglages choisis pour ce PC, relus après chaque application.",
                         Stats(Stat("En place", f.Actifs == null ? null : f.Actifs.ToString(), f.Total == null ? "relevé en cours" : "sur " + f.Total + " réglages utiles à ce Windows"),
@@ -375,9 +405,13 @@ namespace BTOptimizer
                             Stat("Version", f.Version, f.Maj == null ? "aucune mise à jour en attente" : "version " + f.Maj + " disponible")),
                         Lignes("Mon compte",
                             Ligne("compte", "Compte et licence", "Clé ONYX Pro, parrainage et confidentialité.", "Ouvrir", "action", "compte"),
+                            Ligne("majs", "Mises à jour", "Version, canal, téléchargement en fond et nouveautés.", "Ouvrir", "action", "maj"),
                             Ligne("annee", "Mon année", "Ton année de jeu, en images.", "Ouvrir", "action", "annee"),
                             Ligne("langue", "Langue", "Français ou anglais.", "Changer", "action", "langue")),
                         Categorie("ONYX", f, false)[1], Categorie("ONYX", f, false)[0]);
+
+                case "maj":   // dessinée par la page, d'après MajEtat
+                    return Vue("Mises à jour", "Ta version, la suivante et ce qui a changé.");
 
                 default: return null;
             }

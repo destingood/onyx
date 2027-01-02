@@ -252,6 +252,7 @@ ACTIVÉ — rallonge fortement l'arrêt du PC pour rien	ENABLED — needlessly m
 ACTIVÉ — vole de la RAM aux jeux au profit du cache disque	ENABLED — takes RAM away from games for the disk cache
 ADSL / VDSL
 ADSL / VDSL (cuivre)	ADSL / VDSL (copper)
+Agit sur tout l'écran, jeu compris.	Affects the whole screen, game included.
 AIDA64 : relevé permanent des capteurs	AIDA64: continuous sensor monitoring
 AJOUTER UN SERVEUR	ADD A SERVER
 AMD Adrenalin 26.6.1
@@ -704,6 +705,7 @@ Aucune partie sur les {0}.	No sessions in the last {0}.
 Aucune règle chargée. Clique « Télécharger les règles » ou « Charger un fichier… ».	No rules loaded. Click "Download rules" or "Load a file…".
 Aucune référence enregistrée. Clique « Relevé de référence » AVANT de	No baseline saved. Click "Baseline reading" BEFORE you
 Aucune version publiée n'est visible : le dépôt est privé, ou aucune Release n'existe encore.⏎Deux façons de faire marcher la mise à jour SANS ouvrir ton code :⏎  • publier les versions dans un dépôt public séparé (par défaut : « {0} ») — le code reste privé, seule l'installation est publique ;⏎  • ou héberger un petit manifeste JSON où tu veux et mettre son adresse dans « bt-update-url.txt » (version, notes, url, size).	No published version is visible: the repository is private, or no Release exists yet.⏎Two ways to get the update working WITHOUT opening your code:⏎  • publish versions in a separate public repository (default: "{0}") — the code stays private, only the installer is public;⏎  • or host a small JSON manifest wherever you want and put its address in "bt-update-url.txt" (version, notes, url, size).
+Aucune version publiée n'est visible pour le moment.	No published version is visible right now.
 Aucune vidéo au-dessus du seuil	No video above the threshold
 Audio
 Audio & enceintes	Audio & speakers
@@ -1189,6 +1191,7 @@ Cette clé n'a pas la bonne forme. Recopie-la depuis l'e-mail d'achat.	This key 
 Cette clé n'existe pas. Recopie-la depuis l'e-mail d'achat.	This key doesn't exist. Copy it from your purchase email.
 Cette routine supprime les fichiers récents, les Jump Lists (y compris tes éléments épinglés) et le cache des miniatures. Ils se reconstruisent ensuite.⏎⏎Continuer ?	This routine deletes recent files, Jump Lists (including your pinned items), and the thumbnail cache. They'll be rebuilt afterward.⏎⏎Continue?
 Cette valeur ne règle que la taille d'une réserve, pas la vitesse. Aucun outil n'a montré de différence ; trop basse, la souris saccade ou perd des clics.	This value only controls the size of a buffer, not its speed. No tool has shown a difference; if it's too low, the mouse stutters or misses clicks.
+Cette version est publiée sans empreinte SHA-256 : son contenu ne peut pas être vérifié, rien n'a été téléchargé.	This version was published without a SHA-256 hash: its content can't be verified, so nothing was downloaded.
 Cette version n'a pas de programme d'installation attaché : télécharge-la depuis GitHub.	This version doesn't have an installer attached: download it from GitHub.
 Challenger	Challenger
 Change de devise	Change currency
@@ -1411,6 +1414,7 @@ Confort Windows	Windows convenience
 Connecte ton compte Epic, GOG ou Amazon dans Heroic.	Connect your Epic, GOG, or Amazon account in Heroic.
 Connexion 4G/5G	4G/5G connection
 Connexion TCP réinitialisée	TCP connection reset
+Connexion coupée : nouvel essai dans {0} secondes.	Connection lost: retrying in {0} seconds.
 Connexion coupée alors que tout semble branché — le remède standard : réinitialiser la pile réseau de Windows (Winsock + TCP/IP + DNS). Souvent laissé cassé par un VPN ou un antivirus. Un redémarrage finalise.	Connection dropped even though everything seems plugged in — the standard fix: reset the Windows network stack (Winsock + TCP/IP + DNS). Often left broken by a VPN or antivirus. A restart completes the process.
 Connexion en jeu	In-game connection
 Connexion filaire active — pas de gigue Wi-Fi.	Wired connection active — no Wi-Fi jitter.
@@ -2084,11 +2088,14 @@ ELDEN RING
 EN CAS DE PROBLÈME	IF YOU HAVE A PROBLEM
 EN DIRECT	LIVE
 EN DIRECT · 60 S	LIVE · 60 S
+En jeu	In game
 EN PAUSE	PAUSED
 ENREGISTRER CE QUI S'EST PASSÉ	SAVE WHAT HAPPENED
 ENTRAÎNEMENT	TRAINING
 ESPACE DISPONIBLE	AVAILABLE SPACE
 ESPACE OCCUPÉ	USED SPACE
+Enregistrer le fichier	Save the file
+Essaie ton viseur, ton compteur et tes couleurs avant la partie.	Try your crosshair, counter and colors before the match.
 ESTIMATION RÉCUPÉRABLE	ESTIMATED SPACE TO RECOVER
 EXAMINER UN POINT PRÉCIS	CHECK A SPECIFIC ITEM
 EXCELLENT — adapté au jeu compétitif et au temps réel	EXCELLENT — suited to competitive gaming and real-time use
@@ -2381,6 +2388,7 @@ Fichier	File
 Fichier / installation	File / installation
 Fichier OC retiré : {0} (sauvegarde .destingood.bak).	OC file removed: {0} (backup .destingood.bak).
 Fichier OC « {0} » : {1}	OC file "{0}": {1}
+Fichier ONYX	ONYX file
 Fichier copié	File copied
 Fichier d'échange	Pagefile
 Fichier d'échange (pagefile) désactivé	Pagefile disabled
@@ -2574,6 +2582,7 @@ Gigue (jitter) : {0} ms	Jitter: {0} ms
 Gigue : {0} ms → {1} ms	Jitter: {0} ms → {1} ms
 Git Development
 Git for Windows
+GitHub limite temporairement les demandes. Réessaie dans une heure.	GitHub is temporarily limiting requests. Try again in an hour.
 GitHub limite temporairement les requêtes (trop de vérifications). Réessaie dans une heure.	GitHub is temporarily rate-limiting requests (too many checks). Try again in an hour.
 Giveaway
 Glace	Ice
@@ -2706,9 +2715,11 @@ IA locale retirée d'ONYX. Ollama est gardé : tu l'avais installé toi-même.	L
 IA locale retirée d'ONYX. Ollama n'a pas pu être désinstallé : Paramètres > Applications > Ollama > Désinstaller.	Local AI removed from ONYX. Ollama couldn't be uninstalled: Settings > Apps > Ollama > Uninstall.
 IDENTITÉ ET MACHINE	IDENTITY AND MACHINE
 IMPACT {0}  ·  {1}
+Images par seconde et matériel, en jeu.	Frames per second and hardware, in game.
 INCOHÉRENT — le démarrage rapide a besoin de la veille prolongée, qui est coupée : il ne fonctionne pas, et la page « Marche/Arrêt » de Windows peut planter	INCONSISTENT — Fast Startup requires hibernation, which is turned off: it won't work, and the Windows "Power & sleep" page may crash
 INFOS DE SUPPORT	SUPPORT INFO
 INTERFACE : {0}{1}	INTERFACE: {0}{1}
+Interface web : mémoire	Web interface: memory
 INVENTAIRE DES SERVICES	SERVICE INVENTORY
 IP ou nom d'hôte (ex. 1.1.1.1, ou l'IP d'un serveur de jeu).	IP or hostname (e.g. 1.1.1.1, or a game server's IP).
 IPv4 partagée (CGNAT) : rendre l'IPv6 complète au système	Shared IPv4 (CGNAT): expose full IPv6 to the system
@@ -3106,6 +3117,8 @@ L'export a échoué (Bureau inaccessible ?).	The export failed (Desktop unavaila
 L'hibernation semble déjà désactivée (pas de hiberfil.sys) — rien à récupérer ici. Dis « libère de la place » pour le grand bilan stockage.	Hibernation already seems to be disabled (no hiberfil.sys) — nothing to recover here. Say "free up space" for the full storage report.
 L'input lag est le délai entre ton geste et l'effet à l'écran : souris → jeu → GPU → écran. Chaque maillon compte : polling souris, file d'images, V-Sync, mode plein écran, fréquence de l'écran. Dis « mesure ma latence » pour du concret.	Input lag is the delay between your action and its effect on screen: mouse → game → GPU → monitor. Every link matters: mouse polling, frame queue, V-Sync, fullscreen mode, monitor refresh rate. Say "measure my latency" for specifics.
 L'input lag total est une chaîne : souris (polling) → jeu (Reflex, FPS) → GPU → câble → écran (fréquence, temps de réponse). Activer le « mode jeu » de l'écran (menu OSD) coupe son traitement d'image et baisse la latence.	Total input lag is a chain: mouse (polling) → game (Reflex, FPS) → GPU → cable → monitor (refresh rate, response time). Enabling the monitor's "Game Mode" (OSD menu) disables its image processing and lowers latency.
+L'installateur n'a pas pu être lancé. Ta version actuelle est intacte.	The installer couldn't be started. Your current version is untouched.
+L'installateur n'a pas été lancé : {0}. Ta version actuelle est intacte.	The installer wasn't started: {0}. Your current version is untouched.
 L'isolation du noyau / intégrité de la mémoire (VBS/HVCI) coûte quelques % de FPS mais protège contre des attaques : c'est un ARBITRAGE sécurité/perf — ne la couper qu'en connaissance de cause.	Kernel isolation / memory integrity (VBS/HVCI) costs a few % of FPS but protects against attacks: it's a security/performance TRADEOFF — only disable it if you understand the risks.
 L'optimisation prouvée, lot par lot	Proven optimization, batch by batch
 L'opération n'a pas abouti.	The operation failed.
@@ -3193,6 +3206,7 @@ La réparation n'a pas pu aller au bout : {0}	The repair couldn't finish: {0}
 La réponse SANS INJECTION au problème que résout le « Scanline Sync » de RTSS. Sur un écran à fréquence variable (G-Sync / FreeSync), la recette de référence est de garder la synchronisation adaptative ACTIVE et de plafonner les images juste en dessous de la fréquence maximale : le plafond empêche le jeu d'atteindre le haut de la plage, là où l'écran retombe en V-Sync classique et où la latence saute d'un coup. Image sans déchirure, et sans l'attente de la V-Sync. Le plafond est calculé pour TON écran (fréquence moins Hz²/3600 — la règle qui redonne 138 à 144 Hz et 224 à 240 Hz) et posé par le pilote lui-même, sans rien injecter dans le jeu. À SAVOIR : sur un écran SANS fréquence variable, le plafond régularise les images mais ne supprime pas la déchirure. « Rétablir » rend la main au pilote.	The NO-INJECTION answer to the problem solved by RTSS "Scanline Sync." On a variable refresh rate monitor (G-Sync / FreeSync), the recommended approach is to keep adaptive sync ON and cap frame rates just below the maximum refresh rate: the cap prevents the game from reaching the top of the range, where the monitor falls back to standard V-Sync and latency suddenly jumps. No tearing, and no V-Sync delay. The cap is calculated for YOUR monitor (refresh rate minus Hz²/3600—the rule that gives 138 at 144 Hz and 224 at 240 Hz) and set by the driver itself, without injecting anything into the game. NOTE: on a monitor WITHOUT variable refresh rate, the cap evens out frame rates but doesn't eliminate tearing. "Restore" hands control back to the driver.
 La résolution du minuteur (timer) par défaut de Windows est ~15,6 ms ; certains jeux la baissent d'eux-mêmes. La forcer globalement (vieux tweak) a un effet variable, ce n'est pas une solution universelle. (d'après GamingPCSetup)	Windows' default timer resolution is ~15.6 ms; some games lower it themselves. Forcing it system-wide (an old tweak) has mixed results; it's not a universal fix. (source: GamingPCSetup)
 La résolution sert surtout en plein écran : en plein écran fenêtré, le jeu suit en général celle du bureau.{0}{1}	Resolution mainly matters in fullscreen: in borderless fullscreen, the game usually follows the desktop resolution.{0}{1}
+La signature du fichier n'est pas celle d'ONYX. Il a été supprimé, rien n'a été installé.	The file's signature isn't ONYX's. It was deleted and nothing was installed.
 La structure du disque est abîmée (coupure pendant une écriture, disque plein, matériel).	The disk structure is damaged (interruption during a write, full disk, hardware issue).
 La synchro verticale de {0} est active : les FPS ne dépasseront pas la fréquence de ton écran.	Vertical sync for {0} is on: FPS won't exceed your monitor's refresh rate.
 La sécurité basée sur la virtualisation coûte des performances en jeu (elle génère des DPC hyperviseur, visibles dans l'analyse de latence). La désactiver les récupère, au prix d'une protection noyau réduite. Gain mesuré par Tom's Hardware (2023, RTX 4090, 15 jeux) : 2 à 5 % selon la résolution, 10 % dans Flight Simulator. {0} Réversible.	Virtualization-based security costs gaming performance (it generates hypervisor DPCs, visible in latency analysis). Disabling it recovers that performance, at the cost of reduced kernel protection. Measured gain by Tom's Hardware (2023, RTX 4090, 15 games): 2 to 5% depending on resolution, 10% in Flight Simulator. {0} Reversible.
@@ -3305,6 +3319,8 @@ Le détail de la sélection est présenté avant le nettoyage.	The selection det
 Le fichier d'échange est le débordement de la RAM sur le disque. Le désactiver (mauvais conseil courant) fait planter les jeux gourmands (« out of memory »). On le laisse géré par Windows.	The paging file is RAM overflow onto the drive. Disabling it (common bad advice) crashes demanding games ("out of memory"). Leave it managed by Windows.
 Le fichier de réglages est en lecture seule : ONYX n'y touche pas (retire l'attribut toi-même si tu veux l'utiliser).	The settings file is read-only: ONYX won’t modify it (remove the attribute yourself if you want to use it).
 Le fichier est téléchargé mais n'a pas pu être lancé ({0}).⏎Ouvre-le à la main : {1}	The file was downloaded but couldn’t be launched ({0}).⏎Open it manually: {1}
+Le fichier n'a pas pu être enregistré.	The file could not be saved.
+Le fichier reçu n'est pas celui qui a été publié. Il a été supprimé, rien n'a été installé.	The file received isn't the one that was published. It was deleted and nothing was installed.
 Le fichier reçu ne correspond pas à celui qui a été publié (empreinte SHA256 différente) : il a été supprimé, rien n'a été installé.	The received file doesn’t match the published one (different SHA256 hash): it was deleted, and nothing was installed.
 Le filtre de netteté NVIDIA (sharpen) redonne du piqué à l'image, utile avec DLSS/upscaling. L'app propose le réglage communautaire qui ramène l'ANCIEN filtre par jeu (EnableGR535), réversible, dans Optimisations → GPU.	NVIDIA’s sharpening filter adds crispness to the image, useful with DLSS/upscaling. The app offers the community setting that restores the OLD per-game filter (EnableGR535), reversible, under Optimizations → GPU.
 Le filtre euros contient une conversion.	The euro filter contains a conversion.
@@ -3385,6 +3401,7 @@ Le réglage « Optimisations pour les jeux en fenêtré » peut la faire passer 
 Le réglage « nombre de processeurs » de msconfig ne débride RIEN (mythe) : Windows utilise déjà tous les cœurs. À laisser décoché.	The "number of processors" setting in msconfig unlocks NOTHING (myth): Windows already uses all cores. Leave it unchecked.
 Le score = % des optimisations ONYX actives. « TOUT optimiser » le monte d'un coup.	The score = % of active ONYX optimizations. "OPTIMIZE EVERYTHING" raises it all at once.
 Le serveur a répondu « {0} » : rien n'a été téléchargé.	The server responded "{0}": nothing was downloaded.
+Le serveur des mises à jour ne répond pas correctement. Réessaie dans quelques minutes.	The update server isn't responding correctly. Try again in a few minutes.
 Le service audio ne s'est pas relancé — redémarre le PC si le son est coupé.	The audio service didn't restart — restart your PC if your sound is gone.
 Le service d'indexation a rencontré un fichier qu'il ne peut pas lire.	The indexing service encountered a file it can't read.
 Le service de saisie de Windows (TabletInputService) est désactivé. La recherche du menu Démarrer et certaines fenêtres de connexion peuvent ne plus accepter le clavier. Rétablis le réglage « Désactiver le service clavier tactile / manuscrit », puis redémarre le PC.	The Windows input service (TabletInputService) is disabled. Start menu search and some sign-in windows may no longer accept keyboard input. Restore the "Disable Touch Keyboard and Handwriting Panel Service" setting, then restart your PC.
@@ -3883,6 +3900,8 @@ Minuteur : démarrer / pause	Timer: start / pause
 Minuteur : remise à zéro	Timer: reset
 Minuteur système	System timer
 Minuteur {0} : affiche le compteur en jeu pour le voir.	Timer {0}: show the counter in-game so you can see it.
+Mise à jour	Update
+Mise à jour : la partie est finie, la version {0} est prête à installer.	Update: your game is over, version {0} is ready to install.
 Mise à jour automatique : ONYX {0} est installé.	Automatic update: ONYX {0} is installed.
 Mise à jour automatique : la version {0} n'a pas pu être téléchargée ({1}). Nouvel essai plus tard.	Automatic update: version {0} couldn't be downloaded ({1}). Trying again later.
 Mise à jour automatique : la version {0} n'a pas été installée ({1}).	Automatic update: version {0} wasn't installed ({1}).
@@ -3894,6 +3913,7 @@ Mise à jour lancée vers la version {0}	Update started to version {0}
 Mise à jour {0} disponible — tes réglages et ton journal sont conservés.	Update {0} available — your settings and log are preserved.
 Mise à jour…	Updating…
 Mise à l'échelle par écran (secondaire 100 %, principal selon ta résolution).	Per-monitor scaling (secondary 100%, primary based on your resolution).
+Mises à jour	Updates
 Mises à jour : installation automatique activée (hors partie, ONYX réduit dans la zone de notification).	Updates: automatic installation enabled (outside of a game, ONYX minimized to the system tray).
 Mises à jour : installation automatique coupée. ONYX prévient et attend ton clic.	Updates: automatic installation disabled. ONYX will notify you and wait for your click.
 Mises à jour : les préversions seront aussi proposées (moins testées que les versions finales).	Updates: preview releases will also be offered (less tested than final releases).
@@ -4003,6 +4023,7 @@ Mur sortant désactivé, rien n'est supprimé. Quitte complètement le launcher 
 Musique	Music
 Musique & sons	Music & sounds
 Mystère	Mystery
+Mémoire libérée : {0} Mo.	Memory freed: {0} MB.
 MÉMOIRE RAM	RAM
 MÉTHODE : arrête-les TOUS, refais un relevé de même durée. Si le motif	METHOD: stop them ALL, then run another measurement for the same duration. If the pattern
 Mécano	Mech
@@ -4039,6 +4060,8 @@ NARAKA: BLADEPOINT
 NAT réseau Windows	Windows network NAT
 NAT strict/type 3 (Xbox/PlayStation) gêne le multijoueur et le matchmaking. Le rendre modéré/ouvert : activer l'UPnP sur la box, ou rediriger (port forwarding) les ports du jeu vers l'IP locale fixe de la machine.	Strict NAT/Type 3 (Xbox/PlayStation) interferes with multiplayer and matchmaking. To make it moderate/open: enable UPnP on your router, or forward the game's ports to the PC's fixed local IP.
 NE FAIS PAS ça : c'est destructeur (perte de Windows ou de tes données), sans aucun gain — c'est une mauvaise blague d'internet.	DO NOT do this: it's destructive (you could lose Windows or your data), offers no benefit, and is a bad internet prank.
+Nettoyage de la mémoire impossible. Le détail est dans le journal.	Couldn't clean the memory. Details are in the log.
+Nettoyage de la mémoire…	Cleaning the memory…
 NETTOYAGE SÉLECTIONNÉ	SELECTED CLEANUP
 NON CAPTURÉ	NOT CAPTURED
 NON COUVERT : {0}	NOT COVERED: {0}
@@ -4208,6 +4231,7 @@ ONYX s'ouvre à chaque ouverture de session.	ONYX opens every time you sign in.
 ONYX s'ouvrira sur « {0} » au prochain lancement.	ONYX will open to "{0}" the next time it launches.
 ONYX se ferme pendant l'installation et se rouvre tout seul dans une minute environ.	ONYX closes during installation and reopens on its own in about a minute.
 ONYX v
+ONYX {0} est prête	ONYX {0} is ready
 ONYX {0} — optimise, diagnostique & répare ton PC de jeu (Windows 10/11)	ONYX {0} — optimizes, diagnoses & repairs your gaming PC (Windows 10/11)
 ONYX — Ajouter un jeu	ONYX — Add a game
 ONYX — Ajouter un lien	ONYX — Add a link
@@ -4585,6 +4609,9 @@ PIRE FRAME	WORST FRAME
 PISTE NON CHIFFRÉE	UNENCRYPTED TRACK
 PLUS BAS HISTORIQUE US	ALL-TIME US LOW
 PLUS LONGUE PARTIE	LONGEST SESSION
+Pas assez de place sur le disque. Rien n'a été téléchargé.	Not enough disk space. Nothing was downloaded.
+Pas de connexion au serveur des mises à jour. ONYX continue de fonctionner normalement.	Can't reach the update server. ONYX keeps working normally.
+Posé au centre de l'écran, par-dessus le jeu.	Placed at the center of the screen, over the game.
 PRIORITAIRE	PRIORITY
 PRISE T	T-OUTLET
 PRIX HORS REMISE	PRICE BEFORE DISCOUNT
@@ -5168,6 +5195,7 @@ RECHERCHE DES OFFRES…	SEARCHING FOR DEALS…
 REPÈRE HISTORIQUE · PRIX US	HISTORICAL REFERENCE · US PRICES
 RETIRÉE — avec une souris rapide, les applications en arrière-plan peuvent faire saccader le jeu (défaut que Microsoft avait corrigé)	REMOVED — with a high-polling-rate mouse, background apps can cause game stutter (a bug Microsoft had fixed)
 RGB tiers (OpenRGB, SignalRGB, NZXT CAM)	Third-party RGB (OpenRGB, SignalRGB, NZXT CAM)
+Rien à libérer : la mémoire était déjà au plus bas.	Nothing to free: memory was already at its lowest.
 RISQUÉ : coupe la gestion des radios. Sur un PORTABLE, peut casser le Wi-Fi, le Bluetooth ou le mode Avion. À n'activer que sur un PC fixe sans Wi-Fi/BT. « Rétablir » le remet en démarrage manuel (à la demande).	RISKY: disables radio management. On a LAPTOP, this can break Wi-Fi, Bluetooth, or Airplane mode. Only enable on a desktop PC without Wi-Fi/BT. "Restore" sets it to manual (on demand) startup.
 RISQUÉ : coupe le service de diagnostic Windows. Un service de fond en moins, MAIS le dépannage réseau automatique de Windows cesse de fonctionner. À éviter si tu utilises le diagnostic Windows. « Rétablir » le remet en démarrage automatique.	RISKY: disables the Windows Diagnostic Service. One less background service, BUT Windows automatic network troubleshooting will stop working. Avoid if you use Windows diagnostics. "Restore" sets it to automatic startup.
 RPC server is unavailable
@@ -6196,8 +6224,10 @@ Ta connexion n'est pas nette : ping moyen {0} ms, gigue {1} ms{2}. En jeu, ça f
 Ta dernière mesure en jeu : CPU {0} %, GPU {1} %.	Your last in-game measurement: CPU {0}%, GPU {1}%.
 Ta dernière mesure en jeu : CPU {0} %, GPU {1} %.⏎{2}	Your last in-game measurement: CPU {0}%, GPU {1}%.⏎{2}
 Ta mémoire est occupée à {0} %. Quand la RAM sature, Windows échange sur le disque et le jeu saccade. Gratuit : ferme les gourmands (panneau « Qui ralentit mon PC ») avant même de penser à acheter des barrettes.	Your memory is {0}% occupied. When RAM fills up, Windows swaps to disk and the game stutters. Free fix: close resource-hungry apps (the "What's slowing down my PC" panel) before even thinking about buying more RAM.
+Ta partie est finie : ouvre ONYX et clique sur « Installer ». Rien ne s'installe sans toi.	Your game is over: open ONYX and click “Install”. Nothing installs without you.
 Ta progression, tes parties et ton PC au même endroit.	Your progress, your sessions and your PC in one place.
 Ta puce graphique intégrée prend sa mémoire dans la RAM	Your integrated graphics chip uses RAM for its memory
+Ta version, la suivante et ce qui a changé.	Your version, the next one and what changed.
 Table des fréquences illisible : aucun décalage ne sera tenté.	Frequency table unreadable: no offset will be attempted.
 Tactique	Tactical
 Taille	Size
@@ -6684,6 +6714,7 @@ Version {0}  ·  {1} optimisations réversibles + suite de diagnostic⏎⏎Optim
 Version {0} disponible	Version {0} available
 Version {0}{1}
 Version, auteur et liens.	Version, author, and links.
+Version, canal, téléchargement en fond et nouveautés.	Version, channel, background download and what's new.
 Vert	Green
 Vert = pilote amélioré · Orange/Rouge = pilote dégradé · Δ = APRÈS − AVANT (négatif = mieux)	Green = improved driver · Orange/Red = degraded driver · Δ = AFTER − BEFORE (negative = better)
 Vidage des caches GPU (shaders)	Clear GPU caches (shaders)
@@ -6791,6 +6822,7 @@ Vérifié.	Verified.
 WAP Push (télémétrie)	WAP Push (telemetry)
 WARHAMMER III
 WINDOWS / GAMING
+Warzone	Warzone
 WMI (matériel, santé des disques, pilote GPU)	WMI (hardware, drive health, GPU driver)
 WSL2 et Docker cessent de fonctionner. Redémarrage nécessaire.	WSL2 and Docker will stop working. Restart required.
 WSL2, Docker, le bac à sable Windows et Hyper-V cessent de fonctionner. Redémarrage nécessaire, et l'opération se défait aussi facilement.	WSL2, Docker, Windows Sandbox, and Hyper-V will stop working. Restart required, and the change is just as easy to undo.
@@ -8184,6 +8216,7 @@ utilise un nettoyeur de registre	use a registry cleaner
 v16.27 — Recommandé et eSport revus réglage par réglage	v16.27 — Recommended and Esports reviewed setting by setting
 v16.28 — ONYX veille sur tes réglages, et ONYX Pro en option	v16.28 — ONYX watches over your settings, plus the optional ONYX Pro
 v16.30 — ton QG de joueur	v16.30 — your gaming HQ
+v16.35 — page « En jeu », entraînement à la visée, mises à jour intégrées et NIX	v16.35 — "In game" page, aim training, built-in updates and NIX
 valeur {0}\{1} de type {2}	value {0}\{1} of type {2}
 vcore a 1.5	vcore at 1.5
 veille de {0}	sleep for {0}
@@ -8949,6 +8982,7 @@ zoom et dessin à l'écran pour présenter/streamer — l'outil de CAPET pour mo
 — évite le Wi-Fi/les téléchargements pendant le match	— avoid Wi-Fi/downloads during the match
 — ⚠️ anomalie détectée.	— ⚠️ issue detected.
 • Applications :	• Apps:
+• Après chaque partie, tu vois où partent tes tirs : touchés et manqués autour du centre, réaction, gestes trop longs ou trop courts, et le rang atteint. Une partie arrêtée avant la fin ne compte pas dans les records.	• After each run, you see where your shots land: hits and misses around the centre, reaction, flicks too long or too short, and the rank reached. A run stopped before the end does not count for records.
 • Carte graphique :	• Graphics card:
 • Carte graphique : capteurs non lisibles ici	• Graphics card: sensors can't be read here
 • Certains ne prendront effet qu'après un redémarrage.	• Some will only take effect after restarting.
@@ -8956,6 +8990,7 @@ zoom et dessin à l'écran pour présenter/streamer — l'outil de CAPET pour mo
 • Code :	• Code:
 • Connexion :	• Connection:
 • Corrigé : le contrôle avant tournoi réclamait des réglages que ton PC ne doit pas avoir.	• Fixed: the pre-tournament check was asking for settings your PC should not have.
+• Crée tes modes et partage-les par un code ou un fichier. Trois packs sont fournis ; un fichier reçu ne contient que des réglages, tous vérifiés.	• Create your own modes and share them with a code or a file. Three packs are included; a file you receive only contains settings, all checked.
 • Des niveaux et six rangs. Tu gagnes de l'XP en jouant, en t'entraînant à la visée, en battant un record et en prenant soin de ton PC. Tes parties déjà enregistrées comptent. Cocher plus de réglages n'en rapporte jamais : on n'optimise pas pour des points.	• Levels and six ranks. You earn XP by playing, training your aim, beating a record and looking after your PC. Sessions already recorded count. Ticking more settings never earns any: nobody should optimize for points.
 • Disque : {0}	• Drive: {0}
 • Disque système	• System drive
@@ -8977,6 +9012,7 @@ zoom et dessin à l'écran pour présenter/streamer — l'outil de CAPET pour mo
 • Mémoire :	• Memory:
 • Neuf réglages sans effet montré sortent des deux préréglages : Nagle, minuteur global, SystemResponsiveness, profil « Games », NoLazyMode, Win32PrioritySeparation, ordre des noms DNS, noyau gardé en mémoire et priorité « Pro Audio ». Certains réécrivaient la valeur d'origine de Windows. Ils restent au catalogue, avec un avis et sa source.	• Nine settings with no demonstrated effect leave both presets: Nagle, global timer, SystemResponsiveness, "Games" profile, NoLazyMode, Win32PrioritySeparation, DNS name order, kernel kept in memory and "Pro Audio" priority. Some of them simply rewrote the original Windows value. They stay in the catalog, with a review and its source.
 • Nouvel accueil : ton niveau, ta dernière partie, tes défis de la semaine et l'état de ton PC sur un seul écran.	• New home page: your level, your last session, your weekly challenges and your PC's status on one screen.
+• Nouvelle page « En jeu » : une arène en 3D où tu essaies ton viseur, ton compteur d'images et ton filtre de couleur avant la partie.	• New "In game" page: a 3D arena where you try your crosshair, frame counter and color filter before the match.
 • ONYX Pro ajoute les préréglages eSport et Benchmark, l'optimisation prouvée lot par lot, le profil par jeu et le mode jeu automatiques, le mode Compétition, l'overclocking et la remise en place après une mise à jour de Windows. 29 € pour un an ou 59 € à vie, en un seul paiement. Tant que la vente n'est pas ouverte, tout reste accessible à tous.	• ONYX Pro adds the Esports and Benchmark presets, proven optimization batch by batch, automatic per-game profiles and Game Mode, Competition mode, overclocking, and putting settings back after a Windows update. €29 for one year or €59 for life, in a single payment. Until sales open, everything stays available to everyone.
 • ONYX parle anglais. Le choix « Français / English » est en bas de la barre de gauche, et dans la fenêtre des conditions au premier lancement. Au départ, ONYX suit la langue de Windows. La recherche et le Copilote comprennent les deux langues, et l'installateur aussi.	• ONYX speaks English. The "Français / English" choice is at the bottom of the left sidebar, and in the terms window at first launch. To begin with, ONYX follows the Windows language. Search and the Copilot understand both languages, and so does the installer.
 • ONYX reste gratuit : préréglage Recommandé, tous les diagnostics, toutes les mesures, chaque réglage un par un, et « Rétablir ».	• ONYX stays free: the Recommended preset, every diagnostic, every measurement, each setting one by one, and "Restore".
@@ -8987,6 +9023,7 @@ zoom et dessin à l'écran pour présenter/streamer — l'outil de CAPET pour mo
 • Pilote GPU : illisible via WMI (pas grave — vérifiable dans GeForce/Adrenalin).	• GPU driver: unreadable via WMI (no big deal — check in GeForce/Adrenalin).
 • Pilote graphique :	• Graphics driver:
 • Ping moyen :	• Average ping:
+• Playlists, benchmark de 6 minutes et courbes de progression sur six axes. Un axe jamais joué est marqué non mesuré.	• Playlists, a 6-minute benchmark and progress curves on six axes. An axis you never played is marked as not measured.
 • Poste relié en Ethernet{0}	• PC connected via Ethernet{0}
 • Processeur :	• CPU:
 • Périphériques : {0}{1}	• Devices: {0}{1}
@@ -9006,20 +9043,26 @@ zoom et dessin à l'écran pour présenter/streamer — l'outil de CAPET pour mo
 • Timer système :	• System timer:
 • Ton DNS actuel	• Your current DNS
 • Ton PC n'a subi AUCUNE modification à cause de cette erreur.	• This error did NOT make ANY changes to your PC.
+• Ton historique de visée reste sur ton PC. Rien n'est envoyé.	• Your aim history stays on your PC. Nothing is sent.
 • Trois défis par semaine, réalisables en quelques parties. Clique un défi pour ouvrir le bon outil. Une semaine manquée ne remet pas ta série à zéro.	• Three challenges a week, doable in a few sessions. Click a challenge to open the right tool. Missing a week does not reset your streak.
 • Un bilan automatique du PC par semaine, jamais pendant une partie. ONYX te prévient seulement si la note baisse nettement.	• An automatic PC check every week, never while you play. ONYX alerts you only if the score drops sharply.
 • Un ou plusieurs points nécessitent un REDÉMARRAGE.	• One or more items require a RESTART.
 • Un point nécessite un REDÉMARRAGE pour prendre effet.	• One item requires a RESTART to take effect.
 • Un résumé de ta semaine : temps de jeu, jeu principal et état des réglages, tous les sept jours. Il est calculé sur ton PC, et une semaine sans partie ne donne aucune notification.	• A summary of your week: play time, main game and the state of your settings, every seven days. It is calculated on your PC, and a week without playing triggers no notification.
+• Un viseur par jeu : Counter-Strike 2, Valorant, Warzone, Apex Legends et Fortnite gardent chacun le leur.	• One crosshair per game: Counter-Strike 2, Valorant, Warzone, Apex Legends and Fortnite each keep their own.
 • Veille prolongée (hiberfil.sys) :	• Hibernation (hiberfil.sys):
+• Vibrance, netteté, correction du daltonisme et sons n'agissent que dans l'arène. ONYX ne modifie ni l'image ni le son de tes jeux pour ça.	• Vibrance, sharpness, color blindness correction and sounds only act in the arena. ONYX doesn't change your games' picture or sound for that.
 • Vie privée : ONYX ne contacte le vendeur que si tu saisis une clé. Il reçoit la clé, une date et ton adresse IP, rien d'autre.	• Privacy: ONYX only contacts the seller if you enter a key. The seller receives the key, a date and your IP address, nothing else.
 • eSport gagne trois réglages : téléchargements de Windows ralentis en arrière-plan (utile au ping), Edge qui ne se précharge plus, et applis qui ne se rouvrent plus toutes seules.	• Esports gains three settings: Windows downloads slowed down in the background (helps ping), Edge no longer preloads, and apps no longer reopen by themselves.
 • et {0} autre(s)	• and {0} other(s)
 • {0} dossier(s) de jeu à EXCLURE de l'analyse (moins de saccades).	• {0} game folder(s) to EXCLUDE from the scan (less stutter).
 • {0} exclusion(s) à RETIRER (analyse rétablie).	• {0} exclusion(s) to REMOVE (scan restored).
+• « Entraînement visée » est entièrement refait : 24 modes en 3D (clics, suivi, changement de cible, réaction, décalages, précision), en plein écran, avec la sensibilité et le champ de vision de ton jeu.	• “Aim training” is completely rebuilt: 24 modes in 3D (clicks, tracking, target switching, reaction, peeks, accuracy), full screen, with your game's sensitivity and field of view.
 • « Mon année » : ton temps de jeu, ton jeu de l'année, ta plus longue partie et tes meilleurs FPS, écran par écran, puis une image à garder. Rien n'est envoyé : c'est toi qui la partages.	• "My year": your play time, your game of the year, your longest session and your best FPS, screen by screen, then an image to keep. Nothing is sent: sharing it is up to you.
 • « Rejouer » relance ton dernier jeu depuis l'accueil, avec les options que tu lui as choisies.	• "Play again" relaunches your last game from the home page, with the options you chose for it.
+• « Trouve ta sensi » : sept duels entre une sensibilité basse et une haute. ONYX mesure, tu choisis, et tu peux reprendre plus tard.	• “Find your sens”: seven duels between a low sensitivity and a high one. ONYX measures, you choose, and you can resume later.
 • Écartés (choix explicite) : sécurité (Spectre/VBS), recherche Windows, MSI stockage, et les 2 réglages CPU expérimentaux — état minimal 100 % et C-States off — à cocher soi-même.	• Skipped (explicit choice): security (Spectre/VBS), Windows Search, MSI storage, and the 2 experimental CPU settings — minimum state 100% and C-States off — which you have to check yourself.
+• Échauffement de 30 secondes dans l'arène : cibles éloignées, suivi ou petits gestes, avec score, précision et temps par cible.	• 30-second warm-up in the arena: far targets, tracking or small moves, with score, accuracy and time per target.
 • Écran : {0} Hz.	• Screen: {0} Hz.
 • … et	• … and
 • … et {0} autre(s)	• … and {0} other(s)
@@ -9850,6 +9893,7 @@ Dernier démarrage mesuré par Windows : {0} s.	Last startup measured by Windows
 Dernier démarrage mesuré par Windows : {0} s, dont {1} s après l'arrivée du bureau, le temps que les programmes se lancent.	Last startup measured by Windows: {0} s, including {1} s after the desktop appeared, while programs were launching.
 A retardé un démarrage de {0} s. {1}	Delayed a startup by {0} s. {1}
 • L'accueil parle de tes parties. Ta dernière partie s'affiche en premier : durée, FPS mesurés, et l'écart avec tes parties d'avant sur le même jeu. Juste en dessous : « Prêt pour le match ? », l'entraînement à la visée et le bilan de tes parties.	• The home page is about your sessions. Your last one comes first: duration, measured FPS, and the gap with your previous sessions in the same game. Right below: "Ready for the match?", aim training and your sessions recap.
+• L'arène ne prend rien à ta partie : elle s'arrête en Mode jeu, et dès qu'ONYX n'est plus devant. Un mode 2D prend le relais si ton PC ne suit pas.	• The arena takes nothing from your match: it stops in Game Mode, and as soon as ONYX is no longer in front. A 2D mode takes over if your PC can't keep up.
 • Ton viseur se partage : un code d'une ligne à copier ou à coller, six modèles prêts et un aperçu sur fond clair et sombre.	• Share your crosshair: a one-line code to copy or paste, six ready-made presets and a preview on light and dark backgrounds.
 • Combien de temps met Windows à démarrer ? La fenêtre « Programmes au démarrage » affiche la durée mesurée par Windows, signale les programmes qui l'ont retardé et dit lesquels peuvent attendre.	• How long does Windows take to start? The "Startup programs" window shows the time measured by Windows, flags the programs that delayed it and tells you which ones can wait.
 • Corrigé : enregistrer le viseur pouvait le rendre presque noir. Sa couleur est maintenant gardée et visible dans la fenêtre.	• Fixed: saving the crosshair could turn it almost black. Its color is now kept and shown in the window.
@@ -10217,6 +10261,18 @@ v16.34 — disques, bons plans et actus dans le même style	v16.34 — drives, d
 • La recherche affiche d'abord le jeu demandé. Les à-peu-près renvoyés par les boutiques passent après.	• Search shows the game you asked for first. The loose matches stores send back come after.
 • Les animations s'arrêtent en Mode jeu et quand la fenêtre n'est plus devant.	• Animations stop in Game mode and when the window is no longer in front.
 • Ton prix visé se règle depuis la carte du jeu. ONYX te prévient quand il est atteint.	• Set your target price from the game's card. ONYX tells you when it is reached.
+• Tu règles et tu vois tout de suite. Le panneau s'ouvre à côté de l'arène, et un curseur compare avant et après pour les couleurs.	• Adjust and see it right away. The panel opens next to the arena, and a slider compares before and after for colors.
 • « Actus » met le titre le plus récent à la une, avec des thèmes (patchs, pilotes, matériel, sorties) et un onglet « Pour toi » sur tes jeux.	• “News” puts the latest headline on top, with topics (patches, drivers, hardware, releases) and a “For you” tab about your games.
 • « Bons plans » en grandes cartes, avec des onglets, des tranches de prix et tous les filtres d'avant. Chaque offre dit qui vend : boutique officielle, revendeur agréé ou revendeur de clés.	• “Deals” as large cards, with tabs, price ranges and every filter from before. Each deal says who is selling: official store, authorised reseller or key reseller.
 • « Nettoyage & disques » montre tes disques côte à côte : place libre, type et remplissage. Un disque presque plein propose d'analyser ce qui prend la place.	• “Cleanup & drives” shows your drives side by side: free space, type and how full they are. A nearly full drive offers to analyse what takes up the space.
+• Sensibilité d'un jeu à l'autre : ton DPI et ta sensibilité donnent les centimètres pour un tour complet et la valeur à recopier.	• Sensitivity from one game to another: your DPI and sensitivity give the centimeters for a full turn and the value to copy.
+Un proxy ou un pare-feu refuse la connexion. Vérifie les réglages de proxy de Windows.	A proxy or firewall is refusing the connection. Check your Windows proxy settings.
+le fichier n'a pas d'empreinte publiée, il n'a pas été lancé	the file has no published checksum, so it was not run
+beta	beta
+nouveau	new
+• Nouveau logo partout : la tête de NIX, dans le menu, la barre des tâches, la zone de notification, l'installateur et le site.	• New logo everywhere: NIX's head, in the menu, the taskbar, the notification area, the installer and the website.
+• NIX, en bas à droite, remplace l'ancienne mascotte : il signale un disque presque plein, un jeu offert, un prix atteint ou un record. Il dort pendant tes parties, et tu choisis ce qu'il signale ou tu le masques.	• NIX, at the bottom right, replaces the old mascot: it flags a disk that is almost full, a free game, a price reached or a new record. It sleeps during your matches, and you choose what it flags or hide it.
+• Nouvelle page « Mises à jour » : la version, la progression réelle du téléchargement, l'historique, et le canal stable ou bêta.	• New "Updates" page: the version, real download progress, the history, and the stable or beta channel.
+• Une mise à jour ne coupe jamais ta partie. Si un jeu tourne, ONYX attend que tu le fermes pour te proposer l'installation.	• An update never interrupts your match. If a game is running, ONYX waits until you close it to offer the installation.
+• Chaque fichier est contrôlé avant d'être lancé. Un fichier incomplet ou modifié est refusé, et l'écran dit pourquoi.	• Every file is checked before it runs. An incomplete or altered file is refused, and the screen says why.
+• Tes jours d'affilée et l'espace libéré sont comptés sur ton PC, sans rien envoyer. Une suggestion par jour au plus, et tu peux toutes les couper.	• Your days in a row and the space freed are counted on your PC; nothing is sent. One suggestion a day at most, and you can turn them all off.

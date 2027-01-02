@@ -6,10 +6,13 @@
 #
 # -Etiquette : étiquette git de la release (par défaut « v16.14 », tirée du nom du fichier).
 # -Sortie    : fichier à écrire (par défaut onyx-derniere.ini, à côté de l'installateur).
+# -Notes     : fichier de notes. Écrit aussi « latest.json », le manifeste lisible par ONYX (bt-update-url.txt),
+#              avec la signature si « <installateur>.sig » existe.
 param(
     [Parameter(Mandatory = $true)][string]$Installateur,
     [string]$Etiquette = '',
-    [string]$Sortie = ''
+    [string]$Sortie = '',
+    [string]$Notes = ''
 )
 $ErrorActionPreference = 'Stop'
 
@@ -36,3 +39,19 @@ $lignes = @(
 [System.IO.File]::WriteAllLines($Sortie, $lignes, [System.Text.Encoding]::ASCII)
 Write-Output "Manifeste écrit : $Sortie"
 $lignes | Write-Output
+
+if ($Notes) {
+    $sig = "$($f.FullName).sig"
+    $manifeste = [ordered]@{
+        version = ($version -split '\.')[0..1] -join '.'
+        date    = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
+        notes   = [System.IO.File]::ReadAllText((Resolve-Path -LiteralPath $Notes).Path)
+        url     = "https://github.com/destingood/onyx-releases/releases/download/$Etiquette/$($f.Name)"
+        size    = $f.Length
+        sha256  = $sha
+    }
+    if (Test-Path -LiteralPath $sig) { $manifeste.signature = [System.IO.File]::ReadAllText($sig).Trim() }
+    $json = Join-Path $f.DirectoryName 'latest.json'
+    [System.IO.File]::WriteAllText($json, ($manifeste | ConvertTo-Json), (New-Object System.Text.UTF8Encoding $false))
+    Write-Output "Manifeste écrit : $json"
+}

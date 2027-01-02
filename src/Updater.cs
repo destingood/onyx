@@ -101,6 +101,10 @@ namespace BTOptimizer
             public string Sha256;
             /// <summary>Mise à jour importante : elle ne peut pas être ignorée (voir MajLogique.EstObligatoire).</summary>
             public bool Obligatoire;
+            /// <summary>Date de publication (ISO 8601), ou null.</summary>
+            public string Date;
+            /// <summary>Signature de l'installateur (base64) ou adresse du fichier « .sig » joint ; null si rien n'est publié.</summary>
+            public string Signature, UrlSignature;
         }
 
         /// <summary>« v15.58 », « 15.58.0.0 », « ONYX 15.58 » → Version. null si illisible. PUR.</summary>
@@ -175,6 +179,9 @@ namespace BTOptimizer
                     if (r.TryGetProperty("size", out sz) && sz.ValueKind == JsonValueKind.Number) rel.Size = sz.GetInt64();
                     JsonElement h;
                     if (r.TryGetProperty("sha256", out h) && h.ValueKind == JsonValueKind.String) rel.Sha256 = MajLogique.Sha256DuDigest(h.GetString());
+                    JsonElement sg, dt;
+                    if (r.TryGetProperty("signature", out sg) && sg.ValueKind == JsonValueKind.String) rel.Signature = sg.GetString();
+                    if (r.TryGetProperty("date", out dt) && dt.ValueKind == JsonValueKind.String) rel.Date = dt.GetString();
                     JsonElement ob;
                     rel.Obligatoire = (r.TryGetProperty("mandatory", out ob) && ob.ValueKind == JsonValueKind.True)
                                    || MajLogique.EstObligatoire(rel.Notes);
@@ -201,6 +208,9 @@ namespace BTOptimizer
                     JsonElement body;
                     if (r.TryGetProperty("body", out body) && body.ValueKind == JsonValueKind.String) rel.Notes = body.GetString();
                     rel.Obligatoire = MajLogique.EstObligatoire(rel.Notes);
+                    JsonElement pub;
+                    if (r.TryGetProperty("published_at", out pub) && pub.ValueKind == JsonValueKind.String) rel.Date = pub.GetString();
+                    var signatures = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);   // nom du fichier signé → adresse
                     int rang = 0;   // rang du fichier retenu, voir MajLogique.RangInstallateur
                     JsonElement assets;
                     if (r.TryGetProperty("assets", out assets) && assets.ValueKind == JsonValueKind.Array)
@@ -210,6 +220,7 @@ namespace BTOptimizer
                             if (!a.TryGetProperty("name", out nm) || nm.ValueKind != JsonValueKind.String) continue;
                             if (!a.TryGetProperty("browser_download_url", out url) || url.ValueKind != JsonValueKind.String) continue;
                             string name = nm.GetString();
+                            if (name.EndsWith(".sig", StringComparison.OrdinalIgnoreCase)) signatures[name.Substring(0, name.Length - 4)] = url.GetString();
                             // L'installateur complet passe devant tout autre programme de la release :
                             // l'installateur léger, lui, ne fait que télécharger le complet.
                             int rg = MajLogique.RangInstallateur(name);
@@ -223,6 +234,8 @@ namespace BTOptimizer
                             rel.Sha256 = a.TryGetProperty("digest", out dg) && dg.ValueKind == JsonValueKind.String
                                 ? MajLogique.Sha256DuDigest(dg.GetString()) : null;
                         }
+                    string adresse;
+                    if (rel.AssetName != null && signatures.TryGetValue(rel.AssetName, out adresse)) rel.UrlSignature = adresse;
                     return rel;
                 }
             }
@@ -246,6 +259,25 @@ namespace BTOptimizer
         {
             get { try { return File.Exists(AutoPath) && File.ReadAllText(AutoPath).Trim() == "1"; } catch { return false; } }
             set { try { if (value) File.WriteAllText(AutoPath, "1"); else if (File.Exists(AutoPath)) File.Delete(AutoPath); } catch { } }
+        }
+
+        private static string FondPath { get { return AppPaths.File("bt-update-fond.txt"); } }
+
+        /// <summary>Télécharger une nouvelle version en arrière-plan ; l'installation attend toujours un clic. Coupé par défaut.</summary>
+        public static bool EnFond
+        {
+            get { try { return File.Exists(FondPath) && File.ReadAllText(FondPath).Trim() == "1"; } catch { return false; } }
+            set { try { if (value) File.WriteAllText(FondPath, "1"); else if (File.Exists(FondPath)) File.Delete(FondPath); } catch { } }   // relu par la page, qui montre l'état réel
+        }
+
+        private static string JeuPath { get { return AppPaths.File("bt-update-jeu.txt"); } }
+
+        /// <summary>Attendre la fin de la partie avant tout téléchargement en arrière-plan. Actif par défaut ; l'installation,
+        /// elle, n'a jamais lieu pendant une partie, option ou pas.</summary>
+        public static bool ReportEnJeu
+        {
+            get { try { return !File.Exists(JeuPath) || File.ReadAllText(JeuPath).Trim() != "0"; } catch { return true; } }
+            set { try { if (!value) File.WriteAllText(JeuPath, "0"); else if (File.Exists(JeuPath)) File.Delete(JeuPath); } catch { } }   // idem
         }
 
         /// <summary>Lit la LISTE des releases GitHub et garde la plus récente, préversions comprises
@@ -280,9 +312,13 @@ namespace BTOptimizer
             catch { return null; }
         }
 
+        /// <summary>Harnais : remplace le réseau. Jamais renseigné dans l'application livrée.</summary>
+        internal static Func<HttpMessageHandler> TransportPourTest;
+
         private static HttpClient Http()
         {
-            var h = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+            HttpClient h = TransportPourTest != null ? new HttpClient(TransportPourTest()) : new HttpClient();
+            h.Timeout = TimeSpan.FromSeconds(20);
             h.DefaultRequestHeaders.Add("User-Agent", "ONYX-Updater");
             h.DefaultRequestHeaders.Add("Accept", "application/vnd.github+json");
             // Jeton LOCAL uniquement (jamais embarqué dans l'app distribuée) : lecture d'un dépôt privé.
@@ -304,9 +340,12 @@ namespace BTOptimizer
         /// <summary>Cherche une nouvelle version. Ordre : 1) ton MANIFESTE personnel s'il est
         /// configuré (marche même avec un dépôt de code privé) ; 2) le dépôt public de distribution ;
         /// 3) le dépôt principal. 'status' explique toujours ce qui s'est passé.</summary>
-        public static Release Check(out string status)
+        public static Release Check(out string status) { MajEtat.Code code; return Check(out status, out code); }
+
+        public static Release Check(out string status, out MajEtat.Code code)
         {
             status = "";
+            code = MajEtat.Code.Aucun;
 
             // 1) Manifeste personnel : la voie recommandée quand le code reste privé.
             string manifest = ManifestUrl;
@@ -321,15 +360,18 @@ namespace BTOptimizer
                         {
                             var rel = ParseManifest(resp.Content.ReadAsStringAsync().Result);
                             if (rel != null) return rel;
+                            code = MajEtat.Code.Absente;
                             status = "Ton manifeste de mise à jour est illisible (JSON attendu : version, notes, url, size).";
                             return null;
                         }
+                        code = MajEtat.CodeHttp((int)resp.StatusCode);
                         status = "Ton manifeste de mise à jour a répondu « " + (int)resp.StatusCode + " » (" + manifest + ").";
                         return null;
                     }
                 }
                 catch (Exception ex)
                 {
+                    code = CodeDe(ex);
                     status = "Manifeste de mise à jour injoignable (" + ex.GetType().Name + ").";
                     return null;
                 }
@@ -338,7 +380,7 @@ namespace BTOptimizer
             // 2-3) Releases GitHub : dépôt forcé, sinon distribution publique puis dépôt principal.
             // Canal bêta : la liste complète, pour voir aussi les préversions (« latest » les ignore).
             string[] repos = RepoOverride != null ? new[] { RepoOverride } : DefaultRepos;
-            bool sawPrivate = false, sawRate = false, beta = CanalBeta;
+            bool sawPrivate = false, sawRate = false, panne = false, beta = CanalBeta;
             foreach (var repo in repos)
             {
                 try
@@ -346,11 +388,12 @@ namespace BTOptimizer
                     using (var h = Http())
                     using (var resp = h.GetAsync("https://api.github.com/repos/" + repo + (beta ? "/releases?per_page=20" : "/releases/latest")).Result)
                     {
-                        int code = (int)resp.StatusCode;
-                        if (code == 404) { sawPrivate = true; continue; }        // privé, inexistant, ou sans release
-                        if (code == 401) { sawPrivate = true; continue; }        // jeton invalide/expiré
-                        if (code == 403) { sawRate = true; continue; }
-                        if (!resp.IsSuccessStatusCode) continue;
+                        int http = (int)resp.StatusCode;
+                        if (http == 404) { sawPrivate = true; continue; }        // privé, inexistant, ou sans release
+                        if (http == 401) { sawPrivate = true; continue; }        // jeton invalide/expiré
+                        if (http == 403 || http == 429) { sawRate = true; continue; }
+                        if (http == 407) { code = MajEtat.Code.Proxy; status = MajEtat.Message(code); return null; }
+                        if (!resp.IsSuccessStatusCode) { panne = true; continue; }
                         string json = resp.Content.ReadAsStringAsync().Result;
                         var rel = beta ? ParseReleaseBeta(json) : ParseRelease(json);
                         if (rel != null && rel.Ver != null) return rel;
@@ -359,12 +402,14 @@ namespace BTOptimizer
                 }
                 catch (Exception ex)
                 {
+                    code = CodeDe(ex);
                     status = "Impossible de joindre le serveur des mises à jour (" + ex.GetType().Name + "). "
                            + "Vérifie ta connexion — ONYX continue de fonctionner normalement.";
                     return null;
                 }
             }
 
+            code = sawRate ? MajEtat.Code.Limite : panne ? MajEtat.Code.Serveur : MajEtat.Code.Absente;
             if (sawRate) status = "GitHub limite temporairement les requêtes (trop de vérifications). Réessaie dans une heure.";
             else if (sawPrivate)
                 status = "Aucune version publiée n'est visible : le dépôt est privé, ou aucune Release n'existe encore.\n"
@@ -375,6 +420,42 @@ namespace BTOptimizer
                        + "« bt-update-url.txt » (version, notes, url, size).";
             else status = "Aucune information de mise à jour n'a pu être obtenue.";
             return null;
+        }
+
+        /// <summary>Cause d'une panne : proxy, disque plein, sinon la connexion.</summary>
+        private static MajEtat.Code CodeDe(Exception ex)
+        {
+            var groupe = ex as AggregateException;
+            for (Exception e = groupe != null ? groupe.GetBaseException() : ex; e != null; e = e.InnerException)
+            {
+                var h = e as HttpRequestException;
+                if (h != null && (h.HttpRequestError == HttpRequestError.ProxyTunnelError || h.StatusCode == System.Net.HttpStatusCode.ProxyAuthenticationRequired)) return MajEtat.Code.Proxy;
+                if (e is IOException && ((e.HResult & 0xFFFF) == 112 || (e.HResult & 0xFFFF) == 39)) return MajEtat.Code.Espace;   // ERROR_DISK_FULL, ERROR_HANDLE_DISK_FULL
+            }
+            return MajEtat.Code.Reseau;
+        }
+
+        /// <summary>La version et l'empreinte annoncées sont-elles signées par la clé d'ONYX ? Contrôlé avant de télécharger :
+        /// la signature couvre l'empreinte, et l'empreinte est recalculée sur le fichier reçu.</summary>
+        private static MajEtat.Code ControleSignature(Release rel, System.Threading.CancellationToken annulation)
+        {
+            if (!SignatureMaj.Exigee) return MajEtat.Code.Aucun;
+            string signature = rel.Signature;
+            if (string.IsNullOrEmpty(signature))
+            {
+                if (!IsTrustedUrl(rel.UrlSignature, ManifestUrl)) return MajEtat.Code.Signature;
+                try
+                {
+                    using (var h = Http())
+                    using (var resp = h.GetAsync(rel.UrlSignature, annulation).Result)
+                    {
+                        if (!resp.IsSuccessStatusCode) return MajEtat.CodeHttp((int)resp.StatusCode);
+                        signature = resp.Content.ReadAsStringAsync(annulation).Result;
+                    }
+                }
+                catch (Exception ex) { return CodeDe(ex); }
+            }
+            return SignatureMaj.Valide(rel.Tag, rel.Sha256, signature, SignatureMaj.ClePublique) ? MajEtat.Code.Aucun : MajEtat.Code.Signature;
         }
 
         /// <summary>Texte affiché à l'utilisateur. PUR → testable.</summary>
@@ -425,8 +506,26 @@ namespace BTOptimizer
         public static string Download(Release rel, Action<long, long> progression,
                                       System.Threading.CancellationToken annulation, out string erreur)
         {
-            erreur = "Le lien de téléchargement n'est pas sûr : rien n'a été téléchargé.";
+            MajEtat.Code code;
+            return Download(rel, progression, annulation, null, out erreur, out code);
+        }
+
+        /// <summary>Idem ; « controle » est appelée quand le fichier est reçu et que son contrôle commence, « code » dit la cause d'un échec.</summary>
+        public static string Download(Release rel, Action<long, long> progression, System.Threading.CancellationToken annulation,
+                                      Action controle, out string erreur, out MajEtat.Code code)
+        {
+            code = MajEtat.Code.Lien;
+            erreur = MajEtat.Message(code);
             if (rel == null || !IsTrustedUrl(rel.AssetUrl, ManifestUrl)) return null;
+            // Sans empreinte, rien ne dit si le fichier reçu est le bon : il serait lancé en administrateur sur parole.
+            if (string.IsNullOrEmpty(rel.Sha256))
+            {
+                code = MajEtat.Code.Empreinte;
+                erreur = "Cette version est publiée sans empreinte SHA-256 : son contenu ne peut pas être vérifié, rien n'a été téléchargé.";
+                return null;
+            }
+            code = ControleSignature(rel, annulation);
+            if (code != MajEtat.Code.Aucun) { erreur = annulation.IsCancellationRequested ? "" : MajEtat.Message(code); return null; }
             string part = null;
             try
             {
@@ -436,9 +535,8 @@ namespace BTOptimizer
                 if (string.IsNullOrEmpty(nom)) nom = "ONYX-Setup.exe";
                 string dest = Path.Combine(dossier, nom);
                 // Déjà téléchargé et intact (mise à jour reportée, ou préparée par l'installation
-                // automatique) : on ne retélécharge pas. Sans empreinte publiée, rien ne prouve que
-                // le fichier présent est le bon : on retélécharge.
-                if (!string.IsNullOrEmpty(rel.Sha256) && File.Exists(dest))
+                // automatique) : on ne retélécharge pas.
+                if (File.Exists(dest))
                 {
                     long present = new FileInfo(dest).Length;
                     if ((rel.Size <= 0 || present == rel.Size) && MajLogique.EmpreinteOk(dest, rel.Sha256))
@@ -454,6 +552,7 @@ namespace BTOptimizer
                 try { libre = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(dossier))).AvailableFreeSpace; } catch { }
                 if (!MajLogique.EspaceSuffisant(libre, rel.Size))
                 {
+                    code = MajEtat.Code.Espace;
                     erreur = MajLogique.TexteEspace(libre, rel.Size);
                     return null;
                 }
@@ -466,6 +565,7 @@ namespace BTOptimizer
                     {
                         if (!resp.IsSuccessStatusCode)
                         {
+                            code = MajEtat.CodeHttp((int)resp.StatusCode);
                             erreur = "Le serveur a répondu « " + (int)resp.StatusCode + " » : rien n'a été téléchargé.";
                             return null;
                         }
@@ -490,15 +590,18 @@ namespace BTOptimizer
                         }
                     }
                 }
+                if (controle != null) controle();
                 var fi = new FileInfo(part);
                 if (!fi.Exists || fi.Length < 1024 || (rel.Size > 0 && fi.Length != rel.Size))
                 {
-                    erreur = "Le téléchargement est incomplet : rien n'a été installé.";
+                    code = MajEtat.Code.Incomplet;
+                    erreur = MajEtat.Message(code);
                     SupprimeSansErreur(part);
                     return null;
                 }
                 if (!MajLogique.EmpreinteOk(part, rel.Sha256))
                 {
+                    code = MajEtat.Code.Empreinte;
                     erreur = "Le fichier reçu ne correspond pas à celui qui a été publié (empreinte SHA256 différente) : "
                            + "il a été supprimé, rien n'a été installé.";
                     SupprimeSansErreur(part);
@@ -513,7 +616,8 @@ namespace BTOptimizer
             {
                 SupprimeSansErreur(part);
                 bool annule = annulation.IsCancellationRequested;
-                erreur = annule ? "" : "Le téléchargement a échoué (" + (ex.InnerException ?? ex).GetType().Name
+                code = annule ? MajEtat.Code.Annule : CodeDe(ex);
+                erreur = annule ? "" : code != MajEtat.Code.Reseau ? MajEtat.Message(code) : "Le téléchargement a échoué (" + (ex.InnerException ?? ex).GetType().Name
                                       + ") : vérifie ta connexion. Rien n'a été installé.";
                 return null;
             }
@@ -532,10 +636,10 @@ namespace BTOptimizer
         {
             try
             {
+                if (string.IsNullOrEmpty(sha256)) return "le fichier n'a pas d'empreinte publiée, il n'a pas été lancé";
                 using (var fs = new FileStream(fichier, FileMode.Open, FileAccess.Read, FileShare.Read))
                 {
-                    if (!string.IsNullOrEmpty(sha256)
-                        && !string.Equals(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(fs)), sha256.Trim(), StringComparison.OrdinalIgnoreCase))
+                    if (!string.Equals(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(fs)), sha256.Trim(), StringComparison.OrdinalIgnoreCase))
                         return "le fichier a changé depuis son contrôle, il n'a pas été lancé";
                     if (avantLancement != null) avantLancement();
                     System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(fichier, args ?? "") { UseShellExecute = true });
@@ -570,6 +674,13 @@ namespace BTOptimizer
         {
             try { return MajLogique.EstDue(File.Exists(StampPath) ? File.ReadAllText(StampPath) : null, DateTime.Now); }
             catch { return false; }
+        }
+
+        /// <summary>« 2027-01-02 14:05 » de la dernière vérification réussie, ou null.</summary>
+        public static string DerniereVerification()
+        {
+            try { return File.Exists(StampPath) ? File.ReadAllText(StampPath).Trim() : null; }
+            catch { return null; }   // illisible : « jamais », la page n'invente pas de date
         }
 
         /// <summary>À appeler UNIQUEMENT quand la vérification a réellement abouti.</summary>

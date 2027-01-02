@@ -75,6 +75,8 @@ namespace BTOptimizer
             _rail.BringToFront();   // la barre superposée doit rester au-dessus du contenu
 
             BuildTray();
+            BrancheMajWeb();
+            BrancheMascotteWeb();
             // Rappel VISIBLE d'une mise à jour en attente. La notification Windows est fugace (elle
             // passe pendant une partie, ou n'apparaît pas du tout si les notifications sont
             // coupées) : le titre de la fenêtre, lui, reste sous les yeux à chaque ouverture tant
@@ -247,6 +249,7 @@ namespace BTOptimizer
         private void ShowUpdateCheck()
         {
             if (_majForm != null && !_majForm.IsDisposed) { try { _majForm.Activate(); } catch { } return; }
+            if (_webActif && VerifMajPourTest == null) { MontreMajWeb(); return; }   // la page web a sa propre vue
             if (!Visible) { try { RestoreFromTray(); } catch { } }
             var hook = VerifMajPourTest;   // lu maintenant : le harnais peut le retirer avant la fin du fil
             var f = new MajForm(() =>
@@ -637,6 +640,7 @@ namespace BTOptimizer
         /// </summary>
         private void AnnonceMaj(string version)
         {
+            if (_webActif) return;   // le bandeau et la mascotte de la page l'annoncent déjà
             if (UpdateFlag.AAnnoncer() == null) return;   // déjà montrée pour cette version
             UpdateFlag.MarqueAnnonce();
             // La fenêtre de mise à jour EST l'annonce : nouveautés, « Mettre à jour » ou « Plus tard ».
@@ -723,8 +727,9 @@ namespace BTOptimizer
         /// la vérification échouait, le jour était consommé, et aucune nouvelle tentative n'avait
         /// lieu avant le lendemain.
         /// </summary>
-        private void VerifieMiseAJour(bool force = false)
+        private void VerifieMiseAJour(bool force = false, bool manuel = false)
         {
+            MajEtatMachine.AvanceFond();   // version déjà trouvée, option « en arrière-plan » : elle avance sans réinterroger GitHub
             // Installation automatique : une version déjà trouvée avance à chaque passage (15 min),
             // sans réinterroger GitHub.
             try { AvanceMajAuto(); } catch { }
@@ -738,9 +743,8 @@ namespace BTOptimizer
             }
             if (!force && !Updater.VerificationDue()) return;   // toutes les 6 heures au plus
 
-            string st;
             Updater.Release nu;
-            try { nu = Updater.Check(out st); }
+            try { nu = MajEtatMachine.Cherche(manuel); }
             catch { return; }              // réseau absent : on NE marque pas, on réessaiera
             if (nu == null) return;        // idem : rien de lisible, donc rien de conclu
 
@@ -761,7 +765,7 @@ namespace BTOptimizer
             if (nu.Obligatoire) { try { UpdateFlag.OublieIgnoree(); } catch { } }
             // Version ignorée : ni bandeau, ni notification, ni installation automatique. Elle
             // reste visible par Outils avancés → « Vérifier les mises à jour ».
-            if (UpdateFlag.EstIgnoree(dispo)) return;
+            if (UpdateFlag.EstIgnoree(dispo)) { if (!manuel) MajEtatMachine.Oublie(); return; }
             bool auto = MajLogique.AutoPossible(Updater.Auto, Updater.IsTrustedUrl(nu.AssetUrl), nu.Sha256);
             if (auto) MajAuto.Propose(nu);
             try
@@ -785,6 +789,8 @@ namespace BTOptimizer
             // Installation automatique : pas de « clique pour mettre à jour », ONYX s'en charge et
             // préviendra une fois la version posée. Le bandeau, lui, est déjà monté.
             if (auto) { try { AvanceMajAuto(); } catch { } return; }
+            MajEtatMachine.AvanceFond();
+            if (manuel) return;   // l'utilisateur regarde : une notification en plus ne dirait rien
             if (!NotifReglages.Active(NotifCategories.MiseAJour)) return;   // le bandeau suffit
             if (!UpdateFlag.DoitNotifier(dispo)) return;
             UpdateFlag.MarqueNotifiee(dispo);
@@ -907,7 +913,7 @@ namespace BTOptimizer
         private void MonteBandeauMaj(string version)
         {
             _majWeb = version;
-            if (_webActif) { EvenementWeb("maj", version); return; }   // la page web a son propre rappel
+            if (_webActif) return;   // la page web a son propre rappel, nourri par MajEtatMachine
             if (_bandeauMaj != null) return;   // déjà là (détection au lancement puis par le Gardien)
 
             var bandeau = new Panel
@@ -1109,7 +1115,8 @@ namespace BTOptimizer
         private void BuildTray()
         {
             _tray = new NotifyIcon();
-            try { _tray.Icon = Icon; } catch { }
+            try { _trayIcon = Logo.MakeIcon(SystemInformation.SmallIconSize.Width, FpsUi.Gold); } catch { _trayIcon = Icon; }   // à défaut, celle de la fenêtre
+            try { _tray.Icon = _trayIcon; } catch { }
             _tray.Text = "ONYX"; _tray.Visible = false;
             _tray.DoubleClick += (s, e) => RestoreFromTray();
             // UN seul gestionnaire : chaque bulle pose sa propre action. Avant, chaque alerte du
@@ -1155,7 +1162,7 @@ namespace BTOptimizer
         private void RestoreFromTray()
         {
             Show(); WindowState = FormWindowState.Normal; Activate(); _tray.Visible = false;
-            try { _tray.Icon = Icon; _tray.Text = "ONYX"; } catch { }   // efface la pastille d'alerte
+            try { _tray.Icon = _trayIcon; _tray.Text = "ONYX"; } catch { }   // efface la pastille d'alerte
             if (!_apresAffichage) { try { BeginInvoke((Action)ApresAffichage); } catch { } }
         }
 
@@ -1165,20 +1172,20 @@ namespace BTOptimizer
         {
             if (_apresAffichage) return;
             _apresAffichage = true;
-            try { WhatsNew.ShowIfUpdated(this); } catch { }
+            if (!_webActif) { try { WhatsNew.ShowIfUpdated(this); } catch { } }   // la page web montre les nouveautés elle-même
             try { NotifWindowsMachine.Verifie(this); } catch { }
         }
 
         // Pastille ROUGE sur l'icône de zone de notification quand le Gardien a des alertes —
         // indispensable en mode « démarrage minimisé » : l'icône raconte l'état sans bulle.
-        private Icon _badgeIcon;
+        private Icon _trayIcon, _badgeIcon;
         private void TrayAlertBadge(int count)
         {
             try
             {
                 if (_badgeIcon == null)
                 {
-                    var bmp = Icon.ToBitmap();
+                    var bmp = (_trayIcon ?? Icon).ToBitmap();
                     using (var g = Graphics.FromImage(bmp))
                     {
                         int d = Math.Max(6, bmp.Width * 7 / 16);
@@ -1844,6 +1851,7 @@ namespace BTOptimizer
         /// </summary>
         public void BasculeConsole()
         {
+            if (_pleinWeb) return;   // une partie de visée occupe déjà tout l'écran
             if (!_console)
             {
                 _avantBord = FormBorderStyle; _avantEtat = WindowState; _avantMarge = Padding;
@@ -1980,6 +1988,7 @@ namespace BTOptimizer
                 return;
             }
             try { if (_nav.Count > PageBonsPlansIdx) _nav[PageBonsPlansIdx].Badge = Math.Max(0, nombre); } catch { }
+            EvenementWeb("nouvelles", null);
         }
 
         /// <summary>

@@ -98,7 +98,7 @@ Message de fin : `r.Bilan(apply) + r.Details()`, jamais `list.Count` (c'est la d
 
 - ONYX Pro (vente simulée) : `BT_UITEST=1 BT_PRO_UI=1 BT_UISHOT=<dossier>`.
 - Accueil et « Mon année » : `BT_UITEST=1 BT_QG_UI=1 BT_ACCUEIL_DEMO=1 BT_UISHOT=<dossier>` ; sans `BT_ACCUEIL_DEMO`, l'accueil d'un PC neuf.
-- Interface web : `BT_UITEST=1 BT_WEB_UI=1 BT_UISHOT=<dossier>` (`BancInterfaceWeb.cs`) ouvre chaque page du menu, puis les onglets, la page suivante et la recherche de Bons plans ; `BT_ART_NETWORK=1` charge les images ; attendu `UITEST INTERFACE WEB — 0 erreur(s).`
+- Interface web : `BT_UITEST=1 BT_WEB_UI=1 BT_UISHOT=<dossier>` (`BancInterfaceWeb.cs`) ouvre chaque page du menu, puis les onglets, la page suivante et la recherche de Bons plans, NIX et Mises à jour (`BT_NIX_UI=1` : ces deux-là seuls) ; `BT_ART_NETWORK=1` charge les images ; attendu `UITEST INTERFACE WEB — 0 erreur(s).`
 - Vues Simple et Expert : `BT_UITEST=1 BT_VUES_UI=1 BT_UISHOT=<dossier>` ; `BT_VUE=simple` ouvre toute l'interface en Simple.
 
 ## Portée Windows (`src/PorteeWindows.cs`)
@@ -146,6 +146,7 @@ Windows 7 et 8.1 sont hors de portée : .NET 10 ne s'y exécute pas.
 | ONYX Pro (droits, clé, achat) | `OffrePro.cs` (pur), `OffreProMachine.cs` (`Demande` avant un geste, `Permis` en fond), `OffreProForm.cs` |
 | Réglages annulés et résumé hebdomadaire (notifications) | `ReglagesAnnules.cs`, `ResumeHebdo.cs` (purs), `RendezVousMachine.cs` ; toute notification a sa catégorie dans `NotifCategories.cs` |
 | Parrainage (message à copier, remise fermée par défaut) | `Parrainage.cs` (pur), `ParrainageMachine.cs`, `AccountForm.cs` |
+| Mise à jour intégrée | `MajEtat.cs`, `SignatureMaj.cs`, `NotesVersion.cs` (purs), `Updater.cs`, `MajEtatMachine.cs`, `MajAuto.cs`, page `maj` (`MajView.tsx`) : skill `onyx-real-updater` |
 | Site | Accueil : `marketing/site/index.html`, recopié dans `marketing/landing.html`. Guides et outils : écrire dans `marketing/pages/`, jamais dans les fichiers produits, puis `dotnet run --project tests/ONYX.Tests.csproj -c Release -- site [https://adresse/]` (`SitePages.cs`). `SiteTests` compare tout au code |
 | Langue (français écrit dans le code, anglais à l'affichage) | `Langue.cs` (pur), `LangueMachine.cs`, `Affichage.cs`, `langues/en.txt` : voir « Langues » |
 | Avis et mesures publiés, réglages écartés des sélections | `AvisReglages.cs` (pur) |
@@ -184,6 +185,13 @@ Avant d'écrire un nouvel outil de mesure ou de diagnostic, chercher dans `src/`
 - Nettoyage & disques, Bons plans et Actus : vues `StockageView`, `BonsPlansView`, `ActusView` ; contenu dans `InterfaceWebBoutique.cs` (pur) et
   `InterfaceWebBoutiqueMachine.cs`. Les pages WinForms cachées restent le moteur (`PageBonsPlansWeb.cs`, `PageActusWeb.cs`) : même recherche, mêmes fichiers.
   Qui vend une offre : `Marchands.cs` ; nature inconnue = « non vérifié ». Images par `/offre/…` et `/actu/…`, jamais d'adresse externe dans la page.
+- En jeu : `EnJeu.cs` (pur), `InterfaceWebEnJeuMachine.cs`, vue `EnJeuView.tsx`, arène `interface/src/components/in-game/` (skill `onyx-3d-arena`). Le son, la
+  vibrance, la netteté et le daltonisme n'agissent que dans l'arène, et l'écran le dit. Logo et mascotte NIX : skills `onyx-mascot-logo`, `onyx-mascot-motion`, `onyx-retention-loops`.
+- États de NIX et mise à jour simulée : Dev Panel, dans le navigateur de développement seulement (`npm run dev` dans `interface/`), absent de la page livrée.
+- Entraînement à la visée : calculs, moteur et base dans `interface/src/aim/` (testés par `npx vitest run`), modes et packs dans `interface/src/data/`, écrans dans
+  `components/aim-trainer/` et `ViseeView.tsx` ; côté C#, `InterfaceWebViseeMachine.cs` (séance, export, plein écran). Skills `onyx-aim-engine`, `onyx-ballistics-math`,
+  `onyx-aim-analytics`, `onyx-aim-plugins`. Sensibilités : `balistique.ts` doit rester égal à `Sensibilite.Jeux` (vérifié par `ViseeTests`).
+  Harnais : ajouter `BT_VISEE_UI=1` pour cette page seule, `BT_VISEE_SOURIS=1` pour une vraie partie (prend la souris quelques secondes).
 - CSP stricte, sans réseau ni `eval` : tout est embarqué (`interface.targets` lance `npm run build`, il faut Node.js). Nouveau paquet npm : accord de Lucas.
 - Ouvrir une fenêtre depuis un message : par `Apres(…)`, WebView2 se bloque sinon. Traductions de la page : `interface/src/langues/en.json`.
 - Aspect : skill `ui-fpsdoctor-style`.
@@ -252,4 +260,5 @@ Commit, push et publication : **uniquement sur demande**.
    --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true`.
    L'exe unique est obligatoire : Smart App Control bloque une DLL séparée.
 3. `installer/BTOptimizer.iss` (Inno Setup) lit la version dans l'exe ; release sur `destingood/onyx-releases`.
+   Ou par la CI : étiquette `vX.YY` poussée → brouillon signé (`.github/workflows/release.yml`, secrets et clé : `docs/RELEASING.md`).
 4. `winget/` : recopier le dernier manifeste, changer version, URL et SHA-256 (`winget/LISEZMOI.md`), puis `winget validate`.

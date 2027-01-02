@@ -1,3 +1,4 @@
+import { enJeuDemo } from "./enJeuDemo";
 import { actusDemo, offresDemo } from "./boutiqueDemo";
 import type { FicheJeu, Jeu, PageEntretien, PageExamens, PageJeux, PageOptimisations, Reglage } from "./pages";
 
@@ -89,4 +90,4 @@ const jeu = (cle: string): FicheJeu => ({
 });
 
 export const lisDemo = (cmd: string, nom?: string): unknown =>
-  ({ optimisations, entretien, examens, jeux: { jeux } satisfies PageJeux, jeu: jeu(nom ?? "a"), "bons-plans": offresDemo, actus: actusDemo })[cmd];
+  ({ optimisations, entretien, examens, jeux: { jeux } satisfies PageJeux, jeu: jeu(nom ?? "a"), "bons-plans": offresDemo, actus: actusDemo, "en-jeu": enJeuDemo })[cmd];

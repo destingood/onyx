@@ -88,6 +88,11 @@ namespace BTOptimizer.Tests
             // « -- maquette fichier » : PC d'exemple de la page « Mon PC », montré dans un simple navigateur.
             int maquette = Array.IndexOf(args, "maquette");
             if (maquette >= 0) return MonPcTests.EcritDemo(args[maquette + 1]);
+            // « -- cle-maj fichier » et « -- signe-maj installateur version » : voir docs/RELEASING.md.
+            int cle = Array.IndexOf(args, "cle-maj");
+            if (cle >= 0) return SigneMaj.Cree(cle + 1 < args.Length ? args[cle + 1] : null);
+            int signe = Array.IndexOf(args, "signe-maj");
+            if (signe >= 0) return SigneMaj.Signe(signe + 1 < args.Length ? args[signe + 1] : null, signe + 2 < args.Length ? args[signe + 2] : null);
             PilotesRefusesTests.Tout();
             LangueTests.Tout();
             JournalTechniqueTests.Tout();
@@ -229,6 +234,9 @@ namespace BTOptimizer.Tests
             ProgressionTests.Tout();
             InterfaceWebTests.Tout();
             InterfaceWebPagesTests.Tout();
+            EnJeuTests.Tout();
+            LogoTests.Tout();
+            MajEtatTests.Tout();
             MonAnneeTests.Tout();
             BilanAutoTests.Tout();
             return Banc.Bilan();

@@ -7,6 +7,7 @@ export type ViewId =
   | "stockage"
   | "examens"
   | "jeux"
+  | "en-jeu"
   | "visee"
   | "match"
   | "performances"
@@ -24,7 +25,8 @@ export type ViewId =
   | "actus"
   | "tous-outils"
   | "releves"
-  | "bibliotheque";
+  | "bibliotheque"
+  | "maj";
 
 /** Tout ce qu'un bouton, la palette ou l'assistant peut déclencher. */
 export type AppCommand =

@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { ArrowRight, type LucideIcon, PanelLeftClose, PanelLeftOpen, Search, UserRound } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { Logo, Wordmark } from "@/components/ui/Logo";
+import { OnyxMascotLogo, OnyxWordmark } from "@/components/brand/OnyxMascotLogo";
 import { navFooter, navGroups, parentView } from "@/config/navigation";
 import { app, ui, user } from "@/data/mockData";
 import { useAppState } from "@/hooks/useAppState";
@@ -62,11 +62,11 @@ export function Sidebar() {
     >
       <div className={cn("flex shrink-0 items-center py-4", collapsed ? "flex-col gap-3" : "gap-3 px-1")}>
         <span className="grid size-10 shrink-0 place-items-center rounded-full border border-accent/35 bg-fond">
-          <Logo className="size-6" />
+          <OnyxMascotLogo variant="mark" petit className="size-6" />
         </span>
         {!collapsed && (
           <div className="min-w-0 flex-1">
-            <Wordmark className="h-3.5" />
+            <OnyxWordmark className="h-3.5" />
             <p className="mt-1.5 text-[0.6875rem] text-discret">{app.tagline}</p>
           </div>
         )}

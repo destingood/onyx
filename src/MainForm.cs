@@ -505,7 +505,7 @@ namespace BTOptimizer
 
             // Zone de notification : réduire la fenêtre garde l'app (et le timer 1 ms) active.
             _tray = new NotifyIcon();
-            try { _tray.Icon = Icon; } catch { }
+            try { _tray.Icon = Logo.MakeIcon(SystemInformation.SmallIconSize.Width, FpsUi.Gold); } catch { }
             _tray.Text = "ONYX";
             _tray.Visible = false;
             _tray.DoubleClick += (s, e) => RestoreFromTray();

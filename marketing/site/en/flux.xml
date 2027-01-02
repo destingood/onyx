@@ -5,6 +5,27 @@
 <atom:link href="https://onyx-optimiseur.pages.dev/en/flux.xml" rel="self" type="application/rss+xml"/>
 <description>Every new version of ONYX, and what it changes for you.</description>
 <language>en</language>
+<item><title>ONYX 16.35: "In game" page, aim training, built-in updates and NIX</title><link>https://onyx-optimiseur.pages.dev/en/whats-new/#v16-35</link><guid isPermaLink="false">onyx-16.35</guid><pubDate>Sat, 02 Jan 2027 12:00:00 GMT</pubDate><description>&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;“Aim training” is completely rebuilt&lt;/strong&gt;: 24 modes in 3D (clicks, tracking, target switching, reaction, peeks, accuracy), full screen, with your game's sensitivity and field of view.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;After each run, you see where your shots land&lt;/strong&gt;: hits and misses around the centre, reaction, flicks too long or too short, and the rank reached. A run stopped before the end does not count for records.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;“Find your sens”&lt;/strong&gt;: seven duels between a low sensitivity and a high one. ONYX measures, you choose, and you can resume later.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Playlists, a 6-minute benchmark and progress curves&lt;/strong&gt; on six axes. An axis you never played is marked as not measured.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Create your own modes and share them&lt;/strong&gt; with a code or a file. Three packs are included; a file you receive only contains settings, all checked.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Your aim history stays on your PC.&lt;/strong&gt; Nothing is sent.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;New "In game" page&lt;/strong&gt;: a 3D arena where you try your crosshair, frame counter and color filter before the match.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Adjust and see it right away.&lt;/strong&gt; The panel opens next to the arena, and a slider compares before and after for colors.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;One crosshair per game&lt;/strong&gt;: Counter-Strike 2, Valorant, Warzone, Apex Legends and Fortnite each keep their own.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;30-second warm-up&lt;/strong&gt; in the arena: far targets, tracking or small moves, with score, accuracy and time per target.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Sensitivity from one game to another&lt;/strong&gt;: your DPI and sensitivity give the centimeters for a full turn and the value to copy.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The arena takes nothing from your match&lt;/strong&gt;: it stops in Game Mode, and as soon as ONYX is no longer in front. A 2D mode takes over if your PC can't keep up.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Vibrance, sharpness, color blindness correction and sounds only act in the arena.&lt;/strong&gt; ONYX doesn't change your games' picture or sound for that.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;New logo everywhere&lt;/strong&gt;: NIX's head, in the menu, the taskbar, the notification area, the installer and the website.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;NIX, at the bottom right&lt;/strong&gt;, replaces the old mascot: it flags a disk that is almost full, a free game, a price reached or a new record. It sleeps during your matches, and you choose what it flags or hide it.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;New "Updates" page&lt;/strong&gt;: the version, real download progress, the history, and the stable or beta channel.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;An update never interrupts your match.&lt;/strong&gt; If a game is running, ONYX waits until you close it to offer the installation.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Every file is checked before it runs.&lt;/strong&gt; An incomplete or altered file is refused, and the screen says why.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Your days in a row and the space freed&lt;/strong&gt; are counted on your PC; nothing is sent. One suggestion a day at most, and you can turn them all off.&lt;/li&gt;
+&lt;/ul&gt;</description></item>
 <item><title>ONYX 16.34: drives, deals and news in the same style</title><link>https://onyx-optimiseur.pages.dev/en/whats-new/#v16-34</link><guid isPermaLink="false">onyx-16.34</guid><pubDate>Fri, 01 Jan 2027 12:00:00 GMT</pubDate><description>&lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;"Cleanup &amp;amp; drives" shows your drives side by side&lt;/strong&gt;: free space, type and how full they are. A nearly full drive offers to analyse what takes up the space.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;"Deals" as large cards&lt;/strong&gt;, with tabs, price ranges and every filter from before. Each deal says who is selling: official store, authorised reseller or key reseller.&lt;/li&gt;
@@ -141,10 +162,5 @@
 &lt;li&gt;&lt;strong&gt;Fixed:&lt;/strong&gt; when opened from Lab or Tools, the "Apply 500 FPS pack" button did nothing. It now only appears where it works. Pack messages now only claim what's actually applied.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Three more power settings.&lt;/strong&gt; Windows 11's "Best performance" mode (compatible with the Balanced power plan), an NVMe SSD that stays awake, and a SATA link that stays active. No in-game gains have been measured so far: these are optional and aren't in any preset.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;The "Xbox mode" recommendation recognizes Windows 11 26H2.&lt;/strong&gt;&lt;/li&gt;
-&lt;/ul&gt;</description></item>
-<item><title>ONYX 16.23: Problematic drivers detected</title><link>https://onyx-optimiseur.pages.dev/en/whats-new/#v16-23</link><guid isPermaLink="false">onyx-16.23</guid><pubDate>Sat, 26 Dec 2026 12:00:00 GMT</pubDate><description>&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;Is your SSD writing nonstop? It could be the NVIDIA driver.&lt;/strong&gt; Versions 621.14 and 621.24 rewrite a log in a loop, even when your PC is idle. NVIDIA acknowledged and fixed the issue. The diagnostic warns you if you have an affected driver and tells you which one to install: 621.40 or later.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Videos stutter or loop with an AMD graphics card.&lt;/strong&gt; Players with RX 6000 and RX 7000 cards have reported this since driver 26.12.1. AMD hasn't confirmed it yet: the diagnosis says so and only recommends taking action if you see the issue.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Copilot knows about the December 2026 issues&lt;/strong&gt;: Windows update stuck with error 0x800f081f, and stuttering at the start of a match in Overwatch 2 with a recent AMD graphics card.&lt;/li&gt;
 &lt;/ul&gt;</description></item>
 </channel></rss>

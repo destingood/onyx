@@ -62,6 +62,9 @@
     <Compile Include="..\src\AppPaths.cs" />
     <Compile Include="..\src\Retour.cs" />
     <Compile Include="..\src\MajLogique.cs" />
+    <Compile Include="..\src\MajEtat.cs" />
+    <Compile Include="..\src\SignatureMaj.cs" />
+    <Compile Include="..\src\NotesVersion.cs" />
     <Compile Include="..\src\DiskWalk.cs" />
     <Compile Include="..\src\TypesFichiers.cs" />
     <Compile Include="..\src\Doublons.cs" />
@@ -115,6 +118,7 @@
     <!-- Pont avec l'interface web : messages, autorisations, contenu des pages (pur). -->
     <Compile Include="..\src\InterfaceWeb.cs" />
     <Compile Include="..\src\InterfaceWebPages.cs" />
+    <Compile Include="..\src\EnJeu.cs" />
     <Compile Include="..\src\InterfaceWebBoutique.cs" />
     <Compile Include="..\src\Marchands.cs" />
     <Compile Include="..\src\Entretien.cs" />

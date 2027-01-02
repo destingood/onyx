@@ -15,7 +15,6 @@ interface Pro {
 interface Ready {
   vue: ViewId;
   pro: Pro;
-  maj: string | null;
   modeJeu: boolean;
   outils: SearchTool[];
 }
@@ -26,7 +25,6 @@ interface Home {
   dernierLot: number;
   bascules: ToggleItem[];
   pro: Pro;
-  maj: string | null;
   modeJeu: boolean;
   niveau: Progress | null;
 }
@@ -79,7 +77,6 @@ export function HostProvider({ children }: { children: ReactNode }) {
   const [game, setGame] = useState<Game | null>();
   const [pro, setProState] = useState<Pro>();
   const [gameMode, setGameMode] = useState(false);
-  const [update, setUpdate] = useState<string | null>(null);
   const [tools, setTools] = useState<SearchTool[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [toggles, setToggles] = useState<Record<string, boolean | null | undefined>>({});
@@ -115,7 +112,6 @@ export function HostProvider({ children }: { children: ReactNode }) {
       ask<Home>("accueil").then((data) => {
         setHome(data);
         setProState(data.pro);
-        setUpdate(data.maj);
         setGameMode(data.modeJeu);
         keepToggles(data.bascules);
       }, fail);
@@ -163,9 +159,6 @@ export function HostProvider({ children }: { children: ReactNode }) {
         case "notice":
           notify(data as string);
           break;
-        case "maj":
-          setUpdate(data as string);
-          break;
         case "mode-jeu":
           setGameMode(data as boolean);
           break;
@@ -180,7 +173,6 @@ export function HostProvider({ children }: { children: ReactNode }) {
     ask<Ready>("pret").then(
       (ready) => {
         setProState(ready.pro);
-        setUpdate(ready.maj);
         setGameMode(ready.modeJeu);
         setTools(ready.outils);
         open(ready.vue);
@@ -302,7 +294,6 @@ export function HostProvider({ children }: { children: ReactNode }) {
     toggles,
     pending,
     setToggle,
-    update,
     busy,
     collapsed: collapsed || (native && narrow),
     collapseForced: native && narrow,

@@ -2,6 +2,7 @@ import { Power } from "lucide-react";
 import { type ReactNode, useCallback, useMemo, useState } from "react";
 import { health, inGameToggles, plan, planActions, pro as proText, resume, user, views } from "@/data/mockData";
 import type { AppCommand, ToggleItem, ViewId } from "@/data/types";
+import { t } from "@/lib/langue";
 import { AppContext, type AppState } from "./appContext";
 import { useNotice } from "./useNotice";
 
@@ -105,6 +106,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
           notify(resume.launched);
           break;
         case "host":
+          notify(t("Démonstration : rien n'est lancé."));
           break;
         case "notice":
           notify(command.text);
@@ -141,7 +143,6 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     toggles,
     pending: nothing,
     setToggle,
-    update: null,
     busy: null,
     collapsed,
     collapseForced: false,

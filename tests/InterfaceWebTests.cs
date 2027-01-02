@@ -38,6 +38,16 @@ namespace BTOptimizer.Tests
             Banc.Verifie("numéro absent refusé", true, InterfaceWeb.Lit("{\"cmd\":\"accueil\"}") == null);
             Banc.Verifie("valeur au mauvais type refusée", true, InterfaceWeb.Lit("{\"id\":1,\"cmd\":\"outil\",\"nom\":12}") == null);
             Banc.Verifie("message démesuré refusé", true, InterfaceWeb.Lit("{\"id\":1,\"cmd\":\"outil\",\"nom\":\"" + new string('a', 9000) + "\"}") == null);
+            string export = "{\"id\":1,\"cmd\":\"visee-exporte\",\"nom\":\"mon-mode.onyxmode.json\",\"texte\":\"{\\\"a\\\":\\\"" + new string('a', 9000) + "\\\"}\"}";
+            InterfaceWeb.Demande ex = InterfaceWeb.Lit(export);
+            Banc.Verifie("export d'un mode de visée : plus long qu'un geste, accepté", true, ex != null && InterfaceWeb.Autorise(ex));
+            Banc.Verifie("export démesuré refusé", true, InterfaceWeb.Lit("{\"id\":1,\"cmd\":\"visee-exporte\",\"nom\":\"a.json\",\"texte\":\"" + new string('a', 600000) + "\"}") == null);
+            foreach (string nom in new[] { null, "", "a.exe", "..\\a.json", "C:\\a.json", "dossier/a.json", "a.json.bat", "CON.json", new string('a', 120) + ".json" })
+                Banc.Verifie("export sous « " + nom + " » refusé", false, InterfaceWeb.Autorise(new InterfaceWeb.Demande { Id = 1, Cmd = "visee-exporte", Nom = nom, Texte = "{}" }));
+            foreach (string texte in new[] { null, "", "bonjour", "[1]", "{oups" })
+                Banc.Verifie("export d'autre chose qu'un objet JSON refusé", false, InterfaceWeb.Autorise(new InterfaceWeb.Demande { Id = 1, Cmd = "visee-exporte", Nom = "a.json", Texte = texte }));
+            Banc.Verifie("partie de l'arène : bornes vérifiées avant d'être notée", true,
+                InterfaceWeb.Autorise(new InterfaceWeb.Demande { Id = 1, Cmd = "visee-seance", Nom = "100|80|500|60" }) && !InterfaceWeb.Autorise(new InterfaceWeb.Demande { Id = 1, Cmd = "visee-seance", Nom = "beaucoup" }));
             Banc.Verifie("nombre infini refusé", true, InterfaceWeb.Lit("{\"id\":1,\"cmd\":\"zone\",\"x\":1e999,\"y\":0,\"l\":1,\"h\":1}") == null);
 
             Banc.Verifie("message de la page d'ONYX accepté", true, InterfaceWeb.VientDOnyx("https://onyx.invalid/index.html?langue=fr"));
@@ -85,7 +95,7 @@ namespace BTOptimizer.Tests
             string nav = File.ReadAllText(Path.Combine(Racine(), "interface", "src", "data", "types.ts"));
             var vues = Regex.Match(nav, "export type ViewId =(.*?);", RegexOptions.Singleline).Groups[1].Value;
             List<string> ids = Regex.Matches(vues, "\"([a-z-]+)\"").Select(m => m.Groups[1].Value).ToList();
-            Banc.Egal("quinze pages au menu, huit ouvertes depuis une autre", 23, ids.Count);
+            Banc.Egal("seize pages au menu, neuf ouvertes depuis une autre", 25, ids.Count);
             Banc.Egal("chaque page a un contenu du moteur ou une page d'ONYX", "",
                 string.Join(",", ids.Where(v => v != "accueil" && InterfaceWeb.PageDe(v) < 0 && InterfaceWeb.Contenu(v, new InterfaceWeb.Faits()) == null)));
             Banc.Egal("les douze pages d'ONYX restent accessibles, sauf l'ancien accueil", "0",

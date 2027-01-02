@@ -17,5 +17,7 @@
     "noEmit": true,
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "vite.config.ts"],
+  // Écrit un fichier : tourne sous Node, dont la page n'a pas les types.
+  "exclude": ["src/aim/calibre.test.ts"]
 }

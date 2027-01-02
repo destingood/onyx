@@ -154,6 +154,10 @@ namespace BTOptimizer
 #if BTTEST
         internal bool WebPret { get { return _webPret && _webAttente == null; } }
         internal Task<string> EvalueWeb(string js) { return _web.CoreWebView2.ExecuteScriptAsync(js); }
+        internal Task<string> GesteWeb(string js)
+        {
+            return _web.CoreWebView2.CallDevToolsProtocolMethodAsync("Runtime.evaluate", System.Text.Json.JsonSerializer.Serialize(new { expression = js, userGesture = true }));
+        }
 #endif
 
         private void RegleWeb(CoreWebView2 c)
@@ -174,6 +178,7 @@ namespace BTOptimizer
             c.WebResourceRequested += SertRessource;
             c.NavigationStarting += (o, e) => { if (!InterfaceWeb.VientDOnyx(e.Uri)) e.Cancel = true; };
             c.FrameNavigationStarting += (o, e) => e.Cancel = true;
+            c.ContainsFullScreenElementChanged += (o, e) => { bool plein = c.ContainsFullScreenElement; BeginInvoke((Action)(() => PleinEcranWeb(plein))); };
             c.NewWindowRequested += (o, e) => e.Handled = true;
             c.DownloadStarting += (o, e) => e.Cancel = true;
             c.PermissionRequested += (o, e) => e.State = CoreWebView2PermissionState.Deny;
@@ -370,6 +375,15 @@ namespace BTOptimizer
                 case "actu": Apres(d, () => PageTitres().GesteWeb(InterfaceWeb.Geste(d.Cmd, d.Nom))); break;
                 case "jouer": Apres(d, () => JoueWeb(d.Nom)); break;
                 case "options-jeu": Apres(d, () => OptionsJeuWeb(d.Nom)); break;
+                case "en-jeu": Releve(d, () => ContenuEnJeu()); break;
+                case "en-jeu-regle": Releve(d, () => RegleEnJeu(d.Nom)); break;
+                case "visee-seance": Releve(d, () => NoteViseeWeb(d.Nom)); break;
+                case "visee-exporte": Apres(null, () => ExporteViseeWeb(d)); break;
+                case "nouvelles": Releve(d, () => ContenuNouvelles()); break;
+                case "maj-etat": Releve(d, () => MajEtatMachine.Etat()); break;
+                case "maj-notes": Releve(d, () => MajEtatMachine.Historique()); break;
+                case "maj-option": Releve(d, () => { OptionMaj(d.Nom, d.On); return MajEtatMachine.Etat(); }); break;
+                case "maj-geste": Apres(d, () => GesteMaj(d.Nom)); break;
                 case "fiches": Releve(d, () => { HwSample s = Echantillon(); return s == null ? null : MonPcMachine.Fiches(s); }); break;
             }
         }
@@ -421,7 +435,7 @@ namespace BTOptimizer
 
         private void WebRedimensionne()
         {
-            if (!_webActif || _console || WindowState == FormWindowState.Minimized) return;
+            if (!_webActif || _console || _pleinWeb || WindowState == FormWindowState.Minimized) return;
             bool max = WindowState == FormWindowState.Maximized;
             int haut = max ? 0 : BandeHaut;
             if (Padding.Top != haut || Padding.Left != 0) Padding = new Padding(0, haut, 0, 0);
@@ -487,7 +501,7 @@ namespace BTOptimizer
             int i, v; bool vif;
             ColorFilter.Load(out i, out v, out vif);
             if (!oui) { ColorFilter.Disable(); ColorFilter.Save(0, v, vif); return; }
-            if (i <= 0) i = 1;   // jamais réglé : le premier filtre de la liste
+            if (i <= 0) i = EtatEnJeu().Filtre;   // le dernier choisi ; jamais réglé : le premier de la liste
             if (ColorFilter.Apply(i, v, vif)) ColorFilter.Save(i, v, vif);
         }
 
@@ -689,6 +703,7 @@ namespace BTOptimizer
                 case "langue": MenuLangue(); break;
                 case "maj": ShowUpdateCheck(); break;
                 case "mode-jeu": ToggleBoost(); break;
+                case "memoire": LibereMemoire(); break;
                 case "console": BasculeConsole(); break;
             }
         }

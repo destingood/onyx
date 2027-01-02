@@ -61,7 +61,9 @@ namespace BTOptimizer.Tests
                 Banc.Verifie(regle.Nom + " : jamais sur la précédente", true, loin);
                 Banc.Verifie(regle.Nom + " : dans la zone et à la taille prévues", true, borne);
             }
-            Egal("une règle par exercice", Enum.GetValues(typeof(Visee.Exercice)).Length, Visee.Regles.Select(r1 => r1.Exercice).Distinct().Count());
+            Egal("une règle par exercice ; l'arène a les siennes dans la page", Enum.GetValues(typeof(Visee.Exercice)).Length - 1, Visee.Regles.Select(r1 => r1.Exercice).Distinct().Count());
+            Arene();
+            SensibilitesDeLaPage();
             Egal("zone trop pleine : une cible quand même, sans boucle infinie", true,
                 Visee.Nouvelle(new Random(1), new Visee.Regle { Ecart = 50, DemiLargeur = 1, DemiHauteur = 1 }, new[] { new Visee.Cible() }) != null);
 
@@ -171,6 +173,30 @@ namespace BTOptimizer.Tests
             Banc.Verifie("l'exercice n'ouvre, ne lit et ne vise aucun autre programme", false,
                 f.Contains("OpenProcess") || f.Contains("ReadProcessMemory") || f.Contains("SendInput") || f.Contains("RIDEV_INPUTSINK"));
             Banc.Verifie("le pointeur est toujours rendu", true, f.Contains("OnDeactivate") && f.Contains("Cursor.Clip = Rectangle.Empty"));
+        }
+
+        /// <summary>Une partie de l'arène arrive de la page : bornée, et jamais un record de la visée classique.</summary>
+        private static void Arene()
+        {
+            var quand = new DateTime(2027, 1, 2, 18, 30, 0);
+            Egal("arène : la partie devient une ligne du journal", "2027-01-02 18:30|Arene|16380|82|640", Visee.LigneArene("16380|82|640|60", quand));
+            Visee.Resultat lu = Visee.Lit(new[] { Visee.LigneArene("16380|82|640|60", quand) }).Single();
+            Egal("arène : relue telle quelle", "Arene 16380 82 640", lu.Exercice + " " + lu.Score + " " + lu.Precision + " " + lu.MsParCible);
+            Banc.Verifie("arène : hors des records, chaque mode a son échelle", true, !Visee.CompteRecord(Visee.Exercice.Arene));
+            foreach (string faux in new[] { null, "", "12|80|500", "a|80|500|60", "-5|80|500|60", "100|101|500|60", "100|80|-1|60", "100|80|500|99999", "9999999999|80|500|60", "100|80|500|60|1" })
+                Banc.Verifie("arène : « " + faux + " » refusé", true, Visee.LigneArene(faux, quand) == null);
+            Banc.Verifie("arène : une partie de moins de 15 s ou sans point n'est pas un entraînement", true,
+                Visee.LigneArene("100|80|500|14", quand) == null && Visee.LigneArene("0|0|0|60", quand) == null);
+        }
+
+        /// <summary>La page convertit avec ses propres constantes : elles doivent être celles d'ONYX.</summary>
+        private static void SensibilitesDeLaPage()
+        {
+            string ts = System.IO.File.ReadAllText(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(CatalogueTests.Chemin("Visee.cs")), "..", "interface", "src", "aim", "balistique.ts"));
+            var page = System.Text.RegularExpressions.Regex.Matches(ts, "nom: \"([^\"]+)\", yaw: ([0-9.]+), decimales: ([0-9]+)").Cast<System.Text.RegularExpressions.Match>()
+                .Select(m => m.Groups[1].Value + "|" + double.Parse(m.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture).ToString("R", System.Globalization.CultureInfo.InvariantCulture) + "|" + m.Groups[3].Value).OrderBy(x => x, StringComparer.Ordinal);
+            var onyx = Sensibilite.Jeux.Select(j => j.Nom + "|" + j.Degres.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + "|" + j.Decimales).OrderBy(x => x, StringComparer.Ordinal);
+            Egal("arène : mêmes degrés par pas que le convertisseur d'ONYX", string.Join("\n", onyx), string.Join("\n", page));
         }
     }
 }

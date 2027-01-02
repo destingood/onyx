@@ -163,3 +163,29 @@ export interface PageActus {
   cartes: Actu[];
   favoris: Actu[];
 }
+
+/* ---------- En jeu (src/EnJeu.cs) ---------- */
+
+export interface Filtre {
+  id: number;
+  nom: string;
+  /** Contraste, gamma R V B, gain R V B : les nombres de ColorFilter.cs. */
+  courbe: number[];
+}
+
+export interface PageEnJeu {
+  /** Code du viseur : ONYX-V1-forme-RRGGBB-taille-épaisseur-écart-point-opacité-liseré. */
+  viseur: string;
+  modeles: { nom: string; code: string }[];
+  profil: string;
+  profils: { id: string; nom: string }[];
+  compteur: { position: number; taille: number; couleur: number; style: number; lignes: string[] };
+  positions: string[];
+  tailles: string[];
+  couleurs: string[];
+  styles: string[];
+  mesures: { id: string; nom: string }[];
+  filtre: { index: number; intensite: number; vif: boolean };
+  filtres: Filtre[];
+  jeux: { nom: string; degres: number; decimales: number }[];
+}

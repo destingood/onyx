@@ -634,6 +634,7 @@ namespace BTOptimizer
         private void AfterFree(long freedMB)
         {
             SetBusy(false);
+            Nettoyes.Libere(freedMB * 1024 * 1024);
             MessageBox.Show(FindForm(),
                 freedMB > 0
                     ? "✨ " + Storage.Human(freedMB) + " libérés.\n\nJ'ai remesuré après coup : c'est le gain réel, pas une estimation."

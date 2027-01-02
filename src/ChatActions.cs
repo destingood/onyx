@@ -206,6 +206,7 @@ namespace BTOptimizer
                 }
                 catch { return Say("Le nettoyage n'a pas pu aller au bout (fichiers verrouillés par Windows)."); }
                 long freed = Math.Max(0, before - after);
+                Nettoyes.Libere(freed * 1024 * 1024);
                 return Say("✅ Nettoyage terminé — " + Human(freed) + " libérés (" + n + " élément(s)).");
             };
             return a;
@@ -1601,7 +1602,8 @@ namespace BTOptimizer
                 try { Journal.Add("Mise à jour lancée vers la version " + rel.Tag); } catch { }
                 try
                 {
-                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(file) { UseShellExecute = true });
+                    string refus = Updater.LanceControle(file, rel.Sha256, "");   // recontrôlé et tenu jusqu'à son démarrage
+                    if (refus != null) return Say("L'installateur n'a pas été lancé : " + refus + ". Ta version actuelle est intacte.");
                     return Say("✅ Installateur lancé — suis les étapes à l'écran. ONYX va se fermer.\n"
                              + "(Si rien ne s'ouvre, le fichier est dans ton dossier temporaire : " + file + ")");
                 }

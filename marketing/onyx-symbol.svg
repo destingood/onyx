@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="ONYX">
-  <defs><linearGradient id="gold" x2=".82" y2="1"><stop stop-color="#fcd88f"/><stop offset="1" stop-color="#e3b75c"/></linearGradient></defs>
-  <path fill="url(#gold)" fill-rule="evenodd" d="M25 5H75L95 25V75L75 95H25L5 75V25ZM31 17H69L83 31V69L69 83H31L17 69V31Z"/>
-  <path fill="#000" opacity=".255" d="M95 75L75 95H25L31 83H69L83 69Z"/>
-  <path d="M27 52H36L43 35L54 65L62 48H73" fill="none" stroke="#e3b75c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path fill="#e3b75c" fill-rule="evenodd" d="m4 4 14 8h28l14-8v43L46 60H18L4 47zm6 20 22 7 22-7v16l-8 8H18l-8-8zm6 8 12 4v6h-8l-4-4zm32 0-12 4v6h8l4-4z"/></svg>

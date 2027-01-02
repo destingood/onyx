@@ -70,6 +70,13 @@ namespace BTOptimizer
             }
         }
 
+        /// <summary>Les nombres du filtre, pour que la page « En jeu » montre la même courbe : contraste, gamma R V B, gain R V B.</summary>
+        public static double[] Courbe(int index)
+        {
+            Preset p = ForIndex(index);
+            return new[] { p.Contrast, p.Gr, p.Gg, p.Gb, p.Kr, p.Kg, p.Kb };
+        }
+
         private static double Clamp01(double v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
 
         /// <summary>Applique le filtre. value 0..100 = intensité ; vivid = boost de contraste.</summary>

@@ -260,6 +260,7 @@ namespace BTOptimizer
                     string rec = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Microsoft\Windows\Recent");
                     string expl = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Microsoft\Windows\Explorer");
                     long freed = CleanOne(rec) + CleanMotif(expl, Maintenance.EstCacheMiniature);
+                    Nettoyes.Libere(freed);
                     return "Historique Windows et cache de miniatures : " + Taille(freed) + " nettoyé(s).";
                 }
                 case 4: return Maintenance.ResumeLancement(
@@ -282,6 +283,7 @@ namespace BTOptimizer
         {
             long freed = 0;
             foreach (string d in dirs) freed += CleanOne(d);
+            Nettoyes.Libere(freed);
             return Taille(freed);
         }
 

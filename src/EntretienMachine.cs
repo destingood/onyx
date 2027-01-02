@@ -53,6 +53,10 @@ namespace BTOptimizer
                 mo += t.SizeMB;
                 fichiers += Sys.CleanTargetNow(t, log);
             }
+            // Un fichier ouvert reste en place : la taille annoncée est celle qui a disparu, relue après coup.
+            foreach (Sys.CleanTarget t in Sys.CleanTargets()) if (t.Kind == groupe) mo -= t.SizeMB;
+            mo = Math.Max(0, mo);
+            Nettoyes.Libere(mo * 1048576);
             log("Groupe « " + groupe + " » : " + fichiers + " fichier(s), ≈ " + mo.ToString("N0") + " Mo libérés.", 1);
         }
     }

@@ -37,11 +37,14 @@ namespace BTOptimizer
                 if (!Attend(() => f.WebPret, 20000)) throw new InvalidOperationException("la page web n'a jamais répondu.");
                 Console.WriteLine("  Interface web prête en " + sw.ElapsedMilliseconds + " ms.");
 
+                if (Environment.GetEnvironmentVariable("BT_NIX_UI") == "1") { Evalue(f, ReleveMenu); Nix(f, dossier, ref erreurs); Fautes(f, ref erreurs); return; }
+                if (Environment.GetEnvironmentVariable("BT_VISEE_UI") == "1") { Evalue(f, ReleveMenu); Visee(f, dossier, ref erreurs); Fautes(f, ref erreurs); return; }
                 List<string> menu = JsonSerializer.Deserialize<List<string>>(Evalue(f, "(window.__menu = [...document.querySelectorAll('aside button')].filter(b => b.innerText.trim() && !/Ctrl|Pro/.test(b.innerText))).map(b => b.innerText.trim())"));
                 Console.WriteLine("  " + menu.Count + " entrées de menu.");
                 if (menu.Count < 16) { erreurs++; Console.WriteLine("  [ERREUR] menu incomplet."); }
                 for (int i = 0; i < menu.Count; i++)
                 {
+                    if (i == Rang(menu, "Entraînement visée")) { Visee(f, dossier, ref erreurs); continue; }   // elle remplace tout l'écran, menu compris
                     Page(f, dossier, i, menu[i], "", ref erreurs);
                     if (menu[i] != "Mes jeux" || Evalue(f, "document.querySelector('[data-jeu]')?.click() ?? !!document.querySelector('[data-jeu]')") == "false") continue;
                     Attend(() => Evalue(f, "document.querySelectorAll('main .anime-respire.block').length") == "0", 25000);
@@ -65,6 +68,8 @@ namespace BTOptimizer
                         if (caches != "[]") { erreurs++; Console.WriteLine("  [ERREUR] " + nom + suffixe + " : recouverts " + caches); }
                     }
                 }
+
+                Nix(f, dossier, ref erreurs);
 
                 // Chaque onglet de Bons plans et d'Actus : aucun n'écrit de réglage, tous doivent rendre une page sans erreur.
                 foreach (string nom in new[] { "Bons plans", "Actus" })
@@ -117,9 +122,93 @@ namespace BTOptimizer
                 Pompe(700);
                 Image(f, dossier, "recherche");
 
-                string fautes = Evalue(f, "window.__fautes");
-                if (fautes != "[]") { erreurs++; Console.WriteLine("  [ERREUR] erreurs de la page : " + fautes); }
+                Fautes(f, ref erreurs);
             }
+        }
+
+        /// <summary>NIX : ses quatre onglets, puis la page Mises à jour ouverte depuis « Récents », aux deux tailles courantes.</summary>
+        private static void Nix(DashboardForm f, string dossier, ref int erreurs)
+        {
+            const string Bouton = "document.querySelector('[data-mascotte] > button')";
+            const string Onglets = "[...document.querySelectorAll('[role=dialog] [role=tab]')]";
+            foreach (Size taille in new[] { new Size(1280, 720), new Size(1440, 900) })
+            {
+                f.ClientSize = taille;
+                Evalue(f, "__menu[0].click()"); Pompe(900);
+                if (Evalue(f, "!!" + Bouton) != "true") { erreurs++; Console.WriteLine("  [ERREUR] NIX absent."); return; }
+                Evalue(f, Bouton + ".click()"); Pompe(900);
+                int n = int.Parse(Evalue(f, Onglets + ".length"));
+                if (n != 4) { erreurs++; Console.WriteLine("  [ERREUR] NIX : " + n + " onglet(s) au lieu de 4."); return; }
+                for (int i = 0; i < n; i++)
+                {
+                    Evalue(f, Onglets + "[" + i + "].click()"); Pompe(500);
+                    string etat = Evalue(f, "(() => { const d = document.querySelector('[role=dialog]'), r = d.getBoundingClientRect(), b = d.querySelector('[role=tablist]'); return [r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, b.scrollWidth <= b.clientWidth]; })()");
+                    if (etat != "[true,true]") { erreurs++; Console.WriteLine("  [ERREUR] NIX, onglet " + i + " : tiroir ou onglets qui débordent " + etat); }
+                    Image(f, dossier, "nix-" + i + "-" + taille.Width);
+                }
+                Evalue(f, Onglets + "[1].click()"); Pompe(400);
+                Evalue(f, "[...document.querySelectorAll('[role=dialog] button')].at(-1).click()"); Pompe(1500);
+                string maj = Evalue(f, "[document.querySelector('h1').innerText, document.querySelectorAll('main details').length > 0, document.querySelector('[role=alert]')?.innerText ?? '']");
+                Console.WriteLine("  Mises à jour " + taille.Width + " : " + maj);
+                if (!maj.Contains("true,\"\"]")) { erreurs++; Console.WriteLine("  [ERREUR] page Mises à jour sans historique, ou en erreur."); }
+                Image(f, dossier, "maj-" + taille.Width);
+            }
+        }
+
+        private const string ReleveMenu = "(window.__menu = [...document.querySelectorAll('aside button')].filter(b => b.innerText.trim() && !/Ctrl|Pro/.test(b.innerText))).length";
+
+        private static void Fautes(DashboardForm f, ref int erreurs)
+        {
+            string fautes = Evalue(f, "window.__fautes");
+            if (fautes != "[]") { erreurs++; Console.WriteLine("  [ERREUR] erreurs de la page : " + fautes); }
+        }
+
+        /// <summary>L'entraînement à la visée : chaque onglet, l'arène 3D, puis le retour au menu. BT_VISEE_SOURIS=1 joue une vraie partie en plein écran (quelques secondes, souris prise).</summary>
+        private static void Visee(DashboardForm f, string dossier, ref int erreurs)
+        {
+            string nom = JsonSerializer.Serialize(Langue.T("Entraînement visée").ToLowerInvariant());
+            // Le menu principal est dans un « aside », celui de la visée non.
+            Evalue(f, "window.__onglets = () => [...document.querySelectorAll('nav button')].filter(b => !b.closest('aside')); 0");
+            Evalue(f, "__menu.find(b => b.innerText.trim().toLowerCase() === " + nom + ")?.click()");
+            if (!Attend(() => int.Parse(Evalue(f, "window.__onglets().length")) >= 9, 10000)) { erreurs++; Console.WriteLine("  [ERREUR] visée : jamais ouverte."); return; }
+            for (int i = 0; i < 9; i++)
+            {
+                Evalue(f, "window.__onglets()[" + i + "].click()");
+                Pompe(1300);
+                string etat = Evalue(f, "(() => { const m = document.querySelector('main') ?? document.body; return [window.__onglets()[" + i + "].innerText.trim(), document.querySelector('[role=alert]')?.innerText ?? '', "
+                    + "[...m.querySelectorAll('*'), m].filter(e => e.scrollWidth > e.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(e).overflowX)).length]; })()");
+                Console.WriteLine("  visée > " + etat);
+                if (!etat.EndsWith(",\"\",0]")) { erreurs++; Console.WriteLine("  [ERREUR] visée, onglet " + i); }
+                Image(f, dossier, "visee-" + i);
+            }
+            if (Environment.GetEnvironmentVariable("BT_VISEE_SOURIS") == "1") PartieDeVisee(f, dossier, ref erreurs);
+            Evalue(f, "[...document.querySelectorAll('button')].filter(b => b.innerText.trim() === " + JsonSerializer.Serialize(Langue.T("Quitter")) + ").at(-1).click()");
+            if (!Attend(() => int.Parse(Evalue(f, ReleveMenu)) >= 16, 8000)) { erreurs++; Console.WriteLine("  [ERREUR] visée : le menu n'est pas revenu."); }
+        }
+
+        private static void PartieDeVisee(DashboardForm f, string dossier, ref int erreurs)
+        {
+            if (f.WindowState == FormWindowState.Minimized) Console.WriteLine("  visée : fenêtre réduite pendant le contrôle, remise.");
+            f.WindowState = FormWindowState.Normal; f.Location = new Point(60, 40); f.Activate(); Pompe(400);
+            Rectangle avant = f.Bounds;
+            Evalue(f, "window.__onglets()[0].click()");
+            Pompe(900);
+            // Un clic simulé ne donne pas le droit de prendre la souris : le protocole de test le demande au nom du joueur.
+            Task<string> t = f.GesteWeb("[...document.querySelectorAll('aside[aria-label] button')].filter(b => b.offsetWidth > 200).at(-1).click()");
+            Attend(() => t.IsCompleted, 5000);
+            bool prise = Attend(() => Evalue(f, "!!document.pointerLockElement") == "true", 4000);
+            Pompe(4300);
+            bool plein = f.Bounds == Screen.FromControl(f).Bounds;
+            Console.WriteLine("  visée, partie : souris prise " + prise + ", plein écran " + plein + ", affichage " + Evalue(f, "document.querySelector('[role=application]')?.innerText.replace(/\\n+/g, ' ') ?? 'aucun'"));
+            Image(f, dossier, "visee-partie");
+            Evalue(f, "document.exitPointerLock()"); Pompe(700);
+            Image(f, dossier, "visee-pause");
+            Evalue(f, "document.exitFullscreen().catch(() => {})"); Pompe(900);
+            bool rendue = f.Bounds == avant;
+            Console.WriteLine("  visée, retour : fenêtre à sa place " + rendue + " (" + avant + " puis " + f.Bounds + ")");
+            Evalue(f, "[...document.querySelectorAll('[role=dialog] button')].at(-1)?.click()"); Pompe(900);
+            f.Location = new Point(-5000, -5000);
+            if (!prise || !plein || !rendue) { erreurs++; Console.WriteLine("  [ERREUR] visée : souris, plein écran ou retour."); }
         }
 
         /// <summary>Boutons de la page qu'un autre élément (bulle, barre de mise à jour) couvre en leur centre.</summary>

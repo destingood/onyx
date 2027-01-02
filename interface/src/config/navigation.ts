@@ -11,6 +11,7 @@ import {
   House,
   LayoutGrid,
   Library,
+  DownloadCloud,
   ListChecks,
   type LucideIcon,
   MonitorCog,
@@ -19,6 +20,7 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Stethoscope,
+  Swords,
   Tag,
   Trophy,
   Wrench,
@@ -52,6 +54,7 @@ export const navGroups: NavGroup[] = [
     title: t("Jouer"),
     items: [
       { id: "jeux", label: t("Mes jeux"), icon: Gamepad2 },
+      { id: "en-jeu", label: t("En jeu"), icon: Swords },
       { id: "visee", label: t("Entraînement visée"), icon: Crosshair },
       { id: "match", label: t("Prêt pour le match"), icon: ShieldCheck },
     ],
@@ -107,6 +110,7 @@ export const extraPages: NavItem[] = [
   { id: "releves", label: t("Courbes et mémoire automatique"), icon: Activity },
   { id: "bibliotheque", label: t("Bibliothèque complète"), icon: Library },
   { id: "tous-outils", label: t("Tous les outils"), icon: LayoutGrid },
+  { id: "maj", label: t("Mises à jour"), icon: DownloadCloud },
 ];
 
 export const viewLabel = (view: ViewId) => [...allNavItems, ...extraPages].find((i) => i.id === view)?.label ?? "";

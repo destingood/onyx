@@ -1,25 +1,31 @@
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { lazy, type ReactNode, Suspense, useEffect, useRef } from "react";
 import { CommandPalette } from "@/components/layout/CommandPalette";
-import { Mascot } from "@/components/layout/Mascot";
 import { NativeZone } from "@/components/layout/NativeZone";
 import { NoticeBar } from "@/components/layout/NoticeBar";
 import { ProDialog } from "@/components/layout/ProDialog";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { UpdateToast } from "@/components/layout/UpdateToast";
+import { OnyxMascotCompanion } from "@/components/mascot/OnyxMascotCompanion";
+import { OnyxMascotLogo } from "@/components/brand/OnyxMascotLogo";
+import { QuoiDeNeufDialog } from "@/components/updates/QuoiDeNeufDialog";
+import { mascot } from "@/data/mockData";
 import type { ViewContent, ViewId } from "@/data/types";
 import { useAppState } from "@/hooks/useAppState";
 import { TelemetryProvider } from "@/hooks/useLiveTelemetry";
+import { useMascotSources } from "@/hooks/useMascotSources";
 import { cn } from "@/lib/cn";
 import { inOnyx } from "@/lib/host";
 import { HomeView } from "@/views/HomeView";
 import { ActusView } from "@/views/ActusView";
 import { BonsPlansView } from "@/views/BonsPlansView";
+import { EnJeuView } from "@/views/EnJeuView";
 import { EntretienView } from "@/views/EntretienView";
 import { ExamensView } from "@/views/ExamensView";
 import { JeuxView } from "@/views/JeuxView";
 import { MaterielView } from "@/views/MaterielView";
+import { MajView } from "@/views/MajView";
 import { OptimiserView } from "@/views/OptimiserView";
 import { SectionView } from "@/views/SectionView";
 import { StockageView } from "@/views/StockageView";
@@ -28,6 +34,12 @@ import { StockageView } from "@/views/StockageView";
 const Provider = inOnyx
   ? lazy(() => import("@/hooks/HostProvider").then((m) => ({ default: m.HostProvider })))
   : lazy(() => import("@/hooks/DemoProvider").then((m) => ({ default: m.DemoProvider })));
+
+/** L'arène, son moteur et sa base pèsent lourd : chargés à la première visite. Elle prend toute la largeur, sans menu d'ONYX ni mascotte. */
+const ViseeView = lazy(() => import("@/views/ViseeView"));
+
+/** Faux à la construction : ni le panneau ni le simulateur n'entrent dans la page livrée. */
+const DevPanel = __DEV_SIMULATOR__ && !inOnyx ? lazy(() => import("@/components/dev/DevPanel")) : null;
 
 function Halos({ active }: { active: boolean }) {
   return (
@@ -53,6 +65,8 @@ const dediees: Partial<Record<ViewId, (props: { content: ViewContent | undefined
   stockage: StockageView,
   "bons-plans": BonsPlansView,
   actus: ActusView,
+  "en-jeu": EnJeuView,
+  maj: MajView,
 };
 
 /* La marge de droite laisse sa colonne à la bulle de l'assistant : elle ne couvre ni carte ni bouton. */
@@ -83,9 +97,9 @@ function Content() {
 }
 
 function LiveTelemetry({ children }: { children: ReactNode }) {
-  const { native } = useAppState();
+  const { native, view } = useAppState();
   return (
-    <TelemetryProvider host={inOnyx} paused={native}>
+    <TelemetryProvider host={inOnyx} paused={native || view === "visee"}>
       {children}
     </TelemetryProvider>
   );
@@ -93,22 +107,38 @@ function LiveTelemetry({ children }: { children: ReactNode }) {
 
 function Shell() {
   const { view, native, active, demo } = useAppState();
+  const visee = view === "visee";
+  useMascotSources();
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-fond text-texte">
-      <Sidebar />
+      {!visee && <Sidebar />}
       <div className="relative flex min-w-0 flex-1 flex-col">
-        <Halos active={active} />
+        {!visee && <Halos active={active} />}
         <Topbar />
-        {native ? <NativeZone view={view} /> : <Content />}
+        {visee ? (
+          <Suspense fallback={null}>
+            <ViseeView />
+          </Suspense>
+        ) : native ? (
+          <NativeZone view={view} />
+        ) : (
+          <Content />
+        )}
         <NoticeBar />
-        {!native && (
+        {!native && !visee && (
           <>
             <UpdateToast />
-            <Mascot />
+            <OnyxMascotCompanion lottieData={mascot.lottieData} glbUrl={mascot.glbUrl} />
           </>
         )}
       </div>
       <CommandPalette />
+      <QuoiDeNeufDialog />
+      {DevPanel && (
+        <Suspense fallback={null}>
+          <DevPanel />
+        </Suspense>
+      )}
       {demo && <ProDialog />}
     </div>
   );
@@ -117,7 +147,13 @@ function Shell() {
 export function App() {
   return (
     <MotionConfig reducedMotion="user">
-      <Suspense fallback={null}>
+      <Suspense
+        fallback={
+          <div className="grid h-screen w-screen place-items-center bg-fond">
+            <OnyxMascotLogo variant="splash" />
+          </div>
+        }
+      >
         <Provider>
           <LiveTelemetry>
             <Shell />

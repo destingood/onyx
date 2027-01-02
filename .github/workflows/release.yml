@@ -1,0 +1,140 @@
+# Construit, teste, signe et dépose une version en BROUILLON. Rien n'est visible des joueurs avant le clic « Publish release ».
+# Étiquettes : v16.35 (stable) ou v16.35-beta1 (préversion). Mode d'emploi et secrets : docs/RELEASING.md.
+name: Publication
+
+on:
+  push:
+    tags: ["v*.*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publication-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  # Aucun secret ici : ce poste exécute npm, NuGet et cargo.
+  construire:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: L'étiquette et le code annoncent la même version
+        run: |
+          if ($env:GITHUB_REF_NAME -notmatch '^v(\d+\.\d+)(-beta\d*)?$') { throw "Étiquette refusée : $env:GITHUB_REF_NAME" }
+          $version = $Matches[1]
+          if ((Get-Content src/Program.cs -Raw) -notmatch ('AssemblyFileVersion\("' + [regex]::Escape($version) + '\.')) { throw "src/Program.cs n'est pas en $version" }
+          if ((Get-Content CHANGELOG.md -Raw) -notmatch ('(?m)^## v' + [regex]::Escape($version) + ' ')) { throw "CHANGELOG.md n'a pas de section v$version" }
+          "VERSION=$version" >> $env:GITHUB_ENV
+
+      - name: Page web
+        working-directory: interface
+        run: |
+          npm ci
+          if ($LASTEXITCODE) { exit 1 }
+          npx tsc --noEmit
+          if ($LASTEXITCODE) { exit 1 }
+          npm run build
+          if ($LASTEXITCODE) { exit 1 }
+          npx vitest run
+
+      - name: Images (Rust)
+        working-directory: native/onyx_images
+        run: cargo test --locked
+
+      - name: Banc C#
+        run: |
+          Set-Culture fr-FR   # le banc compare des nombres et des dates en français
+          dotnet run --project tests/ONYX.Tests.csproj -c Release
+
+      - name: Application
+        run: |
+          dotnet publish BTOptimizer.csproj -c Release -r win-x64 --self-contained -o build/stage -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none
+          if ($LASTEXITCODE) { exit 1 }
+          Compress-Archive build/stage/* "build/ONYX-$env:VERSION.zip"
+
+      - name: Installateurs
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          foreach ($script in 'BTOptimizer.iss', 'ONYX-Web.iss') {
+            & $iscc /Q "installer\$script"
+            if ($LASTEXITCODE) { exit 1 }
+          }
+          Move-Item "build/ONYX-$env:VERSION.zip" installer/Output/
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installateurs
+          path: installer/Output/
+          if-no-files-found: error
+          retention-days: 7
+
+  # Les secrets n'arrivent qu'ici, sur un poste neuf, après les tests. L'environnement peut exiger une approbation.
+  brouillon:
+    needs: construire
+    runs-on: windows-2025
+    timeout-minutes: 15
+    environment: publication
+    permissions:
+      contents: read
+      actions: read   # reprendre les installateurs du premier poste
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Reprendre les installateurs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download $env:GITHUB_RUN_ID --repo $env:GITHUB_REPOSITORY --name installateurs --dir sortie
+
+      - name: Compiler l'outil de signature
+        run: dotnet build tests/ONYX.Tests.csproj -c Release
+
+      - name: Signer
+        env:
+          ONYX_MAJ_CLE: ${{ secrets.ONYX_MAJ_CLE }}
+        run: |
+          $setup = (Get-Item sortie/ONYX-Setup-*.exe).FullName
+          $version = $env:GITHUB_REF_NAME.TrimStart('v') -replace '-.*$', ''
+          if ($env:ONYX_MAJ_CLE) {
+            dotnet run --project tests/ONYX.Tests.csproj -c Release --no-build -- signe-maj $setup $version
+            if ($LASTEXITCODE) { exit 1 }
+          } elseif ((Get-Content src/SignatureMaj.cs -Raw) -match 'ClePublique = "[^"]') {
+            throw "ONYX exige une signature et le secret ONYX_MAJ_CLE est absent : personne ne pourrait installer cette version."
+          } else {
+            Write-Output "::warning::Pas de clé : version protégée par son empreinte SHA-256 seulement."
+          }
+
+      - name: Notes et manifestes
+        run: |
+          $version = $env:GITHUB_REF_NAME.TrimStart('v') -replace '-.*$', ''
+          $section = [regex]::Match((Get-Content CHANGELOG.md -Raw), '(?ms)^## v' + [regex]::Escape($version) + ' .*?$(.*?)(?=^## |\z)')
+          Set-Content notes.md $section.Groups[1].Value.Trim() -Encoding utf8NoBOM
+          ./installer/manifeste.ps1 -Installateur (Get-Item sortie/ONYX-Setup-*.exe).FullName -Etiquette $env:GITHUB_REF_NAME -Notes notes.md
+
+      - name: Déposer le brouillon
+        env:
+          GH_TOKEN: ${{ secrets.ONYX_PUBLICATION_JETON }}
+        run: |
+          if (-not $env:GH_TOKEN) { throw "Secret ONYX_PUBLICATION_JETON absent." }
+          $options = @('--draft', '--title', "ONYX $($env:GITHUB_REF_NAME.TrimStart('v'))", '--notes-file', 'notes.md')
+          if ($env:GITHUB_REF_NAME -like '*-beta*') { $options += '--prerelease' }
+          gh release create $env:GITHUB_REF_NAME (Get-ChildItem sortie -File).FullName --repo destingood/onyx-releases @options

@@ -61,8 +61,6 @@ export interface AppState {
   toggles: Record<string, boolean | null | undefined>;
   pending: ReadonlySet<string>;
   setToggle: (item: ToggleItem, value: boolean) => void;
-  /** Version prête à installer. */
-  update: string | null;
   /** Travail en cours dans ONYX. */
   busy: string | null;
   collapsed: boolean;
