@@ -13,7 +13,8 @@ declare global {
   }
 }
 
-const webview = window.chrome?.webview;
+// Sans fenêtre (tests), pas d'hôte non plus.
+const webview = typeof window === "undefined" ? undefined : window.chrome?.webview;
 export const inOnyx = Boolean(webview);
 
 export type HostCommand =
@@ -21,6 +22,8 @@ export type HostCommand =
   | "optimisations" | "reglage" | "entretien" | "entretenir" | "examens" | "jeux" | "jeu" | "jouer" | "favori" | "options-jeu"
   | "bons-plans" | "bon-plan" | "actus" | "actu" | "en-jeu" | "en-jeu-regle" | "visee-seance" | "visee-exporte"
   | "maj-etat" | "maj-geste" | "maj-option" | "maj-notes" | "nouvelles"
+  | "copilote-etat" | "copilote-regle" | "copilote-cle" | "copilote-sans-cle" | "copilote-test" | "copilote-ia" | "copilote-stop" | "copilote-lit" | "copilote-demande" | "copilote-propose"
+  | "copilote-execute" | "copilote-refuse" | "copilote-annule" | "copilote-journal" | "copilote-journal-vide" | "copilote-mcp" | "copilote-mcp-outils" | "copilote-dictee" | "copilote-lien" | "copilote-visee" | "copilote-exporte"
   | "outil" | "bascule" | "action" | "page" | "web" | "zone" | "voile" | "fenetre";
 
 interface HostArgs {

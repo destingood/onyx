@@ -24,6 +24,10 @@ const gris = "var(--color-discret)";
 
 export const ALLURES: Record<MascotState, Allure> = {
   "game-mode": { humeur: t("En veille pendant la partie"), teinte: gris, yeux: "clos", anneau: "aucun", tete: 0, cretes: -8 },
+  thinking: { humeur: t("Je réfléchis"), teinte: or, yeux: "onde", anneau: "radar", tete: -6, cretes: 6 },
+  "tool-running": { humeur: t("Je lis ton PC"), teinte: or, yeux: "scan", anneau: "radar", tete: 0, cretes: 8 },
+  "awaiting-approval": { humeur: t("J'attends ton accord"), teinte: or, yeux: "grands", anneau: "pulsation", tete: 5, cretes: 10 },
+  alert: { humeur: t("Je n'ai pas pu le faire"), teinte: rouge, yeux: "alerte", anneau: "plein", tete: 0, cretes: -10 },
   "update-checking": { humeur: t("Recherche d'une mise à jour"), teinte: or, yeux: "scan", anneau: "radar", tete: 0, cretes: 6 },
   "update-available": { humeur: t("Nouvelle version"), teinte: or, yeux: "grands", anneau: "repos", tete: -5, cretes: 10 },
   "update-downloading": { humeur: t("Téléchargement en cours"), teinte: or, yeux: "chevrons", anneau: "jauge", tete: 0, cretes: 0 },

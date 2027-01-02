@@ -24,7 +24,6 @@ import {
 } from "lucide-react";
 import { t } from "@/lib/langue";
 import type {
-  AssistantTopic,
   CommandButton,
   GameSession,
   PlanAction,
@@ -222,42 +221,13 @@ export const telemetryCards: TelemetryCard[] = [
 
 /** Vide : NIX dessiné en SVG. `glbUrl` : modèle 3D sans compression. `lottieData` : animation Lottie (JSON). */
 export const mascot: { glbUrl?: string; lottieData?: object; label: string } = {
-  label: t("Ouvrir l'assistant"),
+  label: t("Parler à NIX"),
 };
 
 export const assistant = {
-  title: t("Assistant ONYX"),
-  back: t("Autres sujets"),
-  ask: t("Poser ma question"),
-  close: t("Fermer l'assistant"),
+  title: t("Copilote NIX"),
+  close: t("Fermer"),
 };
-
-export const assistantTopics: AssistantTopic[] = [
-  {
-    id: "commencer",
-    question: t("Par quoi commencer ?"),
-    answer: t("Par la première ligne du plan d'action, puis la suivante."),
-    button: { label: t("Commencer"), command: { type: "applyNext" } },
-  },
-  {
-    id: "saccades",
-    question: t("Mon jeu saccade"),
-    answer: t("Regarde d'abord le processeur et la carte graphique en direct : celui qui reste à 100 % limite ton jeu."),
-    button: { label: t("Voir le matériel"), command: { type: "view", view: "materiel" } },
-  },
-  {
-    id: "annuler",
-    question: t("Puis-je tout annuler ?"),
-    answer: t("Oui. L'état d'avant est noté pour chaque réglage, et « Tout rétablir » le remet."),
-    button: { label: t("Tout rétablir"), command: { type: "revertAll" } },
-  },
-  {
-    id: "match",
-    question: t("Je joue dans cinq minutes"),
-    answer: t("Le contrôle d'avant-match vérifie l'écran, le réseau et ce qui tourne en fond."),
-    button: { label: t("Vérifier mon PC"), command: { type: "view", view: "match" } },
-  },
-];
 
 /* ---------- Pages ---------- */
 
@@ -465,22 +435,6 @@ export const views: Partial<Record<ViewId, ViewContent>> = {
         items: [
           { id: "palette", title: "Recherche rapide", description: "Toutes les pages et actions au clavier.", meta: "Ctrl K", button: { label: "Ouvrir", command: { type: "openPalette" } } },
         ],
-      },
-    ],
-  },
-  assistant: {
-    title: "Assistant / Guide",
-    subtitle: "Les réponses courtes aux questions fréquentes.",
-    sections: [
-      {
-        kind: "rows",
-        title: "Questions fréquentes",
-        items: assistantTopics.map((t) => ({ id: t.id, title: t.question, description: t.answer, button: t.button })),
-      },
-      {
-        kind: "rows",
-        title: "Poser une question",
-        items: [{ id: "bulle", title: "Ouvrir la bulle", description: "Elle reste disponible en bas à droite, sur chaque page.", button: { label: "Ouvrir", command: { type: "openAssistant" } } }],
       },
     ],
   },

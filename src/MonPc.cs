@@ -346,8 +346,8 @@ namespace BTOptimizer
 
             // Mêmes seuils que le verdict de Bottleneck.
             if (g == null)
-                dit("mesurer", "Mesure un jeu avant d'acheter", "Sans mesure en jeu, rien ne dit si c'est le processeur ou la carte graphique qui limite. Lance ton jeu, puis demande à l'assistant « CPU ou GPU qui me limite ? ».",
-                    "Ouvrir l'assistant", "page", "assistant");
+                dit("mesurer", "Mesure un jeu avant d'acheter", "Sans mesure en jeu, rien ne dit si c'est le processeur ou la carte graphique qui limite. Lance ton jeu, puis demande à NIX « CPU ou GPU qui me limite ? ».",
+                    "Parler à NIX", "page", "assistant");
             else if (g.Gpu >= 93)
                 dit("graphique", "La carte graphique limite ce PC", Mesure(g) + " C'est la pièce à changer en premier si tu veux plus d'images. Baisser un réglage lourd du jeu la soulage aussi, sans rien acheter.",
                     "Régler la carte", "outil", "gpu");

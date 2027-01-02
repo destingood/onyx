@@ -89,6 +89,8 @@ namespace BTOptimizer
                 if (s == "downloading") { if (pc < dernier) recule = true; dernier = pc; }
             };
             MajEtatMachine.EnJeu = () => enJeu; MajEtatMachine.FinDePartie = v => fins++; MajEtatMachine.SansAttente = true;
+            // Une vraie recherche lancée par une fenêtre du harnais peut encore tourner : le téléchargement d'essai serait refusé.
+            for (var attente = Stopwatch.StartNew(); (string)MajEtatMachine.Etat()["state"] == "checking" && attente.ElapsedMilliseconds < 30000;) Thread.Sleep(50);
             try
             {
                 string r = lance(release(null), false, new FauxServeur { Reponse = n => Corps(bon) });

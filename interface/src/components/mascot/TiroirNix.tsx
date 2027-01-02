@@ -1,10 +1,10 @@
-import { ArrowLeft, Crosshair, Eraser, type LucideIcon, MemoryStick, Rocket, Sparkles, Tag, Target, X } from "lucide-react";
-import { type Ref, useState } from "react";
+import { Crosshair, Eraser, type LucideIcon, Maximize2, MemoryStick, Rocket, Sparkles, Tag, Target, X } from "lucide-react";
+import { lazy, type Ref, Suspense, useState } from "react";
 import { EtatMaj } from "@/components/updates/EtatMaj";
 import { MASCOT_NAME } from "@/config/brand";
 import { PillButton } from "@/components/ui/PillButton";
 import { PillTabs } from "@/components/ui/PillTabs";
-import { assistant, assistantTopics } from "@/data/mockData";
+import { assistant } from "@/data/mockData";
 import type { AppCommand } from "@/data/types";
 import { useAppState } from "@/hooks/useAppState";
 import { cn } from "@/lib/cn";
@@ -17,7 +17,9 @@ import { Nix } from "./Nix";
 import { PreferencesNix } from "./PreferencesNix";
 import type { Mascotte } from "./useMascotte";
 
-type Onglet = "maintenant" | "recents" | "raccourcis" | "preferences";
+const Discussion = lazy(() => import("@/components/copilot/Discussion"));
+
+type Onglet = "discuter" | "maintenant" | "recents" | "raccourcis" | "preferences";
 
 const raccourcis: { id: string; label: string; detail: string; icon: LucideIcon; command: AppCommand }[] = [
   { id: "partie", label: t("Optimiser avant partie"), detail: t("Mode Jeu : ferme ce qui tourne pour rien"), icon: Rocket, command: { type: "toggleGameMode" } },
@@ -31,29 +33,9 @@ const raccourcis: { id: string; label: string; detail: string; icon: LucideIcon;
 const tuile = "rounded-xl bg-tuile p-3";
 
 function Maintenant({ mascotte, act }: { mascotte: Mascotte; act: (c: AppCommand) => void }) {
-  const [topicId, setTopicId] = useState<string | null>(null);
   const { snapshot, connected } = useUpdateStore();
-  const topic = assistantTopics.find((item) => item.id === topicId);
   const maj = connected && (snapshot.state === "checking" || (toastKey(snapshot) !== null && snapshot.state !== "up-to-date"));
 
-  if (topic)
-    return (
-      <div>
-        <p className="text-sm font-semibold text-accent">{topic.question}</p>
-        <p className="mt-2 text-sm leading-relaxed text-doux">{topic.answer}</p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {topic.button && (
-            <PillButton tone="accent" onClick={() => topic.button && act(topic.button.command)}>
-              {topic.button.label}
-            </PillButton>
-          )}
-          <PillButton onClick={() => setTopicId(null)}>
-            <ArrowLeft className="size-3.5" aria-hidden="true" />
-            {assistant.back}
-          </PillButton>
-        </div>
-      </div>
-    );
   return (
     <div className="space-y-2.5">
       {maj && (
@@ -71,16 +53,6 @@ function Maintenant({ mascotte, act }: { mascotte: Mascotte; act: (c: AppCommand
         </div>
       ))}
       {!maj && mascotte.alertes.length === 0 && <p className="py-1 text-sm text-doux">{t("Rien à signaler. Tu peux jouer tranquille.")}</p>}
-      <div className="flex flex-wrap gap-1.5 pt-1">
-        {assistantTopics.map((item) => (
-          <PillButton key={item.id} onClick={() => setTopicId(item.id)}>
-            {item.question}
-          </PillButton>
-        ))}
-        <PillButton tone="accent" onClick={() => act({ type: "view", view: "assistant" })}>
-          {assistant.ask}
-        </PillButton>
-      </div>
     </div>
   );
 }
@@ -126,7 +98,7 @@ function Recents({ act, ferme }: { act: (c: AppCommand) => void; ferme: () => vo
 
 export function TiroirNix({ mascotte, awake, ferme, ref }: { mascotte: Mascotte; awake: boolean; ferme: () => void; ref?: Ref<HTMLDivElement> }) {
   const { run, busy, gameMode } = useAppState();
-  const [onglet, setOnglet] = useState<Onglet>("maintenant");
+  const [onglet, setOnglet] = useState<Onglet>(mascotte.alertes.length > 0 ? "maintenant" : "discuter");
   const act = (command: AppCommand) => {
     ferme();
     run(command);
@@ -137,7 +109,7 @@ export function TiroirNix({ mascotte, awake, ferme, ref }: { mascotte: Mascotte;
       tabIndex={-1}
       role="dialog"
       aria-label={assistant.title}
-      className="flex max-h-[calc(100vh-10rem)] w-[25.5rem] flex-col rounded-2xl border border-texte/10 bg-carte shadow-2xl shadow-black/60 outline-none"
+      className="flex max-h-[calc(100vh-10rem)] w-[28rem] flex-col rounded-2xl border border-texte/10 bg-carte shadow-2xl shadow-black/60 outline-none"
     >
       <div className="flex items-center gap-3 p-4 pb-3">
         <Nix state={mascotte.state} awake={awake} className="size-11 shrink-0" />
@@ -145,6 +117,9 @@ export function TiroirNix({ mascotte, awake, ferme, ref }: { mascotte: Mascotte;
           <h2 className="titre-carte">{MASCOT_NAME}</h2>
           <p className="mt-0.5 truncate text-xs text-doux">{busy ?? ALLURES[mascotte.state].humeur}</p>
         </div>
+        <button type="button" onClick={() => act({ type: "view", view: "assistant" })} aria-label={t("Ouvrir en grand")} title={t("Ouvrir en grand")} className="grid size-8 place-items-center rounded-lg text-doux transition-colors hover:bg-tuile hover:text-texte">
+          <Maximize2 className="size-4" aria-hidden="true" />
+        </button>
         <button type="button" onClick={ferme} aria-label={assistant.close} className="grid size-8 place-items-center rounded-lg text-doux transition-colors hover:bg-tuile hover:text-texte">
           <X className="size-4" aria-hidden="true" />
         </button>
@@ -154,16 +129,22 @@ export function TiroirNix({ mascotte, awake, ferme, ref }: { mascotte: Mascotte;
           label={MASCOT_NAME}
           value={onglet}
           onChange={(id) => setOnglet(id as Onglet)}
-          className="flex-nowrap [&>button]:h-8 [&>button]:px-2.5 [&>button]:gap-1.5 [&>button]:text-xs"
+          className="w-full flex-nowrap justify-between gap-0 [&>button]:h-8 [&>button]:px-2.5 [&>button]:gap-1.5 [&>button]:text-xs"
           tabs={[
+            { id: "discuter", label: t("Discuter") },
             { id: "maintenant", label: t("Maintenant"), count: mascotte.alertes.length },
             { id: "recents", label: t("Récents") },
             { id: "raccourcis", label: t("Raccourcis") },
-            { id: "preferences", label: t("Préférences") },
+            { id: "preferences", label: t("Réglages") },
           ]}
         />
       </div>
-      <div role="tabpanel" className="min-h-0 overflow-y-auto p-4">
+      <div role="tabpanel" className={cn("min-h-0 p-4", onglet === "discuter" ? "h-[30rem]" : "overflow-y-auto")}>
+        {onglet === "discuter" && (
+          <Suspense fallback={null}>
+            <Discussion autoFocus />
+          </Suspense>
+        )}
         {onglet === "maintenant" && <Maintenant mascotte={mascotte} act={act} />}
         {onglet === "recents" && <Recents act={act} ferme={ferme} />}
         {onglet === "raccourcis" && (

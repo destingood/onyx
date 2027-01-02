@@ -11,7 +11,9 @@ namespace BTOptimizer
         {
             get { return AppPaths.File("bt-web-off.txt"); }
         }
-        public static bool WebOff() { try { return File.Exists(WebOffPath); } catch { return false; } }
+        /// <summary>Coupe internet pour le fil en cours seulement : une recherche demandée par une IA ne lit que la base locale.</summary>
+        [ThreadStatic] internal static bool CoupeIci;
+        public static bool WebOff() { try { return CoupeIci || File.Exists(WebOffPath); } catch { return false; } }
         public static void SetWebEnabled(bool on)
         {
             try

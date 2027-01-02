@@ -5,6 +5,19 @@ celles qui ne le garantissent pas sont signalées (voir plus bas). Aucune n'util
 d'injection (compatible anticheat), et rien n'est modifié sans ton action. Les versions suivent
 l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche automatiquement.
 
+## v16.38 — le Copilote NIX
+
+- **NIX répond et agit, au même endroit.** Une page complète, un onglet dans son tiroir et une palette (`Ctrl+Espace` ou `Ctrl+K`) partagent la même conversation.
+- **Il lit ton PC, il ne devine pas.** Place libre, matériel, réglages, offres : chaque réponse vient d'une vraie lecture. Ce qu'ONYX n'a pas lu, NIX le dit.
+- **Rien ne change sans ton accord.** Chaque action montre avant et après, demande un clic, et dit si elle peut s'annuler. La touche Entrée ne valide jamais une action.
+- **Anticheat** : injection, lecture mémoire d'un jeu et contournement sont refusés, quelle que soit la façon de demander.
+- **Sans IA par défaut.** NIX répond avec les règles d'ONYX, et une question générale peut chercher sur le web : « coupe internet » l'en empêche. Tu peux ajouter une IA sur ton PC (Ollama, LM Studio) ou ta propre clé (Anthropic, OpenAI),
+  chiffrée par Windows et jamais montrée à la page.
+- **« Transparence, IA et mémoire »** : ce qui part sur Internet, ce que NIX retient, le journal de ses actions. Tu corriges ou tu effaces tout.
+- **Convertis ta sensibilité, joins une capture ou parle** en maintenant le bouton du micro. ONYX n'écoute jamais tout seul.
+- **Un raccourci pour appeler NIX depuis un jeu**, à choisir dans « Raccourcis clavier ». Aucun n'est pris d'avance ; s'il sert déjà ailleurs, ONYX le dit.
+- **Corrigé : la recherche `Ctrl+K`** perdait ce que tu tapais, et Entrée pouvait ouvrir ou appliquer le premier résultat.
+
 ## v16.37 — chaque mise à jour a son propre écran
 
 - **Une mise à jour s'ouvre maintenant dans sa propre scène** : couleurs, décor et nouveautés propres à la version, avec un curseur avant / après.

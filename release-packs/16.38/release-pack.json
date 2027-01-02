@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "version": "16.38",
+  "codename": "COPILOTE",
+  "tagline": "NIX lit ton PC, te répond et n'agit qu'avec ton accord.",
+  "theme": {
+    "accentHex": "#F5B942",
+    "secondaryHex": "#0E7490",
+    "bgPattern": "particles",
+    "mascotVariant": "overdrive"
+  },
+  "changes": [
+    {
+      "category": "Copilote",
+      "title": "NIX répond et agit, au même endroit",
+      "text": "Une page, un onglet du tiroir et une palette : la même conversation partout.",
+      "actionRoute": "assistant",
+      "actionLabel": "Parler à NIX"
+    },
+    {
+      "category": "Accord",
+      "title": "Rien ne change sans ton clic",
+      "text": "Chaque action montre avant et après, et dit si elle peut s'annuler.",
+      "actionRoute": "assistant",
+      "actionLabel": "Essayer"
+    },
+    {
+      "category": "Vie privée",
+      "title": "Sans IA par défaut",
+      "text": "Tu peux en ajouter une, sur ton PC ou avec ta clé. Tu vois ce qui part sur Internet.",
+      "actionRoute": "assistant",
+      "actionLabel": "Voir les réglages"
+    }
+  ]
+}

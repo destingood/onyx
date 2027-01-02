@@ -10,7 +10,7 @@ export const ACCENT = "#F5B942";
 export const SECOND = "#8A6A2A";
 
 /** Pages d'ONYX vers lesquelles une nouveauté peut mener. */
-export const ROUTES = ["accueil", "optimiser", "sante", "stockage", "examens", "jeux", "en-jeu", "visee", "performances", "materiel", "bons-plans", "actus", "outils", "collection", "maj"] as const;
+export const ROUTES = ["accueil", "optimiser", "sante", "stockage", "examens", "jeux", "en-jeu", "visee", "performances", "materiel", "bons-plans", "actus", "outils", "collection", "maj", "assistant"] as const;
 export type Route = (typeof ROUTES)[number];
 
 export const MOTIFS = ["grid", "topo", "particles", "waves", "hex"] as const;

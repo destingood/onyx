@@ -234,6 +234,7 @@ namespace BTOptimizer.Tests
             ProgressionTests.Tout();
             InterfaceWebTests.Tout();
             InterfaceWebPagesTests.Tout();
+            CopiloteTests.Tout();
             EnJeuTests.Tout();
             LogoTests.Tout();
             MajEtatTests.Tout();

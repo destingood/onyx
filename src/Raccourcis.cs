@@ -5,34 +5,38 @@ using System.Globalization;
 namespace BTOptimizer
 {
     /// <summary>
-    /// RACCOURCIS CLAVIER GLOBAUX (logique PURE) : quatre actions, une combinaison chacune,
+    /// RACCOURCIS CLAVIER GLOBAUX (logique PURE) : une combinaison par action,
     /// modifiables et désactivables, gardées dans bt-raccourcis.txt (« modejeu=Ctrl+Alt+G »).
     /// Une combinaison doit avoir Ctrl ou Alt : une touche seule, ou Maj seule, volerait la frappe
     /// dans le jeu. Deux actions ne peuvent pas partager la même combinaison.
     /// </summary>
     internal static class Raccourcis
     {
-        public enum Action { ModeJeu, Afficher, Compteur, Capture, Minuteur, MinuteurZero }
+        public enum Action { ModeJeu, Afficher, Compteur, Capture, Minuteur, MinuteurZero, Nix }
 
         public const uint ModAlt = 0x1, ModCtrl = 0x2, ModMaj = 0x4;
 
         public sealed class Combo
         {
             public uint Mods;
-            /// <summary>Code de touche virtuelle Windows (A–Z, 0–9, F1–F12) ; 0 = désactivé.</summary>
+            /// <summary>Code de touche virtuelle Windows (A–Z, 0–9, F1–F12, Espace) ; 0 = désactivé.</summary>
             public int Touche;
             public bool Vide { get { return Touche == 0; } }
             public bool MemeQue(Combo o) { return o != null && !Vide && !o.Vide && Mods == o.Mods && Touche == o.Touche; }
         }
 
-        public static readonly string[] Codes = { "modejeu", "afficher", "compteur", "capture", "minuteur", "minuteur0" };
+        public static readonly string[] Codes = { "modejeu", "afficher", "compteur", "capture", "minuteur", "minuteur0", "nix" };
         public static readonly string[] Libelles = { "Mode Jeu (activer / couper)", "Afficher ou ranger ONYX", "Compteur en jeu", "Capture d'écran du jeu",
-                                                     "Minuteur : démarrer / pause", "Minuteur : remise à zéro" };
-        private static readonly char[] Defauts = { 'G', 'O', 'F', 'C', 'T', 'R' };
+                                                     "Minuteur : démarrer / pause", "Minuteur : remise à zéro", "Parler à NIX" };
+        private static readonly char[] Defauts = { 'G', 'O', 'F', 'C', 'T', 'R', '\0' };   // NIX : aucun, le joueur choisit
 
         public static int Nombre { get { return Codes.Length; } }
 
-        public static Combo Defaut(Action a) { return new Combo { Mods = ModCtrl | ModAlt, Touche = Defauts[(int)a] }; }
+        public static Combo Defaut(Action a)
+        {
+            char t = Defauts[(int)a];
+            return t == '\0' ? new Combo() : new Combo { Mods = ModCtrl | ModAlt, Touche = t };
+        }
 
         public static Combo[] TousParDefaut()
         {
@@ -41,21 +45,24 @@ namespace BTOptimizer
             return t;
         }
 
-        /// <summary>Touche acceptée : lettre, chiffre ou F1–F12.</summary>
+        private const int Espace = 0x20;
+
+        /// <summary>Touche acceptée : lettre, chiffre, F1–F12 ou Espace.</summary>
         public static bool ToucheValide(int vk)
         {
-            return (vk >= 'A' && vk <= 'Z') || (vk >= '0' && vk <= '9') || (vk >= 0x70 && vk <= 0x7B);
+            return (vk >= 'A' && vk <= 'Z') || (vk >= '0' && vk <= '9') || (vk >= 0x70 && vk <= 0x7B) || vk == Espace;
         }
 
         /// <summary>null si la combinaison convient, sinon la raison en clair.</summary>
         public static string Refus(Combo c)
         {
             if (c == null || c.Vide) return null;
-            if (!ToucheValide(c.Touche)) return "Choisis une lettre, un chiffre ou une touche F1 à F12.";
+            if (!ToucheValide(c.Touche)) return "Choisis une lettre, un chiffre, Espace ou une touche F1 à F12.";
             bool fonction = c.Touche >= 0x70 && c.Touche <= 0x7B;
             if ((c.Mods & (ModCtrl | ModAlt)) == 0 && !fonction) return "Ajoute Ctrl ou Alt : une touche seule servirait aussi dans le jeu.";
             if ((c.Mods & (ModCtrl | ModAlt)) == 0 && fonction) return "Ajoute Ctrl ou Alt : les touches F servent dans beaucoup de jeux.";
             if (c.Mods == ModAlt && c.Touche == 0x73) return "Alt+F4 ferme la fenêtre active.";
+            if (c.Mods == ModAlt && c.Touche == Espace) return "Alt+Espace ouvre le menu de la fenêtre active.";
             return null;
         }
 
@@ -83,6 +90,7 @@ namespace BTOptimizer
         {
             if (vk >= 0x70 && vk <= 0x7B) return "F" + (vk - 0x6F).ToString(CultureInfo.InvariantCulture);
             if ((vk >= 'A' && vk <= 'Z') || (vk >= '0' && vk <= '9')) return ((char)vk).ToString();
+            if (vk == Espace) return "Espace";
             return "?";
         }
 
@@ -107,7 +115,8 @@ namespace BTOptimizer
                 }
                 t = t.ToUpperInvariant();
                 int n;
-                if (t.Length == 1 && ToucheValide(t[0])) c.Touche = t[0];
+                if (t == "ESPACE" || t == "SPACE") c.Touche = Espace;
+                else if (t.Length == 1 && ToucheValide(t[0])) c.Touche = t[0];
                 else if (t.Length >= 2 && t[0] == 'F' && int.TryParse(t.Substring(1), NumberStyles.None, CultureInfo.InvariantCulture, out n) && n >= 1 && n <= 12) c.Touche = 0x6F + n;
                 else return null;
             }

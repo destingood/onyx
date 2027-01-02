@@ -62,6 +62,26 @@ namespace BTOptimizer
 
         private Offre OffreDe(string id) { return _resultats.Find(o => InterfaceWeb.IdImage(o.Cle) == id); }
 
+        /// <summary>L'offre affichée sous cet identifiant et l'alerte déjà posée dessus (0 : suivie sans prix visé, null : pas suivie).</summary>
+        internal string NomOffre(string id, out int app, out int? objectif)
+        {
+            Offre o = OffreDe(id);
+            app = o == null ? 0 : o.SteamAppId; objectif = null;
+            if (app <= 0) return null;   // prix visé : il faut une fiche Steam
+            int cherche = app;
+            JeuSuivi j = Magasin.Suivis.Find(x => x.AppId == cherche);
+            if (j != null) objectif = j.ObjectifCts;
+            return o.Nom;
+        }
+
+        /// <summary>Remet l'alerte telle qu'elle était. Faux si le jeu n'est plus suivi.</summary>
+        internal bool RemetAlerte(int app, int? objectif)
+        {
+            bool fait = objectif.HasValue ? Suivi.DefinitObjectif(Magasin.Suivis, app, objectif.Value) : Suivi.Retire(Magasin.Suivis, app);
+            if (fait) Magasin.SauveSuivis();
+            return fait;
+        }
+
         internal Image ImageWeb(string id, Action pret)
         {
             Offre o = OffreDe(id);

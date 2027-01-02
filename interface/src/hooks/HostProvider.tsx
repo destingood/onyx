@@ -97,7 +97,8 @@ export function HostProvider({ children }: { children: ReactNode }) {
 
   const load = useCallback(
     (target: ViewId) => {
-      if (isNativeView(target)) return;
+      // Le Copilote lit ce qu'il lui faut lui-même.
+      if (isNativeView(target) || target === "assistant") return;
       // Une réponse arrivée après un changement de page garde son contenu, sans toucher à l'écran.
       const fail = (error: Error) => {
         if (current.current === target) setFailure(error.message);
@@ -164,7 +165,7 @@ export function HostProvider({ children }: { children: ReactNode }) {
           setGameMode(data as boolean);
           break;
         case "palette":
-          setPaletteOpen((v) => !v);
+          setPaletteOpen((v) => data === true || !v); // true : ONYX vient de passer devant, la palette s'ouvre toujours
           break;
         case "rail":
           setCollapsed((v) => !v);

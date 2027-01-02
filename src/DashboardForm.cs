@@ -24,7 +24,7 @@ namespace BTOptimizer
 
         [DllImport("user32.dll")] private static extern bool RegisterHotKey(IntPtr h, int id, uint mod, uint vk);
         [DllImport("user32.dll")] private static extern bool UnregisterHotKey(IntPtr h, int id);
-        private const int HotkeyId = 0xB71, HotkeyIdShow = 0xB72, HotkeyIdFps = 0xB73, HotkeyIdCapture = 0xB74, HotkeyIdMinuteur = 0xB75, HotkeyIdMinuteur0 = 0xB76, WM_HOTKEY = 0x0312;
+        private const int HotkeyId = 0xB71, HotkeyIdShow = 0xB72, HotkeyIdFps = 0xB73, HotkeyIdCapture = 0xB74, HotkeyIdMinuteur = 0xB75, HotkeyIdMinuteur0 = 0xB76, HotkeyIdNix = 0xB77, WM_HOTKEY = 0x0312;
         private const uint MOD_ALT = 0x1, MOD_CONTROL = 0x2, MOD_NOREPEAT = 0x4000;
         private NotifyIcon _tray;
         private Panel _bandeauMaj;   // rappel de mise à jour, en haut de la fenêtre
@@ -623,7 +623,7 @@ namespace BTOptimizer
                             // sans laisser de trace — on ne s'en sert que si le toast échoue.
                             if (!WinToast.Show(titre, corps))
                             {
-                                Bulle(titre, corps, 10000, () => { RestoreFromTray(); ShowPage(6); });
+                                Bulle(titre, corps, 10000, () => { RestoreFromTray(); ShowPage(InterfaceWeb.PageCopilote); });
                             }
                         }
                         catch { }
@@ -1130,6 +1130,7 @@ namespace BTOptimizer
             _trayRaccourcis[3] = (ToolStripMenuItem)m.Items.Add("Capture d’écran", null, (s, e) => CaptureEcranJeu());
             _trayRaccourcis[4] = (ToolStripMenuItem)m.Items.Add("Minuteur : démarrer / pause", null, (s, e) => BasculeMinuteur());
             _trayRaccourcis[5] = (ToolStripMenuItem)m.Items.Add("Minuteur : remise à zéro", null, (s, e) => StatsOverlayManager.RemetMinuteur());
+            _trayRaccourcis[6] = (ToolStripMenuItem)m.Items.Add("Parler à NIX", null, (s, e) => AppelleNix());
             TexteMenuRaccourcis();
             m.Items.Add("🛡 Gardien : vérifier maintenant", null, (s, e) => GuardianCheckNow());
             var snooze = new ToolStripMenuItem("🔕 Gardien : ne plus me prévenir 7 jours");
@@ -1337,9 +1338,9 @@ namespace BTOptimizer
         }
 
         // Ordre de Raccourcis.Action : Mode Jeu, Afficher, Compteur, Capture, Minuteur, remise à zéro du minuteur.
-        private static readonly int[] HotkeyIds = { HotkeyId, HotkeyIdShow, HotkeyIdFps, HotkeyIdCapture, HotkeyIdMinuteur, HotkeyIdMinuteur0 };
+        private static readonly int[] HotkeyIds = { HotkeyId, HotkeyIdShow, HotkeyIdFps, HotkeyIdCapture, HotkeyIdMinuteur, HotkeyIdMinuteur0, HotkeyIdNix };
         private Raccourcis.Combo[] _raccourcis = ChargeRaccourcis();
-        private readonly ToolStripMenuItem[] _trayRaccourcis = new ToolStripMenuItem[6];
+        private readonly ToolStripMenuItem[] _trayRaccourcis = new ToolStripMenuItem[Raccourcis.Nombre];
 
         internal static Raccourcis.Combo[] ChargeRaccourcis()
         {
@@ -1389,7 +1390,7 @@ namespace BTOptimizer
 
         private void TexteMenuRaccourcis()
         {
-            string[] noms = { "▶ MODE JEU on/off", "Ouvrir ONYX", "Compteur FPS on/off", "Capture d’écran", "Minuteur : démarrer / pause", "Minuteur : remise à zéro" };
+            string[] noms = { "▶ MODE JEU on/off", "Ouvrir ONYX", "Compteur FPS on/off", "Capture d’écran", "Minuteur : démarrer / pause", "Minuteur : remise à zéro", "Parler à NIX" };
             for (int i = 0; i < _trayRaccourcis.Length; i++)
                 if (_trayRaccourcis[i] != null)
                     _trayRaccourcis[i].Text = noms[i] + (_raccourcis[i].Vide ? "" : "  (" + Raccourcis.Texte(_raccourcis[i]) + ")");
@@ -1429,6 +1430,7 @@ namespace BTOptimizer
             if (m.Msg == WM_HOTKEY && m.WParam.ToInt32() == HotkeyIdCapture) CaptureEcranJeu();
             if (m.Msg == WM_HOTKEY && m.WParam.ToInt32() == HotkeyIdMinuteur) BasculeMinuteur();
             if (m.Msg == WM_HOTKEY && m.WParam.ToInt32() == HotkeyIdMinuteur0) { try { StatsOverlayManager.RemetMinuteur(); } catch { } }
+            if (m.Msg == WM_HOTKEY && m.WParam.ToInt32() == HotkeyIdNix) AppelleNix();
             if (m.Msg == 0x007E) DisplayInfo.OublieModes();   // WM_DISPLAYCHANGE : écran changé, modes à relire
             if (CadreWeb(ref m)) return;
             base.WndProc(ref m);
@@ -1436,6 +1438,15 @@ namespace BTOptimizer
 
         /// <summary>Ctrl+Alt+O — global : ramène ONYX au premier plan, ou le range dans la zone de
         /// notification s'il est déjà visible. Utilisable même pendant un jeu en fenêtré.</summary>
+        /// <summary>Raccourci choisi par le joueur : ONYX passe devant avec la palette de NIX ouverte ; la même touche la referme.</summary>
+        private void AppelleNix()
+        {
+            bool devant = Visible && WindowState != FormWindowState.Minimized && ActiveForm == this;
+            if (!devant) RestoreFromTray();
+            if (_webActif && !_console) EvenementWeb("palette", devant ? null : (object)true);
+            else ShowPage(InterfaceWeb.PageCopilote);
+        }
+
         private void ToggleShell()
         {
             try

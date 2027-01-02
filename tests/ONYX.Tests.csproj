@@ -119,6 +119,10 @@
     <Compile Include="..\src\InterfaceWeb.cs" />
     <Compile Include="..\src\InterfaceWebPages.cs" />
     <Compile Include="..\src\EnJeu.cs" />
+    <!-- Copilote NIX : risques, tickets, adresses, journal, MCP (pur). -->
+    <Compile Include="..\src\Copilote.cs" />
+    <Compile Include="..\src\CopiloteMcp.cs" />
+    <Compile Include="..\src\PrivacyGuard.cs" />
     <Compile Include="..\src\InterfaceWebBoutique.cs" />
     <Compile Include="..\src\Marchands.cs" />
     <Compile Include="..\src\Entretien.cs" />

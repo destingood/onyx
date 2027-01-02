@@ -175,7 +175,7 @@ Avant d'écrire un nouvel outil de mesure ou de diagnostic, chercher dans `src/`
 ## Interface web (`interface/`)
 
 - Interface par défaut quand WebView2 est là ; sinon, ou si `bt-interface-web.txt` la coupe, l'interface classique. Les deux restent en état de marche.
-- Bibliothèque complète (`bibliotheque`), Assistant, Collection et « Courbes et mémoire automatique » (`releves`) sont les pages WinForms, posées dans la zone de la page web (`NativeZone.tsx`).
+- Bibliothèque complète (`bibliotheque`), Collection et « Courbes et mémoire automatique » (`releves`) sont les pages WinForms, posées dans la zone de la page web (`NativeZone.tsx`).
 - Matériel en direct = « Mon PC » : `MonPc.cs` (pur : boîtes, fiches, conseils), `MonPcMachine.cs`, dessin `interface/src/lib/maquette.ts` (WebGL 2 sans bibliothèque ; les
   numéros de matière suivent `MonPc`). Démonstration du navigateur : `… -- maquette interface/src/data/pcDemo.json`. Ce que Windows ne voit pas est dit indicatif.
 - Optimiser, Santé & entretien, Mes jeux et Examens ont leur vue (`interface/src/views/`), leurs données dans `InterfaceWebPages.cs` (pur) et
@@ -187,6 +187,10 @@ Avant d'écrire un nouvel outil de mesure ou de diagnostic, chercher dans `src/`
   Qui vend une offre : `Marchands.cs` ; nature inconnue = « non vérifié ». Images par `/offre/…` et `/actu/…`, jamais d'adresse externe dans la page.
 - En jeu : `EnJeu.cs` (pur), `InterfaceWebEnJeuMachine.cs`, vue `EnJeuView.tsx`, arène `interface/src/components/in-game/` (skill `onyx-3d-arena`). Le son, la
   vibrance, la netteté et le daltonisme n'agissent que dans l'arène, et l'écran le dit. Logo et mascotte NIX : skills `onyx-mascot-logo`, `onyx-mascot-motion`, `onyx-retention-loops`.
+- Copilote NIX : `interface/src/copilot/` (routage, outils, mémoire, MCP), `components/copilot/`, `CopiloteView.tsx` ; C# : `Copilote.cs`, `CopiloteMcp.cs` (purs), `CopiloteMachine.cs`,
+  `InterfaceWebCopiloteMachine.cs`. Ordre : demande directe, puis IA si le joueur en a activé une, puis règles de `DocAssistant`. Une écriture = un ticket C# et un clic ; jamais d'outil qui
+  prend une commande ou un script ; clé d'IA chiffrée par Windows, jamais rendue à la page. Tests : `CopiloteTests`, `copilot-evals.test.ts` ; harnais avec `BT_NIX_UI=1`. Skills `onyx-copilot-*`.
+  `PageConsultation` ne sert plus qu'à l'interface classique. Tout schéma zod suppose `lib/sansEval.ts` importé en premier (la CSP refuse `eval`).
 - États de NIX et mise à jour simulée : Dev Panel, dans le navigateur de développement seulement (`npm run dev` dans `interface/`), absent de la page livrée.
 - Mise à jour immersive (« Patch Drop ») : `interface/src/installer/` (pur : phases, habillage, animations) et `components/installer/` ; habillage d'une version : `docs/RELEASE_DROPS.md`,
   contrôlé par `npm run validate:release-pack`. Un habillage ne contient que des données, jamais de CSS ni de JS. Écran de copie de l'installateur : `installer/Habillage.iss`.

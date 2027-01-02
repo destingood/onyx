@@ -18,6 +18,7 @@ namespace BTOptimizer
         /// <summary>« .invalid » n'existe jamais sur Internet : si rien ne répond ici, la demande ne part nulle part.</summary>
         public const string Origine = "https://onyx.invalid/";
         private const int TailleMax = 8192, TailleFichier = 512 * 1024;   // un fichier à enregistrer est plus long qu'un geste
+        private const int TailleIa = Copilote.CorpsMax * 2;   // le corps voyage dans un message : chaque guillemet y est doublé
 
         // ------------------------------------------------------------------ messages
         public sealed class Demande { public int Id; public string Cmd, Nom, Texte; public bool On; public double X, Y, L, H; }
@@ -28,7 +29,7 @@ namespace BTOptimizer
             "pc", "fiches", "optimisations", "reglage", "entretien", "entretenir", "examens", "jeux", "jeu", "jouer", "favori", "options-jeu",
             "bons-plans", "bon-plan", "actus", "actu", "en-jeu", "en-jeu-regle", "visee-seance", "visee-exporte",
             "maj-etat", "maj-geste", "maj-option", "maj-notes", "nouvelles",
-        };
+        }.Concat(Copilote.Commandes).ToHashSet();
 
         /// <summary>Actions sans argument. Chacune a son « case » dans InterfaceWebMachine (vérifié par le banc).</summary>
         public static readonly string[] Actions =
@@ -45,7 +46,7 @@ namespace BTOptimizer
 
         public static Demande Lit(string json)
         {
-            if (string.IsNullOrEmpty(json) || json.Length > TailleFichier) return null;
+            if (string.IsNullOrEmpty(json) || json.Length > TailleIa) return null;
             try
             {
                 using (JsonDocument doc = JsonDocument.Parse(json))
@@ -56,7 +57,7 @@ namespace BTOptimizer
                     if (!r.TryGetProperty("id", out v) || !v.TryGetInt32(out d.Id) || d.Id <= 0) return null;
                     if (!r.TryGetProperty("cmd", out v) || v.ValueKind != JsonValueKind.String) return null;
                     d.Cmd = v.GetString();
-                    if (!Commandes.Contains(d.Cmd) || json.Length > TailleMax && d.Cmd != "visee-exporte") return null;
+                    if (!Commandes.Contains(d.Cmd) || json.Length > TailleDe(d.Cmd)) return null;
                     if (r.TryGetProperty("nom", out v)) { if (v.ValueKind != JsonValueKind.String) return null; d.Nom = v.GetString(); }
                     if (r.TryGetProperty("texte", out v)) { if (v.ValueKind != JsonValueKind.String) return null; d.Texte = v.GetString(); }
                     if (r.TryGetProperty("on", out v)) { if (v.ValueKind != JsonValueKind.True && v.ValueKind != JsonValueKind.False) return null; d.On = v.GetBoolean(); }
@@ -66,6 +67,11 @@ namespace BTOptimizer
             }
             catch (JsonException) { return null; }
             catch (InvalidOperationException) { return null; }   // « id » n'est pas un nombre
+        }
+
+        private static int TailleDe(string cmd)
+        {
+            return cmd == "copilote-ia" ? TailleIa : cmd == "visee-exporte" || cmd == "copilote-exporte" ? TailleFichier : TailleMax;
         }
 
         private static bool Nombre(JsonElement r, string nom, ref double valeur)
@@ -116,7 +122,7 @@ namespace BTOptimizer
                 case "bon-plan": case "actu": return Geste(d.Cmd, d.Nom) != null;
                 case "entretenir": return Entretien.Ids(d.Nom) != null;
                 case "jeu": case "jouer": case "favori": case "options-jeu": return !string.IsNullOrWhiteSpace(d.Nom) && d.Nom.Length <= 200;
-                default: return true;
+                default: return Array.IndexOf(Copilote.Commandes, d.Cmd) < 0 || Copilote.Autorise(d.Cmd, d.Nom, d.Texte);
             }
         }
 
@@ -192,6 +198,8 @@ namespace BTOptimizer
             if (page == PageDesJeux) return "jeux";
             return VueDe(page);
         }
+        /// <summary>Le Copilote a sa vue dans la page ; son ancienne fenêtre ne sert qu'à l'interface classique.</summary>
+        public const int PageCopilote = 6;
         public const int PageMateriel = 7, PageDesJeux = 2;
 
         /// <summary>Place de la page d'ONYX, en pixels de la fenêtre. Vide si elle tombe dehors : rien n'est alors montré.</summary>

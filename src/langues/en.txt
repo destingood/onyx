@@ -259,6 +259,7 @@ AMD Adrenalin 26.6.1
 AMD Anti-Lag 2
 AMD Low Latency
 AMD Radeon
+Alt+Espace ouvre le menu de la fenêtre active.	Alt+Space opens the active window’s menu.
 AMD conseille le plan Équilibré sur ces processeurs. Des joueurs rapportent que les cœurs sans V-Cache ne se mettent au repos qu'avec lui.	AMD recommends the Balanced plan for these processors. Players report that the cores without V-Cache only idle with this plan.
 AMÉLIORATION	IMPROVEMENT
 AMÉLIORATION — pire latence : {0} µs → {1} µs ({2} µs)	IMPROVEMENT — worst latency: {0} µs → {1} µs ({2} µs)
@@ -1264,7 +1265,7 @@ Choisis un mode, ou une résolution ou un affichage, pour voir ce qui changerait
 Choisis un mode, ou une résolution ou un affichage, pour voir ce qui changerait.{0}	Choose a mode, resolution, or display setting to see what would change.{0}
 Choisis un objectif, ou laisse ONYX tout régler.	Choose a goal, or let ONYX handle everything.
 Choisis une durée puis lance la capture. Joue normalement pendant la mesure : le jeu au premier plan est mesuré automatiquement.⏎⏎Astuce : fais un run AVANT optimisation, puis un APRÈS, et compare les résumés (« Copier le résumé »).	Choose a duration, then start the capture. Play normally during the measurement: the game in the foreground is measured automatically.⏎⏎Tip: do a run BEFORE optimizing, then one AFTER, and compare the summaries ("Copy summary").
-Choisis une lettre, un chiffre ou une touche F1 à F12.	Choose a letter, a number, or an F1–F12 key.
+Choisis une lettre, un chiffre, Espace ou une touche F1 à F12.	Choose a letter, a number, Space, or an F1–F12 key.
 Choisis une opération dans Check up.	Pick an operation in Check-up.
 Choisissez un dossier de sauvegarde bt-optimizer-backup-...	Choose a backup folder bt-optimizer-backup-...
 Chrome
@@ -2092,6 +2093,7 @@ En jeu	In game
 EN PAUSE	PAUSED
 ENREGISTRER CE QUI S'EST PASSÉ	SAVE WHAT HAPPENED
 ENTRAÎNEMENT	TRAINING
+Espace	Space
 ESPACE DISPONIBLE	AVAILABLE SPACE
 ESPACE OCCUPÉ	USED SPACE
 Enregistrer le fichier	Save the file
@@ -3089,7 +3091,7 @@ Kinguin
 Krokiet
 Krokiet (fichiers en double, en Rust)	Krokiet (duplicate files, in Rust)
 L'Explorateur s'ouvre directement sur Ce PC (disques) au lieu de l'Accès rapide : plus rapide et sans historique de fichiers récents affiché. « Rétablir » remet l'Accès rapide.	File Explorer opens directly to This PC (drives) instead of Quick access: faster, with no recent file history shown. "Restore" switches back to Quick access.
-L'IA locale a été retirée d'ONYX : le Copilote répond avec ses règles, ta configuration réelle, la base de connaissances et la recherche web.	Local AI has been removed from ONYX: Copilot responds using its rules, your actual configuration, the knowledge base, and web search.
+L'IA se règle sur la page Copilote NIX de la nouvelle interface, onglet « Transparence, IA et mémoire ». Sans elle, je réponds avec mes règles, ta configuration réelle, la base de connaissances et la recherche web.	AI is set up on the NIX Copilot page of the new interface, under “Transparency, AI and memory”. Without it, I answer with my rules, your actual configuration, the knowledge base, and web search.
 L'accès contrôlé aux dossiers de Windows a empêché des programmes d'écrire, ces {0} derniers jours : {1}. Si l'un d'eux est un jeu, ses sauvegardes ou ses réglages peuvent se perdre. Garde la protection active et autorise seulement ce jeu : Sécurité Windows, Protection contre les virus et menaces, Protection contre les ransomwares, « Autoriser une application ». N'autorise pas un programme que tu ne connais pas.	Windows Controlled folder access has blocked programs from writing in the last {0} days: {1}. If one of them is a game, its saves or settings could be lost. Keep protection enabled and allow only that game: Windows Security, Virus & threat protection, Ransomware protection, "Allow an app". Don't allow a program you don't recognize.
 L'action n'a pas abouti : {0}	The action failed: {0}
 L'adresse contient une espace ou un caractère interdit.	The address contains a space or an invalid character.
@@ -4583,6 +4585,7 @@ Overwolf — overlay lourd, fermable en jeu	Overwolf — resource-heavy overlay;
 OÙ TOMBENT LES INTERRUPTIONS	WHERE INTERRUPTIONS OCCUR
 Où sont passés mes Go ?	Where did my GB go?
 Où va la latence ?	Where does the latency go?
+Parler à NIX	Talk to NIX
 PAS DE CHANGEMENT NET	NO CLEAR CHANGE
 PC : {0}	PC: {0}
 PC DE JEU	GAMING PC
@@ -10154,12 +10157,11 @@ Liaison	Connection
 Mesure un jeu avant d'acheter	Measure a game before you buy
 Mesurer mes disques	Test my drives
 Mesuré en jeu le {0} : processeur {1}, carte graphique {2}.	Measured in game on {0}: processor {1}, graphics card {2}.
-Ouvrir l'assistant	Open the assistant
 Passe à 16 Go de mémoire ou plus	Move to 16 GB of memory or more
 Processeur, carte graphique et mémoire sur deux minutes, moyennes, maximums, et libération automatique de la mémoire.	Processor, graphics card and memory over two minutes, averages, peaks, and automatic memory cleanup.
 Remplace d'abord le disque {0}	Replace the {0} drive first
 Réception, dernière minute	Download, last minute
-Sans mesure en jeu, rien ne dit si c'est le processeur ou la carte graphique qui limite. Lance ton jeu, puis demande à l'assistant « CPU ou GPU qui me limite ? ».	Without an in-game measurement, nothing tells whether the processor or the graphics card is the limit. Start your game, then ask the assistant "CPU or GPU, what limits me?".
+Sans mesure en jeu, rien ne dit si c'est le processeur ou la carte graphique qui limite. Lance ton jeu, puis demande à NIX « CPU ou GPU qui me limite ? ».	Without an in-game measurement, nothing tells whether the processor or the graphics card is the limit. Start your game, then ask NIX "CPU or GPU, what limits me?".
 Support	Socket
 Ta mémoire tient sur une seule barrette. Avec deux, le processeur la lit sur deux canaux à la fois. Vérifie qu'un emplacement est libre.	Your memory sits on a single stick. With two, the processor reads it over two channels at once. Check that a slot is free.
 Utilisation, dernière minute	Usage, last minute
@@ -10276,6 +10278,16 @@ nouveau	new
 • Une mise à jour ne coupe jamais ta partie. Si un jeu tourne, ONYX attend que tu le fermes pour te proposer l'installation.	• An update never interrupts your match. If a game is running, ONYX waits until you close it to offer the installation.
 • Chaque fichier est contrôlé avant d'être lancé. Un fichier incomplet ou modifié est refusé, et l'écran dit pourquoi.	• Every file is checked before it runs. An incomplete or altered file is refused, and the screen says why.
 • Tes jours d'affilée et l'espace libéré sont comptés sur ton PC, sans rien envoyer. Une suggestion par jour au plus, et tu peux toutes les couper.	• Your days in a row and the space freed are counted on your PC; nothing is sent. One suggestion a day at most, and you can turn them all off.
+v16.38 — le Copilote NIX	v16.38 — the NIX Copilot
+• NIX répond et agit, au même endroit. Une page complète, un onglet dans son tiroir et une palette (Ctrl+Espace ou Ctrl+K) partagent la même conversation.	• NIX answers and acts, in one place. A full page, a tab in its drawer and a palette (Ctrl+Space or Ctrl+K) share the same conversation.
+• Il lit ton PC, il ne devine pas. Place libre, matériel, réglages, offres : chaque réponse vient d'une vraie lecture. Ce qu'ONYX n'a pas lu, NIX le dit.	• It reads your PC, it doesn't guess. Free space, hardware, settings, deals: every answer comes from a real reading. If ONYX hasn't read something, NIX says so.
+• Rien ne change sans ton accord. Chaque action montre avant et après, demande un clic, et dit si elle peut s'annuler. La touche Entrée ne valide jamais une action.	• Nothing changes without your approval. Every action shows before and after, asks for a click, and says whether it can be undone. The Enter key never approves an action.
+• Anticheat : injection, lecture mémoire d'un jeu et contournement sont refusés, quelle que soit la façon de demander.	• Anti-cheat: injection, reading a game's memory and bypasses are refused, however you ask.
+• Sans IA par défaut. NIX répond avec les règles d'ONYX, et une question générale peut chercher sur le web : « coupe internet » l'en empêche. Tu peux ajouter une IA sur ton PC (Ollama, LM Studio) ou ta propre clé (Anthropic, OpenAI), chiffrée par Windows et jamais montrée à la page.	• No AI by default. NIX answers with ONYX's rules, and a general question may search the web: “coupe internet” prevents it. You can add an AI on your PC (Ollama, LM Studio) or your own key (Anthropic, OpenAI), encrypted by Windows and never shown to the page.
+• « Transparence, IA et mémoire » : ce qui part sur Internet, ce que NIX retient, le journal de ses actions. Tu corriges ou tu effaces tout.	• “Transparency, AI and memory”: what goes out to the Internet, what NIX remembers, the log of its actions. You can correct or erase it all.
+• Convertis ta sensibilité, joins une capture ou parle en maintenant le bouton du micro. ONYX n'écoute jamais tout seul.	• Convert your sensitivity, attach a screenshot, or talk while holding the microphone button. ONYX never listens on its own.
+• Un raccourci pour appeler NIX depuis un jeu, à choisir dans « Raccourcis clavier ». Aucun n'est pris d'avance ; s'il sert déjà ailleurs, ONYX le dit.	• A shortcut to call NIX from a game, which you choose in “Keyboard shortcuts”. None is taken in advance; if it's already in use elsewhere, ONYX tells you.
+• Corrigé : la recherche Ctrl+K perdait ce que tu tapais, et Entrée pouvait ouvrir ou appliquer le premier résultat.	• Fixed: the Ctrl+K search lost what you typed, and Enter could open or apply the first result.
 v16.37 — chaque mise à jour a son propre écran	v16.37 — every update gets its own screen
 • Une mise à jour s'ouvre maintenant dans sa propre scène : couleurs, décor et nouveautés propres à la version, avec un curseur avant / après.	• An update now opens in its own scene: colors, backdrop and highlights specific to the version, with a before / after slider.
 • Pause et reprise du téléchargement. ONYX garde ce qui est déjà reçu et ne demande que la suite.	• Pause and resume the download. ONYX keeps what it already received and only asks for the rest.
@@ -10294,3 +10306,122 @@ v16.36 — l'entraînement à la visée rejoint « En jeu »	v16.36 — aim trai
 Habillage de version	Release skin
 Journal des mises à jour	Update log
 La version précédente n'est pas publiée, ou le serveur ne répond pas. Ta version actuelle est intacte.	The previous version isn't published, or the server isn't responding. Your current version is untouched.
+Action bloquée	Action blocked
+Action bloquée.	Action blocked.
+Adresse du service (https, ou http sur ce PC)	Service address (https, or http on this PC)
+Adresse personnelle	Custom address
+Adresse refusée : ONYX n'accepte qu'un serveur ouvert sur ce PC, par exemple http://127.0.0.1:3000/mcp.	Address refused: ONYX only accepts a server running on this PC, for example http://127.0.0.1:3000/mcp.
+Adresse refusée : il faut https://, ou http:// sur ce PC (127.0.0.1).	Address refused: it must be https://, or http:// on this PC (127.0.0.1).
+Adresse refusée.	Address refused.
+Alerte de prix	Price alert
+Alerte enregistrée.	Alert saved.
+Anthropic (Claude)	Anthropic (Claude)
+Aucun fichier n'a pu être déplacé : tous sont en cours d'utilisation, ou un jeu est ouvert.	No file could be moved: they are all in use, or a game is open.
+Aucune carte réseau active n'a été lue.	No active network adapter was found.
+Automatique (box)	Automatic (router)
+Ce DNS ne répond pas depuis ton réseau : l'ancien est remis.	This DNS does not answer from your network: the previous one is back.
+Ce jeu n'est plus suivi.	This game is no longer tracked.
+Ce profil est déjà en place.	This profile is already active.
+Ce programme démarre déjà avec Windows.	This program already starts with Windows.
+Ce programme n'est pas celui d'ONYX : ONYX ne sait pas ce qu'il change, ni l'annuler.	This program is not part of ONYX: ONYX does not know what it changes and cannot undo it.
+Ce programme n'est plus dans la liste de démarrage.	This program is no longer in the startup list.
+Ce programme ne démarre déjà plus avec Windows.	This program already no longer starts with Windows.
+Ce serveur a mis trop de temps à répondre.	This server took too long to answer.
+Ce serveur a refusé la demande ({0}).	This server refused the request ({0}).
+Ce serveur n'est pas actif.	This server is not active.
+Ce serveur ne répond pas.	This server does not answer.
+Cette action ne peut plus être annulée.	This action can no longer be undone.
+Cette clé contient un caractère impossible. Recopie-la.	This key contains an invalid character. Copy it again.
+Cette offre n'a pas de fiche Steam, ou la liste a changé : relance la recherche.	This deal has no Steam page, or the list has changed: run the search again.
+Cette proposition a expiré ou a déjà servi. Redemande-la.	This proposal has expired or was already used. Ask for it again.
+Change le viseur et les préférences de ce profil, rien dans le jeu lui-même.	Changes the crosshair and this profile's preferences, nothing in the game itself.
+Changement relu dans Windows.	Change read back from Windows.
+Changer de DNS	Change DNS
+Changer de profil En jeu	Switch In-game profile
+Chiffrée par Windows pour ta session, sur ce PC. Tes questions partiront vers ce service, et c'est lui qui te les facture.	Encrypted by Windows for your session, on this PC. Your questions will be sent to this service, and it bills you for them.
+Clé (facultative)	Key (optional)
+Clé API	API key
+Confirmer ce changement ?	Confirm this change?
+Copilote : changement en cours…	Copilot: change in progress…
+Copilote : mesure	Copilot: measurement
+Copilote : point de restauration	Copilot: restore point
+Copilote : {0}	Copilot: {0}
+Couper le mode jeu	Turn off game mode
+DNS en place, et il répond.	DNS set, and it answers.
+Dictée	Dictation
+Disques : taille, place libre, alerte à partir de 90 %.	Drives: size, free space, alert from 90%.
+Fichiers mis à la Corbeille, sauf ceux en cours d'utilisation	Files moved to the Recycle Bin, except those in use
+Fichiers supprimés, sauf ceux en cours d'utilisation	Files deleted, except those in use
+JSON illisible	Unreadable JSON
+L'action n'a pas abouti. Le détail est dans le journal.	The action did not complete. Details are in the log.
+L'alerte n'a pas été enregistrée : la liste des offres a changé.	The alert was not saved: the list of deals has changed.
+La configuration est copiée, avec son jeton. Ne la donne qu'à une application de ce PC en qui tu as confiance.	The configuration is copied, with its token. Only give it to an app on this PC that you trust.
+La mesure n'a pas abouti. Le détail est dans le journal.	The measurement did not complete. Details are in the log.
+La place est rendue quand tu vides la Corbeille. D'ici là, tu peux y reprendre un fichier.	The space is freed when you empty the Recycle Bin. Until then, you can take a file back.
+Laisser démarrer avec Windows	Allow to start with Windows
+Le mode jeu est déjà actif.	Game mode is already on.
+Le mode jeu est déjà coupé.	Game mode is already off.
+Le mode jeu n'a pas changé d'état.	Game mode did not change state.
+Le port {0} est déjà pris ou interdit : le serveur reste fermé.	Port {0} is already taken or not allowed: the server stays closed.
+Le profil n'a pas changé à la relecture.	The profile had not changed when read back.
+Le programme n'est pas désinstallé. Effet à la prochaine ouverture de session.	The program is not uninstalled. Takes effect at your next sign-in.
+Le serveur a répondu.	The server answered.
+Le serveur répond : {0}	The server says: {0}
+Matériel et Windows de ce PC, lus par ONYX.	This PC's hardware and Windows version, read by ONYX.
+Met en pause les programmes de fond choisis dans ONYX, et les relance ensuite.	Pauses the background programs chosen in ONYX, then restarts them afterwards.
+Mode jeu actif	Game mode on
+Mode jeu actif.	Game mode is on.
+Mode jeu coupé	Game mode off
+Mode jeu coupé.	Game mode is off.
+Ne plus démarrer avec Windows	Stop starting with Windows
+Nettoyer les fichiers temporaires	Clean up temporary files
+ONYX : Copilote	ONYX: Copilot
+ONYX : {0}	ONYX: {0}
+ONYX compare le prix Steam et te prévient. Aucun achat.	ONYX compares the Steam price and alerts you. No purchase.
+ONYX n'a pas d'outil pour cela, et n'en aura pas.	ONYX has no tool for this, and never will.
+Outil externe : {0}	External tool: {0}
+Partie en cours : ce changement attendra la fin.	Game in progress: this change will wait until it ends.
+Peut accélérer l'ouverture des pages, pas le ping en jeu. Si le nouveau DNS ne répond pas, ONYX remet l'ancien.	Can speed up page loading, not in-game ping. If the new DNS does not answer, ONYX restores the previous one.
+Profil de souris du joueur : jeu, DPI, sensibilité, cm/360°.	The player's mouse profile: game, DPI, sensitivity, cm/360°.
+Profil en place, relu.	Profile set and read back.
+Quad9 sans filtre	Quad9 unfiltered
+Rien n'a été changé.	Nothing was changed.
+Rien à nettoyer parmi ces dossiers.	Nothing to clean in these folders.
+Réponse trop longue.	Answer too long.
+Résumé de l'entraînement à la visée.	Aim training summary.
+Serveur MCP	MCP server
+Suppression définitive : sans retour.	Permanent deletion: cannot be undone.
+Windows n'a pas gardé ce changement.	Windows did not keep this change.
+Windows n'a pas pris ce DNS : l'ancien est remis.	Windows did not accept this DNS: the previous one is back.
+aucune réponse	no answer
+délai dépassé	timed out
+démarre avec Windows	starts with Windows
+indisponible	unavailable
+méthode inconnue	unknown method
+ne démarre pas	does not start
+réponse illisible	unreadable answer
+suivi, sans prix visé	tracked, no target price
+{0} supprimés, {1} encore en cours d'utilisation.	{0} deleted, {1} still in use.
+{0} mis à la Corbeille, {1} encore en cours d'utilisation.	{0} moved to the Recycle Bin, {1} still in use.
+État actuel de ce PC	Current state of this PC
+Autoriser « {0} » sans demander à chaque fois ?⏎⏎Fais-le seulement si cet outil ne fait que lire.	Allow “{0}” without asking every time?⏎⏎Only do this if this tool only reads.
+Ouvrir cette adresse dans ton navigateur ?⏎⏎{0}	Open this address in your browser?⏎⏎{0}
+Windows n'a pas créé de point de restauration.⏎⏎ONYX a noté l'état d'avant et saura le remettre. Continuer quand même ?	Windows did not create a restore point.⏎⏎ONYX saved the previous state and can restore it. Continue anyway?
+Host
+Mcp-Session-Id
+Origin
+accord
+application/json, text/event-stream
+arret
+blocked
+cle
+echec
+false
+localhost:{0}
+micro
+null
+panne
+partiel
+prive:{0}
+read
+true

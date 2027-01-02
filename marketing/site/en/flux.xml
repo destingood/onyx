@@ -5,6 +5,17 @@
 <atom:link href="https://onyx-optimiseur.pages.dev/en/flux.xml" rel="self" type="application/rss+xml"/>
 <description>Every new version of ONYX, and what it changes for you.</description>
 <language>en</language>
+<item><title>ONYX 16.38: the NIX Copilot</title><link>https://onyx-optimiseur.pages.dev/en/whats-new/#v16-38</link><guid isPermaLink="false">onyx-16.38</guid><pubDate>Sat, 02 Jan 2027 12:00:00 GMT</pubDate><description>&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;NIX answers and acts, in one place.&lt;/strong&gt; A full page, a tab in its drawer and a palette (&lt;code&gt;Ctrl+Space&lt;/code&gt; or &lt;code&gt;Ctrl+K&lt;/code&gt;) share the same conversation.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;It reads your PC, it doesn't guess.&lt;/strong&gt; Free space, hardware, settings, deals: every answer comes from a real reading. If ONYX hasn't read something, NIX says so.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Nothing changes without your approval.&lt;/strong&gt; Every action shows before and after, asks for a click, and says whether it can be undone. The Enter key never approves an action.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Anti-cheat&lt;/strong&gt;: injection, reading a game's memory and bypasses are refused, however you ask.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;No AI by default.&lt;/strong&gt; NIX answers with ONYX's rules, and a general question may search the web: “coupe internet” prevents it. You can add an AI on your PC (Ollama, LM Studio) or your own key (Anthropic, OpenAI), encrypted by Windows and never shown to the page.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;“Transparency, AI and memory”&lt;/strong&gt;: what goes out to the Internet, what NIX remembers, the log of its actions. You can correct or erase it all.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Convert your sensitivity, attach a screenshot, or talk&lt;/strong&gt; while holding the microphone button. ONYX never listens on its own.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;A shortcut to call NIX from a game&lt;/strong&gt;, which you choose in “Keyboard shortcuts”. None is taken in advance; if it's already in use elsewhere, ONYX tells you.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Fixed: the &lt;code&gt;Ctrl+K&lt;/code&gt; search&lt;/strong&gt; lost what you typed, and Enter could open or apply the first result.&lt;/li&gt;
+&lt;/ul&gt;</description></item>
 <item><title>ONYX 16.37: every update gets its own screen</title><link>https://onyx-optimiseur.pages.dev/en/whats-new/#v16-37</link><guid isPermaLink="false">onyx-16.37</guid><pubDate>Sat, 02 Jan 2027 12:00:00 GMT</pubDate><description>&lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;An update now opens in its own scene&lt;/strong&gt;: colors, backdrop and highlights specific to the version, with a before / after slider.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Pause and resume the download.&lt;/strong&gt; ONYX keeps what it already received and only asks for the rest.&lt;/li&gt;
@@ -123,24 +134,5 @@
 &lt;li&gt;&lt;strong&gt;Both adapt to your PC, everywhere in ONYX.&lt;/strong&gt; On a laptop, they no longer select Ultimate Performance, which Microsoft doesn't offer to PCs on battery, or five other settings that drain the battery. Without an NVIDIA card, the NVIDIA profile is no longer selected. The setting details explain why, and you can still enable it manually.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Fixed: the pre-tournament check&lt;/strong&gt; was asking for settings your PC shouldn't have.&lt;/li&gt;
 &lt;li&gt;If you already applied a preset, nothing changes on its own: "Restore" removes a setting you no longer want.&lt;/li&gt;
-&lt;/ul&gt;</description></item>
-<item><title>ONYX 16.26: A view for beginners, a view for experts</title><link>https://onyx-optimiseur.pages.dev/en/whats-new/#v16-26</link><guid isPermaLink="false">onyx-16.26</guid><pubDate>Sat, 26 Dec 2026 12:00:00 GMT</pubDate><description>&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;"Optimize Windows" has two views.&lt;/strong&gt; The Simple / Expert button is in the top-right, and your choice is saved. The first time you launch ONYX, it opens Simple view; if you already used it, you'll return to Expert view.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Simple view: six goals in plain language.&lt;/strong&gt; Mouse and keyboard, prioritize gaming, lighten Windows, connection, audio, privacy. Each card shows how many settings are in place. "Optimize my PC" applies everything at once, with settings chosen for your hardware, without touching Windows protections. The rollback option stays visible at the bottom.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Before applying changes, ONYX tells you what will change&lt;/strong&gt;: what’s already in place, what requires a restart, and what your version of Windows ignores. Works in both views.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Technical terms are explained&lt;/strong&gt; in each setting’s details: interrupt, DPC, MSI, driver…&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Expert view: the technical details for every setting.&lt;/strong&gt; Identifier, registry keys, evidence level, tradeoff, and command line. Right-click a card to copy them.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Expert view: "Active," "Inactive," and "No effect here" filters&lt;/strong&gt;, which you can combine with a category. Search supports multiple words, ignores accents, and accepts an identifier or registry key.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Advanced Tools: "Essentials"&lt;/strong&gt; brings together the twelve most useful tools. The others are still one click away.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Fixed: the optimization counter&lt;/strong&gt; no longer counts optimizations Windows ignores. The Home page and the page now show the same total.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;"My Games," "News," and "Storage" streamlined.&lt;/strong&gt; Tools are grouped behind a single "Tools" button, and sorting your games is in a menu. On a game's page, "Launch game" is at the top.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Much faster game artwork.&lt;/strong&gt; Decoding has been rewritten in Rust: 300 images ready in 0.2 seconds instead of 0.8 on the development PC. If Windows blocks this module, ONYX falls back to the old method.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;"Advanced Tools" opens without freezing.&lt;/strong&gt; The first launch used to freeze the window for half a second; it now takes less than a tenth of a second on the development PC. Keyboard controls: arrow keys to select a tool, Enter to open it.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;News: known headlines appear right away&lt;/strong&gt;, then the list updates. A slow site no longer blocks the others.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Fixed: the wrong cover art.&lt;/strong&gt; "Minecraft" showed Minecraft Dungeons, and "Grand Theft Auto VI" showed Vice City. ONYX now matches whole words. Importing a GOG wishlist made the same mistake: check your followed games.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Fixed: Xbox games with no image&lt;/strong&gt; now show their own logo instead of a blank page.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Fixed: a cover that failed to load offline won't stay missing forever.&lt;/strong&gt; ONYX retries when the connection comes back.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Fixed: a power outage can no longer wipe your data&lt;/strong&gt; (hidden games, log, badges, network settings backup).&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Fixed: white scrollbars&lt;/strong&gt; in the middle of the dark theme.&lt;/li&gt;
 &lt;/ul&gt;</description></item>
 </channel></rss>

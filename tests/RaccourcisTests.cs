@@ -31,12 +31,21 @@ namespace BTOptimizer.Tests
             lus = Raccourcis.LitFichier("afficher=Ctrl+Alt+G\n");
             Banc.Egal("fichier : la seconde revient à son défaut s'il est libre", "Ctrl+Alt+G|Ctrl+Alt+O",
                 Raccourcis.Texte(lus[0]) + "|" + Raccourcis.Texte(lus[1]));
-            Banc.Egal("aller-retour du fichier", "modejeu=Ctrl+Alt+K\nafficher=Ctrl+Alt+O\ncompteur=désactivé\ncapture=Ctrl+Alt+C\nminuteur=Ctrl+Alt+T\nminuteur0=Ctrl+Alt+R\n",
+            Banc.Egal("aller-retour du fichier", "modejeu=Ctrl+Alt+K\nafficher=Ctrl+Alt+O\ncompteur=désactivé\ncapture=Ctrl+Alt+C\nminuteur=Ctrl+Alt+T\nminuteur0=Ctrl+Alt+R\nnix=désactivé\n",
                 Raccourcis.EcritFichier(Raccourcis.LitFichier(Raccourcis.EcritFichier(Raccourcis.LitFichier("modejeu=Ctrl+Alt+K\ncompteur=désactivé")))));
             var anciens = Raccourcis.LitFichier("modejeu=Ctrl+Alt+G\nafficher=Ctrl+Alt+O\ncompteur=Ctrl+Alt+F\ncapture=Ctrl+Alt+C\n");
             Banc.Egal("fichier d'avant le minuteur : ses deux raccourcis prennent leur défaut", "Ctrl+Alt+T|Ctrl+Alt+R",
                 Raccourcis.Texte(anciens[(int)Raccourcis.Action.Minuteur]) + "|" + Raccourcis.Texte(anciens[(int)Raccourcis.Action.MinuteurZero]));
             Banc.Verifie("aucun conflit entre les raccourcis par défaut", true, PasDeConflit());
+            // Appeler NIX depuis un jeu se choisit : rien n'est pris au joueur tant qu'il ne l'a pas demandé.
+            Banc.Verifie("NIX n'a aucun raccourci par défaut, même avec un ancien fichier", true, Raccourcis.Defaut(Raccourcis.Action.Nix).Vide && anciens[(int)Raccourcis.Action.Nix].Vide);
+            Banc.Egal("Ctrl+Espace accepté", "Ctrl+Espace", Raccourcis.Texte(Raccourcis.Lit("ctrl+espace")));
+            Banc.Verifie("Ctrl+Espace convient", true, Raccourcis.Refus(Raccourcis.Lit("Ctrl+Espace")) == null);
+            Banc.Verifie("Espace seule et Alt+Espace (menu de fenêtre de Windows) refusés", true, Raccourcis.Refus(Raccourcis.Lit("Espace")) != null && Raccourcis.Refus(Raccourcis.Lit("Alt+Espace")) != null);
+            Banc.Egal("raccourci de NIX relu", "Ctrl+Espace", Raccourcis.Texte(Raccourcis.LitFichier(Raccourcis.EcritFichier(Raccourcis.LitFichier("nix=Ctrl+Espace")))[(int)Raccourcis.Action.Nix]));
+            Banc.Egal("un libellé et un code par action", System.Enum.GetValues(typeof(Raccourcis.Action)).Length + "", Raccourcis.Codes.Length == Raccourcis.Libelles.Length ? Raccourcis.Codes.Length + "" : "différents");
+            string fenetre = CatalogueTests.Source("DashboardForm.cs");
+            Banc.Verifie("raccourci de NIX inscrit auprès de Windows et reçu", true, fenetre.Contains("HotkeyIdMinuteur0, HotkeyIdNix }") && fenetre.Contains("== HotkeyIdNix) AppelleNix()"));
         }
 
         private static bool PasDeConflit()

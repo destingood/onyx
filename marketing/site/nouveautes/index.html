@@ -30,7 +30,7 @@
 <script>document.documentElement.classList.add('anime');</script>
 <script src="../site.js" defer></script>
 </head>
-<body data-page="nouveautes" data-version="16.37">
+<body data-page="nouveautes" data-version="16.38">
 <a class="saut" href="#contenu">Aller au contenu</a>
 
 <div class="barre">
@@ -128,6 +128,18 @@
   <div class="rang"><button class="bouton" id="suivre" type="button" hidden>Me le signaler à ma prochaine visite</button> <a class="bouton plein" href="../telecharger/">Télécharger la dernière version</a></div>
   <p class="doux" id="suivi-etat" aria-live="polite" style="margin-top:12px"></p>
 </div>
+<article class="version" id="v16-38"><p class="date"><time datetime="2027-01-02">2 janvier 2027</time></p><div><h2>16.38 : le Copilote NIX</h2>
+<ul>
+<li><strong>NIX r&#233;pond et agit, au m&#234;me endroit.</strong> Une page compl&#232;te, un onglet dans son tiroir et une palette (<code>Ctrl+Espace</code> ou <code>Ctrl+K</code>) partagent la m&#234;me conversation.</li>
+<li><strong>Il lit ton PC, il ne devine pas.</strong> Place libre, mat&#233;riel, r&#233;glages, offres : chaque r&#233;ponse vient d'une vraie lecture. Ce qu'ONYX n'a pas lu, NIX le dit.</li>
+<li><strong>Rien ne change sans ton accord.</strong> Chaque action montre avant et apr&#232;s, demande un clic, et dit si elle peut s'annuler. La touche Entr&#233;e ne valide jamais une action.</li>
+<li><strong>Anticheat</strong> : injection, lecture m&#233;moire d'un jeu et contournement sont refus&#233;s, quelle que soit la fa&#231;on de demander.</li>
+<li><strong>Sans IA par d&#233;faut.</strong> NIX r&#233;pond avec les r&#232;gles d'ONYX, et une question g&#233;n&#233;rale peut chercher sur le web : &#171; coupe internet &#187; l'en emp&#234;che. Tu peux ajouter une IA sur ton PC (Ollama, LM Studio) ou ta propre cl&#233; (Anthropic, OpenAI), chiffr&#233;e par Windows et jamais montr&#233;e &#224; la page.</li>
+<li><strong>&#171; Transparence, IA et m&#233;moire &#187;</strong> : ce qui part sur Internet, ce que NIX retient, le journal de ses actions. Tu corriges ou tu effaces tout.</li>
+<li><strong>Convertis ta sensibilit&#233;, joins une capture ou parle</strong> en maintenant le bouton du micro. ONYX n'&#233;coute jamais tout seul.</li>
+<li><strong>Un raccourci pour appeler NIX depuis un jeu</strong>, &#224; choisir dans &#171; Raccourcis clavier &#187;. Aucun n'est pris d'avance ; s'il sert d&#233;j&#224; ailleurs, ONYX le dit.</li>
+<li><strong>Corrig&#233; : la recherche <code>Ctrl+K</code></strong> perdait ce que tu tapais, et Entr&#233;e pouvait ouvrir ou appliquer le premier r&#233;sultat.</li>
+</ul></div></article>
 <article class="version" id="v16-37"><p class="date"><time datetime="2027-01-02">2 janvier 2027</time></p><div><h2>16.37 : chaque mise &#224; jour a son propre &#233;cran</h2>
 <ul>
 <li><strong>Une mise &#224; jour s'ouvre maintenant dans sa propre sc&#232;ne</strong> : couleurs, d&#233;cor et nouveaut&#233;s propres &#224; la version, avec un curseur avant / apr&#232;s.</li>
@@ -148,6 +160,7 @@
 <li><strong>L'embl&#232;me au fond de l'ar&#232;ne 3D est maintenant NIX</strong>, comme partout ailleurs dans ONYX.</li>
 </ul></div></article>
 <article class="version" id="v16-35"><p class="date"><time datetime="2027-01-02">2 janvier 2027</time></p><div><h2>16.35 : page &#171; En jeu &#187;, entra&#238;nement &#224; la vis&#233;e, mises &#224; jour int&#233;gr&#233;es et NIX</h2>
+<details><summary>Voir ce qui change</summary>
 <ul>
 <li><strong>&#171; Entra&#238;nement vis&#233;e &#187; est enti&#232;rement refait</strong> : 24 modes en 3D (clics, suivi, changement de cible, r&#233;action, d&#233;calages, pr&#233;cision), en plein &#233;cran, avec la sensibilit&#233; et le champ de vision de ton jeu.</li>
 <li><strong>Apr&#232;s chaque partie, tu vois o&#249; partent tes tirs</strong> : touch&#233;s et manqu&#233;s autour du centre, r&#233;action, gestes trop longs ou trop courts, et le rang atteint. Une partie arr&#234;t&#233;e avant la fin ne compte pas dans les records.</li>
@@ -168,7 +181,8 @@
 <li><strong>Une mise &#224; jour ne coupe jamais ta partie.</strong> Si un jeu tourne, ONYX attend que tu le fermes pour te proposer l'installation.</li>
 <li><strong>Chaque fichier est contr&#244;l&#233; avant d'&#234;tre lanc&#233;.</strong> Un fichier incomplet ou modifi&#233; est refus&#233;, et l'&#233;cran dit pourquoi.</li>
 <li><strong>Tes jours d'affil&#233;e et l'espace lib&#233;r&#233;</strong> sont compt&#233;s sur ton PC, sans rien envoyer. Une suggestion par jour au plus, et tu peux toutes les couper.</li>
-</ul></div></article>
+</ul>
+</details></div></article>
 <article class="version" id="v16-34"><p class="date"><time datetime="2027-01-01">1er janvier 2027</time></p><div><h2>16.34 : disques, bons plans et actus dans le m&#234;me style</h2>
 <details><summary>Voir ce qui change</summary>
 <ul>
@@ -272,28 +286,6 @@
 <li><strong>Les deux s'adaptent au PC, partout dans ONYX.</strong> Sur un portable, ils ne cochent plus Performances ultimes, que Microsoft ne propose pas aux PC sur batterie, ni cinq autres r&#233;glages qui vident la batterie. Sans carte NVIDIA, le profil NVIDIA n'est plus coch&#233;. La fiche du r&#233;glage dit pourquoi, et tu peux toujours l'activer &#224; la main.</li>
 <li><strong>Corrig&#233; : le contr&#244;le avant tournoi</strong> r&#233;clamait des r&#233;glages que ton PC ne doit pas avoir.</li>
 <li>Si tu avais d&#233;j&#224; appliqu&#233; un pr&#233;r&#233;glage, rien ne change tout seul : &#171; R&#233;tablir &#187; retire un r&#233;glage dont tu ne veux plus.</li>
-</ul>
-</details></div></article>
-<article class="version" id="v16-26"><p class="date"><time datetime="2026-12-26">26 décembre 2026</time></p><div><h2>16.26 : Une vue pour d&#233;buter, une vue pour les experts</h2>
-<details><summary>Voir ce qui change</summary>
-<ul>
-<li><strong>&#171; Optimiser Windows &#187; a deux vues.</strong> Le bouton Simple / Expert est en haut &#224; droite et ton choix est gard&#233;. Au premier lancement, ONYX ouvre la vue Simple ; si tu l'utilisais d&#233;j&#224;, tu retrouves la vue Expert.</li>
-<li><strong>Vue Simple : six objectifs en mots courants.</strong> Souris et clavier, priorit&#233; au jeu, Windows plus l&#233;ger, connexion, son, vie priv&#233;e. Chaque carte dit combien de r&#233;glages sont en place. &#171; Optimiser mon PC &#187; fait tout d'un coup, avec les r&#233;glages choisis pour ton mat&#233;riel, sans toucher aux protections de Windows. Le retour en arri&#232;re reste affich&#233; en bas.</li>
-<li><strong>Avant d'appliquer, ONYX annonce ce qui va changer</strong> : ce qui est d&#233;j&#224; en place, ce qui demande un red&#233;marrage, ce que ton Windows ignore. Valable dans les deux vues.</li>
-<li><strong>Les mots techniques sont expliqu&#233;s</strong> dans le d&#233;tail de chaque r&#233;glage : interruption, DPC, MSI, pilote…</li>
-<li><strong>Vue Expert : la fiche technique de chaque r&#233;glage.</strong> Identifiant, cl&#233;s de registre, niveau de preuve, contrepartie et ligne de commande. Clic droit sur une carte pour les copier.</li>
-<li><strong>Vue Expert : filtres &#171; Actifs &#187;, &#171; Inactifs &#187; et &#171; Sans effet ici &#187;</strong>, &#224; combiner avec une cat&#233;gorie. La recherche accepte plusieurs mots, sans accents, un identifiant ou une cl&#233; de registre.</li>
-<li><strong>Outils avanc&#233;s : &#171; L'essentiel &#187;</strong> r&#233;unit les douze outils les plus utiles. Les autres restent &#224; un clic.</li>
-<li><strong>Corrig&#233; : le compteur d'optimisations</strong> ne compte plus celles que ton Windows ignore. L'accueil et la page donnent le m&#234;me total.</li>
-<li><strong>&#171; Mes jeux &#187;, &#171; Actus &#187; et &#171; Stockage &#187; all&#233;g&#233;s.</strong> Les outils sont r&#233;unis derri&#232;re un seul bouton &#171; Outils &#187;, et le tri de tes jeux tient dans un menu. Sur la fiche d'un jeu, &#171; Lancer le jeu &#187; est tout en haut.</li>
-<li><strong>Images des jeux bien plus rapides.</strong> Le d&#233;codage est r&#233;&#233;crit en Rust : 300 images pr&#234;tes en 0,2 seconde au lieu de 0,8 sur le PC de d&#233;veloppement. Si Windows bloque ce module, ONYX reprend l'ancienne m&#233;thode.</li>
-<li><strong>&#171; Outils avanc&#233;s &#187; s'ouvre sans se figer.</strong> La premi&#232;re ouverture bloquait la fen&#234;tre une demi-seconde ; elle prend maintenant moins d'un dixi&#232;me de seconde sur le PC de d&#233;veloppement. Au clavier : fl&#232;ches pour choisir un outil, Entr&#233;e pour l'ouvrir.</li>
-<li><strong>Actus : les titres d&#233;j&#224; connus s'affichent tout de suite</strong>, puis la liste se met &#224; jour. Un site lent ne bloque plus les autres.</li>
-<li><strong>Corrig&#233; : la mauvaise jaquette.</strong> &#171; Minecraft &#187; affichait Minecraft Dungeons et &#171; Grand Theft Auto VI &#187; affichait Vice City. ONYX compare maintenant des mots entiers. L'import d'une liste de souhaits GOG faisait la m&#234;me erreur : v&#233;rifie tes jeux suivis.</li>
-<li><strong>Corrig&#233; : les jeux Xbox sans image</strong> affichent leur propre logo au lieu d'une page blanche.</li>
-<li><strong>Corrig&#233; : une jaquette rat&#233;e hors ligne ne l'est plus pour toujours.</strong> ONYX r&#233;essaie quand la connexion revient.</li>
-<li><strong>Corrig&#233; : une coupure de courant ne peut plus vider tes donn&#233;es</strong> (jeux masqu&#233;s, journal, badges, sauvegarde des r&#233;glages r&#233;seau).</li>
-<li><strong>Corrig&#233; : les barres de d&#233;filement blanches</strong> au milieu du th&#232;me sombre.</li>
 </ul>
 </details></div></article>
 <p><a href="https://github.com/destingood/onyx-releases/releases" rel="noopener">Toutes les versions sur GitHub</a></p>

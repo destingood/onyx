@@ -280,7 +280,7 @@ namespace BTOptimizer
             // Les anciennes courbes ne s'ouvrent que si la page web les demande par leur nom.
             if (idx == InterfaceWeb.PageMateriel && !_pageDuWeb) { RetireePageNative(); EvenementWeb("vue", "materiel"); return true; }
             if (idx == InterfaceWeb.PageDesJeux && !_pageDuWeb) { RetireePageNative(); EvenementWeb("vue", "jeux"); return true; }
-            if (idx == InterfaceWeb.PageBonsPlans || idx == InterfaceWeb.PageActus) { RetireePageNative(); EvenementWeb("vue", InterfaceWeb.VueDe(idx)); return true; }
+            if (idx == InterfaceWeb.PageCopilote || idx == InterfaceWeb.PageBonsPlans || idx == InterfaceWeb.PageActus) { RetireePageNative(); EvenementWeb("vue", InterfaceWeb.VueDe(idx)); return true; }
             return false;
         }
 
@@ -342,6 +342,7 @@ namespace BTOptimizer
             InterfaceWeb.Demande d = InterfaceWeb.Lit(json);
             if (d == null) return;
             if (!InterfaceWeb.Autorise(d)) { RefuseWeb(d.Id, "Demande inconnue."); return; }
+            if (RecoitCopilote(d)) return;
             switch (d.Cmd)
             {
                 case "pret": Repond(d.Id, Accueille()); break;

@@ -6,6 +6,7 @@ import type { NudgeId, NudgeRythme } from "./retentionStore";
 /** Chaque état a son visage, son anneau et son mouvement dans components/mascot/etats.ts. */
 export const ETATS_MASCOTTE = [
   "game-mode",
+  "thinking", "tool-running", "awaiting-approval", "alert",
   "update-checking", "update-available", "update-downloading", "update-verifying", "update-ready", "update-deferred-in-game", "update-success", "update-error",
   "scanning", "success", "speaking",
   "disk-alert", "free-game", "deal-alert",
@@ -16,7 +17,7 @@ export type MascotState = (typeof ETATS_MASCOTTE)[number];
 
 /** Un fait bref à fêter. Il attend son tour : une alerte ou une mise à jour passe devant, sans l'effacer. */
 export interface Moment {
-  genre: "success" | "new-pb" | "streak-milestone" | "welcome-back";
+  genre: "success" | "alert" | "new-pb" | "streak-milestone" | "welcome-back";
   texte: string;
 }
 
@@ -53,6 +54,9 @@ export const PREFS: MascotPrefs = {
   rythme: "jour",
 };
 
+/** Ce que fait le copilote ; « parle » : une voix lit sa réponse. */
+export type ActiviteCopilote = "repos" | "reflechit" | "outil" | "parle";
+
 /** Tout ce dont dépend l'état : des faits lus, rien d'autre. */
 export interface Faits {
   /** Mode Jeu allumé, ou partie vue par ONYX. */
@@ -64,6 +68,9 @@ export interface Faits {
   updated: boolean;
   busy: boolean;
   open: boolean;
+  copilote: ActiviteCopilote;
+  /** Une proposition attend un clic du joueur. */
+  accord: boolean;
   moment: Moment | null;
   disks: readonly DiskAlert[];
   freeGames: readonly FreeGame[];
@@ -99,14 +106,19 @@ function etatMaj(f: Faits): MascotState | null {
   }
 }
 
-/** Hiérarchie : partie > mise à jour > travail en cours > tiroir > alerte > moment à fêter > suggestion > repos. */
+/** Hiérarchie : partie > réponse en cours du copilote > mise à jour > travail en cours > accord attendu > tiroir > alerte > moment à fêter > suggestion > repos. */
 export function chooseState(f: Faits, prefs: MascotPrefs): MascotState {
   const c = prefs.categories;
   if (f.enJeu) return c.maj && (f.update.state === "ready" || f.update.state === "deferred-in-game") ? "update-deferred-in-game" : "game-mode";
+  // Le joueur vient de poser une question : pendant ces quelques secondes, NIX montre qu'il y répond.
+  if (f.copilote === "reflechit") return "thinking";
+  if (f.copilote === "outil") return "tool-running";
+  if (f.copilote === "parle") return "speaking";
   const maj = c.maj ? etatMaj(f) : null;
   if (maj) return maj;
   if (f.busy) return "scanning";
-  if (f.moment?.genre === "success") return "success";
+  if (f.moment?.genre === "success" || f.moment?.genre === "alert") return f.moment.genre;
+  if (f.accord) return "awaiting-approval";
   if (f.open) return "speaking";
   if (c.disques && f.disks.some((d) => !f.seen.includes(d.id))) return "disk-alert";
   if (c.bonsPlans && f.freeGames.some((g) => !f.seen.includes(g.id))) return "free-game";
@@ -119,6 +131,7 @@ export function chooseState(f: Faits, prefs: MascotPrefs): MascotState {
 /** États qui se terminent seuls, et leur durée. */
 export const DUREE_MS: Partial<Record<MascotState, number>> = {
   success: 2600,
+  alert: 4000,
   "new-pb": 6000,
   "streak-milestone": 6000,
   "welcome-back": 6000,
@@ -126,7 +139,7 @@ export const DUREE_MS: Partial<Record<MascotState, number>> = {
   "daily-nudge": 20_000,
 };
 
-type Sources = Pick<Faits, "busy" | "open" | "disks" | "freeGames" | "deals"> & { gameMode: boolean; partie: boolean };
+type Sources = Pick<Faits, "busy" | "open" | "copilote" | "accord" | "disks" | "freeGames" | "deals"> & { gameMode: boolean; partie: boolean };
 
 interface MascotStore extends Sources {
   prefs: MascotPrefs;
@@ -155,6 +168,8 @@ export const useMascotStore = create<MascotStore>()(
       partie: false,
       busy: false,
       open: false,
+      copilote: "repos",
+      accord: false,
       disks: [],
       freeGames: [],
       deals: 0,

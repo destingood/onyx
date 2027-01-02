@@ -77,7 +77,7 @@ export const navGroups: NavGroup[] = [
 ];
 
 export const navFooter: NavItem[] = [
-  { id: "assistant", label: t("Assistant / Guide"), icon: Bot },
+  { id: "assistant", label: t("Copilote NIX"), icon: Bot },
   { id: "collection", label: t("Collection"), icon: Trophy },
 ];
 
@@ -85,7 +85,7 @@ export const allNavItems: NavItem[] = [...navGroups.flatMap((g) => g.items), ...
 
 /** Pages d'ONYX dessinées par l'application elle-même, posées à la place du contenu. */
 const nativeViews: ReadonlySet<ViewId> = new Set<ViewId>([
-  "reglages", "bibliotheque", "controle", "labo", "collection", "assistant", "releves", "disques", "tous-outils",
+  "reglages", "bibliotheque", "controle", "labo", "collection", "releves", "disques", "tous-outils",
 ]);
 export const isNativeView = (view: ViewId) => nativeViews.has(view);
 

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { chooseState, type Faits, PREFS, useMascotStore } from "./mascotStore";
 
-const calme: Faits = { enJeu: false, update: { state: "idle" }, updateClosed: false, updated: false, busy: false, open: false, moment: null, disks: [], freeGames: [], deals: 0, seen: [], nudge: null };
+const calme: Faits = { enJeu: false, update: { state: "idle" }, updateClosed: false, updated: false, busy: false, open: false, moment: null, disks: [], freeGames: [], deals: 0, seen: [], nudge: null, copilote: "repos", accord: false };
 const etat = (p: Partial<Faits>, prefs = PREFS) => chooseState({ ...calme, ...p }, prefs);
 const plein = { id: "disque-D:", nom: "D:", occupe: 94, systeme: false };
 

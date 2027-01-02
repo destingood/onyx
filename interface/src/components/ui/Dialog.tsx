@@ -15,7 +15,11 @@ export function Dialog({ open, onClose, label, className, children }: DialogProp
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open && !dialog.open) {
+      dialog.showModal();
+      // showModal choisit lui-même où mettre le focus : un champ de recherche doit le dire.
+      dialog.querySelector<HTMLElement>("[data-focus]")?.focus();
+    }
     if (!open && dialog.open) dialog.close();
   }, [open]);
 

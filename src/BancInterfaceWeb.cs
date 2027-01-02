@@ -19,6 +19,7 @@ namespace BTOptimizer
     internal static class BancInterfaceWeb
     {
         [DllImport("user32.dll")] private static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint options);
+        [DllImport("user32.dll")] private static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
 
         /// <summary>Posé avant la page : garde ce qu'elle signale (erreurs de script, refus de la CSP).</summary>
         internal const string Temoin = "window.__fautes = []; addEventListener('error', e => __fautes.push(e.message)); addEventListener('unhandledrejection', e => __fautes.push(String(e.reason)));"
@@ -37,7 +38,7 @@ namespace BTOptimizer
                 if (!Attend(() => f.WebPret, 20000)) throw new InvalidOperationException("la page web n'a jamais répondu.");
                 Console.WriteLine("  Interface web prête en " + sw.ElapsedMilliseconds + " ms.");
 
-                if (Environment.GetEnvironmentVariable("BT_NIX_UI") == "1") { Evalue(f, ReleveMenu); Nix(f, dossier, ref erreurs); Fautes(f, ref erreurs); return; }
+                if (Environment.GetEnvironmentVariable("BT_NIX_UI") == "1") { Evalue(f, ReleveMenu); Nix(f, dossier, ref erreurs); Copilote(f, dossier, ref erreurs); Fautes(f, ref erreurs); return; }
                 if (Environment.GetEnvironmentVariable("BT_VISEE_UI") == "1") { Evalue(f, ReleveMenu); Visee(f, dossier, ref erreurs); Fautes(f, ref erreurs); return; }
                 List<string> menu = JsonSerializer.Deserialize<List<string>>(Evalue(f, "(window.__menu = [...document.querySelectorAll('aside button')].filter(b => b.innerText.trim() && !/Ctrl|Pro/.test(b.innerText))).map(b => b.innerText.trim())"));
                 Console.WriteLine("  " + menu.Count + " entrées de menu.");
@@ -70,6 +71,7 @@ namespace BTOptimizer
                 }
 
                 Nix(f, dossier, ref erreurs);
+                Copilote(f, dossier, ref erreurs);
 
                 // Chaque onglet de Bons plans et d'Actus : aucun n'écrit de réglage, tous doivent rendre une page sans erreur.
                 foreach (string nom in new[] { "Bons plans", "Actus" })
@@ -126,7 +128,7 @@ namespace BTOptimizer
             }
         }
 
-        /// <summary>NIX : ses quatre onglets, puis la page Mises à jour ouverte depuis « Récents », aux deux tailles courantes.</summary>
+        /// <summary>NIX : ses cinq onglets, puis la page Mises à jour ouverte depuis « Récents », aux deux tailles courantes.</summary>
         private static void Nix(DashboardForm f, string dossier, ref int erreurs)
         {
             const string Bouton = "document.querySelector('[data-mascotte] > button')";
@@ -138,7 +140,7 @@ namespace BTOptimizer
                 if (Evalue(f, "!!" + Bouton) != "true") { erreurs++; Console.WriteLine("  [ERREUR] NIX absent."); return; }
                 Evalue(f, Bouton + ".click()"); Pompe(900);
                 int n = int.Parse(Evalue(f, Onglets + ".length"));
-                if (n != 4) { erreurs++; Console.WriteLine("  [ERREUR] NIX : " + n + " onglet(s) au lieu de 4."); return; }
+                if (n != 5) { erreurs++; Console.WriteLine("  [ERREUR] NIX : " + n + " onglet(s) au lieu de 5."); return; }
                 for (int i = 0; i < n; i++)
                 {
                     Evalue(f, Onglets + "[" + i + "].click()"); Pompe(500);
@@ -146,13 +148,50 @@ namespace BTOptimizer
                     if (etat != "[true,true]") { erreurs++; Console.WriteLine("  [ERREUR] NIX, onglet " + i + " : tiroir ou onglets qui débordent " + etat); }
                     Image(f, dossier, "nix-" + i + "-" + taille.Width);
                 }
-                Evalue(f, Onglets + "[1].click()"); Pompe(400);
+                Evalue(f, Onglets + "[2].click()"); Pompe(400);
                 Evalue(f, "[...document.querySelectorAll('[role=dialog] button')].at(-1).click()"); Pompe(1500);
                 string maj = Evalue(f, "[document.querySelector('h1').innerText, document.querySelectorAll('main details').length > 0, document.querySelector('[role=alert]')?.innerText ?? '']");
                 Console.WriteLine("  Mises à jour " + taille.Width + " : " + maj);
                 if (!maj.Contains("true,\"\"]")) { erreurs++; Console.WriteLine("  [ERREUR] page Mises à jour sans historique, ou en erreur."); }
                 Image(f, dossier, "maj-" + taille.Width);
             }
+        }
+
+        /// <summary>Le Copilote face au vrai moteur : une lecture du PC, puis une action qui doit attendre un accord. Rien n'est accepté, rien n'est écrit.</summary>
+        private static void Copilote(DashboardForm f, string dossier, ref int erreurs)
+        {
+            f.ClientSize = new Size(1440, 900);
+            f.ShowPage(InterfaceWeb.PageCopilote);
+            if (!Attend(() => Evalue(f, "!!document.querySelector('main textarea')") == "true", 10000)) { erreurs++; Console.WriteLine("  [ERREUR] Copilote : pas de zone de saisie."); return; }
+            Pompe(800);
+            Demande(f, "Combien de place sur mes disques ?");
+            bool disques = Attend(() => Evalue(f, "document.querySelectorAll('main [role=meter]').length") != "0", 20000);
+            Pompe(600);
+            Image(f, dossier, "copilote-disques");
+            bool avant = GameBoost.IsActive;
+            Demande(f, "Active le mode jeu");
+            bool accord = Attend(() => Evalue(f, "[...document.querySelectorAll('main section button')].some(b => b.innerText === 'Refuser')") == "true", 20000);
+            Pompe(1000);
+            Image(f, dossier, "copilote-accord");
+            bool intact = GameBoost.IsActive == avant;
+            Evalue(f, "[...document.querySelectorAll('main section button')].find(b => b.innerText === 'Refuser')?.click()");
+            bool refuse = Attend(() => Evalue(f, "[...document.querySelectorAll('main section button')].some(b => b.innerText === 'Refuser')") == "false", 8000);
+            Console.WriteLine("  Copilote : disques lus " + disques + ", accord demandé " + accord + ", rien changé sans accord " + intact + ", refus pris " + refuse);
+            if (!disques || !accord || !intact || !refuse || GameBoost.IsActive != avant) { erreurs++; Console.WriteLine("  [ERREUR] Copilote : " + Evalue(f, "document.querySelector('main').innerText.slice(-400)")); }
+
+            // Le message que Windows envoie quand le joueur tape son raccourci, sans inscrire ni presser de touche ici.
+            SendMessage(f.Handle, 0x0312, (IntPtr)0xB77, IntPtr.Zero);
+            bool palette = Attend(() => Evalue(f, "document.activeElement?.matches('dialog[open] input') ?? false") == "true", 8000);
+            Console.WriteLine("  Raccourci Windows de NIX : palette ouverte, prête à écrire " + palette);
+            if (!palette) { erreurs++; Console.WriteLine("  [ERREUR] raccourci de NIX : " + Evalue(f, "document.activeElement?.outerHTML.slice(0, 200) ?? ''")); }
+            Image(f, dossier, "copilote-raccourci");
+        }
+
+        private static void Demande(DashboardForm f, string question)
+        {
+            Evalue(f, "(() => { const c = document.querySelector('main textarea'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(c, " + JsonSerializer.Serialize(question) + "); c.dispatchEvent(new Event('input', { bubbles: true })); })()");
+            Pompe(200);
+            Evalue(f, "document.querySelector('main textarea').form.requestSubmit()");
         }
 
         private const string ReleveMenu = "(window.__menu = [...document.querySelectorAll('aside button')].filter(b => b.innerText.trim() && !/Ctrl|Pro/.test(b.innerText))).length";

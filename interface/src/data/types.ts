@@ -130,13 +130,6 @@ export interface ViewContent {
   sections: ViewSection[];
 }
 
-export interface AssistantTopic {
-  id: string;
-  question: string;
-  answer: string;
-  button?: CommandButton;
-}
-
 /* ---------- Mon PC (src/MonPc.cs) ---------- */
 
 /** pièce, coin bas (x, y, z), coin haut, clarté, ventilateurs, matière, lumineuse. */

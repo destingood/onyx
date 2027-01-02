@@ -54,7 +54,7 @@ namespace BTOptimizer
         // Catalogue des réglages, construit une fois (les actions en un clic s'y réfèrent).
         private static readonly Lazy<List<Tweak>> Catalogue = new Lazy<List<Tweak>>(Catalog.All);
 
-        private const string IaRetiree = "L'IA locale a été retirée d'ONYX : le Copilote répond avec ses règles, ta configuration réelle, la base de connaissances et la recherche web.";
+        private const string IaSeRegle = "L'IA se règle sur la page Copilote NIX de la nouvelle interface, onglet « Transparence, IA et mémoire ». Sans elle, je réponds avec mes règles, ta configuration réelle, la base de connaissances et la recherche web.";
 
         public static Reply Intro(BadgeCatalog.Stats st)
         {
@@ -599,7 +599,7 @@ namespace BTOptimizer
             // « désactive » AVANT « active » (l'un contient l'autre).
             if (Has(s, "desactive l'ia", "desactiver l'ia", "coupe l'ia", "coupe ton ia", "sans ia"))
             {
-                return new Reply { Text = IaRetiree, ShowStarters = true };
+                return new Reply { Text = IaSeRegle, ShowStarters = true };
             }
             // Repartir de zéro dans la conversation IA (oublie le contexte précédent).
             if (Has(s, "nouvelle conversation", "oublie tout", "oublie la conversation", "on repart de zero", "reset la conversation", "efface la conversation"))
@@ -664,7 +664,7 @@ namespace BTOptimizer
             if (Has(s, "cherche sur internet", "cherche sur le web", "recherche internet", "google", "sur internet", "sur le web", "recherche web"))
                 return new Reply { Text = "Je cherche ça sur le web…", Action = ChatActions.WebAnswer(q.Trim(), st) };
             if (Has(s, "active l'ia", "activer l'ia", "active ton ia", "ia locale", "mon ia", "cerveau ia", "ollama", "intelligence artificielle"))
-                return new Reply { Text = IaRetiree, ShowStarters = true };
+                return new Reply { Text = IaSeRegle, ShowStarters = true };
             if (iReport)
                 return new Reply
                 {

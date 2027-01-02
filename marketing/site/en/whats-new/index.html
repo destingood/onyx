@@ -30,7 +30,7 @@
 <script>document.documentElement.classList.add('anime');</script>
 <script src="../site.js" defer></script>
 </head>
-<body data-page="nouveautes" data-version="16.37">
+<body data-page="nouveautes" data-version="16.38">
 <a class="saut" href="#contenu">Skip to content</a>
 
 <div class="barre">
@@ -128,6 +128,18 @@
   <div class="rang"><button class="bouton" id="suivre" type="button" hidden>Notify me on my next visit</button> <a class="bouton plein" href="../download/">Download the latest version</a></div>
   <p class="doux" id="suivi-etat" aria-live="polite" style="margin-top:12px"></p>
 </div>
+<article class="version" id="v16-38"><p class="date"><time datetime="2027-01-02">2 January 2027</time></p><div><h2>16.38: the NIX Copilot</h2>
+<ul>
+<li><strong>NIX answers and acts, in one place.</strong> A full page, a tab in its drawer and a palette (<code>Ctrl+Space</code> or <code>Ctrl+K</code>) share the same conversation.</li>
+<li><strong>It reads your PC, it doesn't guess.</strong> Free space, hardware, settings, deals: every answer comes from a real reading. If ONYX hasn't read something, NIX says so.</li>
+<li><strong>Nothing changes without your approval.</strong> Every action shows before and after, asks for a click, and says whether it can be undone. The Enter key never approves an action.</li>
+<li><strong>Anti-cheat</strong>: injection, reading a game's memory and bypasses are refused, however you ask.</li>
+<li><strong>No AI by default.</strong> NIX answers with ONYX's rules, and a general question may search the web: “coupe internet” prevents it. You can add an AI on your PC (Ollama, LM Studio) or your own key (Anthropic, OpenAI), encrypted by Windows and never shown to the page.</li>
+<li><strong>“Transparency, AI and memory”</strong>: what goes out to the Internet, what NIX remembers, the log of its actions. You can correct or erase it all.</li>
+<li><strong>Convert your sensitivity, attach a screenshot, or talk</strong> while holding the microphone button. ONYX never listens on its own.</li>
+<li><strong>A shortcut to call NIX from a game</strong>, which you choose in “Keyboard shortcuts”. None is taken in advance; if it's already in use elsewhere, ONYX tells you.</li>
+<li><strong>Fixed: the <code>Ctrl+K</code> search</strong> lost what you typed, and Enter could open or apply the first result.</li>
+</ul></div></article>
 <article class="version" id="v16-37"><p class="date"><time datetime="2027-01-02">2 January 2027</time></p><div><h2>16.37: every update gets its own screen</h2>
 <ul>
 <li><strong>An update now opens in its own scene</strong>: colors, backdrop and highlights specific to the version, with a before / after slider.</li>
@@ -148,6 +160,7 @@
 <li><strong>The emblem at the back of the 3D arena is now NIX</strong>, like everywhere else in ONYX.</li>
 </ul></div></article>
 <article class="version" id="v16-35"><p class="date"><time datetime="2027-01-02">2 January 2027</time></p><div><h2>16.35: "In game" page, aim training, built-in updates and NIX</h2>
+<details><summary>See what changes</summary>
 <ul>
 <li><strong>“Aim training” is completely rebuilt</strong>: 24 modes in 3D (clicks, tracking, target switching, reaction, peeks, accuracy), full screen, with your game's sensitivity and field of view.</li>
 <li><strong>After each run, you see where your shots land</strong>: hits and misses around the centre, reaction, flicks too long or too short, and the rank reached. A run stopped before the end does not count for records.</li>
@@ -168,7 +181,8 @@
 <li><strong>An update never interrupts your match.</strong> If a game is running, ONYX waits until you close it to offer the installation.</li>
 <li><strong>Every file is checked before it runs.</strong> An incomplete or altered file is refused, and the screen says why.</li>
 <li><strong>Your days in a row and the space freed</strong> are counted on your PC; nothing is sent. One suggestion a day at most, and you can turn them all off.</li>
-</ul></div></article>
+</ul>
+</details></div></article>
 <article class="version" id="v16-34"><p class="date"><time datetime="2027-01-01">1 January 2027</time></p><div><h2>16.34: drives, deals and news in the same style</h2>
 <details><summary>See what changes</summary>
 <ul>
@@ -272,28 +286,6 @@
 <li><strong>Both adapt to your PC, everywhere in ONYX.</strong> On a laptop, they no longer select Ultimate Performance, which Microsoft doesn't offer to PCs on battery, or five other settings that drain the battery. Without an NVIDIA card, the NVIDIA profile is no longer selected. The setting details explain why, and you can still enable it manually.</li>
 <li><strong>Fixed: the pre-tournament check</strong> was asking for settings your PC shouldn't have.</li>
 <li>If you already applied a preset, nothing changes on its own: "Restore" removes a setting you no longer want.</li>
-</ul>
-</details></div></article>
-<article class="version" id="v16-26"><p class="date"><time datetime="2026-12-26">26 December 2026</time></p><div><h2>16.26: A view for beginners, a view for experts</h2>
-<details><summary>See what changes</summary>
-<ul>
-<li><strong>"Optimize Windows" has two views.</strong> The Simple / Expert button is in the top-right, and your choice is saved. The first time you launch ONYX, it opens Simple view; if you already used it, you'll return to Expert view.</li>
-<li><strong>Simple view: six goals in plain language.</strong> Mouse and keyboard, prioritize gaming, lighten Windows, connection, audio, privacy. Each card shows how many settings are in place. "Optimize my PC" applies everything at once, with settings chosen for your hardware, without touching Windows protections. The rollback option stays visible at the bottom.</li>
-<li><strong>Before applying changes, ONYX tells you what will change</strong>: what’s already in place, what requires a restart, and what your version of Windows ignores. Works in both views.</li>
-<li><strong>Technical terms are explained</strong> in each setting’s details: interrupt, DPC, MSI, driver…</li>
-<li><strong>Expert view: the technical details for every setting.</strong> Identifier, registry keys, evidence level, tradeoff, and command line. Right-click a card to copy them.</li>
-<li><strong>Expert view: "Active," "Inactive," and "No effect here" filters</strong>, which you can combine with a category. Search supports multiple words, ignores accents, and accepts an identifier or registry key.</li>
-<li><strong>Advanced Tools: "Essentials"</strong> brings together the twelve most useful tools. The others are still one click away.</li>
-<li><strong>Fixed: the optimization counter</strong> no longer counts optimizations Windows ignores. The Home page and the page now show the same total.</li>
-<li><strong>"My Games," "News," and "Storage" streamlined.</strong> Tools are grouped behind a single "Tools" button, and sorting your games is in a menu. On a game's page, "Launch game" is at the top.</li>
-<li><strong>Much faster game artwork.</strong> Decoding has been rewritten in Rust: 300 images ready in 0.2 seconds instead of 0.8 on the development PC. If Windows blocks this module, ONYX falls back to the old method.</li>
-<li><strong>"Advanced Tools" opens without freezing.</strong> The first launch used to freeze the window for half a second; it now takes less than a tenth of a second on the development PC. Keyboard controls: arrow keys to select a tool, Enter to open it.</li>
-<li><strong>News: known headlines appear right away</strong>, then the list updates. A slow site no longer blocks the others.</li>
-<li><strong>Fixed: the wrong cover art.</strong> "Minecraft" showed Minecraft Dungeons, and "Grand Theft Auto VI" showed Vice City. ONYX now matches whole words. Importing a GOG wishlist made the same mistake: check your followed games.</li>
-<li><strong>Fixed: Xbox games with no image</strong> now show their own logo instead of a blank page.</li>
-<li><strong>Fixed: a cover that failed to load offline won't stay missing forever.</strong> ONYX retries when the connection comes back.</li>
-<li><strong>Fixed: a power outage can no longer wipe your data</strong> (hidden games, log, badges, network settings backup).</li>
-<li><strong>Fixed: white scrollbars</strong> in the middle of the dark theme.</li>
 </ul>
 </details></div></article>
 <p><a href="https://github.com/destingood/onyx-releases/releases" rel="noopener">All versions on GitHub</a></p>
