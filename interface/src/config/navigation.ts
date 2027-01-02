@@ -55,7 +55,6 @@ export const navGroups: NavGroup[] = [
     items: [
       { id: "jeux", label: t("Mes jeux"), icon: Gamepad2 },
       { id: "en-jeu", label: t("En jeu"), icon: Swords },
-      { id: "visee", label: t("Entraînement visée"), icon: Crosshair },
       { id: "match", label: t("Prêt pour le match"), icon: ShieldCheck },
     ],
   },
@@ -98,11 +97,13 @@ export const parentView: Partial<Record<ViewId, ViewId>> = {
   disques: "stockage",
   releves: "materiel",
   bibliotheque: "jeux",
+  visee: "en-jeu",
   "tous-outils": "outils",
 };
 
 /** Pages hors du menu, atteintes par la recherche rapide ou depuis une autre page. */
 export const extraPages: NavItem[] = [
+  { id: "visee", label: t("Entraînement visée"), icon: Crosshair },
   { id: "reglages", label: t("Tous les réglages"), icon: SlidersHorizontal },
   { id: "controle", label: t("Contrôle complet"), icon: ListChecks },
   { id: "disques", label: t("Centre de nettoyage"), icon: Eraser },

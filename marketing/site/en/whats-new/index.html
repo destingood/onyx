@@ -30,7 +30,7 @@
 <script>document.documentElement.classList.add('anime');</script>
 <script src="../site.js" defer></script>
 </head>
-<body data-page="nouveautes" data-version="16.35">
+<body data-page="nouveautes" data-version="16.36">
 <a class="saut" href="#contenu">Skip to content</a>
 
 <div class="barre">
@@ -128,6 +128,11 @@
   <div class="rang"><button class="bouton" id="suivre" type="button" hidden>Notify me on my next visit</button> <a class="bouton plein" href="../download/">Download the latest version</a></div>
   <p class="doux" id="suivi-etat" aria-live="polite" style="margin-top:12px"></p>
 </div>
+<article class="version" id="v16-36"><p class="date"><time datetime="2027-01-02">2 January 2027</time></p><div><h2>16.36: aim training moves into "In game"</h2>
+<ul>
+<li><strong>“Aim training” now opens from "In game"</strong> and no longer has its own menu entry. “Quit” takes you back to "In game".</li>
+<li><strong>The emblem at the back of the 3D arena is now NIX</strong>, like everywhere else in ONYX.</li>
+</ul></div></article>
 <article class="version" id="v16-35"><p class="date"><time datetime="2027-01-02">2 January 2027</time></p><div><h2>16.35: "In game" page, aim training, built-in updates and NIX</h2>
 <ul>
 <li><strong>“Aim training” is completely rebuilt</strong>: 24 modes in 3D (clicks, tracking, target switching, reaction, peeks, accuracy), full screen, with your game's sensitivity and field of view.</li>
@@ -161,6 +166,7 @@
 <li><strong>Animations stop in Game mode</strong> and when the window is no longer in front.</li>
 </ul></div></article>
 <article class="version" id="v16-33"><p class="date"><time datetime="2027-01-01">1 January 2027</time></p><div><h2>16.33: four pages redesigned, and News is back</h2>
+<details><summary>See what changes</summary>
 <ul>
 <li><strong>"Optimize Windows" shows every tweak on its own card</strong>, sorted by theme, with its switch, its details and a search. Those your Windows ignores are left out.</li>
 <li><strong>"Health &amp; maintenance": a check-up to tick.</strong> Each routine shows when it last ran, and ONYX ticks the ones that are due.</li>
@@ -169,7 +175,8 @@
 <li><strong>"News" has its place in the menu again</strong>, under "Deals". The new interface had buried it in "Advanced tools".</li>
 <li><strong>PC Gamer shows up again.</strong> Its feed had grown past ONYX's size limit, and was dropped without a word.</li>
 <li><strong>Up-to-date headlines without clicking.</strong> When you come back to the page after fifteen minutes or more, it refreshes by itself.</li>
-</ul></div></article>
+</ul>
+</details></div></article>
 <article class="version" id="v16-32"><p class="date"><time datetime="2026-12-31">31 December 2026</time></p><div><h2>16.32: your PC in 3D in Live hardware</h2>
 <details><summary>See what changes</summary>
 <ul>
@@ -300,20 +307,6 @@
 <li><strong>USB hub sleep: more accurate description.</strong> Windows only puts a hub to sleep if all its devices are asleep. An actively used mouse gets no benefit.</li>
 <li><strong>Six more traces of bad guides detected.</strong> "Harmful Settings" now detects automatic updates disabled by a policy, the block on incompatible versions disabled, UAC disabled, and Defender real-time protection turned off; it can restore them. The diagnostic also flags write caching disabled on an internal drive and Windows held back on an older version. On a company PC, ONYX leaves update choices to the administrator.</li>
 <li><strong>External USB SSD: correctly identified.</strong> ONYX displayed it as a SATA SSD under "Where your games are installed." Diagnostic checks don't modify your PC, and no FPS gains are claimed.</li>
-</ul>
-</details></div></article>
-<article class="version" id="v16-24"><p class="date"><time datetime="2026-12-26">26 December 2026</time></p><div><h2>16.24: Input lag tips no longer contradict each other</h2>
-<details><summary>See what changes</summary>
-<ul>
-<li><strong>Guides no longer recommend unnecessary settings.</strong> “Latency Guide” and “500 FPS Goal” highlighted settings in orange that ONYX considers unproven or only relevant to certain PCs: HAGS, MPO, fullscreen optimizations, 1 ms timer… They’re now informational only, with an explanation.</li>
-<li><strong>Fullscreen or borderless: both perform equally</strong> in a recent game, according to Microsoft. ONYX no longer pushes you toward exclusive fullscreen.</li>
-<li><strong>Reflex 2 (Frame Warp) in THE FINALS.</strong> If you own the game and have a GeForce RTX, the guide explains how to enable it and its limitations: it reduces delay when you turn the camera, not click-to-response delay.</li>
-<li><strong>The right recommendation for your card</strong>: Reflex for NVIDIA, Anti-Lag 2 for AMD, XeLL for Intel.</li>
-<li><strong>Copilot is more accurate</strong> about 125 Hz mice, frame generation, and Windows 11's "Low Latency Profile," which speeds up app launches, not your games.</li>
-<li><strong>Fixed: the correct graphics card.</strong> On a PC with a graphics chip in the CPU (Ryzen 7000 and 9000, for example), ONYX could read that chip instead of your gaming graphics card. As a result, Reflex alerts and problematic driver alerts were missing.</li>
-<li><strong>Fixed:</strong> when opened from Lab or Tools, the "Apply 500 FPS pack" button did nothing. It now only appears where it works. Pack messages now only claim what's actually applied.</li>
-<li><strong>Three more power settings.</strong> Windows 11's "Best performance" mode (compatible with the Balanced power plan), an NVMe SSD that stays awake, and a SATA link that stays active. No in-game gains have been measured so far: these are optional and aren't in any preset.</li>
-<li><strong>The "Xbox mode" recommendation recognizes Windows 11 26H2.</strong></li>
 </ul>
 </details></div></article>
 <p><a href="https://github.com/destingood/onyx-releases/releases" rel="noopener">All versions on GitHub</a></p>

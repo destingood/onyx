@@ -5,6 +5,10 @@
 <atom:link href="https://onyx-optimiseur.pages.dev/en/flux.xml" rel="self" type="application/rss+xml"/>
 <description>Every new version of ONYX, and what it changes for you.</description>
 <language>en</language>
+<item><title>ONYX 16.36: aim training moves into "In game"</title><link>https://onyx-optimiseur.pages.dev/en/whats-new/#v16-36</link><guid isPermaLink="false">onyx-16.36</guid><pubDate>Sat, 02 Jan 2027 12:00:00 GMT</pubDate><description>&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;“Aim training” now opens from "In game"&lt;/strong&gt; and no longer has its own menu entry. “Quit” takes you back to "In game".&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The emblem at the back of the 3D arena is now NIX&lt;/strong&gt;, like everywhere else in ONYX.&lt;/li&gt;
+&lt;/ul&gt;</description></item>
 <item><title>ONYX 16.35: "In game" page, aim training, built-in updates and NIX</title><link>https://onyx-optimiseur.pages.dev/en/whats-new/#v16-35</link><guid isPermaLink="false">onyx-16.35</guid><pubDate>Sat, 02 Jan 2027 12:00:00 GMT</pubDate><description>&lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;“Aim training” is completely rebuilt&lt;/strong&gt;: 24 modes in 3D (clicks, tracking, target switching, reaction, peeks, accuracy), full screen, with your game's sensitivity and field of view.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;After each run, you see where your shots land&lt;/strong&gt;: hits and misses around the centre, reaction, flicks too long or too short, and the rank reached. A run stopped before the end does not count for records.&lt;/li&gt;
@@ -151,16 +155,5 @@
 &lt;li&gt;&lt;strong&gt;USB hub sleep: more accurate description.&lt;/strong&gt; Windows only puts a hub to sleep if all its devices are asleep. An actively used mouse gets no benefit.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Six more traces of bad guides detected.&lt;/strong&gt; "Harmful Settings" now detects automatic updates disabled by a policy, the block on incompatible versions disabled, UAC disabled, and Defender real-time protection turned off; it can restore them. The diagnostic also flags write caching disabled on an internal drive and Windows held back on an older version. On a company PC, ONYX leaves update choices to the administrator.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;External USB SSD: correctly identified.&lt;/strong&gt; ONYX displayed it as a SATA SSD under "Where your games are installed." Diagnostic checks don't modify your PC, and no FPS gains are claimed.&lt;/li&gt;
-&lt;/ul&gt;</description></item>
-<item><title>ONYX 16.24: Input lag tips that no longer contradict each other</title><link>https://onyx-optimiseur.pages.dev/en/whats-new/#v16-24</link><guid isPermaLink="false">onyx-16.24</guid><pubDate>Sat, 26 Dec 2026 12:00:00 GMT</pubDate><description>&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;Guides no longer recommend unnecessary settings.&lt;/strong&gt; “Latency Guide” and “500 FPS Goal” highlighted settings in orange that ONYX considers unproven or only relevant to certain PCs: HAGS, MPO, fullscreen optimizations, 1 ms timer… They’re now informational only, with an explanation.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Fullscreen or borderless: both perform equally&lt;/strong&gt; in a recent game, according to Microsoft. ONYX no longer pushes you toward exclusive fullscreen.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Reflex 2 (Frame Warp) in THE FINALS.&lt;/strong&gt; If you own the game and have a GeForce RTX, the guide explains how to enable it and its limitations: it reduces delay when you turn the camera, not click-to-response delay.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;The right recommendation for your card&lt;/strong&gt;: Reflex for NVIDIA, Anti-Lag 2 for AMD, XeLL for Intel.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Copilot is more accurate&lt;/strong&gt; about 125 Hz mice, frame generation, and Windows 11's "Low Latency Profile," which speeds up app launches, not your games.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Fixed: the correct graphics card.&lt;/strong&gt; On a PC with a graphics chip in the CPU (Ryzen 7000 and 9000, for example), ONYX could read that chip instead of your gaming graphics card. As a result, Reflex alerts and problematic driver alerts were missing.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Fixed:&lt;/strong&gt; when opened from Lab or Tools, the "Apply 500 FPS pack" button did nothing. It now only appears where it works. Pack messages now only claim what's actually applied.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Three more power settings.&lt;/strong&gt; Windows 11's "Best performance" mode (compatible with the Balanced power plan), an NVMe SSD that stays awake, and a SATA link that stays active. No in-game gains have been measured so far: these are optional and aren't in any preset.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;The "Xbox mode" recommendation recognizes Windows 11 26H2.&lt;/strong&gt;&lt;/li&gt;
 &lt;/ul&gt;</description></item>
 </channel></rss>

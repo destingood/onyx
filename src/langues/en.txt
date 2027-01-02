@@ -10276,3 +10276,6 @@ nouveau	new
 • Une mise à jour ne coupe jamais ta partie. Si un jeu tourne, ONYX attend que tu le fermes pour te proposer l'installation.	• An update never interrupts your match. If a game is running, ONYX waits until you close it to offer the installation.
 • Chaque fichier est contrôlé avant d'être lancé. Un fichier incomplet ou modifié est refusé, et l'écran dit pourquoi.	• Every file is checked before it runs. An incomplete or altered file is refused, and the screen says why.
 • Tes jours d'affilée et l'espace libéré sont comptés sur ton PC, sans rien envoyer. Une suggestion par jour au plus, et tu peux toutes les couper.	• Your days in a row and the space freed are counted on your PC; nothing is sent. One suggestion a day at most, and you can turn them all off.
+v16.36 — l'entraînement à la visée rejoint « En jeu »	v16.36 — aim training moves into "In game"
+• « Entraînement visée » s'ouvre maintenant depuis « En jeu », et n'a plus d'entrée à part dans le menu. « Quitter » te ramène sur « En jeu ».	• “Aim training” now opens from "In game" and no longer has its own menu entry. “Quit” takes you back to "In game".
+• L'emblème au fond de l'arène 3D est maintenant NIX, comme partout ailleurs dans ONYX.	• The emblem at the back of the 3D arena is now NIX, like everywhere else in ONYX.

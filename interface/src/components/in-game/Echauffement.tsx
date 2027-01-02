@@ -1,8 +1,6 @@
 import { Crosshair, type LucideIcon, Move, Target } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { BentoCard } from "@/components/ui/BentoCard";
-import { PillButton } from "@/components/ui/PillButton";
-import { useAppState } from "@/hooks/useAppState";
 import { type Echauffement as Etat, type Exercice, recordDe } from "@/hooks/useEchauffement";
 import { cn } from "@/lib/cn";
 import { langue, t } from "@/lib/langue";
@@ -15,15 +13,10 @@ const exercices: { id: Exercice; nom: string; texte: string; icon: LucideIcon }[
 
 /** Trois exercices de 30 secondes joués dans l'arène, au-dessus. */
 export function Echauffement({ etat, lance }: { etat: Etat; lance: (e: Exercice) => void }) {
-  const { run } = useAppState();
   const { exercice, resultat, interrompu } = etat;
   const fini = resultat && exercices.find((e) => e.id === resultat.exercice);
   return (
-    <BentoCard
-      title={t("Échauffement (30 s)")}
-      className="@4xl:col-span-7"
-      aside={<PillButton onClick={() => run({ type: "view", view: "visee" })}>{t("Entraînement complet")}</PillButton>}
-    >
+    <BentoCard title={t("Échauffement (30 s)")} className="@4xl:col-span-7">
       <ul className="grid gap-2 @2xl:grid-cols-3">
         {exercices.map(({ id, nom, texte, icon: Icon }) => (
           <li key={id}>

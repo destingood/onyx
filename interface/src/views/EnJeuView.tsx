@@ -8,6 +8,7 @@ import { TacticalArena3D } from "@/components/in-game/TacticalArena3D";
 import type { Qualite } from "@/components/in-game/types";
 import { Badge } from "@/components/ui/Badge";
 import { Choice } from "@/components/ui/Choice";
+import { BentoCard } from "@/components/ui/BentoCard";
 import { PillButton } from "@/components/ui/PillButton";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Switch } from "@/components/ui/Switch";
@@ -70,7 +71,7 @@ interface AtelierProps {
 
 /** Monté une fois la page lue : l'arène doit exister dès le montage pour que useIsAwake la surveille. */
 function Atelier({ content, page, regle, changeProfil }: AtelierProps) {
-  const { toggles, setToggle, pending, isPro, notify } = useAppState();
+  const { toggles, setToggle, pending, isPro, notify, run } = useAppState();
   const scene = useRef<HTMLDivElement>(null);
   const eveille = useIsAwake(scene);
   const [qualite, setQualite] = useState(qualiteDepart);
@@ -216,6 +217,14 @@ function Atelier({ content, page, regle, changeProfil }: AtelierProps) {
       </ul>
 
       <h2 className="titre-carte mt-3">{t("Avant la partie")}</h2>
+      <BentoCard className="flex-row flex-wrap items-center gap-4">
+        <Crosshair className="size-7 shrink-0 text-accent" aria-hidden="true" />
+        <div className="min-w-0 flex-1 basis-72">
+          <h3 className="titre-carte">{t("Entraînement visée")}</h3>
+          <p className="mt-1 text-sm text-doux">{t("Modes en 3D, benchmark, « Trouve ta sensi » et statistiques, avec la sensibilité de ton jeu.")}</p>
+        </div>
+        <PillButton data-visee tone="accent" className="h-9 px-4" onClick={() => run({ type: "view", view: "visee" })}>{t("S'entraîner")}</PillButton>
+      </BentoCard>
       <div className="grid gap-4 @4xl:grid-cols-12">
         <Echauffement etat={echauffement} lance={lance} />
         <Sensibilite jeux={page.jeux} />

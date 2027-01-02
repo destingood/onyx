@@ -44,8 +44,8 @@ namespace BTOptimizer
                 if (menu.Count < 16) { erreurs++; Console.WriteLine("  [ERREUR] menu incomplet."); }
                 for (int i = 0; i < menu.Count; i++)
                 {
-                    if (i == Rang(menu, "Entraînement visée")) { Visee(f, dossier, ref erreurs); continue; }   // elle remplace tout l'écran, menu compris
                     Page(f, dossier, i, menu[i], "", ref erreurs);
+                    if (i == Rang(menu, "En jeu")) Visee(f, dossier, ref erreurs);   // ouverte depuis « En jeu », elle remplace tout l'écran, menu compris
                     if (menu[i] != "Mes jeux" || Evalue(f, "document.querySelector('[data-jeu]')?.click() ?? !!document.querySelector('[data-jeu]')") == "false") continue;
                     Attend(() => Evalue(f, "document.querySelectorAll('main .anime-respire.block').length") == "0", 25000);
                     Pompe(1500); Image(f, dossier, i.ToString("00") + "-fiche");
@@ -166,10 +166,12 @@ namespace BTOptimizer
         /// <summary>L'entraînement à la visée : chaque onglet, l'arène 3D, puis le retour au menu. BT_VISEE_SOURIS=1 joue une vraie partie en plein écran (quelques secondes, souris prise).</summary>
         private static void Visee(DashboardForm f, string dossier, ref int erreurs)
         {
-            string nom = JsonSerializer.Serialize(Langue.T("Entraînement visée").ToLowerInvariant());
+            string nom = JsonSerializer.Serialize(Langue.T("En jeu").ToLowerInvariant());
             // Le menu principal est dans un « aside », celui de la visée non.
             Evalue(f, "window.__onglets = () => [...document.querySelectorAll('nav button')].filter(b => !b.closest('aside')); 0");
             Evalue(f, "__menu.find(b => b.innerText.trim().toLowerCase() === " + nom + ")?.click()");
+            if (!Attend(() => Evalue(f, "!!document.querySelector('main [data-visee]')") == "true", 10000)) { erreurs++; Console.WriteLine("  [ERREUR] visée : introuvable dans « En jeu »."); return; }
+            Evalue(f, "document.querySelector('main [data-visee]').click()");
             if (!Attend(() => int.Parse(Evalue(f, "window.__onglets().length")) >= 9, 10000)) { erreurs++; Console.WriteLine("  [ERREUR] visée : jamais ouverte."); return; }
             for (int i = 0; i < 9; i++)
             {
@@ -184,6 +186,7 @@ namespace BTOptimizer
             if (Environment.GetEnvironmentVariable("BT_VISEE_SOURIS") == "1") PartieDeVisee(f, dossier, ref erreurs);
             Evalue(f, "[...document.querySelectorAll('button')].filter(b => b.innerText.trim() === " + JsonSerializer.Serialize(Langue.T("Quitter")) + ").at(-1).click()");
             if (!Attend(() => int.Parse(Evalue(f, ReleveMenu)) >= 16, 8000)) { erreurs++; Console.WriteLine("  [ERREUR] visée : le menu n'est pas revenu."); }
+            if (!Attend(() => Evalue(f, "!!document.querySelector('main [data-visee]')") == "true", 8000)) { erreurs++; Console.WriteLine("  [ERREUR] visée : « Quitter » ne ramène pas à « En jeu »."); }
         }
 
         private static void PartieDeVisee(DashboardForm f, string dossier, ref int erreurs)

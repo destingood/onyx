@@ -51,7 +51,7 @@ export default function ViseeView() {
 
   const jour = useMemo(() => ({ serie: serieJours(parties, Date.now()), secondes: secondesDuJour(parties, Date.now()) }), [parties]);
   const r = resumeProfil(profil);
-  const quitte = () => run({ type: "view", view: "accueil" });
+  const quitte = () => run({ type: "view", view: "en-jeu" });
   const Page = PAGES[onglet];
 
   return (

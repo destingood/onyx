@@ -27,6 +27,9 @@ namespace BTOptimizer.Tests
                 Banc.Verifie(page + " : ancien anneau retiré", false, html.Contains("M10 2h12l8 8v12"));
             }
 
+            string arene = File.ReadAllText(Path.Combine(racine, "interface", "src", "components", "in-game", "Arene3D.tsx"));
+            Banc.Verifie("arène « En jeu » : emblème tiré du tracé de NIX, plus de chevron", true, arene.Contains("brand/nix.json") && !arene.Contains("[[18, 4], [46, 4]"));
+
             byte[] ico = File.ReadAllBytes(Path.Combine(racine, "src", "app.ico"));
             Banc.Verifie("app.ico : neuf tailles, de 16 à 256", true, ico[2] == 1 && ico[4] == 9 && ico[6] == 16);
         }

@@ -5,6 +5,11 @@ celles qui ne le garantissent pas sont signalées (voir plus bas). Aucune n'util
 d'injection (compatible anticheat), et rien n'est modifié sans ton action. Les versions suivent
 l'assembly (`BTOptimizer.dll`) ; la puce de version de l'en-tête les affiche automatiquement.
 
+## v16.36 — l'entraînement à la visée rejoint « En jeu »
+
+- **« Entraînement visée » s'ouvre maintenant depuis « En jeu »**, et n'a plus d'entrée à part dans le menu. « Quitter » te ramène sur « En jeu ».
+- **L'emblème au fond de l'arène 3D est maintenant NIX**, comme partout ailleurs dans ONYX.
+
 ## v16.35 — page « En jeu », entraînement à la visée, mises à jour intégrées et NIX
 
 - **« Entraînement visée » est entièrement refait** : 24 modes en 3D (clics, suivi, changement de cible, réaction, décalages, précision), en plein écran,

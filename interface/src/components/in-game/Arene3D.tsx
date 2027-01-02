@@ -4,6 +4,7 @@ import { Bloom, EffectComposer, ToneMapping } from "@react-three/postprocessing"
 import { ToneMappingMode } from "postprocessing";
 import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { type Group, type InstancedMesh, MathUtils, type Mesh, Object3D, type PerspectiveCamera, Raycaster, Shape, Vector2, Vector3 } from "three";
+import nix from "@/components/brand/nix.json";
 import { type Cible, trajectoire } from "@/hooks/useEchauffement";
 import { FiltreEffet } from "./filtreEffet";
 import type { Ambiance, Mesure, Qualite, SceneProps } from "./types";
@@ -29,12 +30,13 @@ interface Scene3DProps extends SceneProps {
 
 /* ---------- Décor ---------- */
 
+/** La tête de NIX : la coque percée par la visière, les deux yeux posés dedans. */
 function useMarque() {
   return useMemo(() => {
-    const p = (l: [number, number][]) => l.map(([x, y]) => new Vector2((x - 32) / 32, (32 - y) / 32));
-    const s = new Shape(p([[18, 4], [46, 4], [60, 18], [60, 46], [46, 60], [18, 60], [4, 46], [4, 18]]));
-    s.holes.push(new Shape(p([[32, 15], [12, 35], [12, 44], [32, 24], [52, 44], [52, 35]])), new Shape(p([[32, 33], [21, 44], [27, 50], [37, 50], [43, 44]])));
-    return s;
+    const forme = (points: string) => new Shape(points.split(" ").map((c) => c.split(",").map(Number)).map(([x = 0, y = 0]) => new Vector2((x - 32) / 32, (32 - y) / 32)));
+    const coque = forme(nix.grand.coque);
+    coque.holes.push(forme(nix.grand.visiere));
+    return [coque, forme(nix.grand.oeilG), forme(nix.grand.oeilD)];
   }, []);
 }
 
