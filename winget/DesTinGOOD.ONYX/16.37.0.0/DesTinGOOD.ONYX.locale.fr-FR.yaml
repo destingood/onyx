@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
 PackageIdentifier: DesTinGOOD.ONYX
-PackageVersion: 16.36.0.0
+PackageVersion: 16.37.0.0
 PackageLocale: fr-FR
 Publisher: DesTinGOOD
 PublisherUrl: https://github.com/destingood
